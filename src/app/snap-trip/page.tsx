@@ -62,7 +62,7 @@ export default function SnapTripPage() {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [isPremium, setIsPremium] = useState<boolean | null>(null);
+  const [snapAccess, setSnapAccess] = useState<{ allowed: boolean; isPro: boolean; used: number } | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
@@ -77,7 +77,7 @@ export default function SnapTripPage() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  // Check premium
+  // Check snap trip access
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/auth/login");
@@ -86,8 +86,12 @@ export default function SnapTripPage() {
     if (user) {
       fetch("/api/user/plan")
         .then((r) => r.json())
-        .then((data) => setIsPremium(data.isPremium || data.plan === "pro"))
-        .catch(() => setIsPremium(false));
+        .then((data) => {
+          const isPro = data.isPremium || data.plan === "pro";
+          const used = data.snapTripsUsed ?? 0;
+          setSnapAccess({ allowed: isPro || used < 1, isPro, used });
+        })
+        .catch(() => setSnapAccess({ allowed: false, isPro: false, used: 1 }));
     }
   }, [user, authLoading, router]);
 
@@ -206,7 +210,7 @@ export default function SnapTripPage() {
     setSaved(false);
   };
 
-  if (authLoading || !user || isPremium === null) {
+  if (authLoading || !user || snapAccess === null) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -214,8 +218,8 @@ export default function SnapTripPage() {
     );
   }
 
-  // Premium gate
-  if (!isPremium) {
+  // Free trial exhausted
+  if (!snapAccess.allowed) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
         <Card className="max-w-md w-full">
@@ -225,8 +229,8 @@ export default function SnapTripPage() {
             </div>
             <h2 className="text-2xl font-bold">Snap Trip</h2>
             <p className="mt-2 text-muted-foreground">
-              Upload a travel screenshot and we&apos;ll build your dream trip.
-              Premium feature only.
+              You&apos;ve used your free Snap Trip. Upgrade to Pro for unlimited
+              photo-to-trip generation.
             </p>
             <Link href="/pricing" className="mt-6 w-full">
               <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600" size="lg">
@@ -363,7 +367,13 @@ export default function SnapTripPage() {
         <p className="mt-2 text-muted-foreground">
           Upload a travel photo or screenshot — AI builds your trip
         </p>
-        <Badge variant="secondary" className="mt-2">Premium Feature</Badge>
+        {snapAccess.isPro ? (
+          <Badge variant="secondary" className="mt-2">Pro — Unlimited</Badge>
+        ) : (
+          <Badge variant="outline" className="mt-2 border-amber-300 bg-amber-50 text-amber-700">
+            Free Trial — 1 of 1 remaining
+          </Badge>
+        )}
       </div>
 
       {/* Upload Area */}

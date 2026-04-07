@@ -18,7 +18,7 @@ export function MayaFab() {
       {tooltip && (
         <div className="relative flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 shadow-lg border animate-in fade-in slide-in-from-bottom-2 duration-300">
           <span className="text-sm font-medium text-slate-700">
-            Need help planning? Ask Maya
+            Travel questions? Ask Maya
           </span>
           <button
             onClick={(e) => {

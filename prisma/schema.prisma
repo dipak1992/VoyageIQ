@@ -23,6 +23,7 @@ model User {
   tripCredits         Int       @default(0) // for per-trip purchases
   monthlyTripsUsed    Int       @default(0)
   monthlyTripsResetAt DateTime  @default(now())
+  snapTripsUsed       Int       @default(0)
   resetToken          String?   @unique
   resetTokenExpiry    DateTime?
   createdAt        DateTime  @default(now())

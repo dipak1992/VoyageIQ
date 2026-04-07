@@ -32,20 +32,27 @@ export async function POST(req: NextRequest) {
     const user = await verifyToken(token);
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    // Premium check
+    // Check snap trip access: 1 free for everyone, unlimited for Pro
     const dbUser = await prisma.user.findUnique({
       where: { id: user.id },
-      select: { isPremium: true, plan: true },
+      select: { isPremium: true, plan: true, planExpiresAt: true, snapTripsUsed: true },
     });
 
-    if (!dbUser?.isPremium && dbUser?.plan !== "pro") {
+    if (!dbUser) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const now = new Date();
+    const isPro = (dbUser.plan === "pro" && (!dbUser.planExpiresAt || dbUser.planExpiresAt > now)) || dbUser.isPremium;
+
+    if (!isPro && dbUser.snapTripsUsed >= 1) {
       return NextResponse.json(
-        { error: "Snap Trip is a premium feature. Upgrade to use it." },
+        { error: "You've used your free Snap Trip. Upgrade to Pro for unlimited Snap Trips.", upgradeRequired: true },
         { status: 403 }
       );
     }
 
-    // Check trip limits
+    // Check general trip limits
     const access = await checkTripAccess(user.id);
     if (!access.canGenerate) {
       return NextResponse.json(
@@ -129,7 +136,8 @@ If you can't identify the exact location, make your best guess based on visual c
       );
     }
 
-    // Record usage
+    // Record usage (snap counter + general trip usage)
+    prisma.user.update({ where: { id: user.id }, data: { snapTripsUsed: { increment: 1 } } }).catch(() => {});
     recordTripUsage(user.id).catch(() => {});
 
     return NextResponse.json({

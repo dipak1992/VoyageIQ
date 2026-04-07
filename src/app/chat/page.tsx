@@ -11,20 +11,63 @@ import {
   Send,
   Sparkles,
   Lock,
-  MapPin,
-  Calendar,
-  DollarSign,
-  ChevronRight,
   Bot,
   User,
+  Globe,
+  Shield,
+  Utensils,
+  Wallet,
+  Compass,
 } from "lucide-react";
 import Link from "next/link";
-import type { TripResponse } from "@/types/trip";
 
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
-  trip?: TripResponse | null;
+}
+
+const QUICK_PROMPTS = [
+  { icon: Globe, label: "Best time to visit Japan?" },
+  { icon: Shield, label: "Do I need a visa for Thailand?" },
+  { icon: Utensils, label: "Must-try food in Italy?" },
+  { icon: Wallet, label: "Budget tips for Europe" },
+];
+
+function formatMessage(text: string) {
+  // Split into lines and process
+  const lines = text.split("\n");
+  const elements: React.ReactNode[] = [];
+
+  lines.forEach((line, i) => {
+    // Bold text: **text**
+    const parts = line.split(/(\*\*[^*]+\*\*)/g);
+    const processed = parts.map((part, j) => {
+      if (part.startsWith("**") && part.endsWith("**")) {
+        return (
+          <strong key={j} className="font-semibold">
+            {part.slice(2, -2)}
+          </strong>
+        );
+      }
+      return part;
+    });
+
+    // Bullet points
+    if (line.startsWith("- ") || line.startsWith("• ")) {
+      elements.push(
+        <div key={i} className="flex gap-2 ml-1">
+          <span className="text-primary/70 shrink-0">•</span>
+          <span>{processed.slice(0).map((p, idx) => (typeof p === "string" ? p.replace(/^[-•]\s/, "") : p))}</span>
+        </div>
+      );
+    } else if (line.trim() === "") {
+      elements.push(<div key={i} className="h-2" />);
+    } else {
+      elements.push(<p key={i}>{processed}</p>);
+    }
+  });
+
+  return elements;
 }
 
 export default function ChatPage() {
@@ -34,7 +77,7 @@ export default function ChatPage() {
     {
       role: "assistant",
       content:
-        "Hey there! I'm Maya, your personal travel assistant. Tell me where you'd like to go and I'll plan the perfect trip for you! Where are you dreaming of visiting? 🌍",
+        "Hey! I'm Maya, your travel expert. Ask me anything — visa rules, best time to visit, local food, budget tips, packing lists, hidden gems, you name it. Where are you headed? 🌍",
     },
   ]);
   const [input, setInput] = useState("");
@@ -43,53 +86,42 @@ export default function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Check premium status
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/auth/login");
       return;
     }
     if (user) {
-      // Quick check by trying the chat endpoint
       fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
       })
         .then((res) => {
-          if (res.status === 403) {
-            setIsPremium(false);
-          } else {
-            setIsPremium(true);
-          }
+          setIsPremium(res.status !== 403);
         })
         .catch(() => setIsPremium(false));
     }
   }, [user, authLoading, router]);
 
-  const sendMessage = async () => {
-    const text = input.trim();
-    if (!text || loading) return;
+  const sendMessage = async (text?: string) => {
+    const msgText = (text || input).trim();
+    if (!msgText || loading) return;
 
-    const userMsg: ChatMessage = { role: "user", content: text };
+    const userMsg: ChatMessage = { role: "user", content: msgText };
     const newMessages = [...messages, userMsg];
     setMessages(newMessages);
     setInput("");
     setLoading(true);
 
     try {
-      // Build Anthropic-format messages (skip initial Maya greeting)
       const apiMessages = newMessages
-        .slice(1) // skip the hardcoded greeting
-        .map((m) => ({
-          role: m.role,
-          content: m.content,
-        }));
+        .slice(1)
+        .map((m) => ({ role: m.role, content: m.content }));
 
       const res = await fetch("/api/chat", {
         method: "POST",
@@ -103,12 +135,10 @@ export default function ChatPage() {
       }
 
       const data = await res.json();
-      const assistantMsg: ChatMessage = {
-        role: "assistant",
-        content: data.reply,
-        trip: data.trip || null,
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: data.reply },
+      ]);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -134,7 +164,6 @@ export default function ChatPage() {
     );
   }
 
-  // Premium gate
   if (isPremium === false) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
@@ -145,29 +174,35 @@ export default function ChatPage() {
             </div>
             <h2 className="text-2xl font-bold">Meet Maya</h2>
             <p className="mt-2 text-muted-foreground">
-              Maya is your AI travel assistant who plans trips through natural
-              conversation. Available exclusively for premium members.
+              Your personal AI travel expert. Available exclusively for premium
+              members.
             </p>
             <div className="mt-4 space-y-2 text-left text-sm text-muted-foreground w-full">
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary" />
-                <span>Chat naturally to plan trips</span>
+                <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                <span>Visa & entry requirements for any country</span>
               </div>
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary" />
-                <span>Get personalized recommendations</span>
+                <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                <span>Local food, culture & hidden gems</span>
               </div>
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary" />
-                <span>Generate full itineraries via conversation</span>
+                <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                <span>Budget tips, packing lists & safety advice</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-primary shrink-0" />
+                <span>Compare destinations & get recommendations</span>
               </div>
             </div>
-            <Button className="mt-6 w-full" size="lg" disabled>
-              Upgrade to Premium — Coming Soon
-            </Button>
+            <Link href="/pricing" className="w-full mt-6">
+              <Button className="w-full" size="lg">
+                Upgrade to Premium
+              </Button>
+            </Link>
             <Link href="/dashboard" className="mt-3">
               <Button variant="ghost" size="sm">
-                Use free trip planner instead
+                Back to dashboard
               </Button>
             </Link>
           </CardContent>
@@ -184,18 +219,20 @@ export default function ChatPage() {
     );
   }
 
+  const showQuickPrompts = messages.length === 1;
+
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col">
       {/* Header */}
       <div className="border-b bg-background px-4 py-3">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-pink-500 text-white font-bold text-sm">
-            M
+            <Compass className="h-5 w-5" />
           </div>
           <div>
             <h1 className="font-semibold">Maya</h1>
             <p className="text-xs text-muted-foreground">
-              AI Travel Assistant
+              AI Travel Expert
             </p>
           </div>
           <Badge variant="secondary" className="ml-auto">
@@ -208,98 +245,55 @@ export default function ChatPage() {
       <div className="flex-1 overflow-y-auto px-4 py-6">
         <div className="mx-auto max-w-3xl space-y-4">
           {messages.map((msg, i) => (
-            <div key={i}>
+            <div
+              key={i}
+              className={`flex items-start gap-3 ${
+                msg.role === "user" ? "flex-row-reverse" : ""
+              }`}
+            >
               <div
-                className={`flex items-start gap-3 ${
-                  msg.role === "user" ? "flex-row-reverse" : ""
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white text-xs font-bold ${
+                  msg.role === "assistant"
+                    ? "bg-gradient-to-br from-violet-500 to-pink-500"
+                    : "bg-slate-700"
                 }`}
               >
-                {/* Avatar */}
-                <div
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white text-xs font-bold ${
-                    msg.role === "assistant"
-                      ? "bg-gradient-to-br from-violet-500 to-pink-500"
-                      : "bg-slate-700"
-                  }`}
-                >
-                  {msg.role === "assistant" ? (
-                    <Bot className="h-4 w-4" />
-                  ) : (
-                    <User className="h-4 w-4" />
-                  )}
-                </div>
-
-                {/* Bubble */}
-                <div
-                  className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                    msg.role === "user"
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted"
-                  }`}
-                >
-                  {msg.content}
-                </div>
+                {msg.role === "assistant" ? (
+                  <Bot className="h-4 w-4" />
+                ) : (
+                  <User className="h-4 w-4" />
+                )}
               </div>
 
-              {/* Trip card inline */}
-              {msg.trip && (
-                <div className="ml-11 mt-3 space-y-3">
-                  <div className="rounded-xl border bg-card p-4 shadow-sm">
-                    <div className="mb-3 flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-primary" />
-                      <span className="text-sm font-semibold">
-                        Your Trip Plan
-                      </span>
-                      <Badge variant="outline" className="ml-auto text-xs">
-                        {msg.trip.input.days} days ·{" "}
-                        ${msg.trip.input.budget.toLocaleString()}
-                      </Badge>
-                    </div>
-
-                    {msg.trip.destinations.map((dest) => (
-                      <div
-                        key={dest.destinationSlug}
-                        className="mb-2 flex items-center justify-between rounded-lg border p-3 transition-colors hover:bg-muted/50"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <Badge variant="secondary" className="text-xs">
-                              #{dest.rank}
-                            </Badge>
-                            <span className="font-semibold">{dest.name}</span>
-                          </div>
-                          <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
-                            <span className="flex items-center gap-1">
-                              <MapPin className="h-3 w-3" />
-                              {dest.country}
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
-                              {dest.daysAllocated} days
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <DollarSign className="h-3 w-3" />$
-                              {dest.estimatedTotal.realistic.toLocaleString()}
-                            </span>
-                          </div>
-                        </div>
-                        <span className="text-xs font-medium text-emerald-600">
-                          {Math.round(dest.scores.tripFitScore * 100)}% fit
-                        </span>
-                      </div>
-                    ))}
-
-                    <Link href={`/trips/${msg.trip.id}`}>
-                      <Button size="sm" className="mt-2 w-full">
-                        View Full Itinerary
-                        <ChevronRight className="ml-1 h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              )}
+              <div
+                className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                  msg.role === "user"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted"
+                }`}
+              >
+                {msg.role === "assistant"
+                  ? formatMessage(msg.content)
+                  : msg.content}
+              </div>
             </div>
           ))}
+
+          {/* Quick prompts on initial state */}
+          {showQuickPrompts && !loading && (
+            <div className="ml-11 grid grid-cols-2 gap-2">
+              {QUICK_PROMPTS.map((prompt) => (
+                <button
+                  key={prompt.label}
+                  onClick={() => sendMessage(prompt.label)}
+                  className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-sm text-slate-700 transition-all hover:border-primary/30 hover:bg-primary/5"
+                >
+                  <prompt.icon className="h-4 w-4 text-primary/70 shrink-0" />
+                  <span>{prompt.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           {loading && (
             <div className="flex items-start gap-3">
@@ -328,12 +322,12 @@ export default function ChatPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && sendMessage()}
-            placeholder="Tell Maya where you want to go..."
+            placeholder="Ask Maya anything about travel..."
             className="flex-1 rounded-full border bg-muted/50 px-4 py-2.5 text-sm outline-none transition-colors focus:border-primary focus:bg-background"
             disabled={loading}
           />
           <Button
-            onClick={sendMessage}
+            onClick={() => sendMessage()}
             disabled={loading || !input.trim()}
             size="icon"
             className="h-10 w-10 shrink-0 rounded-full"

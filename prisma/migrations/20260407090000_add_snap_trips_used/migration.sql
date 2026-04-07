@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "snapTripsUsed" INTEGER NOT NULL DEFAULT 0;
