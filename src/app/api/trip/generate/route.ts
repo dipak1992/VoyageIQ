@@ -3,6 +3,7 @@ import { tripInputSchema } from "@/lib/validators/trip-input";
 import { runTripPipeline } from "@/lib/ai/pipeline";
 import { generateMockTrip } from "@/lib/ai/mock";
 import { verifyToken } from "@/lib/auth";
+import { checkTripAccess, recordTripUsage } from "@/lib/trip-limits";
 
 // Vercel Pro: allow up to 60s for AI generation
 export const maxDuration = 60;
@@ -152,6 +153,17 @@ export async function POST(req: NextRequest) {
       if (user) userId = user.id;
     }
 
+    // Check trip limits
+    if (userId) {
+      const access = await checkTripAccess(userId);
+      if (!access.canGenerate) {
+        return NextResponse.json(
+          { error: access.reason || "Trip limit reached", upgradeRequired: true },
+          { status: 403 }
+        );
+      }
+    }
+
     const useMock =
       !process.env.ANTHROPIC_API_KEY || process.env.USE_MOCK === "true";
 
@@ -179,6 +191,13 @@ export async function POST(req: NextRequest) {
 
     // Save to DB in background — don't block the response
     saveTripToDb(tripId, userId, input, destinations);
+
+    // Record trip usage
+    if (userId) {
+      recordTripUsage(userId).catch((err) =>
+        console.error("Failed to record trip usage:", err)
+      );
+    }
 
     return NextResponse.json(response);
   } catch (err) {

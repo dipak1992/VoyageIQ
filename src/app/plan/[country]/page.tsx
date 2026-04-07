@@ -33,11 +33,13 @@ import {
   ArrowLeft,
   Bookmark,
   BookmarkCheck,
+  Crown,
   Loader2,
   MapPin,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
+import Link from "next/link";
 
 export default function PlanCountryPage() {
   const { user, loading: authLoading } = useAuth();
@@ -61,7 +63,7 @@ export default function PlanCountryPage() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const { trip, loading, error, generateTrip, reset } = useTrip();
+  const { trip, loading, error, upgradeRequired, generateTrip, reset } = useTrip();
 
   // Auth guard
   useEffect(() => {
@@ -223,11 +225,29 @@ export default function PlanCountryPage() {
               onCityChange={setDepartureCity}
             />
 
-            {error && (
+            {error && upgradeRequired ? (
+              <div className="rounded-xl border-2 border-violet-200 bg-violet-50 p-5 text-center">
+                <Crown className="mx-auto mb-2 h-8 w-8 text-violet-500" />
+                <p className="font-semibold text-violet-900">{error}</p>
+                <div className="mt-3 flex justify-center gap-2">
+                  <Link href="/pricing">
+                    <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
+                      <Sparkles className="mr-1.5 h-4 w-4" />
+                      Upgrade to Pro
+                    </Button>
+                  </Link>
+                  <Link href="/pricing">
+                    <Button size="sm" variant="outline">
+                      Buy 1 Trip — $1.99
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            ) : error ? (
               <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
                 {error}
               </div>
-            )}
+            ) : null}
 
             <Button
               onClick={handleGenerate}

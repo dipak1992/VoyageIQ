@@ -1,0 +1,314 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Check,
+  Loader2,
+  Sparkles,
+  Zap,
+  Crown,
+  CreditCard,
+  ArrowRight,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
+import { Suspense } from "react";
+
+function PricingContent() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [plan, setPlan] = useState<string>("free");
+  const [tripsUsed, setTripsUsed] = useState(0);
+  const [tripsLimit, setTripsLimit] = useState<number | null>(3);
+  const [tripCredits, setTripCredits] = useState(0);
+  const [loadingPlan, setLoadingPlan] = useState(true);
+  const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
+  const [billingLoading, setBillingLoading] = useState(false);
+  const [yearly, setYearly] = useState(false);
+
+  const success = searchParams.get("success") === "true";
+  const canceled = searchParams.get("canceled") === "true";
+
+  useEffect(() => {
+    if (user) {
+      fetch("/api/user/plan")
+        .then((r) => r.json())
+        .then((data) => {
+          setPlan(data.plan || "free");
+          setTripsUsed(data.tripsUsed || 0);
+          setTripsLimit(data.tripsLimit);
+          setTripCredits(data.tripCredits || 0);
+        })
+        .catch(() => {})
+        .finally(() => setLoadingPlan(false));
+    } else {
+      setLoadingPlan(false);
+    }
+  }, [user]);
+
+  const handleCheckout = async (priceType: string) => {
+    if (!user) {
+      router.push("/auth/login");
+      return;
+    }
+    setCheckoutLoading(priceType);
+    try {
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priceType }),
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } catch {
+      // handle error
+    } finally {
+      setCheckoutLoading(null);
+    }
+  };
+
+  const handleBillingPortal = async () => {
+    setBillingLoading(true);
+    try {
+      const res = await fetch("/api/stripe/portal", { method: "POST" });
+      const data = await res.json();
+      if (data.url) window.location.href = data.url;
+    } catch {
+      //
+    } finally {
+      setBillingLoading(false);
+    }
+  };
+
+  if (authLoading || loadingPlan) {
+    return (
+      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const isPro = plan === "pro";
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-12">
+      {/* Success / Cancel Banner */}
+      {success && (
+        <div className="mb-6 flex items-center gap-3 rounded-lg bg-emerald-50 border border-emerald-200 p-4">
+          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+          <div>
+            <p className="font-semibold text-emerald-800">Payment successful!</p>
+            <p className="text-sm text-emerald-600">Your account has been upgraded. Enjoy your new features!</p>
+          </div>
+        </div>
+      )}
+      {canceled && (
+        <div className="mb-6 flex items-center gap-3 rounded-lg bg-amber-50 border border-amber-200 p-4">
+          <XCircle className="h-5 w-5 text-amber-600" />
+          <p className="text-sm text-amber-700">Payment was canceled. No charges were made.</p>
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="text-center mb-10">
+        <h1 className="text-4xl font-bold">Simple, transparent pricing</h1>
+        <p className="mt-3 text-lg text-muted-foreground">
+          Start free. Upgrade when you need more.
+        </p>
+
+        {/* Current plan status */}
+        {user && (
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm">
+            <span>Current plan:</span>
+            <Badge variant={isPro ? "default" : "secondary"} className="capitalize">
+              {plan}
+            </Badge>
+            {!isPro && (
+              <span className="text-muted-foreground">
+                · {tripsUsed}/{tripsLimit} trips used this month
+                {tripCredits > 0 && ` · ${tripCredits} credit${tripCredits !== 1 ? "s" : ""}`}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Yearly toggle */}
+        <div className="mt-6 flex items-center justify-center gap-3">
+          <span className={`text-sm ${!yearly ? "font-semibold" : "text-muted-foreground"}`}>Monthly</span>
+          <button
+            onClick={() => setYearly(!yearly)}
+            className={`relative h-7 w-12 rounded-full transition-colors ${yearly ? "bg-primary" : "bg-muted-foreground/30"}`}
+          >
+            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${yearly ? "translate-x-5.5 left-0.5" : "left-0.5"}`} style={{ transform: yearly ? "translateX(22px)" : "translateX(0)" }} />
+          </button>
+          <span className={`text-sm ${yearly ? "font-semibold" : "text-muted-foreground"}`}>
+            Yearly
+            <Badge variant="secondary" className="ml-1.5 text-xs">Save 33%</Badge>
+          </span>
+        </div>
+      </div>
+
+      {/* Pricing Cards */}
+      <div className="grid gap-6 md:grid-cols-3">
+        {/* Free */}
+        <Card className={`relative ${!isPro && plan === "free" ? "border-primary" : ""}`}>
+          {!isPro && plan === "free" && (
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+              <Badge>Current Plan</Badge>
+            </div>
+          )}
+          <CardHeader className="text-center pb-2">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+              <Zap className="h-6 w-6 text-slate-600" />
+            </div>
+            <CardTitle>Free</CardTitle>
+            <div className="mt-2">
+              <span className="text-4xl font-bold">$0</span>
+              <span className="text-muted-foreground">/month</span>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 3 AI trips per month</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itineraries & budgets</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 77 countries supported</li>
+              <li className="flex items-start gap-2 text-muted-foreground"><XCircle className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" /> Maya AI chatbot</li>
+              <li className="flex items-start gap-2 text-muted-foreground"><XCircle className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" /> Unlimited saves</li>
+            </ul>
+            <Button variant="outline" className="w-full" disabled>
+              {plan === "free" ? "Current Plan" : "Free"}
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Pro */}
+        <Card className={`relative border-2 ${isPro ? "border-primary" : "border-primary/50"} shadow-lg`}>
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+            <Badge className="bg-gradient-to-r from-violet-600 to-pink-600 border-0">
+              {isPro ? "Current Plan" : "Most Popular"}
+            </Badge>
+          </div>
+          <CardHeader className="text-center pb-2">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-violet-100 to-pink-100">
+              <Crown className="h-6 w-6 text-violet-600" />
+            </div>
+            <CardTitle>Pro</CardTitle>
+            <div className="mt-2">
+              <span className="text-4xl font-bold">{yearly ? "$39.99" : "$4.99"}</span>
+              <span className="text-muted-foreground">/{yearly ? "year" : "month"}</span>
+            </div>
+            {yearly && <p className="text-xs text-emerald-600 font-medium">$3.33/mo — save $20/yr</p>}
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Unlimited</strong> AI trips</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itineraries & budgets</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 77 countries supported</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Maya AI chatbot</strong></li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Unlimited</strong> trip saves</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Priority generation</li>
+            </ul>
+            {isPro ? (
+              <Button variant="outline" className="w-full" onClick={handleBillingPortal} disabled={billingLoading}>
+                {billingLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
+                Manage Billing
+              </Button>
+            ) : (
+              <Button
+                className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700"
+                onClick={() => handleCheckout(yearly ? "pro_yearly" : "pro_monthly")}
+                disabled={!!checkoutLoading}
+              >
+                {checkoutLoading === "pro_monthly" || checkoutLoading === "pro_yearly" ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="mr-2 h-4 w-4" />
+                )}
+                Upgrade to Pro
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Per Trip */}
+        <Card>
+          <CardHeader className="text-center pb-2">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
+              <CreditCard className="h-6 w-6 text-amber-600" />
+            </div>
+            <CardTitle>Per Trip</CardTitle>
+            <div className="mt-2">
+              <span className="text-4xl font-bold">$1.99</span>
+              <span className="text-muted-foreground">/trip</span>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 1 extra AI trip credit</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itinerary & budget</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Never expires</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> No subscription needed</li>
+            </ul>
+            {tripCredits > 0 && (
+              <p className="text-center text-sm text-muted-foreground">
+                You have <strong>{tripCredits}</strong> credit{tripCredits !== 1 ? "s" : ""} remaining
+              </p>
+            )}
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => handleCheckout("per_trip")}
+              disabled={!!checkoutLoading}
+            >
+              {checkoutLoading === "per_trip" ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <ArrowRight className="mr-2 h-4 w-4" />
+              )}
+              Buy 1 Trip Credit
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* FAQ */}
+      <div className="mt-16 max-w-2xl mx-auto">
+        <h2 className="text-2xl font-bold text-center mb-8">Frequently Asked Questions</h2>
+        <div className="space-y-6">
+          <div>
+            <h3 className="font-semibold">What counts as a trip?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Each time you click &quot;Plan My Trip&quot; and get AI-generated results, that counts as one trip. Viewing saved trips doesn&apos;t count.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold">Can I cancel anytime?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Yes! Cancel your Pro subscription at any time from the billing portal. You&apos;ll keep access until the end of your billing period.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold">What&apos;s Maya?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Maya is your AI travel assistant. Chat naturally to plan trips — just tell her where you want to go and she&apos;ll handle the rest. Pro-only feature.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold">Do trip credits expire?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">No! Per-trip credits never expire. Use them whenever you&apos;re ready to plan your next adventure.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function PricingPage() {
+  return (
+    <Suspense fallback={<div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
+      <PricingContent />
+    </Suspense>
+  );
+}

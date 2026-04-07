@@ -7,6 +7,7 @@ interface UseTripReturn {
   trip: TripResponse | null;
   loading: boolean;
   error: string | null;
+  upgradeRequired: boolean;
   generateTrip: (input: TripInputData) => Promise<void>;
   regenerateTrip: (feedback?: string, adjustments?: Partial<TripInputData>) => Promise<void>;
   reset: () => void;
@@ -16,10 +17,12 @@ export function useTrip(): UseTripReturn {
   const [trip, setTrip] = useState<TripResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [upgradeRequired, setUpgradeRequired] = useState(false);
 
   const generateTrip = useCallback(async (input: TripInputData) => {
     setLoading(true);
     setError(null);
+    setUpgradeRequired(false);
 
     try {
       const res = await fetch("/api/trip/generate", {
@@ -29,7 +32,12 @@ export function useTrip(): UseTripReturn {
       });
 
       if (!res.ok) {
-        const err: ApiError = await res.json();
+        const err = await res.json();
+        if (res.status === 403 && err.upgradeRequired) {
+          setUpgradeRequired(true);
+          setError(err.error || "Trip limit reached");
+          return;
+        }
         throw new Error(err.error || "Failed to generate trip");
       }
 
@@ -48,6 +56,7 @@ export function useTrip(): UseTripReturn {
 
       setLoading(true);
       setError(null);
+      setUpgradeRequired(false);
 
       try {
         const res = await fetch("/api/trip/regenerate", {
@@ -81,7 +90,8 @@ export function useTrip(): UseTripReturn {
     setTrip(null);
     setError(null);
     setLoading(false);
+    setUpgradeRequired(false);
   }, []);
 
-  return { trip, loading, error, generateTrip, regenerateTrip, reset };
+  return { trip, loading, error, upgradeRequired, generateTrip, regenerateTrip, reset };
 }
