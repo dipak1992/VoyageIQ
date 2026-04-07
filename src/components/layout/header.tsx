@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Bot, Camera, Compass, Crown, LogOut, User } from "lucide-react";
+import { Camera, Compass, Crown, LogOut, User } from "lucide-react";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -42,13 +42,6 @@ export function Header() {
               >
                 <Camera className="h-3.5 w-3.5" />
                 Snap Trip
-              </Link>
-              <Link
-                href="/chat"
-                className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-violet-600 transition-colors"
-              >
-                <Bot className="h-3.5 w-3.5" />
-                Maya
               </Link>
               <Link
                 href="/pricing"
