@@ -53,6 +53,8 @@ export default function PlanCountryPage() {
   const [travelPace, setTravelPace] = useState<TravelPaceValue>("moderate");
   const [season, setSeason] = useState<Season>("summer");
   const [departureCity, setDepartureCity] = useState("");
+  const [kids, setKids] = useState(0);
+  const [kidAges, setKidAges] = useState<number[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
 
   const { trip, loading, error, generateTrip, reset } = useTrip();
@@ -95,7 +97,9 @@ export default function PlanCountryPage() {
       currency: "USD",
       days,
       travelerType,
-      travelers,
+      travelers: travelers + kids,
+      kids,
+      kidAges,
       interests,
       travelPace,
       season,
@@ -166,6 +170,10 @@ export default function PlanCountryPage() {
               onChange={setTravelerType}
               travelers={travelers}
               onTravelersChange={setTravelers}
+              kids={kids}
+              onKidsChange={setKids}
+              kidAges={kidAges}
+              onKidAgesChange={setKidAges}
             />
             <InterestsPicker value={interests} onChange={setInterests} />
             <TravelPace value={travelPace} onChange={setTravelPace} />

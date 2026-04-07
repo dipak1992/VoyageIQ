@@ -11,6 +11,8 @@ export interface TripInputData {
   days: number;
   travelerType: TravelerType;
   travelers: number;
+  kids?: number;
+  kidAges?: number[];
   interests: string[];
   travelPace: TravelPace;
   season: Season;

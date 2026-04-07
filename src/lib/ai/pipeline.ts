@@ -24,8 +24,20 @@ interface AIDestination {
   whyThisDestination: string;
   daysRecommended: number;
   highlights: string[];
-  accommodation: { name: string; type: string; pricePerNight: number; neighborhood: string; whyRecommended: string };
-  topRestaurants: Array<{ name: string; cuisine: string; priceLevel: number; meal: string; neighborhood: string }>;
+  accommodation: {
+    name: string;
+    type: string;
+    pricePerNight: number;
+    neighborhood: string;
+    whyRecommended: string;
+  };
+  topRestaurants: Array<{
+    name: string;
+    cuisine: string;
+    priceLevel: number;
+    meal: string;
+    neighborhood: string;
+  }>;
   explanation: string;
 }
 
@@ -34,7 +46,6 @@ interface AIDestination {
 export async function runTripPipeline(
   input: TripInputData
 ): Promise<DestinationResult[]> {
-  // ONE fast Haiku call — just get destination picks + basic recs
   const aiResult = await aiJsonRequest<{ destinations: AIDestination[] }>(
     buildSystemPrompt(),
     buildUserPrompt(input),
@@ -46,14 +57,11 @@ export async function runTripPipeline(
   }
 
   const destinations = aiResult.destinations.slice(0, 3);
-
-  // Allocate days
   const totalRecommended = destinations.reduce(
     (sum, d) => sum + d.daysRecommended,
     0
   );
 
-  // Enrich locally with scoring, budget, and itinerary generation
   const results: DestinationResult[] = destinations.map((dest, i) => {
     const daysAllocated = Math.max(
       1,
@@ -78,10 +86,8 @@ export async function runTripPipeline(
       daysAtDestination: daysAllocated,
     });
 
-    // Build itinerary locally using AI highlights
     const itinerary = buildItinerary(dest, daysAllocated, input);
 
-    // Map accommodation
     const accommodations: Accommodation[] = dest.accommodation
       ? [
           {
@@ -90,7 +96,9 @@ export async function runTripPipeline(
             pricePerNight: dest.accommodation.pricePerNight || 80,
             rating: 4.3,
             neighborhood: dest.accommodation.neighborhood,
-            whyRecommended: dest.accommodation.whyRecommended || "Great location and value.",
+            whyRecommended:
+              dest.accommodation.whyRecommended ||
+              "Great location and value.",
           },
         ]
       : [
@@ -104,11 +112,10 @@ export async function runTripPipeline(
           },
         ];
 
-    // Map restaurants
     const restaurants: Restaurant[] = (dest.topRestaurants ?? []).map((r) => ({
       name: r.name,
       cuisine: r.cuisine || "Local",
-      priceLevel: (Math.min(4, Math.max(1, r.priceLevel || 2)) as 1 | 2 | 3 | 4),
+      priceLevel: Math.min(4, Math.max(1, r.priceLevel || 2)) as 1 | 2 | 3 | 4,
       meal: (r.meal || "dinner") as Restaurant["meal"],
       whyRecommended: `Top-rated ${r.cuisine || "local"} spot in ${r.neighborhood || dest.name}.`,
       neighborhood: r.neighborhood,
@@ -142,100 +149,524 @@ export async function runTripPipeline(
   return results;
 }
 
-// ─── Local Itinerary Builder ───────────────────────────────
+// ─── Local Itinerary Builder (Full Multi-Day) ──────────────
 
 function buildItinerary(
   dest: AIDestination,
   days: number,
   input: TripInputData
 ): ItineraryDay[] {
-  const highlights = dest.highlights ?? [
-    `Explore ${dest.name} city center`,
-    `Visit top attractions`,
-    `Local food experience`,
-    `Cultural immersion`,
-    `Shopping and souvenirs`,
-    `Hidden gems`,
-  ];
+  const hasKids = (input.kids ?? 0) > 0;
+  const kidAges = input.kidAges ?? [];
+  const hasToddlers = kidAges.some((a) => a < 3);
+  const hasSmallKids = kidAges.some((a) => a >= 3 && a < 6);
+  const hasSchoolAge = kidAges.some((a) => a >= 6 && a < 12);
+  const hasTeens = kidAges.some((a) => a >= 12);
 
-  const themes = [
-    "Arrival & First Impressions",
-    "Deep Cultural Immersion",
-    "Local Flavors & Hidden Gems",
-    "Adventure & Exploration",
-    "Relaxation & Farewell",
-  ];
+  const highlights = dest.highlights ?? [];
 
-  const paceItems = input.travelPace === "relaxed" ? 3 : input.travelPace === "packed" ? 5 : 4;
+  // Expand highlights to cover all days with variety
+  const allActivities = expandActivities(
+    highlights,
+    dest,
+    days,
+    input,
+    hasKids
+  );
+
+  const costMultiplier = dest.costIndex / 3;
+
+  // Build day templates based on pace
+  const paceConfig = {
+    relaxed: { items: 3, startTime: 10, restBreak: true },
+    moderate: { items: 4, startTime: 9, restBreak: false },
+    packed: { items: 5, startTime: 8, restBreak: false },
+  };
+  const pace = paceConfig[input.travelPace] || paceConfig.moderate;
 
   return Array.from({ length: days }, (_, d) => {
-    const theme = themes[d % themes.length];
-    const dayHighlights = highlights.slice(
-      (d * 2) % highlights.length,
-      (d * 2) % highlights.length + 3
+    const isFirstDay = d === 0;
+    const isLastDay = d === days - 1;
+
+    const theme = getTheme(d, days, isFirstDay, isLastDay, hasKids);
+
+    const dayActivities = allActivities.slice(
+      d * pace.items,
+      d * pace.items + pace.items
     );
 
-    const items = [];
-    const timeSlots = [
-      { time: "09:00-11:00", type: "activity" as const, cost: 15 },
-      { time: "11:30-13:00", type: "meal" as const, cost: 20 },
-      { time: "14:00-16:30", type: "activity" as const, cost: 25 },
-      { time: "17:00-18:30", type: "activity" as const, cost: 10 },
-      { time: "19:00-21:00", type: "meal" as const, cost: 35 },
-    ];
-
-    for (let j = 0; j < Math.min(paceItems, timeSlots.length); j++) {
-      const slot = timeSlots[j];
-      const highlight = dayHighlights[j % dayHighlights.length] || `Explore ${dest.name}`;
-
-      items.push({
-        orderIndex: j,
-        timeSlot: slot.time,
-        type: slot.type,
-        title: slot.type === "meal"
-          ? j === 1
-            ? `Lunch — Local ${dest.country} cuisine`
-            : `Dinner at a recommended spot`
-          : highlight,
-        description:
-          slot.type === "meal"
-            ? `Enjoy authentic ${dest.country} flavors at a locally loved restaurant in ${dest.name}.`
-            : `${highlight} — a must-do experience for ${input.travelerType} travelers visiting ${dest.name}.`,
-        location: `${dest.name}, ${dest.country}`,
-        estimatedCost: Math.round(slot.cost * (dest.costIndex / 3)),
-        duration: slot.type === "meal" ? 90 : 150,
-        tip:
-          d === 0 && j === 0
-            ? "Start early to beat the crowds"
-            : j === paceItems - 1
-              ? "Book reservations ahead during peak season"
-              : undefined,
-      });
+    // Ensure we always have enough activities
+    while (dayActivities.length < pace.items) {
+      dayActivities.push(
+        getFallbackActivity(dest, d, dayActivities.length, hasKids)
+      );
     }
+
+    const items = buildDayItems(
+      dayActivities,
+      pace,
+      isFirstDay,
+      isLastDay,
+      costMultiplier,
+      dest,
+      input,
+      hasKids,
+      hasToddlers,
+      hasSmallKids,
+      hasSchoolAge,
+      hasTeens
+    );
+
+    const dailyCost = items.reduce((sum, it) => sum + it.estimatedCost, 0);
 
     return {
       dayNumber: d + 1,
       theme,
-      summary: `${theme} in ${dest.name} — ${dayHighlights[0] || "exploring the city"}`,
+      summary: `${theme} — est. $${dailyCost} per person`,
       items,
     };
   });
 }
 
-// ─── Prompts (Compact) ─────────────────────────────────────
+function getTheme(
+  d: number,
+  totalDays: number,
+  isFirst: boolean,
+  isLast: boolean,
+  hasKids: boolean
+): string {
+  if (isFirst) return "Arrival & Neighborhood Discovery";
+  if (isLast) return "Final Highlights & Departure";
+
+  const themes = hasKids
+    ? [
+        "Family Fun & Sightseeing",
+        "Adventure & Outdoor Activities",
+        "Culture & Learning Day",
+        "Nature & Relaxation",
+        "Local Life & Markets",
+        "Theme Park & Entertainment",
+        "Beach & Water Activities",
+      ]
+    : [
+        "Deep Cultural Immersion",
+        "Local Flavors & Hidden Gems",
+        "Adventure & Exploration",
+        "Art, History & Architecture",
+        "Nature & Scenic Routes",
+        "Nightlife & Local Scene",
+        "Off-the-Beaten-Path",
+      ];
+
+  return themes[(d - 1) % themes.length];
+}
+
+function expandActivities(
+  highlights: string[],
+  dest: AIDestination,
+  days: number,
+  input: TripInputData,
+  hasKids: boolean
+): string[] {
+  const needed = days * 5;
+  const activities: string[] = [...highlights];
+
+  // Add context-aware activities
+  const genericActivities = hasKids
+    ? [
+        `Visit ${dest.name} children's museum`,
+        `Family-friendly walking tour of ${dest.name}`,
+        `Playground and park visit`,
+        `Interactive workshop for kids`,
+        `Boat tour or scenic ride`,
+        `Ice cream tasting in the old town`,
+        `Visit local aquarium or zoo`,
+        `Family photo walk through scenic spots`,
+        `Cooking class (family-friendly)`,
+        `Puppet show or kids' theater`,
+        `Beach or pool time`,
+        `Souvenir shopping at local market`,
+        `Visit a local farm or nature reserve`,
+        `Sunset watching from a scenic viewpoint`,
+        `Bike ride through safe cycling paths`,
+      ]
+    : [
+        `Walking tour of ${dest.name} historic center`,
+        `Visit the main museum or gallery`,
+        `Local market and street food tour`,
+        `Scenic viewpoint and photography`,
+        `Cooking class with local chef`,
+        `Neighborhood pub or café crawl`,
+        `Day trip to nearby attraction`,
+        `Sunset at the best panoramic spot`,
+        `Live music or cultural performance`,
+        `Artisan workshop visit`,
+        `Temple, church, or heritage site`,
+        `Wine or cocktail tasting`,
+        `Guided nature walk or hike`,
+        `Local festival or street event`,
+        `Boat or bike tour`,
+      ];
+
+  // Add interest-based activities
+  const interestActivities: Record<string, string[]> = {
+    culture: [
+      `${dest.name} cultural heritage tour`,
+      `Traditional performance`,
+      `Local craft workshop`,
+    ],
+    food: [
+      `Street food walking tour`,
+      `Local market food tasting`,
+      `Fine dining experience`,
+    ],
+    adventure: [
+      `Outdoor adventure excursion`,
+      `Hiking to scenic viewpoint`,
+      `Water sports or kayaking`,
+    ],
+    beach: [
+      `Beach relaxation and swimming`,
+      `Snorkeling or beach activities`,
+      `Coastal walk`,
+    ],
+    nature: [
+      `Nature reserve visit`,
+      `Botanical garden tour`,
+      `Sunrise nature hike`,
+    ],
+    history: [
+      `Historical monument visit`,
+      `Guided heritage walking tour`,
+      `Ancient ruins exploration`,
+    ],
+    nightlife: [
+      `Evening bar hopping`,
+      `Live music venue`,
+      `Rooftop cocktails`,
+    ],
+    shopping: [
+      `Local boutique shopping`,
+      `Artisan market browsing`,
+      `Souvenir shopping`,
+    ],
+    art: [`Art gallery visit`, `Street art walking tour`, `Studio visit`],
+    hiking: [
+      `Morning trail hike`,
+      `Mountain viewpoint trek`,
+      `Coastal path walk`,
+    ],
+  };
+
+  for (const interest of input.interests) {
+    const matching = interestActivities[interest.toLowerCase()];
+    if (matching) activities.push(...matching);
+  }
+
+  activities.push(...genericActivities);
+
+  // Deduplicate and return enough for all days
+  const unique = [...new Set(activities)];
+  while (unique.length < needed) {
+    unique.push(
+      `Explore more of ${dest.name} — ${unique[unique.length % highlights.length] || "free time"}`
+    );
+  }
+
+  return unique.slice(0, needed);
+}
+
+function getFallbackActivity(
+  dest: AIDestination,
+  dayIndex: number,
+  itemIndex: number,
+  hasKids: boolean
+): string {
+  const fallbacks = hasKids
+    ? [
+        `Family time at a local park in ${dest.name}`,
+        `Kid-friendly café and playground`,
+        `Explore ${dest.name} waterfront`,
+      ]
+    : [
+        `Free time to explore ${dest.name}`,
+        `Café hopping in a local neighborhood`,
+        `Evening stroll and street food`,
+      ];
+  return fallbacks[(dayIndex + itemIndex) % fallbacks.length];
+}
+
+function fmtTime(hour: number): string {
+  const h = Math.floor(hour);
+  const m = Math.round((hour - h) * 60);
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+
+function timeSlot(startHour: number, durationMin: number): string {
+  const endHour = startHour + durationMin / 60;
+  return `${fmtTime(startHour)}-${fmtTime(endHour)}`;
+}
+
+function buildDayItems(
+  activities: string[],
+  pace: { items: number; startTime: number; restBreak: boolean },
+  isFirst: boolean,
+  isLast: boolean,
+  costMultiplier: number,
+  dest: AIDestination,
+  input: TripInputData,
+  hasKids: boolean,
+  hasToddlers: boolean,
+  hasSmallKids: boolean,
+  hasSchoolAge: boolean,
+  hasTeens: boolean
+) {
+  const items: ItineraryDay["items"] = [];
+  let currentHour = pace.startTime;
+  let orderIndex = 0;
+
+  // First day starts later (arrival)
+  if (isFirst) currentHour = Math.max(currentHour, 11);
+
+  const mealLabels = hasKids
+    ? {
+        breakfast: "Family breakfast",
+        lunch: `Lunch — kid-friendly ${dest.country} cuisine`,
+        dinner: "Family dinner at a recommended restaurant",
+      }
+    : {
+        breakfast: "Breakfast at a local spot",
+        lunch: `Lunch — authentic ${dest.country} cuisine`,
+        dinner: "Dinner at a top-rated restaurant",
+      };
+
+  // Morning activity
+  if (!isFirst) {
+    // Breakfast
+    items.push({
+      orderIndex: orderIndex++,
+      timeSlot: timeSlot(currentHour, hasKids ? 60 : 45),
+      type: "meal",
+      title: mealLabels.breakfast,
+      description: hasKids
+        ? `Start the day with a family-friendly breakfast. ${hasToddlers ? "High chairs available." : ""}`
+        : `Fuel up at a local café or bakery popular with residents.`,
+      location: `${dest.name}, ${dest.country}`,
+      estimatedCost: Math.round(12 * costMultiplier * (hasKids ? 1.5 : 1)),
+      duration: hasKids ? 60 : 45,
+      tip: hasKids ? "Ask for the kids' menu" : undefined,
+    });
+    currentHour += 1;
+  }
+
+  // Morning activities
+  const morningCount = Math.min(2, activities.length);
+  for (let i = 0; i < morningCount; i++) {
+    const activity = activities[i];
+    const duration = hasToddlers ? 60 : hasSmallKids ? 90 : 120;
+    items.push({
+      orderIndex: orderIndex++,
+      timeSlot: timeSlot(currentHour, duration),
+      type: "activity",
+      title: activity,
+      description: buildActivityDescription(
+        activity,
+        dest,
+        hasKids,
+        hasToddlers,
+        hasSmallKids,
+        hasSchoolAge,
+        hasTeens
+      ),
+      location: `${dest.name}, ${dest.country}`,
+      estimatedCost: Math.round(
+        (15 + i * 10) * costMultiplier * (hasKids ? 1.3 : 1)
+      ),
+      duration,
+      tip: buildTip(i, isFirst, isLast, hasKids, hasToddlers),
+    });
+    currentHour += Math.ceil(duration / 60) + (hasKids ? 0.5 : 0);
+  }
+
+  // Lunch
+  const lunchHour = Math.max(12, Math.min(14, currentHour));
+  items.push({
+    orderIndex: orderIndex++,
+    timeSlot: timeSlot(lunchHour, hasKids ? 75 : 60),
+    type: "meal",
+    title: mealLabels.lunch,
+    description: hasKids
+      ? `Find a family-friendly restaurant with outdoor seating. ${hasToddlers ? "Look for places with changing facilities." : "Kids' portions available."}`
+      : `Try a local favorite — ask your hotel for their top recommendation.`,
+    location: `${dest.name}, ${dest.country}`,
+    estimatedCost: Math.round(20 * costMultiplier * (hasKids ? 1.5 : 1)),
+    duration: hasKids ? 75 : 60,
+  });
+  currentHour = lunchHour + 1.5;
+
+  // Rest break for toddlers/small kids
+  if (hasKids && (hasToddlers || hasSmallKids)) {
+    items.push({
+      orderIndex: orderIndex++,
+      timeSlot: timeSlot(currentHour, 60),
+      type: "rest",
+      title: hasToddlers
+        ? "Nap time & pool/hotel rest"
+        : "Rest break & free play",
+      description: hasToddlers
+        ? "Head back to the hotel for a nap. Use the pool or play area after."
+        : "Take a break at a park or the hotel. Kids need downtime to recharge!",
+      location: "Hotel / nearby park",
+      estimatedCost: 0,
+      duration: 60,
+      tip: "This break prevents meltdowns and keeps everyone happy for the evening!",
+    });
+    currentHour += 1.5;
+  }
+
+  // Afternoon activities
+  const afternoonStart = Math.max(2, morningCount);
+  const afternoonCount = Math.min(
+    pace.items - morningCount - (hasKids && (hasToddlers || hasSmallKids) ? 1 : 0),
+    activities.length - morningCount
+  );
+
+  for (
+    let i = afternoonStart;
+    i < afternoonStart + Math.max(1, afternoonCount);
+    i++
+  ) {
+    if (isLast && i === afternoonStart + Math.max(1, afternoonCount) - 1) {
+      // Last activity on last day: departure prep
+      items.push({
+        orderIndex: orderIndex++,
+        timeSlot: timeSlot(currentHour, 90),
+        type: "activity",
+        title: hasKids
+          ? "Last-minute souvenirs & departure"
+          : "Final neighborhood stroll & souvenirs",
+        description: `Soak in the last moments of ${dest.name}. Pick up souvenirs and head to the airport.`,
+        location: `${dest.name}, ${dest.country}`,
+        estimatedCost: Math.round(10 * costMultiplier),
+        duration: 90,
+      });
+    } else {
+      const activity = activities[i] || `Explore ${dest.name}`;
+      const duration = hasToddlers ? 60 : hasSmallKids ? 75 : 120;
+      items.push({
+        orderIndex: orderIndex++,
+        timeSlot: timeSlot(currentHour, duration),
+        type: "activity",
+        title: activity,
+        description: buildActivityDescription(
+          activity,
+          dest,
+          hasKids,
+          hasToddlers,
+          hasSmallKids,
+          hasSchoolAge,
+          hasTeens
+        ),
+        location: `${dest.name}, ${dest.country}`,
+        estimatedCost: Math.round(
+          (20 + (i - afternoonStart) * 5) *
+            costMultiplier *
+            (hasKids ? 1.3 : 1)
+        ),
+        duration,
+        tip: buildTip(i, isFirst, isLast, hasKids, hasToddlers),
+      });
+      currentHour += duration / 60 + 0.5;
+    }
+  }
+
+  // Dinner (unless last day and late departure)
+  if (!(isLast && currentHour > 18)) {
+    const dinnerHour = Math.max(18, Math.min(20, Math.floor(currentHour)));
+    items.push({
+      orderIndex: orderIndex++,
+      timeSlot: timeSlot(dinnerHour, hasKids ? 75 : 120),
+      type: "meal",
+      title: mealLabels.dinner,
+      description: hasKids
+        ? `End the day with a relaxed family dinner. ${hasTeens ? "Teens might enjoy the local specialties!" : "Many restaurants offer kids' menus."}`
+        : `End the day with a memorable dinner. Try the local specialty and soak in the atmosphere.`,
+      location: `${dest.name}, ${dest.country}`,
+      estimatedCost: Math.round(35 * costMultiplier * (hasKids ? 1.5 : 1)),
+      duration: hasKids ? 75 : 120,
+      tip: hasKids
+        ? "Book early — families do better with 6-7 PM reservations"
+        : "Make reservations in advance during peak season",
+    });
+  }
+
+  return items;
+}
+
+function buildActivityDescription(
+  activity: string,
+  dest: AIDestination,
+  hasKids: boolean,
+  hasToddlers: boolean,
+  hasSmallKids: boolean,
+  hasSchoolAge: boolean,
+  hasTeens: boolean
+): string {
+  const base = `${activity} — a must-do experience in ${dest.name}.`;
+
+  if (!hasKids) return base;
+
+  if (hasToddlers)
+    return `${base} Stroller accessible. Look for shaded rest spots nearby.`;
+  if (hasSmallKids)
+    return `${base} Great for young kids — interactive and engaging. Keep an eye on little ones.`;
+  if (hasSchoolAge)
+    return `${base} Educational and fun for school-age kids. Consider the audio guide or scavenger hunt.`;
+  if (hasTeens)
+    return `${base} Teens will enjoy this — Instagrammable and interesting. Give them some independence here.`;
+  return `${base} Family-friendly and suitable for all ages.`;
+}
+
+function buildTip(
+  itemIndex: number,
+  isFirst: boolean,
+  isLast: boolean,
+  hasKids: boolean,
+  hasToddlers: boolean
+): string | undefined {
+  if (isFirst && itemIndex === 0)
+    return hasKids
+      ? "Arrive early — kids do better with morning activities"
+      : "Start early to beat the crowds";
+  if (isLast && itemIndex === 0) return "Pack your bags before heading out";
+  if (hasToddlers && itemIndex === 1)
+    return "Bring snacks and water for the little ones";
+  if (hasKids && itemIndex === 2)
+    return "Let the kids lead — they'll enjoy exploring at their own pace";
+  return undefined;
+}
+
+// ─── Prompts ───────────────────────────────────────────────
 
 function buildSystemPrompt(): string {
-  return `You are a travel advisor. Pick 3 best destinations and return concise JSON. Be brief — short descriptions only. Return ONLY valid JSON, no markdown.`;
+  return `You are a travel advisor. Pick 3 best destinations. Return ONLY valid JSON, no markdown. Be brief.`;
 }
 
 function buildUserPrompt(input: TripInputData): string {
-  return `Pick 3 destinations for:
-Budget:$${input.budget} ${input.currency}, ${input.travelers} traveler(s), ${input.days} days
+  const hasKids = (input.kids ?? 0) > 0;
+  const kidAges = input.kidAges ?? [];
+
+  const kidsInfo = hasKids
+    ? `\nKids: ${input.kids} (ages: ${kidAges.join(", ")}). MUST suggest kid-friendly, safe destinations with family activities.${kidAges.some((a) => a < 3) ? " Need stroller-friendly places." : ""}`
+    : "";
+
+  return `Pick 3 destinations:
+Budget:$${input.budget} ${input.currency}, ${input.travelers} travelers, ${input.days} days
 Type:${input.travelerType}, Pace:${input.travelPace}, Season:${input.season}
 Interests:${input.interests.join(",")}
-From:${input.departureCity}${input.departureCountry ? `,${input.departureCountry}` : ""}
+From:${input.departureCity}${input.departureCountry ? `,${input.departureCountry}` : ""}${kidsInfo}
 ${input.dietaryNeeds.length ? `Diet:${input.dietaryNeeds.join(",")}` : ""}
 
 Return JSON:
-{"destinations":[{"slug":"city-country","name":"City","country":"Country","continent":"Continent","costIndex":1-5,"safetyIndex":1-5,"infrastructureIdx":1-5,"bestMonths":["jan"],"peakMonths":["jul"],"whyThisDestination":"1-2 sentences","daysRecommended":${Math.ceil(input.days / 3)},"highlights":["Top attraction 1","Top attraction 2","Must-try food","Cultural experience","Scenic spot","Local market"],"accommodation":{"name":"Hotel Name","type":"hotel","pricePerNight":85,"neighborhood":"Area","whyRecommended":"Why"},"topRestaurants":[{"name":"Name","cuisine":"Type","priceLevel":2,"meal":"dinner","neighborhood":"Area"}],"explanation":"2 sentence personalized explanation"}]}`;
+{"destinations":[{"slug":"city-country","name":"City","country":"Country","continent":"Continent","costIndex":1-5,"safetyIndex":1-5,"infrastructureIdx":1-5,"bestMonths":["jan"],"peakMonths":["jul"],"whyThisDestination":"1-2 sentences","daysRecommended":${Math.ceil(input.days / 3)},"highlights":["Top attraction 1","Top attraction 2","${hasKids ? "Kid-friendly activity" : "Must-try food"}","Cultural experience","Scenic spot","Local market"],"accommodation":{"name":"Hotel","type":"hotel","pricePerNight":85,"neighborhood":"Area","whyRecommended":"Why${hasKids ? " — family-friendly with kids amenities" : ""}"},"topRestaurants":[{"name":"Name","cuisine":"Type","priceLevel":2,"meal":"dinner","neighborhood":"Area"}],"explanation":"2 sentence explanation${hasKids ? " mentioning family-friendliness" : ""}"}]}`;
 }

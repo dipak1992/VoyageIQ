@@ -6,6 +6,8 @@ export const tripInputSchema = z.object({
   days: z.number().min(1).max(60),
   travelerType: z.enum(["solo", "couple", "family", "friends"]),
   travelers: z.number().min(1).max(20).default(1),
+  kids: z.number().min(0).max(10).default(0),
+  kidAges: z.array(z.number().min(0).max(17)).default([]),
   interests: z
     .array(z.string())
     .min(1, "Select at least one interest")
