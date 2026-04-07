@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useTrip } from "@/hooks/use-trip";
@@ -27,6 +27,7 @@ import type {
   TravelPace as TravelPaceValue,
   Season,
   TripInputData,
+  TripResponse,
   DestinationResult,
 } from "@/types/trip";
 import {
@@ -34,14 +35,21 @@ import {
   Bookmark,
   BookmarkCheck,
   Crown,
+  Download,
   Loader2,
   MapPin,
   RotateCcw,
+  Send,
   Settings,
   Share2,
   Sparkles,
+  Users,
+  X,
+  MessageSquare,
+  Trash2,
 } from "lucide-react";
 import Link from "next/link";
+import { downloadTripPDF } from "@/lib/pdf";
 
 export default function PlanCountryPage() {
   const { user, loading: authLoading } = useAuth();
@@ -168,6 +176,7 @@ export default function PlanCountryPage() {
     return (
       <TripDetailView
         destination={selectedDestination}
+        trip={trip!}
         userBudget={budget}
         countryName={country.name}
         tripId={trip?.id ?? null}
@@ -313,6 +322,27 @@ export default function PlanCountryPage() {
             </div>
           </div>
 
+          {/* Estimated Total Cost Banner */}
+          <Card className="border-emerald-200 bg-emerald-50">
+            <CardContent className="flex items-center justify-between p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100">
+                  <MapPin className="h-5 w-5 text-emerald-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-emerald-700">Estimated Total Trip Cost</p>
+                  <p className="text-2xl font-bold text-emerald-800">
+                    ${trip.destinations.reduce((s, d) => s + d.estimatedTotal.realistic, 0).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+              <div className="text-right text-xs text-emerald-600">
+                <p>Range: ${trip.destinations.reduce((s, d) => s + d.estimatedTotal.min, 0).toLocaleString()} – ${trip.destinations.reduce((s, d) => s + d.estimatedTotal.premium, 0).toLocaleString()}</p>
+                <p className="mt-0.5">{trip.destinations.length} destination{trip.destinations.length > 1 ? "s" : ""} · {trip.input.days} days</p>
+              </div>
+            </CardContent>
+          </Card>
+
           {editing && (
             <Card className="mb-6">
               <CardContent className="space-y-4 p-5">
@@ -361,8 +391,17 @@ export default function PlanCountryPage() {
 
 // ─── Trip Detail View ───────────────────────────────────────
 
+interface NoteData {
+  id: string;
+  content: string;
+  destSlug: string | null;
+  createdAt: string;
+  user: { id: string; name: string | null; avatarUrl: string | null };
+}
+
 function TripDetailView({
   destination,
+  trip,
   userBudget,
   countryName,
   tripId,
@@ -372,6 +411,7 @@ function TripDetailView({
   onBack,
 }: {
   destination: DestinationResult;
+  trip: TripResponse;
   userBudget: number;
   countryName: string;
   tripId: string | null;
@@ -383,6 +423,96 @@ function TripDetailView({
   const d = destination;
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+
+  // Plan with Friends
+  const [showCollab, setShowCollab] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviting, setInviting] = useState(false);
+  const [inviteMsg, setInviteMsg] = useState<string | null>(null);
+  const [collaborators, setCollaborators] = useState<Array<{ id: string; email: string; name: string | null; role: string }>>([]);
+
+  // Notes
+  const [showNotes, setShowNotes] = useState(false);
+  const [notes, setNotes] = useState<NoteData[]>([]);
+  const [noteText, setNoteText] = useState("");
+  const [addingNote, setAddingNote] = useState(false);
+
+  useEffect(() => {
+    if (tripId && showCollab) {
+      fetch(`/api/trip/collaborate?tripId=${tripId}`)
+        .then((r) => r.json())
+        .then((data) => setCollaborators(data.collaborators?.map((c: { user: { id: string; email: string; name: string | null }; role: string }) => ({ id: c.user.id, email: c.user.email, name: c.user.name, role: c.role })) || []))
+        .catch(() => {});
+    }
+  }, [tripId, showCollab]);
+
+  useEffect(() => {
+    if (tripId && showNotes) {
+      fetch(`/api/trip/notes?tripId=${tripId}`)
+        .then((r) => r.json())
+        .then((data) => setNotes(data.notes || []))
+        .catch(() => {});
+    }
+  }, [tripId, showNotes]);
+
+  const handleInvite = async () => {
+    if (!tripId || !inviteEmail.trim() || inviting) return;
+    setInviting(true);
+    setInviteMsg(null);
+    try {
+      const res = await fetch("/api/trip/collaborate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId, email: inviteEmail.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setCollaborators((prev) => [...prev, data.collaborator]);
+        setInviteEmail("");
+        setInviteMsg("Invited!");
+      } else {
+        setInviteMsg(data.error || "Failed to invite");
+      }
+    } catch {
+      setInviteMsg("Something went wrong");
+    } finally {
+      setInviting(false);
+    }
+  };
+
+  const handleAddNote = async () => {
+    if (!tripId || !noteText.trim() || addingNote) return;
+    setAddingNote(true);
+    try {
+      const res = await fetch("/api/trip/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId, content: noteText.trim(), destSlug: d.destinationSlug }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setNotes((prev) => [data.note, ...prev]);
+        setNoteText("");
+      }
+    } catch {
+      //
+    } finally {
+      setAddingNote(false);
+    }
+  };
+
+  const handleDeleteNote = async (noteId: string) => {
+    try {
+      const res = await fetch("/api/trip/notes", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ noteId }),
+      });
+      if (res.ok) setNotes((prev) => prev.filter((n) => n.id !== noteId));
+    } catch {
+      //
+    }
+  };
 
   const handleShare = async () => {
     if (!tripId || sharing) return;
@@ -412,37 +542,34 @@ function TripDetailView({
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to {countryName} results
         </Button>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => downloadTripPDF(trip)}>
+            <Download className="mr-2 h-4 w-4" />
+            PDF
+          </Button>
           {tripId && (
-            <Button
-              variant="outline"
-              onClick={handleShare}
-              disabled={sharing}
-              size="sm"
-            >
-              {sharing ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Share2 className="mr-2 h-4 w-4" />
-              )}
-              {shareUrl ? "Link Copied!" : "Share"}
+            <Button variant="outline" size="sm" onClick={() => { setShowCollab(!showCollab); setShowNotes(false); }}>
+              <Users className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Plan with Friends</span>
+              <span className="sm:hidden">Friends</span>
             </Button>
           )}
           {tripId && (
-            <Button
-              variant={saved ? "default" : "outline"}
-              onClick={onSave}
-              disabled={saving}
-              size="sm"
-            >
-              {saving ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : saved ? (
-                <BookmarkCheck className="mr-2 h-4 w-4" />
-              ) : (
-                <Bookmark className="mr-2 h-4 w-4" />
-              )}
-              {saved ? "Saved" : "Save Trip"}
+            <Button variant="outline" size="sm" onClick={() => { setShowNotes(!showNotes); setShowCollab(false); }}>
+              <MessageSquare className="mr-2 h-4 w-4" />
+              <span className="hidden sm:inline">Notes</span>
+            </Button>
+          )}
+          {tripId && (
+            <Button variant="outline" onClick={handleShare} disabled={sharing} size="sm">
+              {sharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
+              {shareUrl ? "Copied!" : "Share"}
+            </Button>
+          )}
+          {tripId && (
+            <Button variant={saved ? "default" : "outline"} onClick={onSave} disabled={saving} size="sm">
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : saved ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
+              {saved ? "Saved" : "Save"}
             </Button>
           )}
         </div>
@@ -474,6 +601,98 @@ function TripDetailView({
           {d.explanation}
         </p>
       </div>
+
+      {/* Plan with Friends Panel */}
+      {showCollab && (
+        <Card className="mb-6 border-blue-200">
+          <CardContent className="p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold flex items-center gap-2">
+                <Users className="h-4 w-4 text-blue-600" />
+                Plan with Friends
+              </h3>
+              <button onClick={() => setShowCollab(false)} className="text-muted-foreground hover:text-foreground">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="text-sm text-muted-foreground">Invite friends to view this trip and leave notes together.</p>
+            <div className="flex gap-2">
+              <input
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleInvite()}
+                placeholder="friend@email.com"
+                className="flex-1 rounded-md border px-3 py-2 text-sm"
+              />
+              <Button onClick={handleInvite} disabled={inviting || !inviteEmail.trim()} size="sm">
+                {inviting ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Send className="mr-1 h-3 w-3" />}
+                Invite
+              </Button>
+            </div>
+            {inviteMsg && <p className={`text-xs ${inviteMsg === "Invited!" ? "text-emerald-600" : "text-destructive"}`}>{inviteMsg}</p>}
+            {collaborators.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Collaborators</p>
+                {collaborators.map((c) => (
+                  <div key={c.id} className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-2 text-sm">
+                    <div>
+                      <span className="font-medium">{c.name || c.email}</span>
+                      {c.name && <span className="ml-2 text-muted-foreground text-xs">{c.email}</span>}
+                    </div>
+                    <Badge variant="outline" className="text-xs">{c.role}</Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Notes Panel */}
+      {showNotes && (
+        <Card className="mb-6 border-amber-200">
+          <CardContent className="p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold flex items-center gap-2">
+                <MessageSquare className="h-4 w-4 text-amber-600" />
+                Notes — {d.name}
+              </h3>
+              <button onClick={() => setShowNotes(false)} className="text-muted-foreground hover:text-foreground">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleAddNote()}
+                placeholder="Add a note..."
+                className="flex-1 rounded-md border px-3 py-2 text-sm"
+              />
+              <Button onClick={handleAddNote} disabled={addingNote || !noteText.trim()} size="sm">
+                {addingNote ? <Loader2 className="h-3 w-3 animate-spin" /> : "Add"}
+              </Button>
+            </div>
+            {notes.length === 0 && <p className="text-sm text-muted-foreground text-center py-2">No notes yet. Be the first!</p>}
+            {notes.map((note) => (
+              <div key={note.id} className="rounded-lg bg-muted/50 px-3 py-2">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-medium">{note.user.name || "You"}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground">{new Date(note.createdAt).toLocaleDateString()}</span>
+                    <button onClick={() => handleDeleteNote(note.id)} className="text-muted-foreground hover:text-destructive">
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                </div>
+                <p className="text-sm">{note.content}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Scores */}
       <Card className="mb-6">

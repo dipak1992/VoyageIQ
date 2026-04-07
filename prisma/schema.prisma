@@ -31,9 +31,11 @@ model User {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
-  profile    UserProfile?
-  trips      Trip[]
-  savedTrips SavedTrip[]
+  profile        UserProfile?
+  trips          Trip[]
+  savedTrips     SavedTrip[]
+  collaborations TripCollaborator[]
+  tripNotes      TripNote[]
 
   @@index([email])
 }
@@ -67,9 +69,11 @@ model Trip {
   user         User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
   parent       Trip?             @relation("TripVersions", fields: [parentId], references: [id])
   versions     Trip[]            @relation("TripVersions")
-  input        TripInput?
-  destinations TripDestination[]
-  savedBy      SavedTrip[]
+  input         TripInput?
+  destinations  TripDestination[]
+  savedBy       SavedTrip[]
+  collaborators TripCollaborator[]
+  notes         TripNote[]
 
   @@index([userId])
   @@index([parentId])
@@ -260,6 +264,40 @@ model Destination {
   @@index([country])
   @@index([continent])
   @@index([costIndex])
+}
+
+// ─── Trip Collaborators ─────────────────────────────────────
+
+model TripCollaborator {
+  id        String   @id @default(cuid())
+  tripId    String
+  userId    String
+  role      String   @default("editor") // editor | viewer
+  invitedBy String
+  createdAt DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, userId])
+  @@index([userId])
+  @@index([tripId])
+}
+
+model TripNote {
+  id        String   @id @default(cuid())
+  tripId    String
+  userId    String
+  destSlug  String?  // null = trip-level note, otherwise destination-specific
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@index([userId])
 }
 
 // ─── Saved Trips ────────────────────────────────────────────
