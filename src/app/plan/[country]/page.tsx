@@ -165,6 +165,10 @@ export default function PlanCountryPage() {
         destination={selectedDestination}
         userBudget={budget}
         countryName={country.name}
+        tripId={trip?.id ?? null}
+        saved={saved}
+        saving={saving}
+        onSave={handleSaveTrip}
         onBack={() => setSelectedSlug(null)}
       />
     );
@@ -274,26 +278,10 @@ export default function PlanCountryPage() {
                 {trip.input.travelerType} traveler
               </p>
             </div>
-            <div className="flex gap-2">
-              <Button
-                variant={saved ? "default" : "outline"}
-                onClick={handleSaveTrip}
-                disabled={saving}
-              >
-                {saving ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : saved ? (
-                  <BookmarkCheck className="mr-2 h-4 w-4" />
-                ) : (
-                  <Bookmark className="mr-2 h-4 w-4" />
-                )}
-                {saved ? "Saved" : "Save Trip"}
-              </Button>
-              <Button variant="outline" onClick={handleReset}>
-                <RotateCcw className="mr-2 h-4 w-4" />
-                Start Over
-              </Button>
-            </div>
+            <Button variant="outline" onClick={handleReset}>
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Start Over
+            </Button>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -317,21 +305,47 @@ function TripDetailView({
   destination,
   userBudget,
   countryName,
+  tripId,
+  saved,
+  saving,
+  onSave,
   onBack,
 }: {
   destination: DestinationResult;
   userBudget: number;
   countryName: string;
+  tripId: string | null;
+  saved: boolean;
+  saving: boolean;
+  onSave: () => void;
   onBack: () => void;
 }) {
   const d = destination;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <Button variant="ghost" onClick={onBack} className="mb-4">
-        <ArrowLeft className="mr-2 h-4 w-4" />
-        Back to {countryName} results
-      </Button>
+      <div className="mb-4 flex items-center justify-between">
+        <Button variant="ghost" onClick={onBack}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to {countryName} results
+        </Button>
+        {tripId && (
+          <Button
+            variant={saved ? "default" : "outline"}
+            onClick={onSave}
+            disabled={saving}
+          >
+            {saving ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : saved ? (
+              <BookmarkCheck className="mr-2 h-4 w-4" />
+            ) : (
+              <Bookmark className="mr-2 h-4 w-4" />
+            )}
+            {saved ? "Saved to My Trips" : "Save This Trip"}
+          </Button>
+        )}
+      </div>
 
       {/* Header */}
       <div className="mb-8">
@@ -409,6 +423,42 @@ function TripDetailView({
           <FoodSection restaurants={d.restaurants} />
         </TabsContent>
       </Tabs>
+
+      {/* Sticky Save Bar */}
+      {tripId && !saved && (
+        <div className="sticky bottom-0 mt-6 -mx-4 border-t bg-background/95 backdrop-blur px-4 py-4">
+          <div className="mx-auto flex max-w-5xl items-center justify-between">
+            <div>
+              <p className="font-semibold">Like this itinerary?</p>
+              <p className="text-sm text-muted-foreground">
+                Save it to My Trips so you don&apos;t lose it
+              </p>
+            </div>
+            <Button onClick={onSave} disabled={saving} size="lg">
+              {saving ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Bookmark className="mr-2 h-4 w-4" />
+              )}
+              Save This Trip
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Saved confirmation */}
+      {tripId && saved && (
+        <div className="mt-6 rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-center">
+          <div className="flex items-center justify-center gap-2 text-emerald-700">
+            <BookmarkCheck className="h-5 w-5" />
+            <span className="font-semibold">Trip saved!</span>
+          </div>
+          <p className="mt-1 text-sm text-emerald-600">
+            You can find it anytime in{" "}
+            <a href="/trips" className="underline font-medium">My Trips</a>
+          </p>
+        </div>
+      )}
     </div>
   );
 }
