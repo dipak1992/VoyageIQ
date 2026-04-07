@@ -26,7 +26,7 @@ export function Header() {
             <>
               <Link
                 href="/dashboard"
-                className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"
+                className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"
               >
                 Explore
               </Link>
@@ -41,11 +41,11 @@ export function Header() {
                 className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-pink-600 transition-colors"
               >
                 <Camera className="h-3.5 w-3.5" />
-                Snap Trip
+                <span className="hidden sm:inline">Snap Trip</span>
               </Link>
               <Link
                 href="/pricing"
-                className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors"
+                className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors"
               >
                 <Crown className="h-3.5 w-3.5" />
                 Pricing

@@ -281,7 +281,7 @@ export default function ChatPage() {
 
           {/* Quick prompts on initial state */}
           {showQuickPrompts && !loading && (
-            <div className="ml-11 grid grid-cols-2 gap-2">
+            <div className="ml-11 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {QUICK_PROMPTS.map((prompt) => (
                 <button
                   key={prompt.label}

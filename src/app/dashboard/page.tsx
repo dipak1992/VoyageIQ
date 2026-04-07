@@ -72,14 +72,14 @@ export default function DashboardPage() {
       {/* Snap Trip Hero */}
       <div className="bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600">
         <div className="mx-auto max-w-6xl px-4 py-8">
-          <Link href="/snap-trip" className="group flex items-center justify-between gap-6">
-            <div className="flex items-center gap-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm ring-1 ring-white/30">
-                <Camera className="h-8 w-8 text-white" />
+          <Link href="/snap-trip" className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
+            <div className="flex items-center gap-4 sm:gap-5">
+              <div className="flex h-12 w-12 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm ring-1 ring-white/30">
+                <Camera className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl font-bold text-white sm:text-2xl">
+                  <h2 className="text-lg font-bold text-white sm:text-xl md:text-2xl">
                     Screenshot your dream trip. AI builds it.
                   </h2>
                   <span className="hidden rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-amber-900 sm:inline-block">

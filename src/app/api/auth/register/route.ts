@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createUser, createToken } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { sendVerificationEmail } from "@/lib/email";
+import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
+import crypto from "crypto";
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -9,6 +13,13 @@ const registerSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  // Rate limit: 5 signups per IP per hour
+  const ip = req.headers.get("x-forwarded-for") || "unknown";
+  const rl = rateLimit(`register:${ip}`, 5, 60 * 60 * 1000);
+  if (!rl.success) {
+    return NextResponse.json({ error: "Too many signup attempts. Please try again later." }, { status: 429 });
+  }
+
   try {
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
@@ -24,12 +35,18 @@ export async function POST(req: NextRequest) {
     const user = await createUser(email, password, name);
     const token = await createToken(user);
 
-    const response = NextResponse.json({ user });
+    // Send verification email (fire-and-forget)
+    const verifyToken = crypto.randomBytes(32).toString("hex");
+    prisma.user.update({ where: { id: user.id }, data: { verifyToken } }).then(() => {
+      sendVerificationEmail(email, verifyToken).catch(console.error);
+    }).catch(console.error);
+
+    const response = NextResponse.json({ user, emailVerified: false });
     response.cookies.set("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 24 * 7,
       path: "/",
     });
 

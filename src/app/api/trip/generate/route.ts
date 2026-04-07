@@ -4,6 +4,7 @@ import { runTripPipeline } from "@/lib/ai/pipeline";
 import { generateMockTrip } from "@/lib/ai/mock";
 import { verifyToken } from "@/lib/auth";
 import { checkTripAccess, recordTripUsage } from "@/lib/trip-limits";
+import { rateLimit } from "@/lib/rate-limit";
 
 // Vercel Pro: allow up to 60s for AI generation
 export const maxDuration = 60;
@@ -153,6 +154,13 @@ export async function POST(req: NextRequest) {
       if (user) userId = user.id;
     }
 
+    // Rate limit: 10 trips per hour
+    const rateLimitKey = userId || req.headers.get("x-forwarded-for") || "anon";
+    const rl = rateLimit(`generate:${rateLimitKey}`, 10, 60 * 60 * 1000);
+    if (!rl.success) {
+      return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+    }
+
     // Check trip limits
     if (userId) {
       const access = await checkTripAccess(userId);
@@ -164,17 +172,13 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const useMock =
-      !process.env.ANTHROPIC_API_KEY || process.env.USE_MOCK === "true";
+    const useMock = process.env.USE_MOCK === "true";
 
     let destinations: DestinationResult[];
-    try {
-      destinations = useMock
-        ? generateMockTrip(input)
-        : await runTripPipeline(input);
-    } catch (err) {
-      console.error("AI pipeline error, falling back to mock:", err);
+    if (useMock) {
       destinations = generateMockTrip(input);
+    } else {
+      destinations = await runTripPipeline(input);
     }
 
     // Generate a cuid-like ID for immediate response

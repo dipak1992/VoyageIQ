@@ -3,6 +3,7 @@ import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
 import { checkTripAccess, recordTripUsage } from "@/lib/trip-limits";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
@@ -40,6 +41,12 @@ export async function POST(req: NextRequest) {
 
     if (!dbUser) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    // Rate limit: 5 per hour
+    const rl = rateLimit(`snap:${user.id}`, 5, 60 * 60 * 1000);
+    if (!rl.success) {
+      return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
     const now = new Date();

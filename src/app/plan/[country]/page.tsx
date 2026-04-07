@@ -37,6 +37,7 @@ import {
   Loader2,
   MapPin,
   RotateCcw,
+  Settings,
   Share2,
   Sparkles,
 } from "lucide-react";
@@ -63,6 +64,7 @@ export default function PlanCountryPage() {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const { trip, loading, error, upgradeRequired, generateTrip, reset } = useTrip();
 
@@ -299,11 +301,48 @@ export default function PlanCountryPage() {
                 {trip.input.travelerType} traveler
               </p>
             </div>
-            <Button variant="outline" onClick={handleReset}>
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Start Over
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setEditing(!editing)}>
+                <Settings className="mr-2 h-4 w-4" />
+                {editing ? "Hide" : "Adjust Trip"}
+              </Button>
+              <Button variant="outline" onClick={handleReset}>
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Start Over
+              </Button>
+            </div>
           </div>
+
+          {editing && (
+            <Card className="mb-6">
+              <CardContent className="space-y-4 p-5">
+                <p className="text-sm font-medium text-muted-foreground">Adjust preferences and regenerate</p>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">Budget (USD)</label>
+                    <input type="number" value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="w-full rounded-md border px-3 py-2 text-sm" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">Days</label>
+                    <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="w-full rounded-md border px-3 py-2 text-sm">
+                      {[2,3,4,5,6,7,8,9,10,14].map(d => <option key={d} value={d}>{d} days</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs text-muted-foreground">Pace</label>
+                    <select value={travelPace} onChange={(e) => setTravelPace(e.target.value as TravelPaceValue)} className="w-full rounded-md border px-3 py-2 text-sm">
+                      <option value="relaxed">Relaxed</option>
+                      <option value="moderate">Moderate</option>
+                      <option value="packed">Packed</option>
+                    </select>
+                  </div>
+                </div>
+                <Button onClick={() => { setEditing(false); handleGenerate(); }} disabled={loading} className="w-full">
+                  {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Regenerating...</> : <><Sparkles className="mr-2 h-4 w-4" />Regenerate Trip</>}
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {trip.destinations.map((dest) => (

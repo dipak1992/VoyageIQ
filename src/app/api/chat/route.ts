@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
@@ -65,6 +66,12 @@ export async function POST(req: NextRequest) {
         { error: "Maya is available for premium users only. Upgrade to access the AI travel assistant." },
         { status: 403 }
       );
+    }
+
+    // Rate limit: 30 messages per hour
+    const rl = rateLimit(`chat:${user.id}`, 30, 60 * 60 * 1000);
+    if (!rl.success) {
+      return NextResponse.json({ error: "Too many messages. Please wait a bit." }, { status: 429 });
     }
 
     const { messages } = await req.json();

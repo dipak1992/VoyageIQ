@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyCredentials, createToken } from "@/lib/auth";
+import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -8,6 +9,13 @@ const loginSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  // Rate limit: 10 attempts per 15 min per IP
+  const ip = req.headers.get("x-forwarded-for") || "unknown";
+  const rl = rateLimit(`login:${ip}`, 10, 15 * 60 * 1000);
+  if (!rl.success) {
+    return NextResponse.json({ error: "Too many login attempts. Please try again later." }, { status: 429 });
+  }
+
   try {
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);
