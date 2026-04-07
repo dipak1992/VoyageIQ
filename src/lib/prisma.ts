@@ -1,8 +1,19 @@
-// Prisma client - requires a running PostgreSQL database
-// For MVP, the app uses in-memory storage and mock data
-// Uncomment and configure when connecting to a real database
+import { PrismaClient } from "@/generated/prisma/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
 
-// import { PrismaClient } from "@/generated/prisma/client";
-// export const prisma = new PrismaClient({ datasourceUrl: process.env.DATABASE_URL });
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
 
-export const prisma = null; // Placeholder for MVP
+function createPrismaClient() {
+  const adapter = new PrismaNeon({
+    connectionString: process.env.DATABASE_URL!,
+  });
+  return new PrismaClient({ adapter });
+}
+
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
+
+if (process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}

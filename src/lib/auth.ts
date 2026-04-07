@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
+import { prisma } from "@/lib/prisma";
 
 const JWT_SECRET = new TextEncoder().encode(
   process.env.JWT_SECRET || "tripai-dev-secret-change-in-production"
@@ -11,51 +12,36 @@ export interface UserPayload {
   name: string;
 }
 
-// ─── In-Memory User Store (MVP) ─────────────────────────────
-// Replace with Prisma/DB in production
-
-interface StoredUser {
-  id: string;
-  email: string;
-  name: string;
-  passwordHash: string;
-  createdAt: string;
-}
-
-const users = new Map<string, StoredUser>();
-
-let idCounter = 1;
+// ─── Database-Backed Auth ───────────────────────────────────
 
 export async function createUser(
   email: string,
   password: string,
   name: string
 ): Promise<UserPayload> {
-  if (users.has(email)) {
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
     throw new Error("Email already registered");
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const id = `user_${idCounter++}`;
 
-  const user: StoredUser = {
-    id,
-    email,
-    name,
-    passwordHash,
-    createdAt: new Date().toISOString(),
-  };
+  const user = await prisma.user.create({
+    data: {
+      email,
+      name,
+      passwordHash,
+    },
+  });
 
-  users.set(email, user);
-
-  return { id, email, name };
+  return { id: user.id, email: user.email, name: user.name ?? "" };
 }
 
 export async function verifyCredentials(
   email: string,
   password: string
 ): Promise<UserPayload> {
-  const user = users.get(email);
+  const user = await prisma.user.findUnique({ where: { email } });
   if (!user) {
     throw new Error("Invalid email or password");
   }
@@ -65,7 +51,7 @@ export async function verifyCredentials(
     throw new Error("Invalid email or password");
   }
 
-  return { id: user.id, email: user.email, name: user.name };
+  return { id: user.id, email: user.email, name: user.name ?? "" };
 }
 
 export async function createToken(user: UserPayload): Promise<string> {

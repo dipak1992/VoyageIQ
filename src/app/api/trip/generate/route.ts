@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { tripInputSchema } from "@/lib/validators/trip-input";
 import { runTripPipeline } from "@/lib/ai/pipeline";
 import { generateMockTrip } from "@/lib/ai/mock";
-import { v4 as uuidv4 } from "uuid";
-import type { TripResponse } from "@/types/trip";
+import { verifyToken } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import type { TripResponse, DestinationResult } from "@/types/trip";
 
 export async function POST(req: NextRequest) {
   try {
@@ -18,9 +19,19 @@ export async function POST(req: NextRequest) {
     }
 
     const input = parsed.data;
-    const useMock = !process.env.ANTHROPIC_API_KEY || process.env.USE_MOCK === "true";
 
-    let destinations;
+    // Get user from token (optional — trips can be anonymous)
+    let userId: string | null = null;
+    const token = req.cookies.get("token")?.value;
+    if (token) {
+      const user = await verifyToken(token);
+      if (user) userId = user.id;
+    }
+
+    const useMock =
+      !process.env.ANTHROPIC_API_KEY || process.env.USE_MOCK === "true";
+
+    let destinations: DestinationResult[];
     try {
       destinations = useMock
         ? generateMockTrip(input)
@@ -30,13 +41,124 @@ export async function POST(req: NextRequest) {
       destinations = generateMockTrip(input);
     }
 
+    // ── Persist trip to database ──────────────────────────────
+    const trip = await prisma.trip.create({
+      data: {
+        userId,
+        status: "GENERATED",
+        version: 1,
+        input: {
+          create: {
+            budget: input.budget,
+            currency: input.currency,
+            days: input.days,
+            travelerType: input.travelerType,
+            travelers: input.travelers,
+            interests: input.interests,
+            travelPace: input.travelPace,
+            season: input.season,
+            departureCity: input.departureCity,
+            departureCountry: input.departureCountry ?? null,
+            flexibility: input.flexibility,
+            dietaryNeeds: input.dietaryNeeds,
+            accessibility: input.accessibility,
+          },
+        },
+        destinations: {
+          create: destinations.map((dest) => ({
+            destinationSlug: dest.destinationSlug,
+            rank: dest.rank,
+            daysAllocated: dest.daysAllocated,
+            tripFitScore: dest.scores.tripFitScore,
+            budgetFitScore: dest.scores.budgetFitScore,
+            travelEaseScore: dest.scores.travelEaseScore,
+            interestMatchScore: dest.scores.interestMatchScore,
+            groupCompatScore: dest.scores.groupCompatScore,
+            confidenceScore: dest.scores.confidenceScore,
+            estimatedTotalMin: dest.estimatedTotal.min,
+            estimatedTotalReal: dest.estimatedTotal.realistic,
+            estimatedTotalPrem: dest.estimatedTotal.premium,
+            explanation: dest.explanation,
+            whyThisDestination: dest.whyThisDestination,
+            destination: {
+              connectOrCreate: {
+                where: { slug: dest.destinationSlug },
+                create: {
+                  slug: dest.destinationSlug,
+                  name: dest.name,
+                  country: dest.country,
+                  continent: dest.continent,
+                  imageUrl: dest.imageUrl ?? null,
+                },
+              },
+            },
+            itineraryDays: {
+              create: dest.itinerary.map((day) => ({
+                dayNumber: day.dayNumber,
+                date: day.date ?? null,
+                theme: day.theme,
+                summary: day.summary,
+                items: {
+                  create: day.items.map((item) => ({
+                    orderIndex: item.orderIndex,
+                    timeSlot: item.timeSlot,
+                    type: item.type,
+                    title: item.title,
+                    description: item.description,
+                    location: item.location ?? null,
+                    estimatedCost: item.estimatedCost,
+                    duration: item.duration,
+                    bookingUrl: item.bookingUrl ?? null,
+                    tip: item.tip ?? null,
+                  })),
+                },
+              })),
+            },
+            budgetItems: {
+              create: dest.budgetBreakdown.map((bi) => ({
+                category: bi.category,
+                label: bi.label,
+                amountMin: bi.amount.min,
+                amountRealistic: bi.amount.realistic,
+                amountPremium: bi.amount.premium,
+                currency: bi.currency,
+                perDay: bi.perDay,
+                notes: bi.notes ?? null,
+              })),
+            },
+            accommodations: {
+              create: dest.accommodations.map((acc) => ({
+                name: acc.name,
+                type: acc.type,
+                pricePerNight: acc.pricePerNight,
+                rating: acc.rating ?? null,
+                neighborhood: acc.neighborhood ?? null,
+                whyRecommended: acc.whyRecommended,
+                bookingUrl: acc.bookingUrl ?? null,
+              })),
+            },
+            restaurants: {
+              create: dest.restaurants.map((r) => ({
+                name: r.name,
+                cuisine: r.cuisine,
+                priceLevel: r.priceLevel,
+                meal: r.meal,
+                whyRecommended: r.whyRecommended,
+                neighborhood: r.neighborhood ?? null,
+              })),
+            },
+          })),
+        },
+      },
+    });
+
     const response: TripResponse = {
-      id: uuidv4(),
+      id: trip.id,
       version: 1,
       status: "GENERATED",
       input,
       destinations,
-      createdAt: new Date().toISOString(),
+      createdAt: trip.createdAt.toISOString(),
     };
 
     return NextResponse.json(response);
