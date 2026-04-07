@@ -14,7 +14,8 @@ import {
   searchCountries,
 } from "@/lib/countries";
 import type { Country } from "@/lib/countries";
-import { Loader2, Search, MapPin, Globe, Sparkles, ArrowRight } from "lucide-react";
+import { Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight } from "lucide-react";
+import Link from "next/link";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -65,6 +66,36 @@ export default function DashboardPage() {
           <p className="mt-2 text-lg text-slate-500">
             Choose a country and we&apos;ll plan your perfect trip with AI
           </p>
+        </div>
+      </div>
+
+      {/* Snap Trip Hero */}
+      <div className="bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600">
+        <div className="mx-auto max-w-6xl px-4 py-8">
+          <Link href="/snap-trip" className="group flex items-center justify-between gap-6">
+            <div className="flex items-center gap-5">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm ring-1 ring-white/30">
+                <Camera className="h-8 w-8 text-white" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-xl font-bold text-white sm:text-2xl">
+                    Screenshot your dream trip. AI builds it.
+                  </h2>
+                  <span className="hidden rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-amber-900 sm:inline-block">
+                    NEW
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-white/80 sm:text-base">
+                  Upload any travel photo — we&apos;ll detect the place and create your full itinerary in seconds
+                </p>
+              </div>
+            </div>
+            <div className="hidden shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-purple-700 shadow-lg transition-transform group-hover:scale-105 sm:flex">
+              Try Snap Trip
+              <ArrowRight className="h-4 w-4" />
+            </div>
+          </Link>
         </div>
       </div>
 
