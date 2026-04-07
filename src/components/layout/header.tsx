@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Compass, LogOut, User } from "lucide-react";
+import { Bot, Compass, LogOut, User } from "lucide-react";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -35,6 +35,13 @@ export function Header() {
                 className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"
               >
                 My Trips
+              </Link>
+              <Link
+                href="/chat"
+                className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-violet-600 transition-colors"
+              >
+                <Bot className="h-3.5 w-3.5" />
+                Maya
               </Link>
               <div className="flex items-center gap-2.5 ml-3 border-l border-slate-200 pl-4">
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100">
