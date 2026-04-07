@@ -1,0 +1,155 @@
+// ─── Input Types ────────────────────────────────────────────
+
+export type TravelerType = "solo" | "couple" | "family" | "friends";
+export type TravelPace = "relaxed" | "moderate" | "packed";
+export type Flexibility = "rigid" | "moderate" | "flexible";
+export type Season = "spring" | "summer" | "fall" | "winter";
+
+export interface TripInputData {
+  budget: number;
+  currency: string;
+  days: number;
+  travelerType: TravelerType;
+  travelers: number;
+  interests: string[];
+  travelPace: TravelPace;
+  season: Season;
+  departureCity: string;
+  departureCountry?: string;
+  flexibility: Flexibility;
+  dietaryNeeds: string[];
+  accessibility: string[];
+}
+
+// ─── Score Types ────────────────────────────────────────────
+
+export interface DestinationScores {
+  tripFitScore: number;
+  budgetFitScore: number;
+  travelEaseScore: number;
+  interestMatchScore: number;
+  groupCompatScore: number;
+  confidenceScore: number;
+}
+
+// ─── Budget Types ───────────────────────────────────────────
+
+export interface BudgetRange {
+  min: number;
+  realistic: number;
+  premium: number;
+}
+
+export interface BudgetItem {
+  category: BudgetCategory;
+  label: string;
+  amount: BudgetRange;
+  currency: string;
+  perDay: boolean;
+  notes?: string;
+}
+
+export type BudgetCategory =
+  | "flights"
+  | "accommodation"
+  | "food"
+  | "activities"
+  | "transport"
+  | "misc";
+
+// ─── Itinerary Types ───────────────────────────────────────
+
+export interface ItineraryDay {
+  dayNumber: number;
+  date?: string;
+  theme: string;
+  summary: string;
+  items: ItineraryItem[];
+}
+
+export interface ItineraryItem {
+  orderIndex: number;
+  timeSlot: string;
+  type: "activity" | "meal" | "transport" | "rest";
+  title: string;
+  description: string;
+  location?: string;
+  estimatedCost: number;
+  duration: number;
+  bookingUrl?: string;
+  tip?: string;
+}
+
+// ─── Accommodation & Food ───────────────────────────────────
+
+export interface Accommodation {
+  name: string;
+  type: "hotel" | "hostel" | "airbnb" | "resort";
+  pricePerNight: number;
+  rating?: number;
+  neighborhood?: string;
+  whyRecommended: string;
+  bookingUrl?: string;
+}
+
+export interface Restaurant {
+  name: string;
+  cuisine: string;
+  priceLevel: 1 | 2 | 3 | 4;
+  meal: "breakfast" | "lunch" | "dinner";
+  whyRecommended: string;
+  neighborhood?: string;
+}
+
+// ─── Destination Result ─────────────────────────────────────
+
+export interface DestinationResult {
+  destinationSlug: string;
+  name: string;
+  country: string;
+  continent: string;
+  rank: number;
+  daysAllocated: number;
+  imageUrl?: string;
+
+  scores: DestinationScores;
+
+  estimatedTotal: BudgetRange;
+  budgetBreakdown: BudgetItem[];
+
+  itinerary: ItineraryDay[];
+  accommodations: Accommodation[];
+  restaurants: Restaurant[];
+
+  explanation: string;
+  whyThisDestination: string;
+}
+
+// ─── Full Trip Response ─────────────────────────────────────
+
+export interface TripResponse {
+  id: string;
+  version: number;
+  status: "GENERATING" | "GENERATED" | "FAILED";
+  input: TripInputData;
+  destinations: DestinationResult[];
+  createdAt: string;
+}
+
+// ─── API Types ──────────────────────────────────────────────
+
+export interface GenerateTripRequest {
+  input: TripInputData;
+  userId?: string;
+}
+
+export interface RegenerateTripRequest {
+  tripId: string;
+  feedback?: string;
+  adjustments?: Partial<TripInputData>;
+}
+
+export interface ApiError {
+  error: string;
+  details?: string;
+}

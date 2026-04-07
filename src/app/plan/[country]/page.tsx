@@ -1,0 +1,354 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
+import { useTrip } from "@/hooks/use-trip";
+import { getCountryByCode } from "@/lib/countries";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { BudgetSlider } from "@/components/planner/budget-slider";
+import { DaysSelector } from "@/components/planner/days-selector";
+import { TravelerType } from "@/components/planner/traveler-type";
+import { InterestsPicker } from "@/components/planner/interests-picker";
+import { TravelPace } from "@/components/planner/travel-pace";
+import { SeasonPicker } from "@/components/planner/season-picker";
+import { DepartureInput } from "@/components/planner/departure-input";
+import { DestinationCard } from "@/components/results/destination-card";
+import { ItineraryTimeline } from "@/components/trip/itinerary-timeline";
+import { BudgetBreakdown } from "@/components/trip/budget-breakdown";
+import { StaySection } from "@/components/trip/stay-section";
+import { FoodSection } from "@/components/trip/food-section";
+import { ScoreBar } from "@/components/results/score-bar";
+import type {
+  TravelerType as TravelerTypeValue,
+  TravelPace as TravelPaceValue,
+  Season,
+  TripInputData,
+  DestinationResult,
+} from "@/types/trip";
+import {
+  ArrowLeft,
+  Loader2,
+  MapPin,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
+
+export default function PlanCountryPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const params = useParams();
+  const countryCode = (params.country as string)?.toUpperCase();
+  const country = getCountryByCode(countryCode);
+
+  // Form state
+  const [budget, setBudget] = useState(3000);
+  const [days, setDays] = useState(7);
+  const [travelerType, setTravelerType] = useState<TravelerTypeValue>("solo");
+  const [travelers, setTravelers] = useState(1);
+  const [interests, setInterests] = useState<string[]>([]);
+  const [travelPace, setTravelPace] = useState<TravelPaceValue>("moderate");
+  const [season, setSeason] = useState<Season>("summer");
+  const [departureCity, setDepartureCity] = useState("");
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+
+  const { trip, loading, error, generateTrip, reset } = useTrip();
+
+  // Auth guard
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push("/auth/login");
+    }
+  }, [user, authLoading, router]);
+
+  if (authLoading || !user) {
+    return (
+      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!country) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-8 text-center">
+        <h1 className="text-2xl font-bold">Country not found</h1>
+        <p className="mt-2 text-muted-foreground">
+          We couldn&apos;t find that country. Please go back and pick another.
+        </p>
+        <Button className="mt-4" onClick={() => router.push("/dashboard")}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Countries
+        </Button>
+      </div>
+    );
+  }
+
+  const handleGenerate = () => {
+    if (!departureCity.trim() || interests.length === 0) return;
+
+    const input: TripInputData = {
+      budget,
+      currency: "USD",
+      days,
+      travelerType,
+      travelers,
+      interests,
+      travelPace,
+      season,
+      departureCity: departureCity.trim(),
+      departureCountry: undefined,
+      flexibility: "moderate",
+      dietaryNeeds: [],
+      accessibility: [],
+    };
+
+    generateTrip(input);
+  };
+
+  const handleReset = () => {
+    reset();
+    setSelectedSlug(null);
+  };
+
+  const selectedDestination = trip?.destinations.find(
+    (d) => d.destinationSlug === selectedSlug
+  );
+
+  // ─── Detail View ────────────────────────────────────────
+  if (selectedDestination) {
+    return (
+      <TripDetailView
+        destination={selectedDestination}
+        userBudget={budget}
+        countryName={country.name}
+        onBack={() => setSelectedSlug(null)}
+      />
+    );
+  }
+
+  // ─── Main View ──────────────────────────────────────────
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-8">
+      {/* Country Header */}
+      <div className="mb-6">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => router.push("/dashboard")}
+          className="mb-2"
+        >
+          <ArrowLeft className="mr-1.5 h-4 w-4" />
+          All Countries
+        </Button>
+        <div className="flex items-center gap-3">
+          <span className="text-4xl">{country.emoji}</span>
+          <div>
+            <h1 className="text-3xl font-bold">{country.name}</h1>
+            <p className="text-muted-foreground">
+              Plan your trip to {country.name}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Planner Form */}
+      {!trip && (
+        <Card className="mx-auto max-w-2xl">
+          <CardContent className="space-y-6 p-6">
+            <BudgetSlider value={budget} onChange={setBudget} />
+            <DaysSelector value={days} onChange={setDays} />
+            <TravelerType
+              value={travelerType}
+              onChange={setTravelerType}
+              travelers={travelers}
+              onTravelersChange={setTravelers}
+            />
+            <InterestsPicker value={interests} onChange={setInterests} />
+            <TravelPace value={travelPace} onChange={setTravelPace} />
+            <SeasonPicker value={season} onChange={setSeason} />
+            <DepartureInput
+              city={departureCity}
+              onCityChange={setDepartureCity}
+            />
+
+            {error && (
+              <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                {error}
+              </div>
+            )}
+
+            <Button
+              onClick={handleGenerate}
+              disabled={
+                loading || !departureCity.trim() || interests.length === 0
+              }
+              size="lg"
+              className="w-full text-base"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  Planning your {country.name} trip...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Plan My {country.name} Trip
+                </>
+              )}
+            </Button>
+
+            {!departureCity.trim() && (
+              <p className="text-center text-xs text-muted-foreground">
+                Enter your departure city to get started
+              </p>
+            )}
+            {interests.length === 0 && departureCity.trim() && (
+              <p className="text-center text-xs text-muted-foreground">
+                Select at least one interest
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Results */}
+      {trip && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-2xl font-bold">
+                {country.name} Trip Recommendations
+              </h2>
+              <p className="text-muted-foreground">
+                {trip.input.days} days, $
+                {trip.input.budget.toLocaleString()} budget,{" "}
+                {trip.input.travelerType} traveler
+              </p>
+            </div>
+            <Button variant="outline" onClick={handleReset}>
+              <RotateCcw className="mr-2 h-4 w-4" />
+              Start Over
+            </Button>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {trip.destinations.map((dest) => (
+              <DestinationCard
+                key={dest.destinationSlug}
+                destination={dest}
+                onSelect={setSelectedSlug}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Trip Detail View ───────────────────────────────────────
+
+function TripDetailView({
+  destination,
+  userBudget,
+  countryName,
+  onBack,
+}: {
+  destination: DestinationResult;
+  userBudget: number;
+  countryName: string;
+  onBack: () => void;
+}) {
+  const d = destination;
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8">
+      <Button variant="ghost" onClick={onBack} className="mb-4">
+        <ArrowLeft className="mr-2 h-4 w-4" />
+        Back to {countryName} results
+      </Button>
+
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center gap-2 mb-2">
+          <Badge variant="secondary">#{d.rank} Pick</Badge>
+          <Badge variant="outline">
+            {Math.round(d.scores.tripFitScore * 100)}% Fit
+          </Badge>
+          <Badge variant="outline">
+            {Math.round(d.scores.confidenceScore * 100)}% Confidence
+          </Badge>
+        </div>
+        <h1 className="text-4xl font-bold">{d.name}</h1>
+        <div className="mt-1 flex items-center gap-1 text-muted-foreground">
+          <MapPin className="h-4 w-4" />
+          <span>
+            {d.country}, {d.continent}
+          </span>
+          <span className="mx-2">|</span>
+          <span>{d.daysAllocated} days</span>
+          <span className="mx-2">|</span>
+          <span>~${d.estimatedTotal.realistic.toLocaleString()}</span>
+        </div>
+        <p className="mt-4 text-muted-foreground leading-relaxed">
+          {d.explanation}
+        </p>
+      </div>
+
+      {/* Scores */}
+      <Card className="mb-6">
+        <CardContent className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ScoreBar label="Trip Fit" value={d.scores.tripFitScore} />
+          <ScoreBar label="Budget Fit" value={d.scores.budgetFitScore} />
+          <ScoreBar label="Travel Ease" value={d.scores.travelEaseScore} />
+          <ScoreBar label="Interest Match" value={d.scores.interestMatchScore} />
+          <ScoreBar label="Group Compatibility" value={d.scores.groupCompatScore} />
+          <ScoreBar label="Confidence" value={d.scores.confidenceScore} />
+        </CardContent>
+      </Card>
+
+      {/* Tabs */}
+      <Tabs defaultValue="itinerary" className="space-y-4">
+        <TabsList className="w-full justify-start">
+          <TabsTrigger value="itinerary">Itinerary</TabsTrigger>
+          <TabsTrigger value="budget">Budget</TabsTrigger>
+          <TabsTrigger value="stay">Where to Stay</TabsTrigger>
+          <TabsTrigger value="food">Where to Eat</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="itinerary">
+          {d.itinerary.length > 0 ? (
+            <ItineraryTimeline days={d.itinerary} />
+          ) : (
+            <Card>
+              <CardContent className="p-8 text-center text-muted-foreground">
+                No itinerary data available.
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+
+        <TabsContent value="budget">
+          <BudgetBreakdown
+            items={d.budgetBreakdown}
+            total={d.estimatedTotal}
+            userBudget={userBudget}
+          />
+        </TabsContent>
+
+        <TabsContent value="stay">
+          <StaySection accommodations={d.accommodations} />
+        </TabsContent>
+
+        <TabsContent value="food">
+          <FoodSection restaurants={d.restaurants} />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

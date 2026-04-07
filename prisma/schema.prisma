@@ -1,0 +1,294 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Users & Auth ───────────────────────────────────────────
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile    UserProfile?
+  trips      Trip[]
+  savedTrips SavedTrip[]
+
+  @@index([email])
+}
+
+model UserProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  defaultBudget   Int?
+  defaultCurrency String   @default("USD")
+  preferredPace   String?
+  travelerType    String?
+  interests       String[] @default([])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Trips ──────────────────────────────────────────────────
+
+model Trip {
+  id        String     @id @default(cuid())
+  userId    String?
+  status    TripStatus @default(GENERATED)
+  version   Int        @default(1)
+  parentId  String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  user         User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  parent       Trip?             @relation("TripVersions", fields: [parentId], references: [id])
+  versions     Trip[]            @relation("TripVersions")
+  input        TripInput?
+  destinations TripDestination[]
+  savedBy      SavedTrip[]
+
+  @@index([userId])
+  @@index([parentId])
+  @@index([createdAt])
+}
+
+enum TripStatus {
+  GENERATING
+  GENERATED
+  FAILED
+  SAVED
+}
+
+model TripInput {
+  id               String   @id @default(cuid())
+  tripId           String   @unique
+  budget           Int
+  currency         String   @default("USD")
+  days             Int
+  travelerType     String
+  travelers        Int      @default(1)
+  interests        String[]
+  travelPace       String
+  season           String
+  departureCity    String
+  departureCountry String?
+  flexibility      String   @default("moderate")
+  dietaryNeeds     String[] @default([])
+  accessibility    String[] @default([])
+  createdAt        DateTime @default(now())
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+// ─── Destinations within a Trip ─────────────────────────────
+
+model TripDestination {
+  id              String @id @default(cuid())
+  tripId          String
+  destinationSlug String
+  rank            Int
+  daysAllocated   Int
+
+  tripFitScore       Float
+  budgetFitScore     Float
+  travelEaseScore    Float
+  interestMatchScore Float
+  groupCompatScore   Float
+  confidenceScore    Float
+
+  estimatedTotalMin  Int
+  estimatedTotalReal Int
+  estimatedTotalPrem Int
+
+  explanation        String
+  whyThisDestination String
+
+  createdAt DateTime @default(now())
+
+  trip           Trip                @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  destination    Destination         @relation(fields: [destinationSlug], references: [slug])
+  itineraryDays  ItineraryDay[]
+  budgetItems    TripBudgetItem[]
+  accommodations TripAccommodation[]
+  restaurants    TripRestaurant[]
+
+  @@unique([tripId, destinationSlug])
+  @@index([tripId])
+}
+
+// ─── Itinerary ──────────────────────────────────────────────
+
+model ItineraryDay {
+  id                String @id @default(cuid())
+  tripDestinationId String
+  dayNumber         Int
+  date              String?
+  theme             String
+  summary           String
+
+  tripDestination TripDestination @relation(fields: [tripDestinationId], references: [id], onDelete: Cascade)
+  items           ItineraryItem[]
+
+  @@unique([tripDestinationId, dayNumber])
+  @@index([tripDestinationId])
+}
+
+model ItineraryItem {
+  id             String @id @default(cuid())
+  itineraryDayId String
+  orderIndex     Int
+  timeSlot       String
+  type           String
+  title          String
+  description    String
+  location       String?
+  estimatedCost  Int     @default(0)
+  duration       Int
+  bookingUrl     String?
+  tip            String?
+
+  itineraryDay ItineraryDay @relation(fields: [itineraryDayId], references: [id], onDelete: Cascade)
+
+  @@index([itineraryDayId])
+}
+
+// ─── Budget ─────────────────────────────────────────────────
+
+model TripBudgetItem {
+  id                String  @id @default(cuid())
+  tripDestinationId String
+  category          String
+  label             String
+  amountMin         Int
+  amountRealistic   Int
+  amountPremium     Int
+  currency          String  @default("USD")
+  perDay            Boolean @default(false)
+  notes             String?
+
+  tripDestination TripDestination @relation(fields: [tripDestinationId], references: [id], onDelete: Cascade)
+
+  @@index([tripDestinationId])
+}
+
+// ─── Accommodation & Food ───────────────────────────────────
+
+model TripAccommodation {
+  id                String @id @default(cuid())
+  tripDestinationId String
+  name              String
+  type              String
+  pricePerNight     Int
+  rating            Float?
+  neighborhood      String?
+  whyRecommended    String
+  bookingUrl        String?
+
+  tripDestination TripDestination @relation(fields: [tripDestinationId], references: [id], onDelete: Cascade)
+
+  @@index([tripDestinationId])
+}
+
+model TripRestaurant {
+  id                String @id @default(cuid())
+  tripDestinationId String
+  name              String
+  cuisine           String
+  priceLevel        Int
+  meal              String
+  whyRecommended    String
+  neighborhood      String?
+
+  tripDestination TripDestination @relation(fields: [tripDestinationId], references: [id], onDelete: Cascade)
+
+  @@index([tripDestinationId])
+}
+
+// ─── Reference Data ─────────────────────────────────────────
+
+model Destination {
+  id          String @id @default(cuid())
+  slug        String @unique
+  name        String
+  country     String
+  continent   String
+  latitude    Float?
+  longitude   Float?
+  timezone    String?
+  currency    String?
+  language    String?
+  description String?
+
+  costIndex         Int @default(3)
+  safetyIndex       Int @default(3)
+  infrastructureIdx Int @default(3)
+
+  bestMonths String[] @default([])
+  peakMonths String[] @default([])
+
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tripDestinations TripDestination[]
+
+  @@index([country])
+  @@index([continent])
+  @@index([costIndex])
+}
+
+// ─── Saved Trips ────────────────────────────────────────────
+
+model SavedTrip {
+  id        String   @id @default(cuid())
+  userId    String
+  tripId    String
+  title     String?
+  notes     String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tripId])
+  @@index([userId])
+}
+
+// ─── AI Cache ───────────────────────────────────────────────
+
+model AiCache {
+  id           String   @id @default(cuid())
+  inputHash    String   @unique
+  pipelineStep String
+  result       Json
+  modelUsed    String
+  tokensUsed   Int
+  createdAt    DateTime @default(now())
+  expiresAt    DateTime
+
+  @@index([inputHash, pipelineStep])
+  @@index([expiresAt])
+}
+
+// ─── Analytics ──────────────────────────────────────────────
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  event     String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([event])
+  @@index([userId])
+  @@index([createdAt])
+}
