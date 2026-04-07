@@ -16,6 +16,7 @@ export const tripInputSchema = z.object({
   season: z.enum(["spring", "summer", "fall", "winter"]),
   departureCity: z.string().min(1, "Departure city is required"),
   departureCountry: z.string().optional(),
+  destinationCountry: z.string().optional(),
   flexibility: z.enum(["rigid", "moderate", "flexible"]).default("moderate"),
   dietaryNeeds: z.array(z.string()).default([]),
   accessibility: z.array(z.string()).default([]),

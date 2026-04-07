@@ -105,6 +105,7 @@ export default function PlanCountryPage() {
       season,
       departureCity: departureCity.trim(),
       departureCountry: undefined,
+      destinationCountry: country.name,
       flexibility: "moderate",
       dietaryNeeds: [],
       accessibility: [],

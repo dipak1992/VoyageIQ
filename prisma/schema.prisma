@@ -83,8 +83,9 @@ model TripInput {
   travelPace       String
   season           String
   departureCity    String
-  departureCountry String?
-  flexibility      String   @default("moderate")
+  departureCountry   String?
+  destinationCountry String?
+  flexibility        String   @default("moderate")
   dietaryNeeds     String[] @default([])
   accessibility    String[] @default([])
   createdAt        DateTime @default(now())

@@ -18,6 +18,7 @@ export interface TripInputData {
   season: Season;
   departureCity: string;
   departureCountry?: string;
+  destinationCountry?: string;
   flexibility: Flexibility;
   dietaryNeeds: string[];
   accessibility: string[];

@@ -59,7 +59,7 @@ export async function runTripPipeline(
   const aiResult = await aiJsonRequest<{ destinations: AIDestination[] }>(
     buildSystemPrompt(),
     buildUserPrompt(input),
-    { model: AI_MODEL_FAST, maxTokens: 1500 }
+    { model: AI_MODEL_FAST, maxTokens: 3000 }
   );
 
   if (!aiResult.destinations || aiResult.destinations.length === 0) {
@@ -67,16 +67,28 @@ export async function runTripPipeline(
   }
 
   const destinations = aiResult.destinations.slice(0, 3);
+
+  // ── Smart day allocation: must add up to exactly input.days ──
   const totalRecommended = destinations.reduce(
-    (sum, d) => sum + d.daysRecommended,
+    (sum, d) => sum + (d.daysRecommended || 1),
     0
   );
+  let remainingDays = input.days;
+  const dayAllocs: number[] = destinations.map((dest, i) => {
+    if (i === destinations.length - 1) {
+      // Last destination gets all remaining days
+      return Math.max(1, remainingDays);
+    }
+    const alloc = Math.max(
+      1,
+      Math.round(input.days * ((dest.daysRecommended || 1) / totalRecommended))
+    );
+    remainingDays -= alloc;
+    return alloc;
+  });
 
   const results: DestinationResult[] = destinations.map((dest, i) => {
-    const daysAllocated = Math.max(
-      1,
-      Math.round(input.days * (dest.daysRecommended / totalRecommended))
-    );
+    const daysAllocated = dayAllocs[i];
 
     const scores = calcTripFitScore(input, {
       costIndex: dest.costIndex,
@@ -769,24 +781,28 @@ function buildRestaurants(
 // ─── Prompts ───────────────────────────────────────────────
 
 function buildSystemPrompt(): string {
-  return `You are a travel advisor. Pick 3 best destinations. Return ONLY valid JSON, no markdown. Be brief.`;
+  return `You are a travel advisor. Pick 3 best city/destination options. ALL destinations MUST be within the specified country. Return ONLY valid JSON, no markdown. Be brief. Use REAL city names and REAL venue names.`;
 }
 
 function buildUserPrompt(input: TripInputData): string {
   const hasKids = (input.kids ?? 0) > 0;
   const kidAges = input.kidAges ?? [];
+  const country = input.destinationCountry || "any country";
+  const daysPerDest = Math.ceil(input.days / 3);
 
   const kidsInfo = hasKids
     ? `\nKids: ${input.kids} (ages: ${kidAges.join(", ")}). MUST suggest kid-friendly, safe destinations with family activities.${kidAges.some((a) => a < 3) ? " Need stroller-friendly places." : ""}`
     : "";
 
-  return `Pick 3 destinations:
-Budget:$${input.budget} ${input.currency}, ${input.travelers} travelers, ${input.days} days
+  return `Pick 3 DIFFERENT cities/destinations WITHIN ${country}. IMPORTANT: All 3 must be real places in ${country}.
+Budget:$${input.budget} ${input.currency}, ${input.travelers} travelers, ${input.days} days total
 Type:${input.travelerType}, Pace:${input.travelPace}, Season:${input.season}
 Interests:${input.interests.join(",")}
 From:${input.departureCity}${input.departureCountry ? `,${input.departureCountry}` : ""}${kidsInfo}
 ${input.dietaryNeeds.length ? `Diet:${input.dietaryNeeds.join(",")}` : ""}
 
+IMPORTANT: daysRecommended for all 3 destinations must add up to exactly ${input.days}. Each destination should get at least 1 day.
+
 Return JSON:
-{"destinations":[{"slug":"city-country","name":"City","country":"Country","continent":"Continent","costIndex":1-5,"safetyIndex":1-5,"infrastructureIdx":1-5,"bestMonths":["jan"],"peakMonths":["jul"],"whyThisDestination":"1-2 sentences","daysRecommended":${Math.ceil(input.days / 3)},"highlights":["Top attraction 1","Top attraction 2","${hasKids ? "Kid-friendly activity" : "Must-try food"}","Cultural experience","Scenic spot","Local market"],"accommodations":[{"name":"Hotel Name","type":"hotel","pricePerNight":85,"neighborhood":"Area","whyRecommended":"Why","rating":4.5},{"name":"Budget Option","type":"hostel","pricePerNight":35,"neighborhood":"Area","whyRecommended":"Why","rating":4.1}],"topRestaurants":[{"name":"Restaurant 1","cuisine":"Local","priceLevel":2,"meal":"dinner","neighborhood":"Area","whyRecommended":"Why"},{"name":"Restaurant 2","cuisine":"Café","priceLevel":1,"meal":"breakfast","neighborhood":"Area","whyRecommended":"Why"},{"name":"Restaurant 3","cuisine":"Street Food","priceLevel":1,"meal":"lunch","neighborhood":"Area","whyRecommended":"Why"}],"explanation":"2 sentence explanation${hasKids ? " mentioning family-friendliness" : ""}"}]}`;
+{"destinations":[{"slug":"city-country-kebab","name":"Real City Name","country":"${country}","continent":"Continent","costIndex":1-5,"safetyIndex":1-5,"infrastructureIdx":1-5,"bestMonths":["jan"],"peakMonths":["jul"],"whyThisDestination":"1-2 sentences","daysRecommended":${daysPerDest},"highlights":["Real attraction 1","Real attraction 2","${hasKids ? "Kid-friendly activity" : "Must-try local food"}","Real cultural site","Real scenic spot","Real local market"],"accommodations":[{"name":"Real Hotel Name","type":"hotel","pricePerNight":85,"neighborhood":"Real Area","whyRecommended":"Why","rating":4.5},{"name":"Budget Option","type":"hostel","pricePerNight":35,"neighborhood":"Real Area","whyRecommended":"Why","rating":4.1}],"topRestaurants":[{"name":"Real Restaurant","cuisine":"Local Cuisine","priceLevel":2,"meal":"dinner","neighborhood":"Area","whyRecommended":"Why"},{"name":"Real Café","cuisine":"Café","priceLevel":1,"meal":"breakfast","neighborhood":"Area","whyRecommended":"Why"},{"name":"Real Lunch Spot","cuisine":"Street Food","priceLevel":1,"meal":"lunch","neighborhood":"Area","whyRecommended":"Why"}],"explanation":"2 sentence personalized explanation${hasKids ? " mentioning family-friendliness" : ""}"}]}`;
 }

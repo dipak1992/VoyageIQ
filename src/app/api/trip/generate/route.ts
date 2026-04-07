@@ -3,6 +3,9 @@ import { tripInputSchema } from "@/lib/validators/trip-input";
 import { runTripPipeline } from "@/lib/ai/pipeline";
 import { generateMockTrip } from "@/lib/ai/mock";
 import { verifyToken } from "@/lib/auth";
+
+// Vercel Pro: allow up to 60s for AI generation
+export const maxDuration = 60;
 import { prisma } from "@/lib/prisma";
 import type { TripResponse, DestinationResult } from "@/types/trip";
 
@@ -32,6 +35,7 @@ function saveTripToDb(
             season: input.season,
             departureCity: input.departureCity,
             departureCountry: input.departureCountry ?? null,
+            destinationCountry: input.destinationCountry ?? null,
             flexibility: input.flexibility,
             dietaryNeeds: input.dietaryNeeds,
             accessibility: input.accessibility,
