@@ -24,7 +24,16 @@ interface AIDestination {
   whyThisDestination: string;
   daysRecommended: number;
   highlights: string[];
-  accommodation: {
+  accommodations?: Array<{
+    name: string;
+    type: string;
+    pricePerNight: number;
+    neighborhood: string;
+    whyRecommended: string;
+    rating?: number;
+  }>;
+  // Legacy format (single object)
+  accommodation?: {
     name: string;
     type: string;
     pricePerNight: number;
@@ -37,6 +46,7 @@ interface AIDestination {
     priceLevel: number;
     meal: string;
     neighborhood: string;
+    whyRecommended?: string;
   }>;
   explanation: string;
 }
@@ -88,38 +98,8 @@ export async function runTripPipeline(
 
     const itinerary = buildItinerary(dest, daysAllocated, input);
 
-    const accommodations: Accommodation[] = dest.accommodation
-      ? [
-          {
-            name: dest.accommodation.name,
-            type: (dest.accommodation.type || "hotel") as Accommodation["type"],
-            pricePerNight: dest.accommodation.pricePerNight || 80,
-            rating: 4.3,
-            neighborhood: dest.accommodation.neighborhood,
-            whyRecommended:
-              dest.accommodation.whyRecommended ||
-              "Great location and value.",
-          },
-        ]
-      : [
-          {
-            name: `Boutique Stay ${dest.name}`,
-            type: "hotel",
-            pricePerNight: 80,
-            rating: 4.3,
-            neighborhood: `${dest.name} Center`,
-            whyRecommended: "Well-located with great reviews.",
-          },
-        ];
-
-    const restaurants: Restaurant[] = (dest.topRestaurants ?? []).map((r) => ({
-      name: r.name,
-      cuisine: r.cuisine || "Local",
-      priceLevel: Math.min(4, Math.max(1, r.priceLevel || 2)) as 1 | 2 | 3 | 4,
-      meal: (r.meal || "dinner") as Restaurant["meal"],
-      whyRecommended: `Top-rated ${r.cuisine || "local"} spot in ${r.neighborhood || dest.name}.`,
-      neighborhood: r.neighborhood,
-    }));
+    const accommodations = buildAccommodations(dest, input, daysAllocated);
+    const restaurants = buildRestaurants(dest, input, daysAllocated);
 
     return {
       destinationSlug: dest.slug,
@@ -646,6 +626,146 @@ function buildTip(
   return undefined;
 }
 
+// ─── Accommodation Builder ─────────────────────────────────
+
+function buildAccommodations(
+  dest: AIDestination,
+  input: TripInputData,
+  daysAllocated: number
+): Accommodation[] {
+  const hasKids = (input.kids ?? 0) > 0;
+  const costMult = dest.costIndex / 3;
+  // Handle both array format and legacy single-object format
+  const aiAccom = dest.accommodations
+    ?? (dest.accommodation ? [dest.accommodation] : []);
+
+  // Start with AI-provided accommodations
+  const results: Accommodation[] = aiAccom.map((a) => ({
+    name: a.name,
+    type: (a.type || "hotel") as Accommodation["type"],
+    pricePerNight: a.pricePerNight || Math.round(80 * costMult),
+    rating: ("rating" in a ? (a as { rating?: number }).rating : undefined) ?? 4.3,
+    neighborhood: a.neighborhood || `${dest.name} Center`,
+    whyRecommended: a.whyRecommended || "Great location and value.",
+  }));
+
+  // Generate additional options to have at least 4 choices
+  const budgetPerNight = Math.round(input.budget / input.travelers / daysAllocated * 0.35);
+
+  const templates: Array<{
+    name: string;
+    type: Accommodation["type"];
+    priceFactor: number;
+    rating: number;
+    neighborhood: string;
+    why: string;
+  }> = hasKids
+    ? [
+        { name: `${dest.name} Family Suites`, type: "hotel", priceFactor: 1.0, rating: 4.5, neighborhood: `${dest.name} City Center`, why: "Spacious family rooms with kitchenette, kids' club, and pool. Walking distance to main attractions." },
+        { name: `${dest.name} Budget Family Inn`, type: "hotel", priceFactor: 0.6, rating: 4.0, neighborhood: `${dest.name} Old Town`, why: "Affordable family-friendly hotel with free breakfast. Great for families on a budget." },
+        { name: `Cozy ${dest.name} Apartment`, type: "airbnb", priceFactor: 0.8, rating: 4.4, neighborhood: `${dest.name} Residential Quarter`, why: "Full kitchen and separate bedrooms — perfect for families. Laundry facilities and a safe neighborhood." },
+        { name: `${dest.name} Resort & Spa`, type: "resort", priceFactor: 1.5, rating: 4.7, neighborhood: `${dest.name} Waterfront`, why: "Premium family resort with waterpark, kids' activities, and babysitting service. Worth the splurge." },
+      ]
+    : [
+        { name: `Hotel Central ${dest.name}`, type: "hotel", priceFactor: 1.0, rating: 4.4, neighborhood: `${dest.name} Downtown`, why: "Modern hotel in the heart of the city. Rooftop bar with panoramic views and excellent breakfast." },
+        { name: `${dest.name} Backpacker's Haven`, type: "hostel", priceFactor: 0.3, rating: 4.2, neighborhood: `${dest.name} Arts District`, why: "Social hostel with private rooms available. Great common area, free walking tours, and bar. Budget-friendly." },
+        { name: `Stylish ${dest.name} Loft`, type: "airbnb", priceFactor: 0.7, rating: 4.6, neighborhood: `${dest.name} Trendy Quarter`, why: "Designer apartment with local charm. Full kitchen, fast WiFi, and quiet street. Feels like a local." },
+        { name: `${dest.name} Boutique Hotel`, type: "hotel", priceFactor: 1.3, rating: 4.7, neighborhood: `${dest.name} Historic Center`, why: "Charming boutique hotel in a restored heritage building. Personalized service and curated local experiences." },
+        { name: `${dest.name} Luxury Stay`, type: "resort", priceFactor: 2.0, rating: 4.8, neighborhood: `${dest.name} Premium Area`, why: "Five-star experience with spa, fine dining, and concierge. The ultimate treat-yourself option." },
+      ];
+
+  // Add templates that don't duplicate existing names
+  const existingNames = new Set(results.map((r) => r.name.toLowerCase()));
+  for (const t of templates) {
+    if (results.length >= 5) break;
+    if (existingNames.has(t.name.toLowerCase())) continue;
+    results.push({
+      name: t.name,
+      type: t.type,
+      pricePerNight: Math.round(budgetPerNight * t.priceFactor) || Math.round(80 * costMult * t.priceFactor),
+      rating: t.rating,
+      neighborhood: t.neighborhood,
+      whyRecommended: t.why,
+    });
+  }
+
+  // Sort by price ascending
+  results.sort((a, b) => a.pricePerNight - b.pricePerNight);
+
+  return results;
+}
+
+// ─── Restaurant Builder ────────────────────────────────────
+
+function buildRestaurants(
+  dest: AIDestination,
+  input: TripInputData,
+  daysAllocated: number
+): Restaurant[] {
+  const hasKids = (input.kids ?? 0) > 0;
+  const aiResto = dest.topRestaurants ?? [];
+
+  // Start with AI-provided restaurants
+  const results: Restaurant[] = aiResto.map((r) => ({
+    name: r.name,
+    cuisine: r.cuisine || "Local",
+    priceLevel: Math.min(4, Math.max(1, r.priceLevel || 2)) as 1 | 2 | 3 | 4,
+    meal: (r.meal || "dinner") as Restaurant["meal"],
+    whyRecommended: r.whyRecommended || `Top-rated ${r.cuisine || "local"} spot in ${r.neighborhood || dest.name}.`,
+    neighborhood: r.neighborhood,
+  }));
+
+  // Generate enough restaurants for all meals across all days
+  const templates: Array<{
+    name: string;
+    cuisine: string;
+    priceLevel: 1 | 2 | 3 | 4;
+    meal: Restaurant["meal"];
+    neighborhood: string;
+    why: string;
+  }> = hasKids
+    ? [
+        { name: `The Family Table ${dest.name}`, cuisine: `${dest.country} Traditional`, priceLevel: 2, meal: "dinner", neighborhood: `${dest.name} Old Town`, why: "Large portions, kids' menu, outdoor seating with a play area nearby. Local comfort food favorites." },
+        { name: `Sunny Side Café`, cuisine: "International", priceLevel: 1, meal: "breakfast", neighborhood: `${dest.name} Center`, why: "Relaxed breakfast spot with pancakes, fresh juices, and high chairs. Opens early — perfect for families." },
+        { name: `Little Chef's Kitchen`, cuisine: `${dest.country} Fusion`, priceLevel: 2, meal: "lunch", neighborhood: `${dest.name} Market Area`, why: "Fun family restaurant where kids can watch chefs cook. Interactive dining experience." },
+        { name: `Piazza Gelato & More`, cuisine: "Café & Desserts", priceLevel: 1, meal: "lunch", neighborhood: `${dest.name} Waterfront`, why: "Perfect for a quick family bite — sandwiches, gelato, and smoothies. Kids love the ice cream counter." },
+        { name: `${dest.name} Food Court`, cuisine: "Mixed Local", priceLevel: 1, meal: "lunch", neighborhood: `${dest.name} Shopping District`, why: "Multiple food stalls with something for everyone. Easy for picky eaters and adventurous kids alike." },
+        { name: `Garden Bistro`, cuisine: "Mediterranean", priceLevel: 3, meal: "dinner", neighborhood: `${dest.name} Garden Quarter`, why: "Beautiful garden setting, family-friendly but upscale. Special occasion worthy — great for the last night." },
+      ]
+    : [
+        { name: `${dest.name} Street Food Market`, cuisine: "Street Food", priceLevel: 1, meal: "lunch", neighborhood: `${dest.name} Night Market`, why: "Dozens of stalls with local specialties. The best way to sample everything — budget-friendly and authentic." },
+        { name: `Café ${dest.name}`, cuisine: "Café & Bakery", priceLevel: 1, meal: "breakfast", neighborhood: `${dest.name} Arts District`, why: "Local favorite for morning coffee and pastries. Great people-watching spot with sidewalk seating." },
+        { name: `The Local Kitchen`, cuisine: `${dest.country} Home Cooking`, priceLevel: 2, meal: "dinner", neighborhood: `${dest.name} Old Town`, why: "Home-style cooking in a cozy setting. The owner's grandmother's recipes — authentic and soulful." },
+        { name: `Rooftop Bites`, cuisine: "Contemporary", priceLevel: 3, meal: "dinner", neighborhood: `${dest.name} Downtown`, why: "Stunning city views with creative cocktails and tapas-style dishes. Perfect for a special evening out." },
+        { name: `Market Fresh Lunch`, cuisine: "Farm-to-Table", priceLevel: 2, meal: "lunch", neighborhood: `${dest.name} Green Quarter`, why: "Fresh, seasonal ingredients from the morning market. Healthy, creative, and locally sourced." },
+        { name: `Chef's Table ${dest.name}`, cuisine: "Fine Dining", priceLevel: 4, meal: "dinner", neighborhood: `${dest.name} Historic Center`, why: "Award-winning chef's tasting menu. Splurge-worthy culinary experience — book well in advance." },
+        { name: `Morning Ritual Café`, cuisine: "Brunch", priceLevel: 2, meal: "breakfast", neighborhood: `${dest.name} Trendy Quarter`, why: "Instagram-worthy brunch spot. Amazing avocado toast, specialty coffee, and fresh-baked goods." },
+        { name: `Noodle House ${dest.name}`, cuisine: "Asian Fusion", priceLevel: 1, meal: "lunch", neighborhood: `${dest.name} University Area`, why: "Quick, cheap, and delicious. Massive bowls of noodles and dumplings — the locals' lunch spot." },
+      ];
+
+  const existingNames = new Set(results.map((r) => r.name.toLowerCase()));
+  const targetCount = Math.max(6, daysAllocated * 2);
+
+  for (const t of templates) {
+    if (results.length >= targetCount) break;
+    if (existingNames.has(t.name.toLowerCase())) continue;
+    results.push({
+      name: t.name,
+      cuisine: t.cuisine,
+      priceLevel: t.priceLevel,
+      meal: t.meal,
+      whyRecommended: t.why,
+      neighborhood: t.neighborhood,
+    });
+  }
+
+  // Sort by meal order: breakfast → lunch → dinner
+  const mealOrder = { breakfast: 0, lunch: 1, dinner: 2 };
+  results.sort((a, b) => (mealOrder[a.meal] ?? 1) - (mealOrder[b.meal] ?? 1));
+
+  return results;
+}
+
 // ─── Prompts ───────────────────────────────────────────────
 
 function buildSystemPrompt(): string {
@@ -668,5 +788,5 @@ From:${input.departureCity}${input.departureCountry ? `,${input.departureCountry
 ${input.dietaryNeeds.length ? `Diet:${input.dietaryNeeds.join(",")}` : ""}
 
 Return JSON:
-{"destinations":[{"slug":"city-country","name":"City","country":"Country","continent":"Continent","costIndex":1-5,"safetyIndex":1-5,"infrastructureIdx":1-5,"bestMonths":["jan"],"peakMonths":["jul"],"whyThisDestination":"1-2 sentences","daysRecommended":${Math.ceil(input.days / 3)},"highlights":["Top attraction 1","Top attraction 2","${hasKids ? "Kid-friendly activity" : "Must-try food"}","Cultural experience","Scenic spot","Local market"],"accommodation":{"name":"Hotel","type":"hotel","pricePerNight":85,"neighborhood":"Area","whyRecommended":"Why${hasKids ? " — family-friendly with kids amenities" : ""}"},"topRestaurants":[{"name":"Name","cuisine":"Type","priceLevel":2,"meal":"dinner","neighborhood":"Area"}],"explanation":"2 sentence explanation${hasKids ? " mentioning family-friendliness" : ""}"}]}`;
+{"destinations":[{"slug":"city-country","name":"City","country":"Country","continent":"Continent","costIndex":1-5,"safetyIndex":1-5,"infrastructureIdx":1-5,"bestMonths":["jan"],"peakMonths":["jul"],"whyThisDestination":"1-2 sentences","daysRecommended":${Math.ceil(input.days / 3)},"highlights":["Top attraction 1","Top attraction 2","${hasKids ? "Kid-friendly activity" : "Must-try food"}","Cultural experience","Scenic spot","Local market"],"accommodations":[{"name":"Hotel Name","type":"hotel","pricePerNight":85,"neighborhood":"Area","whyRecommended":"Why","rating":4.5},{"name":"Budget Option","type":"hostel","pricePerNight":35,"neighborhood":"Area","whyRecommended":"Why","rating":4.1}],"topRestaurants":[{"name":"Restaurant 1","cuisine":"Local","priceLevel":2,"meal":"dinner","neighborhood":"Area","whyRecommended":"Why"},{"name":"Restaurant 2","cuisine":"Café","priceLevel":1,"meal":"breakfast","neighborhood":"Area","whyRecommended":"Why"},{"name":"Restaurant 3","cuisine":"Street Food","priceLevel":1,"meal":"lunch","neighborhood":"Area","whyRecommended":"Why"}],"explanation":"2 sentence explanation${hasKids ? " mentioning family-friendliness" : ""}"}]}`;
 }
