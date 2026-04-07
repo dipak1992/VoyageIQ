@@ -202,10 +202,10 @@ function PricingContent() {
             </div>
             <CardTitle>Pro</CardTitle>
             <div className="mt-2">
-              <span className="text-4xl font-bold">{yearly ? "$39.99" : "$4.99"}</span>
+              <span className="text-4xl font-bold">{yearly ? "$79.99" : "$9.99"}</span>
               <span className="text-muted-foreground">/{yearly ? "year" : "month"}</span>
             </div>
-            {yearly && <p className="text-xs text-emerald-600 font-medium">$3.33/mo — save $20/yr</p>}
+            {yearly && <p className="text-xs text-emerald-600 font-medium">$6.67/mo — Save 33%</p>}
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-sm">
@@ -246,7 +246,7 @@ function PricingContent() {
             </div>
             <CardTitle>Per Trip</CardTitle>
             <div className="mt-2">
-              <span className="text-4xl font-bold">$1.99</span>
+              <span className="text-4xl font-bold">$2.99</span>
               <span className="text-muted-foreground">/trip</span>
             </div>
           </CardHeader>
