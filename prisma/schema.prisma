@@ -54,6 +54,7 @@ model UserProfile {
 model Trip {
   id        String     @id @default(cuid())
   userId    String?
+  shareId   String?    @unique
   status    TripStatus @default(GENERATED)
   version   Int        @default(1)
   parentId  String?

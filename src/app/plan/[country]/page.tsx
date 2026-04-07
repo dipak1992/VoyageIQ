@@ -37,6 +37,7 @@ import {
   Loader2,
   MapPin,
   RotateCcw,
+  Share2,
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
@@ -341,6 +342,29 @@ function TripDetailView({
   onBack: () => void;
 }) {
   const d = destination;
+  const [sharing, setSharing] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+
+  const handleShare = async () => {
+    if (!tripId || sharing) return;
+    setSharing(true);
+    try {
+      const res = await fetch("/api/trip/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setShareUrl(data.shareUrl);
+        await navigator.clipboard.writeText(data.shareUrl);
+      }
+    } catch {
+      //
+    } finally {
+      setSharing(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -349,22 +373,40 @@ function TripDetailView({
           <ArrowLeft className="mr-2 h-4 w-4" />
           Back to {countryName} results
         </Button>
-        {tripId && (
-          <Button
-            variant={saved ? "default" : "outline"}
-            onClick={onSave}
-            disabled={saving}
-          >
-            {saving ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : saved ? (
-              <BookmarkCheck className="mr-2 h-4 w-4" />
-            ) : (
-              <Bookmark className="mr-2 h-4 w-4" />
-            )}
-            {saved ? "Saved to My Trips" : "Save This Trip"}
-          </Button>
-        )}
+        <div className="flex gap-2">
+          {tripId && (
+            <Button
+              variant="outline"
+              onClick={handleShare}
+              disabled={sharing}
+              size="sm"
+            >
+              {sharing ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Share2 className="mr-2 h-4 w-4" />
+              )}
+              {shareUrl ? "Link Copied!" : "Share"}
+            </Button>
+          )}
+          {tripId && (
+            <Button
+              variant={saved ? "default" : "outline"}
+              onClick={onSave}
+              disabled={saving}
+              size="sm"
+            >
+              {saving ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : saved ? (
+                <BookmarkCheck className="mr-2 h-4 w-4" />
+              ) : (
+                <Bookmark className="mr-2 h-4 w-4" />
+              )}
+              {saved ? "Saved" : "Save Trip"}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Header */}
