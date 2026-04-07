@@ -31,6 +31,8 @@ import type {
 } from "@/types/trip";
 import {
   ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
   Loader2,
   MapPin,
   RotateCcw,
@@ -56,6 +58,8 @@ export default function PlanCountryPage() {
   const [kids, setKids] = useState(0);
   const [kidAges, setKidAges] = useState<number[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const { trip, loading, error, generateTrip, reset } = useTrip();
 
@@ -114,9 +118,40 @@ export default function PlanCountryPage() {
     generateTrip(input);
   };
 
+  // Check if trip is already saved when trip loads
+  useEffect(() => {
+    if (trip?.id) {
+      fetch(`/api/trip/save?tripId=${trip.id}`)
+        .then((res) => res.json())
+        .then((data) => setSaved(data.saved))
+        .catch(() => {});
+    }
+  }, [trip?.id]);
+
+  const handleSaveTrip = async () => {
+    if (!trip?.id || saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/trip/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId: trip.id }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setSaved(data.saved);
+      }
+    } catch {
+      // silently fail
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleReset = () => {
     reset();
     setSelectedSlug(null);
+    setSaved(false);
   };
 
   const selectedDestination = trip?.destinations.find(
@@ -239,10 +274,26 @@ export default function PlanCountryPage() {
                 {trip.input.travelerType} traveler
               </p>
             </div>
-            <Button variant="outline" onClick={handleReset}>
-              <RotateCcw className="mr-2 h-4 w-4" />
-              Start Over
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant={saved ? "default" : "outline"}
+                onClick={handleSaveTrip}
+                disabled={saving}
+              >
+                {saving ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : saved ? (
+                  <BookmarkCheck className="mr-2 h-4 w-4" />
+                ) : (
+                  <Bookmark className="mr-2 h-4 w-4" />
+                )}
+                {saved ? "Saved" : "Save Trip"}
+              </Button>
+              <Button variant="outline" onClick={handleReset}>
+                <RotateCcw className="mr-2 h-4 w-4" />
+                Start Over
+              </Button>
+            </div>
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

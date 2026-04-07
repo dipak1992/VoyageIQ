@@ -13,35 +13,45 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const trips = await prisma.trip.findMany({
+  // Fetch only saved trips for this user
+  const savedTrips = await prisma.savedTrip.findMany({
     where: { userId: user.id },
     include: {
-      input: true,
-      destinations: {
-        include: { destination: true },
-        orderBy: { rank: "asc" },
-        take: 3,
+      trip: {
+        include: {
+          input: true,
+          destinations: {
+            include: { destination: true },
+            orderBy: { rank: "asc" },
+            take: 3,
+          },
+        },
       },
     },
     orderBy: { createdAt: "desc" },
   });
 
-  const result = trips.map((trip) => ({
-    id: trip.id,
-    status: trip.status,
-    version: trip.version,
-    createdAt: trip.createdAt.toISOString(),
-    input: trip.input
+  const result = savedTrips.map((saved) => ({
+    id: saved.trip.id,
+    savedId: saved.id,
+    status: saved.trip.status,
+    version: saved.trip.version,
+    createdAt: saved.trip.createdAt.toISOString(),
+    savedAt: saved.createdAt.toISOString(),
+    title: saved.title,
+    notes: saved.notes,
+    input: saved.trip.input
       ? {
-          budget: trip.input.budget,
-          currency: trip.input.currency,
-          days: trip.input.days,
-          travelerType: trip.input.travelerType,
-          season: trip.input.season,
-          departureCity: trip.input.departureCity,
+          budget: saved.trip.input.budget,
+          currency: saved.trip.input.currency,
+          days: saved.trip.input.days,
+          travelerType: saved.trip.input.travelerType,
+          season: saved.trip.input.season,
+          departureCity: saved.trip.input.departureCity,
+          destinationCountry: saved.trip.input.destinationCountry,
         }
       : null,
-    destinations: trip.destinations.map((td) => ({
+    destinations: saved.trip.destinations.map((td) => ({
       name: td.destination.name,
       country: td.destination.country,
       imageUrl: td.destination.imageUrl,

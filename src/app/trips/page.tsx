@@ -13,14 +13,20 @@ import {
   DollarSign,
   MapPin,
   ArrowRight,
+  Bookmark,
+  Trash2,
 } from "lucide-react";
 import Link from "next/link";
 
 interface TripSummary {
   id: string;
+  savedId: string;
   status: string;
   version: number;
   createdAt: string;
+  savedAt: string;
+  title: string | null;
+  notes: string | null;
   input: {
     budget: number;
     currency: string;
@@ -28,6 +34,7 @@ interface TripSummary {
     travelerType: string;
     season: string;
     departureCity: string;
+    destinationCountry: string | null;
   } | null;
   destinations: {
     name: string;
@@ -42,6 +49,7 @@ export default function TripsPage() {
   const router = useRouter();
   const [trips, setTrips] = useState<TripSummary[]>([]);
   const [fetching, setFetching] = useState(true);
+  const [removingId, setRemovingId] = useState<string | null>(null);
 
   const fetchTrips = useCallback(async () => {
     try {
@@ -66,6 +74,26 @@ export default function TripsPage() {
     }
   }, [user, loading, router, fetchTrips]);
 
+  const handleRemove = async (tripId: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setRemovingId(tripId);
+    try {
+      const res = await fetch("/api/trip/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId }),
+      });
+      if (res.ok) {
+        setTrips((prev) => prev.filter((t) => t.id !== tripId));
+      }
+    } catch {
+      // silently fail
+    } finally {
+      setRemovingId(null);
+    }
+  };
+
   if (loading || !user) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
@@ -77,7 +105,12 @@ export default function TripsPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">My Trips</h1>
+        <div>
+          <h1 className="text-2xl font-bold">My Saved Trips</h1>
+          <p className="text-sm text-muted-foreground">
+            {trips.length} {trips.length === 1 ? "trip" : "trips"} saved
+          </p>
+        </div>
         <Link href="/dashboard">
           <Button>
             <Plus className="mr-2 h-4 w-4" />
@@ -93,13 +126,16 @@ export default function TripsPage() {
       ) : trips.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center p-12 text-center">
-            <Compass className="mb-4 h-12 w-12 text-muted-foreground/50" />
+            <Bookmark className="mb-4 h-12 w-12 text-muted-foreground/50" />
             <h3 className="text-lg font-semibold">No saved trips yet</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Plan your first trip and save it to see it here.
+              Generate a trip and click &quot;Save Trip&quot; to keep it here.
             </p>
             <Link href="/dashboard" className="mt-4">
-              <Button variant="outline">Start Planning</Button>
+              <Button variant="outline">
+                <Compass className="mr-2 h-4 w-4" />
+                Start Planning
+              </Button>
             </Link>
           </CardContent>
         </Card>
@@ -111,6 +147,13 @@ export default function TripsPage() {
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
+                      {/* Destination country badge */}
+                      {trip.input?.destinationCountry && (
+                        <span className="mb-2 inline-block rounded-full bg-primary/10 px-3 py-0.5 text-xs font-medium text-primary">
+                          {trip.input.destinationCountry}
+                        </span>
+                      )}
+
                       <h3 className="text-lg font-bold text-slate-900">
                         {trip.destinations.length > 0
                           ? trip.destinations
@@ -118,6 +161,7 @@ export default function TripsPage() {
                               .join(" → ")
                           : "Trip Plan"}
                       </h3>
+
                       {trip.input && (
                         <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-slate-500">
                           <span className="flex items-center gap-1">
@@ -126,7 +170,8 @@ export default function TripsPage() {
                           </span>
                           <span className="flex items-center gap-1">
                             <DollarSign className="h-3.5 w-3.5" />
-                            {trip.input.currency} {trip.input.budget.toLocaleString()}
+                            {trip.input.currency}{" "}
+                            {trip.input.budget.toLocaleString()}
                           </span>
                           <span className="flex items-center gap-1">
                             <MapPin className="h-3.5 w-3.5" />
@@ -137,16 +182,33 @@ export default function TripsPage() {
                           </span>
                         </div>
                       )}
+
                       <p className="mt-2 text-xs text-slate-400">
-                        Created{" "}
-                        {new Date(trip.createdAt).toLocaleDateString("en-US", {
+                        Saved{" "}
+                        {new Date(trip.savedAt).toLocaleDateString("en-US", {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
                         })}
                       </p>
                     </div>
-                    <ArrowRight className="mt-1 h-5 w-5 text-slate-300" />
+
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                        onClick={(e) => handleRemove(trip.id, e)}
+                        disabled={removingId === trip.id}
+                      >
+                        {removingId === trip.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-4 w-4" />
+                        )}
+                      </Button>
+                      <ArrowRight className="h-5 w-5 text-slate-300" />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
