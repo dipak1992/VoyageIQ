@@ -5,21 +5,13 @@ import type {
   Accommodation,
   Restaurant,
 } from "@/types/trip";
-import { aiJsonRequest, AI_MODEL, AI_MODEL_FAST } from "./client";
-import {
-  destinationSelectionSystemPrompt,
-  destinationSelectionUserPrompt,
-  itinerarySystemPrompt,
-  itineraryUserPrompt,
-  explanationSystemPrompt,
-  explanationUserPrompt,
-} from "./prompts";
+import { aiJsonRequest, AI_MODEL_FAST } from "./client";
 import { calcTripFitScore } from "@/lib/scoring/engine";
 import { calculateBudget } from "@/lib/budget/engine";
 
-// ─── Pipeline Types ─────────────────────────────────────────
+// ─── AI Response (lightweight — destinations + recs only) ──
 
-interface SelectedDestination {
+interface AIDestination {
   slug: string;
   name: string;
   country: string;
@@ -29,193 +21,221 @@ interface SelectedDestination {
   infrastructureIdx: number;
   bestMonths: string[];
   peakMonths: string[];
-  knownFor: string[];
   whyThisDestination: string;
   daysRecommended: number;
-  travelDifficulty: string;
+  highlights: string[];
+  accommodation: { name: string; type: string; pricePerNight: number; neighborhood: string; whyRecommended: string };
+  topRestaurants: Array<{ name: string; cuisine: string; priceLevel: number; meal: string; neighborhood: string }>;
+  explanation: string;
 }
 
-interface ItineraryResponse {
-  days: ItineraryDay[];
-  accommodations: Accommodation[];
-  restaurants: Restaurant[];
-}
-
-interface ExplanationResponse {
-  explanations: Array<{
-    destination: string;
-    explanation: string;
-  }>;
-}
-
-// ─── Main Pipeline ──────────────────────────────────────────
+// ─── Main Pipeline (Single Fast AI Call) ───────────────────
 
 export async function runTripPipeline(
   input: TripInputData
 ): Promise<DestinationResult[]> {
-  // Step 1: Select destinations via AI
-  const selectedDestinations = await selectDestinations(input);
+  // ONE fast Haiku call — just get destination picks + basic recs
+  const aiResult = await aiJsonRequest<{ destinations: AIDestination[] }>(
+    buildSystemPrompt(),
+    buildUserPrompt(input),
+    { model: AI_MODEL_FAST, maxTokens: 1500 }
+  );
 
-  // Step 2: Allocate days across destinations
-  const withDays = allocateDays(selectedDestinations, input.days);
+  if (!aiResult.destinations || aiResult.destinations.length === 0) {
+    throw new Error("AI failed to generate trip");
+  }
 
-  // Step 3: Calculate scores for each destination
-  const scored = withDays.map((dest) => ({
-    ...dest,
-    scores: calcTripFitScore(input, {
+  const destinations = aiResult.destinations.slice(0, 3);
+
+  // Allocate days
+  const totalRecommended = destinations.reduce(
+    (sum, d) => sum + d.daysRecommended,
+    0
+  );
+
+  // Enrich locally with scoring, budget, and itinerary generation
+  const results: DestinationResult[] = destinations.map((dest, i) => {
+    const daysAllocated = Math.max(
+      1,
+      Math.round(input.days * (dest.daysRecommended / totalRecommended))
+    );
+
+    const scores = calcTripFitScore(input, {
       costIndex: dest.costIndex,
       safetyIndex: dest.safetyIndex,
       infrastructureIdx: dest.infrastructureIdx,
       bestMonths: dest.bestMonths,
       peakMonths: dest.peakMonths,
       continent: dest.continent,
-      interests: dest.knownFor,
-    }),
-  }));
+      interests: dest.highlights ?? [],
+    });
 
-  // Step 4: Calculate budgets
-  const withBudgets = scored.map((dest) => ({
-    ...dest,
-    budget: calculateBudget({
+    const budget = calculateBudget({
       input,
       costIndex: dest.costIndex,
       destContinent: dest.continent,
       peakMonths: dest.peakMonths,
-      daysAtDestination: dest.daysAllocated,
-    }),
-  }));
+      daysAtDestination: daysAllocated,
+    });
 
-  // Step 5: Generate itineraries in parallel
-  const itineraryPromises = withBudgets.map((dest) =>
-    generateItinerary(input, {
+    // Build itinerary locally using AI highlights
+    const itinerary = buildItinerary(dest, daysAllocated, input);
+
+    // Map accommodation
+    const accommodations: Accommodation[] = dest.accommodation
+      ? [
+          {
+            name: dest.accommodation.name,
+            type: (dest.accommodation.type || "hotel") as Accommodation["type"],
+            pricePerNight: dest.accommodation.pricePerNight || 80,
+            rating: 4.3,
+            neighborhood: dest.accommodation.neighborhood,
+            whyRecommended: dest.accommodation.whyRecommended || "Great location and value.",
+          },
+        ]
+      : [
+          {
+            name: `Boutique Stay ${dest.name}`,
+            type: "hotel",
+            pricePerNight: 80,
+            rating: 4.3,
+            neighborhood: `${dest.name} Center`,
+            whyRecommended: "Well-located with great reviews.",
+          },
+        ];
+
+    // Map restaurants
+    const restaurants: Restaurant[] = (dest.topRestaurants ?? []).map((r) => ({
+      name: r.name,
+      cuisine: r.cuisine || "Local",
+      priceLevel: (Math.min(4, Math.max(1, r.priceLevel || 2)) as 1 | 2 | 3 | 4),
+      meal: (r.meal || "dinner") as Restaurant["meal"],
+      whyRecommended: `Top-rated ${r.cuisine || "local"} spot in ${r.neighborhood || dest.name}.`,
+      neighborhood: r.neighborhood,
+    }));
+
+    return {
+      destinationSlug: dest.slug,
       name: dest.name,
       country: dest.country,
-      daysAllocated: dest.daysAllocated,
-    })
-  );
-  const itineraries = await Promise.all(itineraryPromises);
+      continent: dest.continent,
+      rank: i + 1,
+      daysAllocated,
+      scores,
+      estimatedTotal: {
+        min: budget.totalMin,
+        realistic: budget.totalRealistic,
+        premium: budget.totalPremium,
+      },
+      budgetBreakdown: budget.items,
+      itinerary,
+      accommodations,
+      restaurants,
+      explanation: dest.explanation ?? dest.whyThisDestination,
+      whyThisDestination: dest.whyThisDestination,
+    };
+  });
 
-  // Step 6: Generate explanations
-  const explanations = await generateExplanations(
-    input,
-    scored.map((d) => ({
-      name: d.name,
-      country: d.country,
-      scores: d.scores as unknown as Record<string, number>,
-    }))
-  );
-
-  // Step 7: Assemble final results
-  const results: DestinationResult[] = withBudgets.map((dest, i) => ({
-    destinationSlug: dest.slug,
-    name: dest.name,
-    country: dest.country,
-    continent: dest.continent,
-    rank: i + 1,
-    daysAllocated: dest.daysAllocated,
-
-    scores: dest.scores,
-
-    estimatedTotal: {
-      min: dest.budget.totalMin,
-      realistic: dest.budget.totalRealistic,
-      premium: dest.budget.totalPremium,
-    },
-    budgetBreakdown: dest.budget.items,
-
-    itinerary: itineraries[i]?.days ?? [],
-    accommodations: itineraries[i]?.accommodations ?? [],
-    restaurants: itineraries[i]?.restaurants ?? [],
-
-    explanation:
-      explanations.find(
-        (e) => e.destination.toLowerCase() === dest.name.toLowerCase()
-      )?.explanation ?? dest.whyThisDestination,
-    whyThisDestination: dest.whyThisDestination,
-  }));
-
-  // Sort by trip fit score descending
   results.sort((a, b) => b.scores.tripFitScore - a.scores.tripFitScore);
   results.forEach((r, i) => (r.rank = i + 1));
 
   return results;
 }
 
-// ─── Step 1: Destination Selection ──────────────────────────
+// ─── Local Itinerary Builder ───────────────────────────────
 
-async function selectDestinations(
+function buildItinerary(
+  dest: AIDestination,
+  days: number,
   input: TripInputData
-): Promise<SelectedDestination[]> {
-  const result = await aiJsonRequest<{ destinations: SelectedDestination[] }>(
-    destinationSelectionSystemPrompt(),
-    destinationSelectionUserPrompt(input),
-    { model: AI_MODEL, maxTokens: 2048 }
-  );
+): ItineraryDay[] {
+  const highlights = dest.highlights ?? [
+    `Explore ${dest.name} city center`,
+    `Visit top attractions`,
+    `Local food experience`,
+    `Cultural immersion`,
+    `Shopping and souvenirs`,
+    `Hidden gems`,
+  ];
 
-  if (!result.destinations || result.destinations.length === 0) {
-    throw new Error("AI failed to select destinations");
-  }
+  const themes = [
+    "Arrival & First Impressions",
+    "Deep Cultural Immersion",
+    "Local Flavors & Hidden Gems",
+    "Adventure & Exploration",
+    "Relaxation & Farewell",
+  ];
 
-  return result.destinations.slice(0, 3);
-}
+  const paceItems = input.travelPace === "relaxed" ? 3 : input.travelPace === "packed" ? 5 : 4;
 
-// ─── Step 2: Day Allocation ─────────────────────────────────
+  return Array.from({ length: days }, (_, d) => {
+    const theme = themes[d % themes.length];
+    const dayHighlights = highlights.slice(
+      (d * 2) % highlights.length,
+      (d * 2) % highlights.length + 3
+    );
 
-function allocateDays(
-  destinations: SelectedDestination[],
-  totalDays: number
-): (SelectedDestination & { daysAllocated: number })[] {
-  const totalRecommended = destinations.reduce(
-    (sum, d) => sum + d.daysRecommended,
-    0
-  );
+    const items = [];
+    const timeSlots = [
+      { time: "09:00-11:00", type: "activity" as const, cost: 15 },
+      { time: "11:30-13:00", type: "meal" as const, cost: 20 },
+      { time: "14:00-16:30", type: "activity" as const, cost: 25 },
+      { time: "17:00-18:30", type: "activity" as const, cost: 10 },
+      { time: "19:00-21:00", type: "meal" as const, cost: 35 },
+    ];
 
-  return destinations.map((dest) => {
-    const ratio = dest.daysRecommended / totalRecommended;
-    const allocated = Math.max(1, Math.round(totalDays * ratio));
-    return { ...dest, daysAllocated: allocated };
+    for (let j = 0; j < Math.min(paceItems, timeSlots.length); j++) {
+      const slot = timeSlots[j];
+      const highlight = dayHighlights[j % dayHighlights.length] || `Explore ${dest.name}`;
+
+      items.push({
+        orderIndex: j,
+        timeSlot: slot.time,
+        type: slot.type,
+        title: slot.type === "meal"
+          ? j === 1
+            ? `Lunch — Local ${dest.country} cuisine`
+            : `Dinner at a recommended spot`
+          : highlight,
+        description:
+          slot.type === "meal"
+            ? `Enjoy authentic ${dest.country} flavors at a locally loved restaurant in ${dest.name}.`
+            : `${highlight} — a must-do experience for ${input.travelerType} travelers visiting ${dest.name}.`,
+        location: `${dest.name}, ${dest.country}`,
+        estimatedCost: Math.round(slot.cost * (dest.costIndex / 3)),
+        duration: slot.type === "meal" ? 90 : 150,
+        tip:
+          d === 0 && j === 0
+            ? "Start early to beat the crowds"
+            : j === paceItems - 1
+              ? "Book reservations ahead during peak season"
+              : undefined,
+      });
+    }
+
+    return {
+      dayNumber: d + 1,
+      theme,
+      summary: `${theme} in ${dest.name} — ${dayHighlights[0] || "exploring the city"}`,
+      items,
+    };
   });
 }
 
-// ─── Step 5: Itinerary Generation ───────────────────────────
+// ─── Prompts (Compact) ─────────────────────────────────────
 
-async function generateItinerary(
-  input: TripInputData,
-  destination: { name: string; country: string; daysAllocated: number }
-): Promise<ItineraryResponse> {
-  try {
-    return await aiJsonRequest<ItineraryResponse>(
-      itinerarySystemPrompt(),
-      itineraryUserPrompt(input, destination),
-      { model: AI_MODEL, maxTokens: 4096 }
-    );
-  } catch {
-    // Fallback: return empty itinerary rather than failing entire pipeline
-    return { days: [], accommodations: [], restaurants: [] };
-  }
+function buildSystemPrompt(): string {
+  return `You are a travel advisor. Pick 3 best destinations and return concise JSON. Be brief — short descriptions only. Return ONLY valid JSON, no markdown.`;
 }
 
-// ─── Step 6: Explanation Generation ─────────────────────────
+function buildUserPrompt(input: TripInputData): string {
+  return `Pick 3 destinations for:
+Budget:$${input.budget} ${input.currency}, ${input.travelers} traveler(s), ${input.days} days
+Type:${input.travelerType}, Pace:${input.travelPace}, Season:${input.season}
+Interests:${input.interests.join(",")}
+From:${input.departureCity}${input.departureCountry ? `,${input.departureCountry}` : ""}
+${input.dietaryNeeds.length ? `Diet:${input.dietaryNeeds.join(",")}` : ""}
 
-async function generateExplanations(
-  input: TripInputData,
-  destinations: Array<{
-    name: string;
-    country: string;
-    scores: Record<string, number>;
-  }>
-): Promise<Array<{ destination: string; explanation: string }>> {
-  try {
-    const result = await aiJsonRequest<ExplanationResponse>(
-      explanationSystemPrompt(),
-      explanationUserPrompt(input, destinations),
-      { model: AI_MODEL_FAST, maxTokens: 1024 }
-    );
-    return result.explanations ?? [];
-  } catch {
-    return destinations.map((d) => ({
-      destination: d.name,
-      explanation: "A great destination matching your travel preferences.",
-    }));
-  }
+Return JSON:
+{"destinations":[{"slug":"city-country","name":"City","country":"Country","continent":"Continent","costIndex":1-5,"safetyIndex":1-5,"infrastructureIdx":1-5,"bestMonths":["jan"],"peakMonths":["jul"],"whyThisDestination":"1-2 sentences","daysRecommended":${Math.ceil(input.days / 3)},"highlights":["Top attraction 1","Top attraction 2","Must-try food","Cultural experience","Scenic spot","Local market"],"accommodation":{"name":"Hotel Name","type":"hotel","pricePerNight":85,"neighborhood":"Area","whyRecommended":"Why"},"topRestaurants":[{"name":"Name","cuisine":"Type","priceLevel":2,"meal":"dinner","neighborhood":"Area"}],"explanation":"2 sentence personalized explanation"}]}`;
 }

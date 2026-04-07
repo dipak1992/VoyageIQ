@@ -6,44 +6,17 @@ import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { TripResponse, DestinationResult } from "@/types/trip";
 
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const parsed = tripInputSchema.safeParse(body.input);
-
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: "Invalid input", details: parsed.error.flatten() },
-        { status: 400 }
-      );
-    }
-
-    const input = parsed.data;
-
-    // Get user from token (optional — trips can be anonymous)
-    let userId: string | null = null;
-    const token = req.cookies.get("token")?.value;
-    if (token) {
-      const user = await verifyToken(token);
-      if (user) userId = user.id;
-    }
-
-    const useMock =
-      !process.env.ANTHROPIC_API_KEY || process.env.USE_MOCK === "true";
-
-    let destinations: DestinationResult[];
-    try {
-      destinations = useMock
-        ? generateMockTrip(input)
-        : await runTripPipeline(input);
-    } catch (err) {
-      console.error("AI pipeline error, falling back to mock:", err);
-      destinations = generateMockTrip(input);
-    }
-
-    // ── Persist trip to database ──────────────────────────────
-    const trip = await prisma.trip.create({
+// Fire-and-forget DB save — don't block the response
+function saveTripToDb(
+  tripId: string,
+  userId: string | null,
+  input: TripResponse["input"],
+  destinations: DestinationResult[]
+) {
+  prisma.trip
+    .create({
       data: {
+        id: tripId,
         userId,
         status: "GENERATED",
         version: 1,
@@ -149,16 +122,59 @@ export async function POST(req: NextRequest) {
           })),
         },
       },
-    });
+    })
+    .catch((err) => console.error("Background DB save failed:", err));
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json();
+    const parsed = tripInputSchema.safeParse(body.input);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid input", details: parsed.error.flatten() },
+        { status: 400 }
+      );
+    }
+
+    const input = parsed.data;
+
+    // Get user from token (optional)
+    let userId: string | null = null;
+    const token = req.cookies.get("token")?.value;
+    if (token) {
+      const user = await verifyToken(token);
+      if (user) userId = user.id;
+    }
+
+    const useMock =
+      !process.env.ANTHROPIC_API_KEY || process.env.USE_MOCK === "true";
+
+    let destinations: DestinationResult[];
+    try {
+      destinations = useMock
+        ? generateMockTrip(input)
+        : await runTripPipeline(input);
+    } catch (err) {
+      console.error("AI pipeline error, falling back to mock:", err);
+      destinations = generateMockTrip(input);
+    }
+
+    // Generate a cuid-like ID for immediate response
+    const tripId = `trip_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
     const response: TripResponse = {
-      id: trip.id,
+      id: tripId,
       version: 1,
       status: "GENERATED",
       input,
       destinations,
-      createdAt: trip.createdAt.toISOString(),
+      createdAt: new Date().toISOString(),
     };
+
+    // Save to DB in background — don't block the response
+    saveTripToDb(tripId, userId, input, destinations);
 
     return NextResponse.json(response);
   } catch (err) {
