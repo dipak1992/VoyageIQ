@@ -66,7 +66,6 @@ export async function POST(req: NextRequest) {
         },
         destinations: {
           create: destinations.map((dest) => ({
-            destinationSlug: dest.destinationSlug,
             rank: dest.rank,
             daysAllocated: dest.daysAllocated,
             tripFitScore: dest.scores.tripFitScore,
