@@ -5,6 +5,7 @@ import { generateMockTrip } from "@/lib/ai/mock";
 import { verifyToken } from "@/lib/auth";
 import { checkTripAccess, recordTripUsage } from "@/lib/trip-limits";
 import { rateLimit } from "@/lib/rate-limit";
+import { track, EVENTS } from "@/lib/analytics";
 
 // Vercel Pro: allow up to 60s for AI generation
 export const maxDuration = 60;
@@ -202,6 +203,8 @@ export async function POST(req: NextRequest) {
         console.error("Failed to record trip usage:", err)
       );
     }
+
+    track(EVENTS.TRIP_GENERATED, userId, { country: input.destinationCountry, days: input.days, budget: input.budget });
 
     return NextResponse.json(response);
   } catch (err) {

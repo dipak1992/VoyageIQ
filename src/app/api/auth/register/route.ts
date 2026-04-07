@@ -5,6 +5,7 @@ import { sendVerificationEmail } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import crypto from "crypto";
+import { track, EVENTS } from "@/lib/analytics";
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -40,6 +41,8 @@ export async function POST(req: NextRequest) {
     prisma.user.update({ where: { id: user.id }, data: { verifyToken } }).then(() => {
       sendVerificationEmail(email, verifyToken).catch(console.error);
     }).catch(console.error);
+
+    track(EVENTS.SIGNUP, user.id, { method: "email" });
 
     const response = NextResponse.json({ user, emailVerified: false });
     response.cookies.set("token", token, {

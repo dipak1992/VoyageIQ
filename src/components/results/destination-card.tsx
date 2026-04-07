@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ScoreBar } from "./score-bar";
 import type { DestinationResult } from "@/types/trip";
 import { MapPin, Calendar, DollarSign, ChevronRight } from "lucide-react";
+import { getContinentImage } from "@/lib/unsplash";
 
 interface DestinationCardProps {
   destination: DestinationResult;
@@ -18,61 +19,47 @@ export function DestinationCard({ destination, onSelect }: DestinationCardProps)
 
   return (
     <Card className="group overflow-hidden transition-all hover:shadow-lg">
-      {/* Header with gradient */}
-      <div className="relative bg-gradient-to-br from-primary/10 via-primary/5 to-background p-6">
-        <div className="flex items-start justify-between">
+      {/* Destination Image */}
+      <div className="relative h-40 overflow-hidden">
+        <img
+          src={d.imageUrl || getContinentImage(d.continent)}
+          alt={`${d.name}, ${d.country}`}
+          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+        <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between">
           <div>
-            <Badge variant="secondary" className="mb-2">
+            <Badge variant="secondary" className="mb-1 bg-white/90 text-xs">
               #{d.rank} Pick
             </Badge>
-            <h3 className="text-2xl font-bold">{d.name}</h3>
-            <div className="mt-1 flex items-center gap-1 text-muted-foreground">
-              <MapPin className="h-3.5 w-3.5" />
-              <span className="text-sm">{d.country}, {d.continent}</span>
+            <h3 className="text-xl font-bold text-white drop-shadow">{d.name}</h3>
+            <div className="flex items-center gap-1 text-white/80">
+              <MapPin className="h-3 w-3" />
+              <span className="text-xs">{d.country}</span>
             </div>
           </div>
           <div className="flex flex-col items-center">
-            <div className={`flex h-16 w-16 items-center justify-center rounded-full border-4 ${
-              fitPercent >= 80
-                ? "border-emerald-500 text-emerald-600"
-                : fitPercent >= 60
-                  ? "border-amber-500 text-amber-600"
-                  : "border-red-400 text-red-500"
+            <div className={`flex h-14 w-14 items-center justify-center rounded-full border-3 bg-white/90 ${
+              fitPercent >= 80 ? "border-emerald-500 text-emerald-600" : fitPercent >= 60 ? "border-amber-500 text-amber-600" : "border-red-400 text-red-500"
             }`}>
-              <span className="text-xl font-bold">{fitPercent}</span>
+              <span className="text-lg font-bold">{fitPercent}</span>
             </div>
-            <span className="mt-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              Fit Score
-            </span>
+            <span className="mt-0.5 text-[9px] font-medium uppercase text-white/80">Fit</span>
           </div>
         </div>
       </div>
 
+      {/* Estimated Cost Banner */}
+      <div className="flex items-center justify-between bg-emerald-50 px-4 py-2 border-b border-emerald-100">
+        <span className="text-sm font-semibold text-emerald-800">
+          ~${d.estimatedTotal.realistic.toLocaleString()}
+        </span>
+        <span className="text-xs text-emerald-600">
+          {d.daysAllocated} days · ${Math.round(d.estimatedTotal.realistic / d.daysAllocated).toLocaleString()}/day
+        </span>
+      </div>
+
       <CardContent className="space-y-4 p-6">
-        {/* Quick Stats */}
-        <div className="grid grid-cols-3 gap-3">
-          <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-2.5">
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Duration</p>
-              <p className="text-sm font-semibold">{d.daysAllocated} days</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-2.5">
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Est. Cost</p>
-              <p className="text-sm font-semibold">${d.estimatedTotal.realistic.toLocaleString()}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-2.5">
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-            <div>
-              <p className="text-xs text-muted-foreground">Range</p>
-              <p className="text-sm font-semibold">${d.estimatedTotal.min.toLocaleString()}-{d.estimatedTotal.premium.toLocaleString()}</p>
-            </div>
-          </div>
-        </div>
 
         {/* Score Bars */}
         <div className="space-y-2">

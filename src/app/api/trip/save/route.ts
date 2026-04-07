@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { track, EVENTS } from "@/lib/analytics";
 
 // POST /api/trip/save — save or unsave a trip
 export async function POST(req: NextRequest) {
@@ -59,6 +60,7 @@ export async function POST(req: NextRequest) {
     },
   });
 
+  track(EVENTS.TRIP_SAVED, user.id, { tripId });
   return NextResponse.json({ saved: true, message: "Trip saved" });
 }
 

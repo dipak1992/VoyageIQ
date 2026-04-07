@@ -8,6 +8,7 @@ import type {
 import { aiJsonRequest, AI_MODEL_FAST } from "./client";
 import { calcTripFitScore } from "@/lib/scoring/engine";
 import { calculateBudget } from "@/lib/budget/engine";
+import { hashInput, getCachedResult, setCachedResult } from "./cache";
 
 // ─── AI Response (lightweight — destinations + recs only) ──
 
@@ -56,11 +57,32 @@ interface AIDestination {
 export async function runTripPipeline(
   input: TripInputData
 ): Promise<DestinationResult[]> {
-  const aiResult = await aiJsonRequest<{ destinations: AIDestination[] }>(
-    buildSystemPrompt(),
-    buildUserPrompt(input),
-    { model: AI_MODEL_FAST, maxTokens: 3000 }
-  );
+  // Check cache first — same inputs = same AI response, saves ~$0.05-0.10
+  const cacheKey = hashInput({
+    budget: input.budget,
+    days: input.days,
+    travelerType: input.travelerType,
+    interests: input.interests.sort(),
+    travelPace: input.travelPace,
+    season: input.season,
+    destinationCountry: input.destinationCountry,
+    kids: input.kids || 0,
+  });
+
+  let aiResult = await getCachedResult<{ destinations: AIDestination[] }>(cacheKey, "trip_gen");
+
+  if (!aiResult) {
+    aiResult = await aiJsonRequest<{ destinations: AIDestination[] }>(
+      buildSystemPrompt(),
+      buildUserPrompt(input),
+      { model: AI_MODEL_FAST, maxTokens: 3000 }
+    );
+
+    // Cache the result for 24h
+    if (aiResult.destinations?.length > 0) {
+      setCachedResult(cacheKey, "trip_gen", aiResult, AI_MODEL_FAST, 3000);
+    }
+  }
 
   if (!aiResult.destinations || aiResult.destinations.length === 0) {
     throw new Error("AI failed to generate trip");
