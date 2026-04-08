@@ -77,13 +77,30 @@ export async function POST(req: NextRequest) {
 
     // Convert to base64
     const bytes = await file.arrayBuffer();
-    const base64 = Buffer.from(bytes).toString("base64");
+    const buffer = Buffer.from(bytes);
+    const base64 = buffer.toString("base64");
 
-    // Determine media type
-    let mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp" = "image/jpeg";
-    if (file.type === "image/png") mediaType = "image/png";
-    else if (file.type === "image/gif") mediaType = "image/gif";
-    else if (file.type === "image/webp") mediaType = "image/webp";
+    // Determine media type from file bytes (magic number) for reliability
+    const validTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const;
+    type ValidMediaType = typeof validTypes[number];
+
+    function detectMediaType(buf: Buffer, mimeHint: string): ValidMediaType {
+      // Check magic bytes
+      if (buf[0] === 0x89 && buf[1] === 0x50) return "image/png";
+      if (buf[0] === 0xFF && buf[1] === 0xD8) return "image/jpeg";
+      if (buf[0] === 0x47 && buf[1] === 0x49) return "image/gif";
+      if (buf[0] === 0x52 && buf[1] === 0x49 && buf[8] === 0x57 && buf[9] === 0x45) return "image/webp";
+      // Fall back to MIME hint if it's valid
+      if (validTypes.includes(mimeHint as ValidMediaType)) return mimeHint as ValidMediaType;
+      return "image/jpeg";
+    }
+
+    const mediaType = detectMediaType(buffer, file.type);
+
+    // Validate it's actually an image we can process
+    if (!base64 || base64.length < 100) {
+      return NextResponse.json({ error: "Invalid image file. Please try a different photo." }, { status: 400 });
+    }
 
     // Step 1: Analyze image with Claude Vision
     const analysisResponse = await anthropic.messages.create({
