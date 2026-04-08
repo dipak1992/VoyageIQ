@@ -237,7 +237,7 @@ export default function SharedTripPage({
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm">
             <Sparkles className="h-4 w-4" />
-            <span className="font-medium">This trip was created with VoyageIQ AI</span>
+            <span className="font-medium">This trip was created with SnapTrip AI</span>
           </div>
           <Link href={user ? "/dashboard" : "/auth/signup"}>
             <Button size="sm" variant="secondary" className="text-xs">
@@ -492,7 +492,7 @@ export default function SharedTripPage({
           Create your own AI trip in seconds
         </h2>
         <p className="mt-3 text-muted-foreground max-w-md mx-auto">
-          Pick a country, set your preferences, and let VoyageIQ build a
+          Pick a country, set your preferences, and let SnapTrip build a
           complete day-by-day itinerary with budgets, hotels, and restaurants.
         </p>
         <Link
@@ -512,7 +512,7 @@ export default function SharedTripPage({
         <p>
           Powered by{" "}
           <Link href="/" className="font-medium text-primary hover:underline">
-            VoyageIQ
+            SnapTrip
           </Link>{" "}
           — AI Travel Planner
         </p>

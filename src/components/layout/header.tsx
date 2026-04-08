@@ -18,7 +18,7 @@ export function Header() {
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600">
             <Compass className="h-5 w-5 text-white" />
           </div>
-          <span className="text-xl font-bold text-slate-900">VoyageIQ</span>
+          <span className="text-xl font-bold text-slate-900">SnapTrip</span>
         </Link>
 
         <nav className="flex items-center gap-3">

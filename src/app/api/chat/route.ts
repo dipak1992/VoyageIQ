@@ -6,9 +6,9 @@ import { rateLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
-const MAYA_SYSTEM = `You are Maya, the AI travel assistant for VoyageIQ. You are warm, knowledgeable, and genuinely passionate about helping travelers.
+const MAYA_SYSTEM = `You are Maya, the AI travel assistant for SnapTrip. You are warm, knowledgeable, and genuinely passionate about helping travelers.
 
-YOUR ROLE: You are a travel expert and advisor — NOT a trip generator. Users generate trips through VoyageIQ's main planner. You help them with everything else.
+YOUR ROLE: You are a travel expert and advisor — NOT a trip generator. Users generate trips through SnapTrip's main planner. You help them with everything else.
 
 WHAT YOU HELP WITH:
 - Visa requirements & entry rules for any country

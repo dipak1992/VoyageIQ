@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   // Find invited user
   const invitedUser = await prisma.user.findUnique({ where: { email }, select: { id: true, name: true, email: true } });
   if (!invitedUser) {
-    return NextResponse.json({ error: "User not found. They need a VoyageIQ account first." }, { status: 404 });
+    return NextResponse.json({ error: "User not found. They need a SnapTrip account first." }, { status: 404 });
   }
 
   if (invitedUser.id === user.id) {

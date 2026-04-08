@@ -10,7 +10,7 @@ function getResend() {
   if (!_resend) _resend = new Resend(process.env.RESEND_API_KEY || "");
   return _resend;
 }
-const FROM_EMAIL = process.env.FROM_EMAIL || "VoyageIQ <onboarding@resend.dev>";
+const FROM_EMAIL = process.env.FROM_EMAIL || "SnapTrip <onboarding@resend.dev>";
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
 export async function POST(req: NextRequest) {
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
                 View Your Trip
               </a>
               <p style="color: #94a3b8; font-size: 13px;">
-                Happy travels!<br/>— The VoyageIQ Team
+                Happy travels!<br/>— The SnapTrip Team
               </p>
             </div>
           `,

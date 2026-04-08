@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
     if (!trip || !trip.input) {
       return {
-        title: "Trip Plan | VoyageIQ",
-        description: "AI-powered travel itinerary created with VoyageIQ.",
+        title: "Trip Plan | SnapTrip",
+        description: "AI-powered travel itinerary created with SnapTrip.",
       };
     }
 
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const days = trip.input.days;
     const totalCost = trip.destinations.reduce((s, d) => s + d.estimatedTotalReal, 0);
 
-    const title = `${days}-Day ${country} Trip: ${destNames} | VoyageIQ`;
+    const title = `${days}-Day ${country} Trip: ${destNames} | SnapTrip`;
     const description = `AI-generated ${days}-day itinerary for ${country} visiting ${destNames}. Estimated cost: $${totalCost.toLocaleString()}. Includes daily activities, hotels, restaurants, and budget breakdown.`;
 
     return {
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title,
         description,
         type: "article",
-        siteName: "VoyageIQ",
+        siteName: "SnapTrip",
       },
       twitter: {
         card: "summary_large_image",
@@ -56,8 +56,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   } catch {
     return {
-      title: "Trip Plan | VoyageIQ",
-      description: "AI-powered travel itinerary created with VoyageIQ.",
+      title: "Trip Plan | SnapTrip",
+      description: "AI-powered travel itinerary created with SnapTrip.",
     };
   }
 }

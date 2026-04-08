@@ -9,7 +9,7 @@ function getResend(): Resend {
   return _resend;
 }
 
-const FROM_EMAIL = process.env.FROM_EMAIL || "VoyageIQ <onboarding@resend.dev>";
+const FROM_EMAIL = process.env.FROM_EMAIL || "SnapTrip <onboarding@resend.dev>";
 
 export async function sendPasswordResetEmail(
   to: string,
@@ -22,11 +22,11 @@ export async function sendPasswordResetEmail(
     const { error } = await getResend().emails.send({
       from: FROM_EMAIL,
       to,
-      subject: "Reset your VoyageIQ password",
+      subject: "Reset your SnapTrip password",
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
           <div style="text-align: center; margin-bottom: 32px;">
-            <h1 style="color: #2563eb; font-size: 28px; margin: 0;">VoyageIQ</h1>
+            <h1 style="color: #2563eb; font-size: 28px; margin: 0;">SnapTrip</h1>
             <p style="color: #64748b; margin-top: 4px;">AI Travel Planner</p>
           </div>
 
@@ -48,7 +48,7 @@ export async function sendPasswordResetEmail(
 
           <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 32px 0;" />
           <p style="color: #cbd5e1; font-size: 12px; text-align: center;">
-            VoyageIQ — Plan smarter, travel better.
+            SnapTrip — Plan smarter, travel better.
           </p>
         </div>
       `,
@@ -76,11 +76,11 @@ export async function sendVerificationEmail(
     const { error } = await getResend().emails.send({
       from: FROM_EMAIL,
       to,
-      subject: "Verify your VoyageIQ email",
+      subject: "Verify your SnapTrip email",
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
           <div style="text-align: center; margin-bottom: 32px;">
-            <h1 style="color: #2563eb; font-size: 28px; margin: 0;">VoyageIQ</h1>
+            <h1 style="color: #2563eb; font-size: 28px; margin: 0;">SnapTrip</h1>
             <p style="color: #64748b; margin-top: 4px;">AI Travel Planner</p>
           </div>
           <h2 style="color: #0f172a; font-size: 20px; margin-bottom: 12px;">Verify your email</h2>
@@ -96,7 +96,7 @@ export async function sendVerificationEmail(
             If you didn't create an account, you can safely ignore this email.
           </p>
           <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 32px 0;" />
-          <p style="color: #cbd5e1; font-size: 12px; text-align: center;">VoyageIQ — Plan smarter, travel better.</p>
+          <p style="color: #cbd5e1; font-size: 12px; text-align: center;">SnapTrip — Plan smarter, travel better.</p>
         </div>
       `,
     });
