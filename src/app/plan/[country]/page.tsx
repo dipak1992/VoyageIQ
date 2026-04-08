@@ -33,11 +33,13 @@ import type {
 import {
   AlertCircle,
   ArrowLeft,
+  BarChart3,
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
   Crown,
   Download,
+  Grid3X3,
   Loader2,
   MapPin,
   RefreshCw,
@@ -76,6 +78,7 @@ export default function PlanCountryPage() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [compareView, setCompareView] = useState(false);
 
   const { trip, loading, error, upgradeRequired, stage, generateTrip, retry, reset } = useTrip();
 
@@ -469,15 +472,147 @@ export default function PlanCountryPage() {
             </Card>
           )}
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {trip.destinations.map((dest) => (
-              <DestinationCard
-                key={dest.destinationSlug}
-                destination={dest}
-                onSelect={setSelectedSlug}
-              />
-            ))}
-          </div>
+          {/* View Toggle */}
+          {trip.destinations.length > 1 && (
+            <div className="flex items-center gap-2">
+              <Button
+                variant={compareView ? "outline" : "default"}
+                size="sm"
+                onClick={() => setCompareView(false)}
+              >
+                <Grid3X3 className="mr-1.5 h-3.5 w-3.5" />
+                Cards
+              </Button>
+              <Button
+                variant={compareView ? "default" : "outline"}
+                size="sm"
+                onClick={() => setCompareView(true)}
+              >
+                <BarChart3 className="mr-1.5 h-3.5 w-3.5" />
+                Compare
+              </Button>
+            </div>
+          )}
+
+          {/* Card View */}
+          {!compareView && (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {trip.destinations.map((dest) => (
+                <DestinationCard
+                  key={dest.destinationSlug}
+                  destination={dest}
+                  onSelect={setSelectedSlug}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Compare View */}
+          {compareView && (
+            <Card>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-slate-50">
+                      <th className="px-4 py-3 text-left font-medium text-slate-500 w-36">Metric</th>
+                      {trip.destinations.map((d) => (
+                        <th key={d.destinationSlug} className="px-4 py-3 text-center font-semibold text-slate-900 min-w-[140px]">
+                          <button onClick={() => setSelectedSlug(d.destinationSlug)} className="hover:text-blue-600 transition-colors">
+                            {d.name}
+                          </button>
+                          <div className="mt-0.5 text-xs font-normal text-slate-500">{d.country}</div>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-b">
+                      <td className="px-4 py-2.5 font-medium text-slate-600">Trip Fit</td>
+                      {trip.destinations.map((d) => (
+                        <td key={d.destinationSlug} className="px-4 py-2.5 text-center">
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            d.scores.tripFitScore >= 0.8 ? "bg-emerald-100 text-emerald-700" : d.scores.tripFitScore >= 0.6 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+                          }`}>
+                            {Math.round(d.scores.tripFitScore * 100)}%
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                    <tr className="border-b bg-slate-50/50">
+                      <td className="px-4 py-2.5 font-medium text-slate-600">Budget Fit</td>
+                      {trip.destinations.map((d) => (
+                        <td key={d.destinationSlug} className="px-4 py-2.5 text-center">
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            d.scores.budgetFitScore >= 0.8 ? "bg-emerald-100 text-emerald-700" : d.scores.budgetFitScore >= 0.6 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+                          }`}>
+                            {Math.round(d.scores.budgetFitScore * 100)}%
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                    <tr className="border-b">
+                      <td className="px-4 py-2.5 font-medium text-slate-600">Interest Match</td>
+                      {trip.destinations.map((d) => (
+                        <td key={d.destinationSlug} className="px-4 py-2.5 text-center">
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            d.scores.interestMatchScore >= 0.8 ? "bg-emerald-100 text-emerald-700" : d.scores.interestMatchScore >= 0.6 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+                          }`}>
+                            {Math.round(d.scores.interestMatchScore * 100)}%
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                    <tr className="border-b bg-slate-50/50">
+                      <td className="px-4 py-2.5 font-medium text-slate-600">Travel Ease</td>
+                      {trip.destinations.map((d) => (
+                        <td key={d.destinationSlug} className="px-4 py-2.5 text-center">
+                          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            d.scores.travelEaseScore >= 0.8 ? "bg-emerald-100 text-emerald-700" : d.scores.travelEaseScore >= 0.6 ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+                          }`}>
+                            {Math.round(d.scores.travelEaseScore * 100)}%
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                    <tr className="border-b">
+                      <td className="px-4 py-2.5 font-medium text-slate-600">Est. Cost</td>
+                      {trip.destinations.map((d) => (
+                        <td key={d.destinationSlug} className="px-4 py-2.5 text-center font-semibold text-slate-900">
+                          ${d.estimatedTotal.realistic.toLocaleString()}
+                        </td>
+                      ))}
+                    </tr>
+                    <tr className="border-b bg-slate-50/50">
+                      <td className="px-4 py-2.5 font-medium text-slate-600">Cost/Day</td>
+                      {trip.destinations.map((d) => (
+                        <td key={d.destinationSlug} className="px-4 py-2.5 text-center text-slate-700">
+                          ${Math.round(d.estimatedTotal.realistic / d.daysAllocated).toLocaleString()}/day
+                        </td>
+                      ))}
+                    </tr>
+                    <tr className="border-b">
+                      <td className="px-4 py-2.5 font-medium text-slate-600">Days</td>
+                      {trip.destinations.map((d) => (
+                        <td key={d.destinationSlug} className="px-4 py-2.5 text-center text-slate-700">
+                          {d.daysAllocated} days
+                        </td>
+                      ))}
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 font-medium text-slate-600">View</td>
+                      {trip.destinations.map((d) => (
+                        <td key={d.destinationSlug} className="px-4 py-3 text-center">
+                          <Button size="sm" variant="outline" onClick={() => setSelectedSlug(d.destinationSlug)}>
+                            Full Itinerary
+                          </Button>
+                        </td>
+                      ))}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
         </div>
       )}
     </div>

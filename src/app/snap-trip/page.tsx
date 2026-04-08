@@ -150,6 +150,27 @@ export default function SnapTripPage() {
       const data = await res.json();
       setAnalysis(data.analysis);
       setPrefill(data.prefill);
+
+      // Auto-trigger trip generation immediately
+      if (data.prefill) {
+        const p = data.prefill;
+        const input: TripInputData = {
+          budget: p.budget,
+          currency: "USD",
+          days: p.days,
+          travelerType: p.travelerType as TripInputData["travelerType"],
+          travelers: 1,
+          interests: p.interests,
+          travelPace: p.travelPace as TripInputData["travelPace"],
+          season: p.season as TripInputData["season"],
+          departureCity: departureCity.trim() || "New York",
+          destinationCountry: p.destinationCountry,
+          flexibility: "moderate",
+          dietaryNeeds: [],
+          accessibility: [],
+        };
+        generateTrip(input);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {

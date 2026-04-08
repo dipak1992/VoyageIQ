@@ -17,6 +17,7 @@ import type { Country } from "@/lib/countries";
 import { Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { OnboardingQuiz } from "@/components/onboarding/onboarding-quiz";
+import { QuickPlanCard } from "@/components/planner/quick-plan";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -120,6 +121,18 @@ export default function DashboardPage() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 py-6">
+        {/* AI Suggest — Preferences First */}
+        <div className="mb-6">
+          <QuickPlanCard />
+        </div>
+
+        {/* Or browse by country */}
+        <div className="mb-4 flex items-center gap-3">
+          <div className="h-px flex-1 bg-slate-200" />
+          <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">Or pick a country</span>
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
+
         {/* Search */}
         <div className="relative mb-6">
           <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
