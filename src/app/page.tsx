@@ -371,18 +371,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Footer ─────────────────────────────────────────── */}
-      <footer className="border-t bg-white py-10">
-        <div className="mx-auto max-w-6xl px-4 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
-          <div className="flex items-center gap-2">
-            <Compass className="h-5 w-5 text-primary" />
-            <span className="font-bold text-slate-900">SnapTrip</span>
-          </div>
-          <p className="text-sm text-slate-500">
-            AI-Powered Travel Planning. Your next adventure starts here.
-          </p>
-        </div>
-      </footer>
+      {/* Footer is rendered app-wide via Providers */}
     </div>
   );
 }

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Camera, Compass, Crown, LogOut, User } from "lucide-react";
+import { Camera, Crown, LogOut, User } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -11,14 +12,8 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link
-          href={user ? "/dashboard" : "/"}
-          className="flex items-center gap-2.5"
-        >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600">
-            <Compass className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-xl font-bold text-slate-900">SnapTrip</span>
+        <Link href={user ? "/dashboard" : "/"}>
+          <Logo size="md" />
         </Link>
 
         <nav className="flex items-center gap-3">
