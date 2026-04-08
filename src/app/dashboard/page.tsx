@@ -90,33 +90,62 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Snap Trip Hero */}
+      {/* Feature Cards: Snap Trip + Inspire Me */}
       <div className="bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600">
-        <div className="mx-auto max-w-6xl px-4 py-8">
-          <Link href="/snap-trip" className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-            <div className="flex items-center gap-4 sm:gap-5">
-              <div className="flex h-12 w-12 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-sm ring-1 ring-white/30">
-                <Camera className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+        <div className="mx-auto max-w-6xl px-4 py-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {/* Snap Trip */}
+            <Link href="/snap-trip" className="group flex items-center gap-4 rounded-2xl bg-white/10 backdrop-blur-sm p-4 ring-1 ring-white/20 hover:bg-white/20 transition-all">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30">
+                <Camera className="h-6 w-6 text-white" />
               </div>
-              <div>
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-white sm:text-xl md:text-2xl">
-                    Screenshot your dream trip. AI builds it.
-                  </h2>
-                  <span className="hidden rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-amber-900 sm:inline-block">
-                    NEW
-                  </span>
+                  <h3 className="font-bold text-white truncate">Snap Trip</h3>
+                  <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-amber-900">NEW</span>
                 </div>
-                <p className="mt-1 text-sm text-white/80 sm:text-base">
-                  Upload any travel photo — we&apos;ll detect the place and create your full itinerary in seconds
-                </p>
+                <p className="text-sm text-white/70 truncate">Upload a photo → AI plans your trip</p>
               </div>
-            </div>
-            <div className="hidden shrink-0 items-center gap-2 rounded-xl bg-white px-5 py-3 font-semibold text-purple-700 shadow-lg transition-transform group-hover:scale-105 sm:flex">
-              Try Snap Trip
-              <ArrowRight className="h-4 w-4" />
-            </div>
-          </Link>
+              <ArrowRight className="h-4 w-4 text-white/50 group-hover:text-white transition-colors shrink-0" />
+            </Link>
+
+            {/* Inspire Me */}
+            <button
+              onClick={() => {
+                const params = new URLSearchParams({
+                  budget: "3000",
+                  days: "7",
+                  travelerType: "solo",
+                  interests: "culture,food,adventure",
+                  departureCity: "New York",
+                  season: "summer",
+                  surprise: "true",
+                });
+                // Try to load saved prefs
+                try {
+                  const saved = localStorage.getItem("snaptrip_preferences");
+                  if (saved) {
+                    const p = JSON.parse(saved);
+                    if (p.budgetRange === "budget") params.set("budget", "1500");
+                    if (p.budgetRange === "luxury") params.set("budget", "6000");
+                    if (p.travelStyle) params.set("travelerType", p.travelStyle);
+                    if (p.interests?.length) params.set("interests", p.interests.join(","));
+                  }
+                } catch {}
+                router.push(`/plan/surprise?${params.toString()}`);
+              }}
+              className="group flex items-center gap-4 rounded-2xl bg-white/10 backdrop-blur-sm p-4 ring-1 ring-white/20 hover:bg-white/20 transition-all text-left"
+            >
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30">
+                <Sparkles className="h-6 w-6 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-white truncate">Inspire Me</h3>
+                <p className="text-sm text-white/70 truncate">Random AI destination — surprise yourself</p>
+              </div>
+              <ArrowRight className="h-4 w-4 text-white/50 group-hover:text-white transition-colors shrink-0" />
+            </button>
+          </div>
         </div>
       </div>
 
