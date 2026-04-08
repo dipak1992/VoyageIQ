@@ -16,6 +16,7 @@ import {
 import type { Country } from "@/lib/countries";
 import { Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { OnboardingQuiz } from "@/components/onboarding/onboarding-quiz";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -24,6 +25,17 @@ export default function DashboardPage() {
   const [selectedContinent, setSelectedContinent] = useState<string | null>(
     null
   );
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  // Check if user needs onboarding
+  useEffect(() => {
+    if (user && typeof window !== "undefined") {
+      const onboarded = localStorage.getItem("snaptrip_onboarded");
+      if (!onboarded) {
+        setShowOnboarding(true);
+      }
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -57,6 +69,14 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
+      {/* Onboarding Quiz */}
+      {showOnboarding && (
+        <OnboardingQuiz
+          userName={user.name}
+          onComplete={() => setShowOnboarding(false)}
+        />
+      )}
+
       {/* Welcome Banner */}
       <div className="bg-white border-b">
         <div className="mx-auto max-w-6xl px-4 py-8">

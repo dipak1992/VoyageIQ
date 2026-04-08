@@ -46,12 +46,14 @@ export function Header() {
                 Pricing
               </Link>
               <div className="flex items-center gap-2.5 ml-3 border-l border-slate-200 pl-4">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100">
-                  <User className="h-4 w-4 text-blue-600" />
-                </div>
-                <span className="hidden text-sm font-semibold text-slate-900 sm:inline">
-                  {user.name.split(" ")[0]}
-                </span>
+                <Link href="/account" className="flex items-center gap-2 hover:opacity-80 transition-opacity" title="Account Settings">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100">
+                    <User className="h-4 w-4 text-blue-600" />
+                  </div>
+                  <span className="hidden text-sm font-semibold text-slate-900 sm:inline">
+                    {user.name.split(" ")[0]}
+                  </span>
+                </Link>
                 <Button
                   variant="ghost"
                   size="sm"

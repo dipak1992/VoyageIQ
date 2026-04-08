@@ -1,0 +1,387 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  AlertTriangle,
+  Check,
+  Crown,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  MapPin,
+  Save,
+  Shield,
+  Trash2,
+  User,
+} from "lucide-react";
+import Link from "next/link";
+
+interface Profile {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  isPremium: boolean;
+  plan: string;
+  createdAt: string;
+  tripCount: number;
+  savedTripCount: number;
+}
+
+export default function AccountPage() {
+  const { user, loading: authLoading, logout } = useAuth();
+  const router = useRouter();
+
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
+
+  // Name editing
+  const [name, setName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [nameMsg, setNameMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  // Password change
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [passwordMsg, setPasswordMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  // Account deletion
+  const [showDelete, setShowDelete] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!authLoading && !user) router.push("/auth/login");
+  }, [user, authLoading, router]);
+
+  useEffect(() => {
+    fetch("/api/user/profile")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.user) {
+          setProfile(data.user);
+          setName(data.user.name);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setLoadingProfile(false));
+  }, []);
+
+  if (authLoading || loadingProfile || !user) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  const handleSaveName = async () => {
+    if (!name.trim() || name.trim().length < 2) {
+      setNameMsg({ type: "error", text: "Name must be at least 2 characters" });
+      return;
+    }
+    setSavingName(true);
+    setNameMsg(null);
+    try {
+      const res = await fetch("/api/user/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setNameMsg({ type: "success", text: "Name updated!" });
+        setProfile((p) => (p ? { ...p, name: name.trim() } : p));
+      } else {
+        setNameMsg({ type: "error", text: data.error });
+      }
+    } catch {
+      setNameMsg({ type: "error", text: "Failed to update" });
+    } finally {
+      setSavingName(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    setPasswordMsg(null);
+    if (newPassword.length < 8) {
+      setPasswordMsg({ type: "error", text: "Password must be at least 8 characters" });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPasswordMsg({ type: "error", text: "Passwords don't match" });
+      return;
+    }
+    setSavingPassword(true);
+    try {
+      const res = await fetch("/api/user/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setPasswordMsg({ type: "success", text: "Password changed!" });
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+      } else {
+        setPasswordMsg({ type: "error", text: data.error });
+      }
+    } catch {
+      setPasswordMsg({ type: "error", text: "Failed to change password" });
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirm !== "DELETE") return;
+    setDeleting(true);
+    try {
+      const res = await fetch("/api/user/profile", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: "DELETE" }),
+      });
+      if (res.ok) {
+        await logout();
+        router.push("/");
+      }
+    } catch {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-[60vh] bg-slate-50">
+      <div className="mx-auto max-w-2xl px-4 py-10">
+        <h1 className="text-2xl font-bold text-slate-900 mb-6">Account Settings</h1>
+
+        {/* Profile Overview */}
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-4 mb-6">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                <User className="h-7 w-7" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-slate-900">{profile?.name}</h2>
+                <p className="text-sm text-slate-500 flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5" />
+                  {profile?.email}
+                  {profile?.emailVerified ? (
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                      <Check className="h-2.5 w-2.5" /> Verified
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">
+                      Unverified
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 rounded-xl bg-slate-50 p-4">
+              <div className="text-center">
+                <p className="text-2xl font-bold text-slate-900">{profile?.tripCount ?? 0}</p>
+                <p className="text-xs text-slate-500">Trips Generated</p>
+              </div>
+              <div className="text-center border-x border-slate-200">
+                <p className="text-2xl font-bold text-slate-900">{profile?.savedTripCount ?? 0}</p>
+                <p className="text-xs text-slate-500">Trips Saved</p>
+              </div>
+              <div className="text-center">
+                <p className="text-2xl font-bold text-slate-900">
+                  {profile?.isPremium ? (
+                    <span className="flex items-center justify-center gap-1 text-amber-600">
+                      <Crown className="h-5 w-5" /> Pro
+                    </span>
+                  ) : (
+                    "Free"
+                  )}
+                </p>
+                <p className="text-xs text-slate-500">Plan</p>
+              </div>
+            </div>
+
+            {!profile?.isPremium && (
+              <Link href="/pricing">
+                <Button className="mt-4 w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700" size="sm">
+                  <Crown className="mr-2 h-4 w-4" />
+                  Upgrade to Pro
+                </Button>
+              </Link>
+            )}
+
+            <p className="mt-4 text-xs text-slate-400 text-center">
+              Member since {new Date(profile?.createdAt ?? "").toLocaleDateString("en-US", { month: "long", year: "numeric" })}
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Edit Name */}
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
+              <User className="h-4 w-4 text-slate-600" />
+              Display Name
+            </h3>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => { setName(e.target.value); setNameMsg(null); }}
+                className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <Button
+                onClick={handleSaveName}
+                disabled={savingName || name.trim() === profile?.name}
+                size="sm"
+              >
+                {savingName ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Save className="mr-1 h-3 w-3" />}
+                Save
+              </Button>
+            </div>
+            {nameMsg && (
+              <p className={`mt-2 text-xs ${nameMsg.type === "success" ? "text-emerald-600" : "text-red-600"}`}>
+                {nameMsg.text}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Change Password */}
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                <Lock className="h-4 w-4 text-slate-600" />
+                Change Password
+              </h3>
+              <button
+                onClick={() => setShowPasswords(!showPasswords)}
+                className="text-xs text-slate-500 hover:text-slate-900 flex items-center gap-1"
+              >
+                {showPasswords ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                {showPasswords ? "Hide" : "Show"}
+              </button>
+            </div>
+            <div className="space-y-3">
+              <input
+                type={showPasswords ? "text" : "password"}
+                value={currentPassword}
+                onChange={(e) => { setCurrentPassword(e.target.value); setPasswordMsg(null); }}
+                placeholder="Current password"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type={showPasswords ? "text" : "password"}
+                value={newPassword}
+                onChange={(e) => { setNewPassword(e.target.value); setPasswordMsg(null); }}
+                placeholder="New password (min 8 characters)"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type={showPasswords ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => { setConfirmPassword(e.target.value); setPasswordMsg(null); }}
+                placeholder="Confirm new password"
+                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <Button
+                onClick={handleChangePassword}
+                disabled={savingPassword || !currentPassword || !newPassword || !confirmPassword}
+                size="sm"
+                className="w-full"
+              >
+                {savingPassword ? <Loader2 className="mr-2 h-3 w-3 animate-spin" /> : <Shield className="mr-2 h-3 w-3" />}
+                Update Password
+              </Button>
+              {passwordMsg && (
+                <p className={`text-xs ${passwordMsg.type === "success" ? "text-emerald-600" : "text-red-600"}`}>
+                  {passwordMsg.text}
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Danger Zone */}
+        <Card className="border-red-200">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-red-600 mb-1 flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4" />
+              Danger Zone
+            </h3>
+            <p className="text-xs text-slate-500 mb-3">
+              Permanently delete your account and all your data. This action cannot be undone.
+            </p>
+
+            {!showDelete ? (
+              <Button
+                variant="outline"
+                size="sm"
+                className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                onClick={() => setShowDelete(true)}
+              >
+                <Trash2 className="mr-2 h-3 w-3" />
+                Delete My Account
+              </Button>
+            ) : (
+              <div className="rounded-lg border border-red-200 bg-red-50 p-4 space-y-3">
+                <p className="text-sm text-red-800 font-medium">
+                  Are you sure? This will permanently delete:
+                </p>
+                <ul className="text-xs text-red-700 space-y-1 list-disc pl-4">
+                  <li>Your profile and login credentials</li>
+                  <li>All {profile?.tripCount ?? 0} generated trips</li>
+                  <li>All {profile?.savedTripCount ?? 0} saved trips</li>
+                  <li>Your subscription (if any)</li>
+                </ul>
+                <p className="text-xs text-red-700">
+                  Type <strong>DELETE</strong> to confirm:
+                </p>
+                <input
+                  type="text"
+                  value={deleteConfirm}
+                  onChange={(e) => setDeleteConfirm(e.target.value)}
+                  placeholder="Type DELETE"
+                  className="w-full rounded-md border border-red-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+                />
+                <div className="flex gap-2">
+                  <Button
+                    onClick={handleDeleteAccount}
+                    disabled={deleteConfirm !== "DELETE" || deleting}
+                    size="sm"
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    {deleting ? <Loader2 className="mr-2 h-3 w-3 animate-spin" /> : <Trash2 className="mr-2 h-3 w-3" />}
+                    Permanently Delete
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => { setShowDelete(false); setDeleteConfirm(""); }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

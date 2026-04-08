@@ -31,13 +31,16 @@ import type {
   DestinationResult,
 } from "@/types/trip";
 import {
+  AlertCircle,
   ArrowLeft,
   Bookmark,
   BookmarkCheck,
+  CheckCircle2,
   Crown,
   Download,
   Loader2,
   MapPin,
+  RefreshCw,
   RotateCcw,
   Send,
   Settings,
@@ -74,7 +77,7 @@ export default function PlanCountryPage() {
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  const { trip, loading, error, upgradeRequired, generateTrip, reset } = useTrip();
+  const { trip, loading, error, upgradeRequired, stage, generateTrip, retry, reset } = useTrip();
 
   // Auth guard
   useEffect(() => {
@@ -256,8 +259,18 @@ export default function PlanCountryPage() {
                 </div>
               </div>
             ) : error ? (
-              <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
-                {error}
+              <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 shrink-0 text-red-500 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-red-800">{error}</p>
+                    <p className="mt-1 text-xs text-red-600">This can happen due to high demand. Give it another try.</p>
+                  </div>
+                </div>
+                <Button onClick={retry} size="sm" variant="outline" className="mt-3 w-full border-red-200 text-red-700 hover:bg-red-100">
+                  <RefreshCw className="mr-2 h-3.5 w-3.5" />
+                  Try Again
+                </Button>
               </div>
             ) : null}
 
@@ -294,6 +307,88 @@ export default function PlanCountryPage() {
             )}
           </CardContent>
         </Card>
+      )}
+
+      {/* Loading Skeleton with Progress Stages */}
+      {loading && !trip && (
+        <div className="mx-auto max-w-2xl space-y-6">
+          {/* Progress Stages */}
+          <Card>
+            <CardContent className="p-6">
+              <div className="mb-6 text-center">
+                <div className="relative mx-auto mb-4 flex h-16 w-16 items-center justify-center">
+                  <div className="absolute inset-0 animate-ping rounded-full bg-blue-200 opacity-30" />
+                  <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
+                    <Sparkles className="h-7 w-7 text-blue-600 animate-pulse" />
+                  </div>
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900">
+                  Building your {country.name} trip
+                </h3>
+                <p className="mt-1 text-sm text-slate-500">
+                  Our AI is crafting a personalized itinerary just for you
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {[
+                  { id: "analyzing", label: "Analyzing your preferences", icon: "🎯" },
+                  { id: "finding", label: "Finding best destinations", icon: "🌍" },
+                  { id: "building", label: "Building day-by-day itinerary", icon: "📋" },
+                  { id: "enriching", label: "Adding photos & final touches", icon: "✨" },
+                ].map((s) => {
+                  const stages = ["analyzing", "finding", "building", "enriching"];
+                  const currentIdx = stage ? stages.indexOf(stage) : 0;
+                  const thisIdx = stages.indexOf(s.id);
+                  const isDone = thisIdx < currentIdx;
+                  const isActive = thisIdx === currentIdx;
+
+                  return (
+                    <div
+                      key={s.id}
+                      className={`flex items-center gap-3 rounded-lg px-4 py-3 transition-all duration-500 ${
+                        isActive
+                          ? "bg-blue-50 border border-blue-200"
+                          : isDone
+                            ? "bg-emerald-50 border border-emerald-200"
+                            : "bg-slate-50 border border-transparent"
+                      }`}
+                    >
+                      <span className="text-lg">{s.icon}</span>
+                      <span className={`flex-1 text-sm font-medium ${
+                        isActive ? "text-blue-700" : isDone ? "text-emerald-700" : "text-slate-400"
+                      }`}>
+                        {s.label}
+                      </span>
+                      {isDone && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                      {isActive && <Loader2 className="h-4 w-4 text-blue-500 animate-spin" />}
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Skeleton Cards */}
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="overflow-hidden animate-pulse">
+                <div className="h-40 bg-slate-200" />
+                <div className="p-4 space-y-3">
+                  <div className="h-4 w-2/3 rounded bg-slate-200" />
+                  <div className="h-3 w-full rounded bg-slate-100" />
+                  <div className="h-3 w-4/5 rounded bg-slate-100" />
+                  <div className="space-y-2 pt-2">
+                    <div className="h-2 w-full rounded-full bg-slate-100" />
+                    <div className="h-2 w-full rounded-full bg-slate-100" />
+                    <div className="h-2 w-3/4 rounded-full bg-slate-100" />
+                  </div>
+                  <div className="h-9 w-full rounded-md bg-slate-200 mt-3" />
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* Results */}
