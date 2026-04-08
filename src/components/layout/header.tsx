@@ -40,7 +40,7 @@ export function Header() {
               </Link>
               <Link
                 href="/pricing"
-                className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors"
+                className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors"
               >
                 <Crown className="h-3.5 w-3.5" />
                 Pricing
@@ -67,6 +67,12 @@ export function Header() {
             </>
           ) : (
             <>
+              <Link
+                href="/pricing"
+                className="text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors"
+              >
+                Pricing
+              </Link>
               <Link href="/auth/login">
                 <Button
                   variant="ghost"
