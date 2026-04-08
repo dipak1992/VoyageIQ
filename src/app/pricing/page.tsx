@@ -161,11 +161,11 @@ function PricingContent() {
         {/* Free */}
         <Card className={`relative ${!isPro && plan === "free" ? "border-primary" : ""}`}>
           {!isPro && plan === "free" && (
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
               <Badge>Current Plan</Badge>
             </div>
           )}
-          <CardHeader className="text-center pb-2">
+          <CardHeader className="text-center pb-2 pt-8">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
               <Zap className="h-6 w-6 text-slate-600" />
             </div>
@@ -180,7 +180,6 @@ function PricingContent() {
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 3 AI trips per month</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itineraries & budgets</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 77 countries supported</li>
-              <li className="flex items-start gap-2 text-muted-foreground"><XCircle className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" /> Maya AI chatbot</li>
               <li className="flex items-start gap-2 text-muted-foreground"><XCircle className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" /> Unlimited saves</li>
             </ul>
             <Button variant="outline" className="w-full" disabled>
@@ -191,12 +190,12 @@ function PricingContent() {
 
         {/* Pro */}
         <Card className={`relative border-2 ${isPro ? "border-primary" : "border-primary/50"} shadow-lg`}>
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
             <Badge className="bg-gradient-to-r from-violet-600 to-pink-600 border-0">
               {isPro ? "Current Plan" : "Most Popular"}
             </Badge>
           </div>
-          <CardHeader className="text-center pb-2">
+          <CardHeader className="text-center pb-2 pt-8">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-violet-100 to-pink-100">
               <Crown className="h-6 w-6 text-violet-600" />
             </div>
@@ -212,7 +211,6 @@ function PricingContent() {
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Unlimited</strong> AI trips</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itineraries & budgets</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 77 countries supported</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Maya AI chatbot</strong></li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Unlimited</strong> trip saves</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Priority generation</li>
             </ul>
@@ -246,7 +244,7 @@ function PricingContent() {
             </div>
             <CardTitle>Per Trip</CardTitle>
             <div className="mt-2">
-              <span className="text-4xl font-bold">$2.99</span>
+              <span className="text-4xl font-bold">$3.99</span>
               <span className="text-muted-foreground">/trip</span>
             </div>
           </CardHeader>

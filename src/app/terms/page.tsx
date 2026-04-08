@@ -104,7 +104,7 @@ export default function TermsOfServicePage() {
           </ul>
 
           <h3 className="font-semibold text-slate-800 mt-4 mb-1">
-            4.3 Per-Trip Plan ($2.99/trip)
+            4.3 Per-Trip Plan ($3.99/trip)
           </h3>
           <ul className="list-disc pl-6 space-y-1">
             <li>Pay-as-you-go for individual trip generation.</li>
