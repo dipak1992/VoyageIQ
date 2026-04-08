@@ -6,6 +6,7 @@ import { verifyToken } from "@/lib/auth";
 import { checkTripAccess, recordTripUsage } from "@/lib/trip-limits";
 import { rateLimit } from "@/lib/rate-limit";
 import { track, EVENTS } from "@/lib/analytics";
+import { enrichDestinationsWithImages } from "@/lib/unsplash";
 
 // Vercel Pro: allow up to 60s for AI generation
 export const maxDuration = 60;
@@ -181,6 +182,9 @@ export async function POST(req: NextRequest) {
     } else {
       destinations = await runTripPipeline(input);
     }
+
+    // Enrich with real landmark images
+    destinations = await enrichDestinationsWithImages(destinations);
 
     // Generate a cuid-like ID for immediate response
     const tripId = `trip_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
