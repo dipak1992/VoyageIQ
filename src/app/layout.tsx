@@ -14,9 +14,21 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SnapTrip - AI Travel Planner",
+  title: {
+    default: "SnapTrip — AI Travel Planner",
+    template: "%s | SnapTrip",
+  },
   description:
-    "Plan your perfect trip with AI. Get personalized destinations, itineraries, and budget breakdowns.",
+    "Plan your perfect trip with AI. Get personalized destinations, day-by-day itineraries, and budget breakdowns in seconds.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com"),
+  openGraph: {
+    siteName: "SnapTrip",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({
