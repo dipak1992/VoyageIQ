@@ -12,14 +12,14 @@ export const maxDuration = 60;
 import { prisma } from "@/lib/prisma";
 import type { TripResponse, DestinationResult } from "@/types/trip";
 
-// Fire-and-forget DB save — don't block the response
-function saveTripToDb(
+// Save trip to DB — awaited to ensure trip exists before response
+async function saveTripToDb(
   tripId: string,
   userId: string | null,
   input: TripResponse["input"],
   destinations: DestinationResult[]
 ) {
-  prisma.trip
+  await prisma.trip
     .create({
       data: {
         id: tripId,
@@ -130,7 +130,7 @@ function saveTripToDb(
         },
       },
     })
-    .catch((err) => console.error("Background DB save failed:", err));
+    .catch((err) => { console.error("DB save failed:", err); throw err; });
 }
 
 export async function POST(req: NextRequest) {
@@ -194,8 +194,13 @@ export async function POST(req: NextRequest) {
       createdAt: new Date().toISOString(),
     };
 
-    // Save to DB in background — don't block the response
-    saveTripToDb(tripId, userId, input, destinations);
+    // Save to DB before responding — ensures save/share work immediately
+    try {
+      await saveTripToDb(tripId, userId, input, destinations);
+    } catch (err) {
+      console.error("Trip DB save failed:", err);
+      // Still return the trip to the user even if DB save fails
+    }
 
     // Record trip usage
     if (userId) {
