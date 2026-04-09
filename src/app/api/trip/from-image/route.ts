@@ -27,15 +27,17 @@ interface ImageAnalysis {
 
 export async function POST(req: NextRequest) {
   try {
+    // Allow anonymous access — Snap Mode detection is free for everyone
+    let userId: string | null = null;
     const token = req.cookies.get("token")?.value;
-    if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    if (token) {
+      const user = await verifyToken(token);
+      if (user) userId = user.id;
+    }
 
-    const user = await verifyToken(token);
-    if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-    // Snap Mode upload/detection is always free — the itinerary output is gated
-    // Rate limit: 10 per hour to prevent abuse
-    const rl = rateLimit(`snap:${user.id}`, 10, 60 * 60 * 1000);
+    // Rate limit by userId or IP
+    const rateLimitKey = userId || req.headers.get("x-forwarded-for") || "anon";
+    const rl = rateLimit(`snap:${rateLimitKey}`, 10, 60 * 60 * 1000);
     if (!rl.success) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
@@ -133,7 +135,9 @@ If you can't identify the exact location, make your best guess based on visual c
     }
 
     // Track snap usage for analytics (no gating)
-    prisma.user.update({ where: { id: user.id }, data: { snapTripsUsed: { increment: 1 } } }).catch(() => {});
+    if (userId) {
+      prisma.user.update({ where: { id: userId }, data: { snapTripsUsed: { increment: 1 } } }).catch(() => {});
+    }
 
     return NextResponse.json({
       analysis,

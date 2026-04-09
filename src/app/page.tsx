@@ -3,7 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import {
+  Camera,
   Compass,
   MapPin,
   Sparkles,
@@ -14,10 +17,11 @@ import {
   Loader2,
   Globe,
   Users,
+  Upload,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=1920&q=80&auto=format&fit=crop";
@@ -63,12 +67,57 @@ const DESTINATIONS_SHOWCASE = [
 export default function LandingPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [snapPreview, setSnapPreview] = useState<string | null>(null);
+  const [snapAnalyzing, setSnapAnalyzing] = useState(false);
+  const [snapResult, setSnapResult] = useState<{ city: string; country: string; description: string } | null>(null);
+  const [snapError, setSnapError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && user) {
       router.push("/dashboard");
     }
   }, [user, loading, router]);
+
+  const handleSnapFile = useCallback((f: File) => {
+    if (!f.type.startsWith("image/")) return;
+    if (f.size > 10 * 1024 * 1024) return;
+    setSnapPreview(URL.createObjectURL(f));
+    setSnapResult(null);
+    setSnapError(null);
+    setSnapAnalyzing(true);
+
+    const formData = new FormData();
+    formData.append("image", f);
+    fetch("/api/trip/from-image", { method: "POST", body: formData })
+      .then(async (res) => {
+        if (!res.ok) throw new Error((await res.json()).error || "Failed");
+        return res.json();
+      })
+      .then((data) => {
+        setSnapResult({
+          city: data.analysis.location.city,
+          country: data.analysis.location.country,
+          description: data.analysis.description,
+        });
+        // Save to localStorage so snap-trip page can resume
+        localStorage.setItem("snapTripPrefill", JSON.stringify({
+          analysis: data.analysis,
+          prefill: data.prefill,
+          departureCity: "",
+        }));
+      })
+      .catch((err) => {
+        setSnapError(err instanceof Error ? err.message : "Could not analyze image");
+      })
+      .finally(() => setSnapAnalyzing(false));
+  }, []);
+
+  const handleSnapDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (f) handleSnapFile(f);
+  }, [handleSnapFile]);
 
   if (loading) {
     return (
@@ -102,43 +151,120 @@ export default function LandingPage() {
             <span className="font-medium">AI-Powered Travel Planning</span>
           </div>
           <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl drop-shadow-lg">
-            Discover Your
+            Snap a Photo,
             <br />
             <span className="bg-gradient-to-r from-amber-300 via-orange-300 to-rose-300 bg-clip-text text-transparent">
-              Perfect Adventure
+              Get a Trip Plan
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-white/85 sm:text-xl leading-relaxed">
-            Tell us your budget, interests, and travel style. Our AI finds your
-            ideal destination, builds a day-by-day itinerary, and breaks down
-            every cost.
+            Upload any travel photo or screenshot — our AI detects the destination
+            and builds a complete itinerary with budget. No signup required to try.
           </p>
-          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Link href="/auth/signup">
-              <Button
-                size="lg"
-                className="h-14 rounded-xl bg-white text-slate-900 px-10 text-base font-semibold hover:bg-white/90 shadow-xl"
+
+          {/* Snap Upload Widget */}
+          <div className="mt-10 mx-auto max-w-md">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) handleSnapFile(f);
+              }}
+            />
+
+            {!snapPreview ? (
+              <div
+                onClick={() => fileRef.current?.click()}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={handleSnapDrop}
+                className="cursor-pointer rounded-2xl border-2 border-dashed border-white/30 bg-white/10 backdrop-blur-md p-8 transition-all hover:bg-white/15 hover:border-white/50"
               >
-                Get Started Free
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/auth/login">
+                <Camera className="mx-auto h-10 w-10 text-white/80 mb-3" />
+                <p className="text-base font-semibold text-white">Drop a travel photo here</p>
+                <p className="text-sm text-white/60 mt-1">or click to browse · JPG, PNG, WebP</p>
+              </div>
+            ) : (
+              <Card className="overflow-hidden bg-white/10 backdrop-blur-md border-white/20">
+                <div className="relative">
+                  <img src={snapPreview} alt="Uploaded" className="w-full h-48 object-cover" />
+                  {snapAnalyzing && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                      <div className="flex items-center gap-2 text-white">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <span className="font-medium">Detecting destination...</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <CardContent className="p-4">
+                  {snapResult && (
+                    <div className="text-left space-y-3">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-amber-300" />
+                        <span className="font-semibold text-white text-lg">
+                          {snapResult.city}, {snapResult.country}
+                        </span>
+                      </div>
+                      <p className="text-sm text-white/70 line-clamp-2">{snapResult.description}</p>
+                      <Link href="/snap-trip">
+                        <Button size="lg" className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 mt-1">
+                          <Sparkles className="mr-2 h-4 w-4" />
+                          Generate Full Trip Plan
+                          <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                      </Link>
+                    </div>
+                  )}
+                  {snapError && (
+                    <div className="space-y-2">
+                      <p className="text-sm text-red-300">{snapError}</p>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-white/30 text-white"
+                        onClick={() => { setSnapPreview(null); setSnapError(null); }}
+                      >
+                        Try another photo
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+          </div>
+
+          {/* Or plan from scratch */}
+          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <span className="text-sm text-white/50">or</span>
+            <Link href="/snap-trip">
               <Button
                 variant="outline"
                 size="lg"
-                className="h-14 rounded-xl border-white/30 bg-white/10 px-10 text-base font-semibold text-white backdrop-blur hover:bg-white/20"
+                className="rounded-xl border-white/30 bg-white/10 px-8 text-base font-semibold text-white backdrop-blur hover:bg-white/20"
               >
-                Log In
+                <Camera className="mr-2 h-4 w-4" />
+                Open Snap Mode
+              </Button>
+            </Link>
+            <Link href="/auth/signup">
+              <Button
+                variant="outline"
+                size="lg"
+                className="rounded-xl border-white/30 bg-white/10 px-8 text-base font-semibold text-white backdrop-blur hover:bg-white/20"
+              >
+                Sign Up to Plan from Scratch
               </Button>
             </Link>
           </div>
 
           {/* Stats */}
-          <div className="mt-16 flex flex-wrap items-center justify-center gap-8 sm:gap-12 text-white/80">
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-8 sm:gap-12 text-white/80">
             <div className="flex items-center gap-2">
               <Globe className="h-5 w-5 text-amber-300" />
-              <span className="text-sm font-medium">60+ Countries</span>
+              <span className="text-sm font-medium">77+ Countries</span>
             </div>
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-amber-300" />
@@ -146,7 +272,7 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-amber-300" />
-              <span className="text-sm font-medium">AI-Powered Recommendations</span>
+              <span className="text-sm font-medium">No Signup Required to Try</span>
             </div>
           </div>
         </div>
@@ -202,24 +328,24 @@ export default function LandingPage() {
           <div className="grid gap-8 md:grid-cols-3">
             {[
               {
-                icon: MapPin,
+                icon: Camera,
                 step: "01",
-                title: "Choose Your Destination",
-                desc: "Pick a country from our curated list of 60+ destinations. Browse by continent or search for your dream location.",
-                gradient: "from-blue-500 to-cyan-500",
+                title: "Snap a Photo",
+                desc: "Upload any travel photo, TikTok screenshot, or Instagram save. Our AI instantly detects the destination — no signup needed.",
+                gradient: "from-violet-500 to-pink-500",
               },
               {
                 icon: Sparkles,
                 step: "02",
-                title: "Set Your Preferences",
-                desc: "Tell us your budget, travel dates, interests, and pace. Solo, couple, family, or friends — we adapt to your style.",
-                gradient: "from-violet-500 to-purple-500",
+                title: "AI Builds Your Trip",
+                desc: "Get a full day-by-day itinerary with budget breakdown, where to stay, what to eat, and local tips — all personalized to you.",
+                gradient: "from-blue-500 to-cyan-500",
               },
               {
                 icon: Calendar,
                 step: "03",
-                title: "Get Your AI Plan",
-                desc: "Receive a complete trip plan with day-by-day itinerary, budget breakdown, where to stay, and where to eat.",
+                title: "Save & Go",
+                desc: "Save your itinerary, share it with travel buddies, and add personal notes. Your trip plan is ready whenever you are.",
                 gradient: "from-orange-500 to-rose-500",
               },
             ].map((feature) => (
@@ -351,23 +477,34 @@ export default function LandingPage() {
           <div className="absolute inset-0 bg-blue-900/75 backdrop-blur-sm" />
         </div>
         <div className="relative z-10 mx-auto max-w-2xl px-4 text-center text-white">
-          <Compass className="mx-auto mb-5 h-12 w-12 text-amber-300" />
+          <Camera className="mx-auto mb-5 h-12 w-12 text-amber-300" />
           <h2 className="text-3xl font-bold sm:text-4xl">
             Ready to plan your next adventure?
           </h2>
           <p className="mt-4 text-lg text-white/80">
-            Create a free account and let AI find your perfect destination in
-            seconds.
+            Upload a photo and try it now — no signup needed.
           </p>
-          <Link href="/auth/signup">
-            <Button
-              size="lg"
-              className="mt-8 h-14 rounded-xl bg-white text-slate-900 px-10 text-base font-semibold hover:bg-white/90 shadow-xl"
-            >
-              Start Planning for Free
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
+          <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <Link href="/snap-trip">
+              <Button
+                size="lg"
+                className="h-14 rounded-xl bg-white text-slate-900 px-10 text-base font-semibold hover:bg-white/90 shadow-xl"
+              >
+                <Camera className="mr-2 h-5 w-5" />
+                Try Snap Mode Free
+              </Button>
+            </Link>
+            <Link href="/auth/signup">
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-14 rounded-xl border-white/30 bg-white/10 px-10 text-base font-semibold text-white backdrop-blur hover:bg-white/20"
+              >
+                Sign Up
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 

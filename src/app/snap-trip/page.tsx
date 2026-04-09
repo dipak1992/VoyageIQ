@@ -77,11 +77,7 @@ export default function SnapTripPage() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push("/auth/login");
-    }
-  }, [user, authLoading, router]);
+  const [showAuthPrompt, setShowAuthPrompt] = useState(false);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -140,8 +136,8 @@ export default function SnapTripPage() {
       setAnalysis(data.analysis);
       setPrefill(data.prefill);
 
-      // Auto-trigger trip generation immediately
-      if (data.prefill) {
+      // Auto-trigger trip generation only if logged in
+      if (data.prefill && user) {
         const p = data.prefill;
         const loc = data.analysis?.location;
         const input: TripInputData = {
@@ -171,6 +167,14 @@ export default function SnapTripPage() {
 
   const handleGenerateTrip = () => {
     if (!prefill || !analysis) return;
+
+    // Require auth for generation
+    if (!user) {
+      // Save prefill to localStorage so we can resume after signup
+      localStorage.setItem("snapTripPrefill", JSON.stringify({ analysis, prefill, departureCity }));
+      setShowAuthPrompt(true);
+      return;
+    }
 
     const input: TripInputData = {
       budget: prefill.budget,
@@ -223,7 +227,45 @@ export default function SnapTripPage() {
     setSaved(false);
   };
 
-  if (authLoading || !user) {
+  // Resume after login — check localStorage for saved snap data
+  useEffect(() => {
+    if (user && !analysis) {
+      const saved = localStorage.getItem("snapTripPrefill");
+      if (saved) {
+        try {
+          const data = JSON.parse(saved);
+          setAnalysis(data.analysis);
+          setPrefill(data.prefill);
+          if (data.departureCity) setDepartureCity(data.departureCity);
+          localStorage.removeItem("snapTripPrefill");
+          // Auto-generate
+          if (data.prefill) {
+            const p = data.prefill;
+            const loc = data.analysis?.location;
+            const input: TripInputData = {
+              budget: p.budget,
+              currency: "USD",
+              days: p.days,
+              travelerType: p.travelerType as TripInputData["travelerType"],
+              travelers: 1,
+              interests: p.interests,
+              travelPace: p.travelPace as TripInputData["travelPace"],
+              season: p.season as TripInputData["season"],
+              departureCity: data.departureCity?.trim() || "New York",
+              destinationCountry: p.destinationCountry,
+              specificDestination: loc?.landmark || loc?.city || undefined,
+              flexibility: "moderate",
+              dietaryNeeds: [],
+              accessibility: [],
+            };
+            generateTrip(input);
+          }
+        } catch { localStorage.removeItem("snapTripPrefill"); }
+      }
+    }
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (authLoading) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -597,6 +639,43 @@ export default function SnapTripPage() {
             <X className="mr-2 h-4 w-4" />
             Start Over with Different Image
           </Button>
+        </div>
+      )}
+
+      {/* Auth Prompt Modal */}
+      {showAuthPrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <Card className="w-full max-w-md">
+            <CardContent className="p-6 text-center space-y-4">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-100 to-pink-100">
+                <Lock className="h-7 w-7 text-violet-600" />
+              </div>
+              <h2 className="text-xl font-bold">Sign up to generate your trip</h2>
+              <p className="text-sm text-muted-foreground">
+                Your {analysis?.location.city}, {analysis?.location.country} trip is ready to be generated.
+                Create a free account to get your full AI itinerary.
+              </p>
+              <div className="space-y-2 pt-2">
+                <Link href="/auth/signup" className="block">
+                  <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700" size="lg">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Sign Up Free
+                  </Button>
+                </Link>
+                <Link href="/auth/login" className="block">
+                  <Button variant="outline" className="w-full" size="lg">
+                    Already have an account? Log In
+                  </Button>
+                </Link>
+              </div>
+              <button
+                onClick={() => setShowAuthPrompt(false)}
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Cancel
+              </button>
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>
