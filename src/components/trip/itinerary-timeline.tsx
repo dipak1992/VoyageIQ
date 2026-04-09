@@ -24,6 +24,7 @@ import {
   Bus,
   Bed,
   X,
+  NotebookPen,
 } from "lucide-react";
 
 interface ItineraryTimelineProps {
@@ -179,6 +180,10 @@ export function ItineraryTimeline({ days, tripId, editable = false, onDaysChange
   const [editMode, setEditMode] = useState(false);
   const [editingItem, setEditingItem] = useState<{ dayIdx: number; itemIdx: number } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [noteInputs, setNoteInputs] = useState<Record<number, string>>(() =>
+    Object.fromEntries(days.map((d) => [d.dayNumber, d.note ?? ""]))
+  );
+  const [editingNoteDay, setEditingNoteDay] = useState<number | null>(null);
   const dragItem = useRef<{ dayIdx: number; itemIdx: number } | null>(null);
   const dragOverItem = useRef<{ dayIdx: number; itemIdx: number } | null>(null);
 
@@ -220,6 +225,15 @@ export function ItineraryTimeline({ days, tripId, editable = false, onDaysChange
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "delete", itemId }),
+    });
+  }, [tripId]);
+
+  const saveDayNote = useCallback(async (dayId: string, note: string) => {
+    if (!tripId) return;
+    await fetch(`/api/trip/${tripId}/itinerary`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "update_day", dayId, data: { note } }),
     });
   }, [tripId]);
 
@@ -489,6 +503,56 @@ export function ItineraryTimeline({ days, tripId, editable = false, onDaysChange
                     <span className="text-sm font-bold text-slate-900">${dayTotal.toLocaleString()}</span>
                   </div>
                 )}
+
+                {/* Inline Day Note */}
+                <div className="mt-3">
+                  {editingNoteDay === day.dayNumber ? (
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+                      <div className="flex items-center gap-1.5 mb-2">
+                        <NotebookPen className="h-3.5 w-3.5 text-amber-600" />
+                        <span className="text-xs font-semibold text-amber-700">Day note</span>
+                      </div>
+                      <textarea
+                        autoFocus
+                        rows={2}
+                        className="w-full resize-none rounded-md border border-amber-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                        placeholder="Add a note for this day — reminders, tips, reservations..."
+                        value={noteInputs[day.dayNumber] ?? ""}
+                        onChange={(e) => setNoteInputs((prev) => ({ ...prev, [day.dayNumber]: e.target.value }))}
+                        onBlur={async () => {
+                          setEditingNoteDay(null);
+                          if (day.id && onDaysChange) {
+                            const note = noteInputs[day.dayNumber] ?? "";
+                            const newDays = days.map((d) =>
+                              d.dayNumber === day.dayNumber ? { ...d, note } : d
+                            );
+                            onDaysChange(newDays);
+                            setSaving(true);
+                            await saveDayNote(day.id, note);
+                            setSaving(false);
+                          }
+                        }}
+                        onKeyDown={(e) => { if (e.key === "Escape") setEditingNoteDay(null); }}
+                      />
+                    </div>
+                  ) : noteInputs[day.dayNumber] ? (
+                    <button
+                      onClick={() => editable && tripId && setEditingNoteDay(day.dayNumber)}
+                      className={`flex w-full items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-left transition-colors ${editable && tripId ? "hover:bg-amber-100 cursor-pointer" : "cursor-default"}`}
+                    >
+                      <NotebookPen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                      <span className="text-xs text-amber-800 leading-relaxed">{noteInputs[day.dayNumber]}</span>
+                    </button>
+                  ) : editable && tripId ? (
+                    <button
+                      onClick={() => setEditingNoteDay(day.dayNumber)}
+                      className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-600 transition-colors"
+                    >
+                      <NotebookPen className="h-3.5 w-3.5" />
+                      Add a note for this day
+                    </button>
+                  ) : null}
+                </div>
               </CardContent>
             )}
           </Card>

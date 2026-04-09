@@ -158,6 +158,7 @@ model ItineraryDay {
   date              String?
   theme             String
   summary           String
+  note              String?
 
   tripDestination TripDestination @relation(fields: [tripDestinationId], references: [id], onDelete: Cascade)
   items           ItineraryItem[]

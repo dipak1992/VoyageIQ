@@ -68,6 +68,7 @@ export interface ItineraryDay {
   date?: string;
   theme: string;
   summary: string;
+  note?: string;
   items: ItineraryItem[];
 }
 

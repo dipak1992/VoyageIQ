@@ -36,7 +36,13 @@ interface MoveItemPayload {
   orderIndex: number;
 }
 
-type EditPayload = ReorderPayload | UpdateItemPayload | DeleteItemPayload | MoveItemPayload;
+interface UpdateDayPayload {
+  action: "update_day";
+  dayId: string;
+  data: { note?: string };
+}
+
+type EditPayload = ReorderPayload | UpdateItemPayload | DeleteItemPayload | MoveItemPayload | UpdateDayPayload;
 
 // ─── PATCH /api/trip/[id]/itinerary ──────────────────
 
@@ -101,6 +107,14 @@ export async function PATCH(
             itineraryDayId: payload.targetDayId,
             orderIndex: payload.orderIndex,
           },
+        });
+        return NextResponse.json({ ok: true });
+      }
+
+      case "update_day": {
+        await prisma.itineraryDay.update({
+          where: { id: payload.dayId },
+          data: payload.data,
         });
         return NextResponse.json({ ok: true });
       }
