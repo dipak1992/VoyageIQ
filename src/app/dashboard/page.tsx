@@ -241,43 +241,23 @@ export default function DashboardPage() {
 
         {/* Popular Destinations with Photos (default view) */}
         {showAll && (
-          <>
-            <div className="mb-10">
-              <div className="mb-5 flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-amber-500" />
-                <h2 className="text-xl font-bold text-slate-900">
-                  Popular Destinations
-                </h2>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {popularCountries.map((country) => (
-                  <PopularCountryCard
-                    key={country.code}
-                    country={country}
-                    onSelect={handleCountrySelect}
-                  />
-                ))}
-              </div>
+          <div className="mb-10">
+            <div className="mb-5 flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-amber-500" />
+              <h2 className="text-xl font-bold text-slate-900">
+                Popular Destinations
+              </h2>
             </div>
-
-            {/* All by continent */}
-            {continents.map((continent) => (
-              <div key={continent} className="mb-8">
-                <h2 className="mb-4 text-lg font-bold text-slate-900">
-                  {continent}
-                </h2>
-                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                  {continentGroups[continent].map((country) => (
-                    <CountryCard
-                      key={country.code}
-                      country={country}
-                      onSelect={handleCountrySelect}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </>
+            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {popularCountries.map((country) => (
+                <PopularCountryCard
+                  key={country.code}
+                  country={country}
+                  onSelect={handleCountrySelect}
+                />
+              ))}
+            </div>
+          </div>
         )}
       </div>
     </div>
