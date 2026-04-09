@@ -180,6 +180,7 @@ function PricingContent() {
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 3 AI trips per month</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itineraries & budgets</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 77 countries supported</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 5 Maya messages/month</li>
               <li className="flex items-start gap-2 text-muted-foreground"><XCircle className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" /> Unlimited saves</li>
             </ul>
             <Button variant="outline" className="w-full" disabled>
@@ -212,6 +213,7 @@ function PricingContent() {
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itineraries & budgets</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 77 countries supported</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Unlimited</strong> trip saves</li>
+              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Unlimited</strong> Maya messages</li>
               <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Priority generation</li>
             </ul>
             {isPro ? (
@@ -291,7 +293,7 @@ function PricingContent() {
           </div>
           <div>
             <h3 className="font-semibold">What&apos;s Maya?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Maya is your AI travel assistant. Chat naturally to plan trips — just tell her where you want to go and she&apos;ll handle the rest. Pro-only feature.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Maya is your AI travel assistant. Ask her about visa rules, best time to visit, local food, budget tips, and more. Free users get 5 messages per month — Pro unlocks unlimited conversations.</p>
           </div>
           <div>
             <h3 className="font-semibold">Do trip credits expire?</h3>

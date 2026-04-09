@@ -10,7 +10,6 @@ import {
   Loader2,
   Send,
   Sparkles,
-  Lock,
   Bot,
   User,
   Globe,
@@ -18,12 +17,21 @@ import {
   Utensils,
   Wallet,
   Compass,
+  Crown,
+  MessageCircle,
 } from "lucide-react";
 import Link from "next/link";
 
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+}
+
+interface MayaStatus {
+  isPro: boolean;
+  used: number;
+  limit: number | null;
+  remaining: number | null;
 }
 
 const QUICK_PROMPTS = [
@@ -34,12 +42,10 @@ const QUICK_PROMPTS = [
 ];
 
 function formatMessage(text: string) {
-  // Split into lines and process
   const lines = text.split("\n");
   const elements: React.ReactNode[] = [];
 
   lines.forEach((line, i) => {
-    // Bold text: **text**
     const parts = line.split(/(\*\*[^*]+\*\*)/g);
     const processed = parts.map((part, j) => {
       if (part.startsWith("**") && part.endsWith("**")) {
@@ -52,12 +58,15 @@ function formatMessage(text: string) {
       return part;
     });
 
-    // Bullet points
     if (line.startsWith("- ") || line.startsWith("• ")) {
       elements.push(
         <div key={i} className="flex gap-2 ml-1">
           <span className="text-primary/70 shrink-0">•</span>
-          <span>{processed.slice(0).map((p, idx) => (typeof p === "string" ? p.replace(/^[-•]\s/, "") : p))}</span>
+          <span>
+            {processed
+              .slice(0)
+              .map((p) => (typeof p === "string" ? p.replace(/^[-•]\s/, "") : p))}
+          </span>
         </div>
       );
     } else if (line.trim() === "") {
@@ -77,12 +86,14 @@ export default function ChatPage() {
     {
       role: "assistant",
       content:
-        "Hey! I'm Maya, your travel expert. Ask me anything — visa rules, best time to visit, local food, budget tips, packing lists, hidden gems, you name it. Where are you headed? 🌍",
+        "Hey! I'm Maya, your travel expert. Ask me anything — visa rules, best time to visit, local food, budget tips, packing lists, hidden gems, you name it. Where are you headed? \uD83C\uDF0D",
     },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isPremium, setIsPremium] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<MayaStatus | null>(null);
+  const [statusLoading, setStatusLoading] = useState(true);
+  const [limitReached, setLimitReached] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -90,27 +101,29 @@ export default function ChatPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Fetch Maya usage status
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/auth/login");
       return;
     }
     if (user) {
-      fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
-      })
-        .then((res) => {
-          setIsPremium(res.status !== 403);
+      fetch("/api/chat/status")
+        .then((res) => res.json())
+        .then((data) => {
+          setStatus(data);
+          if (!data.isPro && data.remaining === 0) {
+            setLimitReached(true);
+          }
         })
-        .catch(() => setIsPremium(false));
+        .catch(() => {})
+        .finally(() => setStatusLoading(false));
     }
   }, [user, authLoading, router]);
 
   const sendMessage = async (text?: string) => {
     const msgText = (text || input).trim();
-    if (!msgText || loading) return;
+    if (!msgText || loading || limitReached) return;
 
     const userMsg: ChatMessage = { role: "user", content: msgText };
     const newMessages = [...messages, userMsg];
@@ -129,9 +142,28 @@ export default function ChatPage() {
         body: JSON.stringify({ messages: apiMessages }),
       });
 
+      if (res.status === 403) {
+        const err = await res.json();
+        if (err.error === "limit_reached") {
+          setLimitReached(true);
+          setStatus((prev) =>
+            prev ? { ...prev, used: err.used, remaining: 0 } : prev
+          );
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: "assistant",
+              content:
+                "You've used all your free Maya messages this month! Upgrade to Pro for unlimited conversations with me. I'd love to keep helping you plan your adventures! \uD83D\uDE0A",
+            },
+          ]);
+          return;
+        }
+      }
+
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.error || "Something went wrong");
+        throw new Error(err.error || err.message || "Something went wrong");
       }
 
       const data = await res.json();
@@ -139,6 +171,16 @@ export default function ChatPage() {
         ...prev,
         { role: "assistant", content: data.reply },
       ]);
+
+      // Update usage status from response
+      if (data.maya) {
+        setStatus((prev) => ({
+          isPro: data.maya.isPro,
+          used: data.maya.used,
+          limit: data.maya.limit,
+          remaining: data.maya.limit ? data.maya.limit - data.maya.used : null,
+        }));
+      }
     } catch (err) {
       setMessages((prev) => [
         ...prev,
@@ -156,7 +198,7 @@ export default function ChatPage() {
     }
   };
 
-  if (authLoading || !user) {
+  if (authLoading || !user || statusLoading) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -164,62 +206,8 @@ export default function ChatPage() {
     );
   }
 
-  if (isPremium === false) {
-    return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center px-4">
-        <Card className="max-w-md w-full">
-          <CardContent className="flex flex-col items-center p-8 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-              <Lock className="h-8 w-8 text-primary" />
-            </div>
-            <h2 className="text-2xl font-bold">Meet Maya</h2>
-            <p className="mt-2 text-muted-foreground">
-              Your personal AI travel expert. Available exclusively for premium
-              members.
-            </p>
-            <div className="mt-4 space-y-2 text-left text-sm text-muted-foreground w-full">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                <span>Visa & entry requirements for any country</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                <span>Local food, culture & hidden gems</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                <span>Budget tips, packing lists & safety advice</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                <span>Compare destinations & get recommendations</span>
-              </div>
-            </div>
-            <Link href="/pricing" className="w-full mt-6">
-              <Button className="w-full" size="lg">
-                Upgrade to Premium
-              </Button>
-            </Link>
-            <Link href="/dashboard" className="mt-3">
-              <Button variant="ghost" size="sm">
-                Back to dashboard
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  if (isPremium === null) {
-    return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  const showQuickPrompts = messages.length === 1;
+  const showQuickPrompts = messages.length === 1 && !limitReached;
+  const isPro = status?.isPro ?? false;
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col">
@@ -231,13 +219,47 @@ export default function ChatPage() {
           </div>
           <div>
             <h1 className="font-semibold">Maya</h1>
-            <p className="text-xs text-muted-foreground">
-              AI Travel Expert
-            </p>
+            <p className="text-xs text-muted-foreground">AI Travel Expert</p>
           </div>
-          <Badge variant="secondary" className="ml-auto">
-            Premium
-          </Badge>
+          <div className="ml-auto flex items-center gap-2">
+            {/* Usage indicator for free users */}
+            {!isPro && status && (
+              <div className="flex items-center gap-1.5">
+                <div className="flex gap-0.5">
+                  {Array.from({ length: status.limit ?? 5 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className={`h-2 w-2 rounded-full transition-colors ${
+                        i < status.used
+                          ? "bg-violet-500"
+                          : "bg-slate-200"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  {status.remaining}/{status.limit}
+                </span>
+              </div>
+            )}
+            <Badge
+              variant={isPro ? "default" : "secondary"}
+              className={
+                isPro
+                  ? "bg-gradient-to-r from-violet-600 to-pink-600 border-0"
+                  : ""
+              }
+            >
+              {isPro ? (
+                <>
+                  <Crown className="mr-1 h-3 w-3" />
+                  Pro
+                </>
+              ) : (
+                "Free"
+              )}
+            </Badge>
+          </div>
         </div>
       </div>
 
@@ -313,29 +335,71 @@ export default function ChatPage() {
         </div>
       </div>
 
-      {/* Input */}
-      <div className="border-t bg-background px-4 py-4">
-        <div className="mx-auto flex max-w-3xl gap-2">
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && sendMessage()}
-            placeholder="Ask Maya anything about travel..."
-            className="flex-1 rounded-full border bg-muted/50 px-4 py-2.5 text-sm outline-none transition-colors focus:border-primary focus:bg-background"
-            disabled={loading}
-          />
-          <Button
-            onClick={() => sendMessage()}
-            disabled={loading || !input.trim()}
-            size="icon"
-            className="h-10 w-10 shrink-0 rounded-full"
-          >
-            <Send className="h-4 w-4" />
-          </Button>
+      {/* Soft Paywall — shows when free limit reached */}
+      {limitReached && !isPro && (
+        <div className="border-t bg-gradient-to-r from-violet-50 to-pink-50 px-4 py-5">
+          <div className="mx-auto max-w-3xl">
+            <Card className="border-violet-200 bg-white/80 backdrop-blur">
+              <CardContent className="flex flex-col sm:flex-row items-center gap-4 p-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-100 to-pink-100">
+                  <MessageCircle className="h-6 w-6 text-violet-600" />
+                </div>
+                <div className="flex-1 text-center sm:text-left">
+                  <p className="font-semibold text-slate-900">
+                    You've used all 5 free messages this month
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    Upgrade to Pro for unlimited Maya conversations, unlimited trips, and more.
+                  </p>
+                </div>
+                <Link href="/pricing">
+                  <Button className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 shrink-0">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Upgrade to Pro
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Input */}
+      {!limitReached && (
+        <div className="border-t bg-background px-4 py-4">
+          <div className="mx-auto flex max-w-3xl gap-2">
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) =>
+                e.key === "Enter" && !e.shiftKey && sendMessage()
+              }
+              placeholder="Ask Maya anything about travel..."
+              className="flex-1 rounded-full border bg-muted/50 px-4 py-2.5 text-sm outline-none transition-colors focus:border-primary focus:bg-background"
+              disabled={loading}
+            />
+            <Button
+              onClick={() => sendMessage()}
+              disabled={loading || !input.trim()}
+              size="icon"
+              className="h-10 w-10 shrink-0 rounded-full"
+            >
+              <Send className="h-4 w-4" />
+            </Button>
+          </div>
+          {/* Remaining messages hint for free users */}
+          {!isPro && status && status.remaining !== null && status.remaining > 0 && status.remaining <= 3 && (
+            <p className="mx-auto max-w-3xl mt-1.5 text-center text-xs text-muted-foreground">
+              {status.remaining} free {status.remaining === 1 ? "message" : "messages"} remaining this month ·{" "}
+              <Link href="/pricing" className="text-violet-600 hover:underline">
+                Upgrade for unlimited
+              </Link>
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

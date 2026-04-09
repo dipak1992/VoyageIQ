@@ -23,6 +23,8 @@ model User {
   tripCredits         Int       @default(0) // for per-trip purchases
   monthlyTripsUsed    Int       @default(0)
   monthlyTripsResetAt DateTime  @default(now())
+  mayaMessagesUsed    Int       @default(0)
+  mayaMessagesResetAt DateTime  @default(now())
   snapTripsUsed       Int       @default(0)
   emailVerified       Boolean   @default(false)
   verifyToken         String?   @unique
