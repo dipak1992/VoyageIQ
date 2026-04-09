@@ -39,6 +39,7 @@ import {
   CheckCircle2,
   Crown,
   Download,
+  Globe,
   Grid3X3,
   Loader2,
   MapPin,
@@ -640,6 +641,28 @@ function TripDetailView({
   const d = destination;
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [isPublic, setIsPublic] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+
+  const handlePublish = async () => {
+    if (!tripId || publishing) return;
+    setPublishing(true);
+    try {
+      const res = await fetch("/api/trip/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId, isPublic: !isPublic }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setIsPublic(data.isPublic);
+      }
+    } catch {
+      //
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   const handleShare = async () => {
     if (!tripId || sharing) return;
@@ -694,6 +717,18 @@ function TripDetailView({
             <Button variant={saved ? "default" : "outline"} onClick={onSave} disabled={saving} size="sm">
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : saved ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
               {saved ? "Saved" : "Save"}
+            </Button>
+          )}
+          {tripId && (
+            <Button
+              variant={isPublic ? "default" : "outline"}
+              onClick={handlePublish}
+              disabled={publishing}
+              size="sm"
+              className={isPublic ? "bg-emerald-600 hover:bg-emerald-700" : ""}
+            >
+              {publishing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Globe className="mr-2 h-4 w-4" />}
+              {isPublic ? "Published" : "Publish"}
             </Button>
           )}
         </div>

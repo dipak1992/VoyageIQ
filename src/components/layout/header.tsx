@@ -20,8 +20,8 @@ export function Header() {
           {user ? (
             <>
               <Link
-                href="/dashboard"
-                className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"
+                href="/explore"
+                className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors"
               >
                 Explore
               </Link>
@@ -67,6 +67,12 @@ export function Header() {
             </>
           ) : (
             <>
+              <Link
+                href="/explore"
+                className="text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors"
+              >
+                Explore
+              </Link>
               <Link
                 href="/pricing"
                 className="text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors"

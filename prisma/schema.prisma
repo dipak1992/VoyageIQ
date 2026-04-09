@@ -60,6 +60,7 @@ model Trip {
   id        String     @id @default(cuid())
   userId    String?
   shareId   String?    @unique
+  isPublic  Boolean    @default(false)
   status    TripStatus @default(GENERATED)
   version   Int        @default(1)
   parentId  String?
@@ -78,6 +79,7 @@ model Trip {
   @@index([userId])
   @@index([parentId])
   @@index([createdAt])
+  @@index([isPublic, createdAt])
 }
 
 enum TripStatus {

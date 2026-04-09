@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { Mail, MapPin, Camera, Crown, MessageCircle } from "lucide-react";
+import { Mail, MapPin, Camera, Crown, Globe, MessageCircle } from "lucide-react";
 
 export function Footer() {
   return (
@@ -26,11 +26,20 @@ export function Footer() {
             <ul className="space-y-2">
               <li>
                 <Link
+                  href="/explore"
+                  className="flex items-center gap-2 text-sm text-slate-500 hover:text-emerald-600 transition-colors"
+                >
+                  <Globe className="h-3.5 w-3.5" />
+                  Explore Trips
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/dashboard"
                   className="flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600 transition-colors"
                 >
                   <MapPin className="h-3.5 w-3.5" />
-                  Explore Destinations
+                  Plan a Trip
                 </Link>
               </li>
               <li>

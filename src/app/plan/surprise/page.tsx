@@ -27,6 +27,7 @@ import {
   MapPin,
   RefreshCw,
   RotateCcw,
+  Globe,
   Share2,
   Sparkles,
 } from "lucide-react";
@@ -101,6 +102,25 @@ export default function SurprisePlanPage() {
     } catch {} finally { setSaving(false); }
   };
 
+  const [isPublic, setIsPublic] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+
+  const handlePublish = async () => {
+    if (!trip?.id || publishing) return;
+    setPublishing(true);
+    try {
+      const res = await fetch("/api/trip/publish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId: trip.id, isPublic: !isPublic }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setIsPublic(data.isPublic);
+      }
+    } catch {} finally { setPublishing(false); }
+  };
+
   const handleShare = async () => {
     if (!trip?.id || sharing) return;
     setSharing(true);
@@ -161,6 +181,16 @@ export default function SurprisePlanPage() {
             <Button variant={saved ? "default" : "outline"} size="sm" onClick={handleSave} disabled={saving}>
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : saved ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
               {saved ? "Saved" : "Save"}
+            </Button>
+            <Button
+              variant={isPublic ? "default" : "outline"}
+              size="sm"
+              onClick={handlePublish}
+              disabled={publishing}
+              className={isPublic ? "bg-emerald-600 hover:bg-emerald-700" : ""}
+            >
+              {publishing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Globe className="mr-2 h-4 w-4" />}
+              {isPublic ? "Published" : "Publish"}
             </Button>
           </div>
         </div>
