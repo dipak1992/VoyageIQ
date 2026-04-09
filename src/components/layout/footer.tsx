@@ -35,6 +35,15 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/destinations"
+                  className="flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600 transition-colors"
+                >
+                  <MapPin className="h-3.5 w-3.5" />
+                  Destinations
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/dashboard"
                   className="flex items-center gap-2 text-sm text-slate-500 hover:text-blue-600 transition-colors"
                 >
