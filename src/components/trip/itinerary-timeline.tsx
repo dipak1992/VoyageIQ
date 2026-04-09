@@ -9,13 +9,16 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Crown,
   DollarSign,
   GripVertical,
   Lightbulb,
+  Lock,
   MapPin,
   Moon,
   Pencil,
   Save,
+  Sparkles,
   Sunrise,
   Sun,
   Trash2,
@@ -26,13 +29,17 @@ import {
   X,
   NotebookPen,
 } from "lucide-react";
+import Link from "next/link";
 
 interface ItineraryTimelineProps {
   days: ItineraryDay[];
   tripId?: string | null;
   editable?: boolean;
+  isPro?: boolean;
   onDaysChange?: (days: ItineraryDay[]) => void;
 }
+
+const FREE_VISIBLE_DAYS = 2; // Free users see Day 1-2 fully
 
 const typeConfig: Record<string, { icon: typeof Clock; color: string; bg: string }> = {
   activity: { icon: Camera, color: "text-blue-600", bg: "bg-blue-100 border-blue-200" },
@@ -175,7 +182,7 @@ function EditItemModal({
 
 // ─── Main Component ────────────────────────────────────
 
-export function ItineraryTimeline({ days, tripId, editable = false, onDaysChange }: ItineraryTimelineProps) {
+export function ItineraryTimeline({ days, tripId, editable = false, isPro = false, onDaysChange }: ItineraryTimelineProps) {
   const [expandedDays, setExpandedDays] = useState<Set<number>>(new Set([1]));
   const [editMode, setEditMode] = useState(false);
   const [editingItem, setEditingItem] = useState<{ dayIdx: number; itemIdx: number } | null>(null);
@@ -361,15 +368,17 @@ export function ItineraryTimeline({ days, tripId, editable = false, onDaysChange
           groups[tod].push({ item, globalIdx: idx });
         });
 
+        const isLocked = !isPro && day.dayNumber > FREE_VISIBLE_DAYS;
+
         return (
-          <Card key={day.dayNumber} className={`overflow-hidden transition-shadow ${isExpanded ? "shadow-md" : ""}`}>
+          <Card key={day.dayNumber} className={`overflow-hidden transition-shadow ${isExpanded ? "shadow-md" : ""} ${isLocked ? "relative" : ""}`}>
             {/* Day Header */}
             <button
-              onClick={() => toggleDay(day.dayNumber)}
-              className="flex w-full items-center gap-4 p-4 text-left hover:bg-slate-50 transition-colors"
+              onClick={() => !isLocked && toggleDay(day.dayNumber)}
+              className={`flex w-full items-center gap-4 p-4 text-left transition-colors ${isLocked ? "cursor-default" : "hover:bg-slate-50"}`}
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-violet-600 text-sm font-bold text-white shadow-sm">
-                {day.dayNumber}
+              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white shadow-sm ${isLocked ? "bg-slate-400" : "bg-gradient-to-br from-blue-600 to-violet-600"}`}>
+                {isLocked ? <Lock className="h-4 w-4" /> : day.dayNumber}
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-slate-900 truncate">{day.theme}</h3>
@@ -390,8 +399,25 @@ export function ItineraryTimeline({ days, tripId, editable = false, onDaysChange
               </div>
             </button>
 
+            {/* Locked day paywall */}
+            {isLocked && (
+              <div className="px-4 pb-4">
+                <div className="rounded-xl bg-gradient-to-r from-violet-50 to-pink-50 border border-violet-200 p-5 text-center">
+                  <Crown className="mx-auto mb-2 h-6 w-6 text-violet-500" />
+                  <p className="font-semibold text-slate-900 text-sm">Day {day.dayNumber} is locked</p>
+                  <p className="text-xs text-slate-500 mt-1">Upgrade to Pro to unlock the full itinerary</p>
+                  <Link href="/pricing">
+                    <Button size="sm" className="mt-3 bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
+                      <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                      Unlock Full Trip
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            )}
+
             {/* Expanded content */}
-            {isExpanded && (
+            {isExpanded && !isLocked && (
               <CardContent className="pt-0 pb-5 px-4 sm:px-6">
                 <div className="space-y-4">
                   {(["morning", "afternoon", "evening"] as const).map((tod) => {

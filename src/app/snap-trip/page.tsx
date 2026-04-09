@@ -154,6 +154,7 @@ export default function SnapTripPage() {
       // Auto-trigger trip generation immediately
       if (data.prefill) {
         const p = data.prefill;
+        const loc = data.analysis?.location;
         const input: TripInputData = {
           budget: p.budget,
           currency: "USD",
@@ -165,6 +166,7 @@ export default function SnapTripPage() {
           season: p.season as TripInputData["season"],
           departureCity: departureCity.trim() || "New York",
           destinationCountry: p.destinationCountry,
+          specificDestination: loc?.landmark || loc?.city || undefined,
           flexibility: "moderate",
           dietaryNeeds: [],
           accessibility: [],
@@ -192,6 +194,7 @@ export default function SnapTripPage() {
       season: prefill.season as TripInputData["season"],
       departureCity: departureCity.trim() || "New York",
       destinationCountry: prefill.destinationCountry,
+      specificDestination: analysis?.location.landmark || analysis?.location.city || undefined,
       flexibility: "moderate",
       dietaryNeeds: [],
       accessibility: [],

@@ -45,6 +45,13 @@ export default function SurprisePlanPage() {
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [triggered, setTriggered] = useState(false);
   const [editedItinerary, setEditedItinerary] = useState<Record<string, ItineraryDay[]>>({});
+  const [isPro, setIsPro] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      fetch("/api/user/plan").then(r => r.json()).then(d => setIsPro(!!d.isPremium)).catch(() => {});
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -233,6 +240,7 @@ export default function SurprisePlanPage() {
               days={editedItinerary[selectedDest.destinationSlug] || selectedDest.itinerary}
               tripId={trip?.id || null}
               editable={!!trip?.id}
+              isPro={isPro}
               onDaysChange={(days) => setEditedItinerary((prev) => ({ ...prev, [selectedDest.destinationSlug]: days }))}
             />
           </TabsContent>

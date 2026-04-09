@@ -14,24 +14,20 @@ import {
   searchCountries,
 } from "@/lib/countries";
 import type { Country } from "@/lib/countries";
-import { Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight } from "lucide-react";
+import { Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight, Compass, Upload } from "lucide-react";
 import Link from "next/link";
-import { QuickPlanCard } from "@/components/planner/quick-plan";
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const [selectedContinent, setSelectedContinent] = useState<string | null>(
-    null
-  );
+  const [selectedContinent, setSelectedContinent] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<{
     defaultBudget: number | null;
     travelerType: string | null;
     interests: string[];
   } | null>(null);
 
-  // Load preferences from DB for Inspire Me
   useEffect(() => {
     if (user) {
       fetch("/api/user/profile")
@@ -42,6 +38,7 @@ export default function DashboardPage() {
         .catch(() => {});
     }
   }, [user]);
+
   useEffect(() => {
     if (!loading && !user) {
       router.push("/auth/login");
@@ -74,38 +71,54 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
-      {/* Welcome Banner */}
-      <div className="bg-white border-b">
-        <div className="mx-auto max-w-6xl px-4 py-8">
-          <h1 className="text-3xl font-bold text-slate-900">
-            Where to next, {user.name.split(" ")[0]}?
-          </h1>
-          <p className="mt-2 text-lg text-slate-500">
-            Choose a country and we&apos;ll plan your perfect trip with AI
-          </p>
+      {/* Hero Section */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900">
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(120,80,255,0.4),transparent_50%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,80,150,0.3),transparent_50%)]" />
         </div>
-      </div>
+        <div className="relative mx-auto max-w-4xl px-4 py-12 text-center">
+          <p className="mb-3 text-sm font-medium text-violet-300">
+            Welcome back, {user.name.split(" ")[0]}
+          </p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+            Where to next?
+          </h1>
+          <p className="mt-3 text-lg text-white/60 max-w-xl mx-auto">
+            Upload a screenshot of a place you love — or plan from scratch
+          </p>
 
-      {/* Feature Cards: Snap Trip + Inspire Me */}
-      <div className="bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600">
-        <div className="mx-auto max-w-6xl px-4 py-6">
-          <div className="grid gap-4 sm:grid-cols-2">
-            {/* Snap Trip */}
-            <Link href="/snap-trip" className="group flex items-center gap-4 rounded-2xl bg-white/10 backdrop-blur-sm p-4 ring-1 ring-white/20 hover:bg-white/20 transition-all">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30">
-                <Camera className="h-6 w-6 text-white" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-white truncate">Snap Trip</h3>
-                  <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-amber-900">NEW</span>
-                </div>
-                <p className="text-sm text-white/70 truncate">Upload a photo → AI plans your trip</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-white/50 group-hover:text-white transition-colors shrink-0" />
+          {/* Dual CTA */}
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+            {/* SNAP MODE — Primary */}
+            <Link href="/snap-trip">
+              <Button
+                size="lg"
+                className="h-14 px-8 text-base rounded-2xl bg-gradient-to-r from-pink-500 via-violet-500 to-indigo-500 hover:from-pink-600 hover:via-violet-600 hover:to-indigo-600 shadow-xl shadow-violet-500/25 transition-all hover:shadow-2xl hover:shadow-violet-500/40 hover:scale-105"
+              >
+                <Camera className="mr-2.5 h-5 w-5" />
+                Snap a Trip
+                <Badge className="ml-2.5 bg-white/20 text-white border-0 text-[10px]">AI</Badge>
+              </Button>
             </Link>
 
-            {/* Inspire Me */}
+            {/* PLAN FROM SCRATCH — Secondary */}
+            <Button
+              size="lg"
+              variant="outline"
+              className="h-14 px-8 text-base rounded-2xl border-white/20 bg-white/5 text-white hover:bg-white/10 hover:border-white/30 backdrop-blur-sm"
+              onClick={() => {
+                // Scroll to country section
+                document.getElementById("plan-section")?.scrollIntoView({ behavior: "smooth" });
+              }}
+            >
+              <Compass className="mr-2.5 h-5 w-5" />
+              Plan from Scratch
+            </Button>
+          </div>
+
+          {/* Quick shortcuts */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <button
               onClick={() => {
                 const params = new URLSearchParams({
@@ -119,36 +132,67 @@ export default function DashboardPage() {
                 });
                 router.push(`/plan/surprise?${params.toString()}`);
               }}
-              className="group flex items-center gap-4 rounded-2xl bg-white/10 backdrop-blur-sm p-4 ring-1 ring-white/20 hover:bg-white/20 transition-all text-left"
+              className="flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm text-white/80 hover:bg-white/20 hover:text-white transition-all backdrop-blur-sm"
             >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30">
-                <Sparkles className="h-6 w-6 text-white" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-white truncate">Inspire Me</h3>
-                <p className="text-sm text-white/70 truncate">Random AI destination — surprise yourself</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-white/50 group-hover:text-white transition-colors shrink-0" />
+              <Sparkles className="h-3.5 w-3.5" />
+              Surprise Me
             </button>
+            <Link
+              href="/explore"
+              className="flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm text-white/80 hover:bg-white/20 hover:text-white transition-all backdrop-blur-sm"
+            >
+              <Globe className="h-3.5 w-3.5" />
+              Explore Trips
+            </Link>
+            <Link
+              href="/trips"
+              className="flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-sm text-white/80 hover:bg-white/20 hover:text-white transition-all backdrop-blur-sm"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              My Trips
+            </Link>
           </div>
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        {/* AI Suggest — Preferences First */}
-        <div className="mb-6">
-          <QuickPlanCard />
+      {/* How Snap Mode Works — Visual Steps */}
+      <div className="bg-white border-b">
+        <div className="mx-auto max-w-4xl px-4 py-8">
+          <div className="grid gap-6 sm:grid-cols-3 text-center">
+            <div className="flex flex-col items-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-pink-100 mb-3">
+                <Upload className="h-6 w-6 text-pink-600" />
+              </div>
+              <h3 className="font-semibold text-sm text-slate-900">1. Upload a photo</h3>
+              <p className="text-xs text-slate-500 mt-1">Screenshot from Instagram, TikTok, anywhere</p>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 mb-3">
+                <Sparkles className="h-6 w-6 text-violet-600" />
+              </div>
+              <h3 className="font-semibold text-sm text-slate-900">2. AI detects the place</h3>
+              <p className="text-xs text-slate-500 mt-1">Location, vibe, and activities — instantly</p>
+            </div>
+            <div className="flex flex-col items-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 mb-3">
+                <MapPin className="h-6 w-6 text-indigo-600" />
+              </div>
+              <h3 className="font-semibold text-sm text-slate-900">3. Get your itinerary</h3>
+              <p className="text-xs text-slate-500 mt-1">Full trip plan with budget and highlights</p>
+            </div>
+          </div>
         </div>
+      </div>
 
-        {/* Or browse by country */}
-        <div className="mb-4 flex items-center gap-3">
-          <div className="h-px flex-1 bg-slate-200" />
-          <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">Or pick a country</span>
-          <div className="h-px flex-1 bg-slate-200" />
+      {/* Plan from Scratch Section */}
+      <div id="plan-section" className="mx-auto max-w-6xl px-4 py-8">
+        <div className="mb-6 text-center">
+          <h2 className="text-2xl font-bold text-slate-900">Plan from Scratch</h2>
+          <p className="text-sm text-slate-500 mt-1">Pick a country and customize every detail</p>
         </div>
 
         {/* Search */}
-        <div className="relative mb-6">
+        <div className="relative mb-6 max-w-2xl mx-auto">
           <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
           <Input
             value={search}
@@ -162,17 +206,12 @@ export default function DashboardPage() {
         </div>
 
         {/* Continent Filters */}
-        <div className="mb-8 flex flex-wrap gap-2">
+        <div className="mb-8 flex flex-wrap justify-center gap-2">
           <Button
-            variant={
-              selectedContinent === null && !search ? "default" : "outline"
-            }
+            variant={selectedContinent === null && !search ? "default" : "outline"}
             size="sm"
             className="rounded-full"
-            onClick={() => {
-              setSelectedContinent(null);
-              setSearch("");
-            }}
+            onClick={() => { setSelectedContinent(null); setSearch(""); }}
           >
             <Globe className="mr-1.5 h-3.5 w-3.5" />
             Popular
@@ -180,15 +219,10 @@ export default function DashboardPage() {
           {continents.map((continent) => (
             <Button
               key={continent}
-              variant={
-                selectedContinent === continent ? "default" : "outline"
-              }
+              variant={selectedContinent === continent ? "default" : "outline"}
               size="sm"
               className="rounded-full"
-              onClick={() => {
-                setSelectedContinent(continent);
-                setSearch("");
-              }}
+              onClick={() => { setSelectedContinent(continent); setSearch(""); }}
             >
               {continent}
             </Button>
@@ -210,11 +244,7 @@ export default function DashboardPage() {
             ) : (
               <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
                 {filteredCountries.map((country) => (
-                  <CountryCard
-                    key={country.code}
-                    country={country}
-                    onSelect={handleCountrySelect}
-                  />
+                  <CountryCard key={country.code} country={country} onSelect={handleCountrySelect} />
                 ))}
               </div>
             )}
@@ -224,16 +254,10 @@ export default function DashboardPage() {
         {/* Continent Results */}
         {selectedContinent && !search.trim() && (
           <div className="mb-8">
-            <h2 className="mb-4 text-lg font-bold text-slate-900">
-              {selectedContinent}
-            </h2>
+            <h2 className="mb-4 text-lg font-bold text-slate-900">{selectedContinent}</h2>
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {filteredCountries.map((country) => (
-                <CountryCard
-                  key={country.code}
-                  country={country}
-                  onSelect={handleCountrySelect}
-                />
+                <CountryCard key={country.code} country={country} onSelect={handleCountrySelect} />
               ))}
             </div>
           </div>
@@ -242,19 +266,13 @@ export default function DashboardPage() {
         {/* Popular Destinations with Photos (default view) */}
         {showAll && (
           <div className="mb-10">
-            <div className="mb-5 flex items-center gap-2">
+            <div className="mb-5 flex items-center justify-center gap-2">
               <Sparkles className="h-5 w-5 text-amber-500" />
-              <h2 className="text-xl font-bold text-slate-900">
-                Popular Destinations
-              </h2>
+              <h2 className="text-xl font-bold text-slate-900">Popular Destinations</h2>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {popularCountries.map((country) => (
-                <PopularCountryCard
-                  key={country.code}
-                  country={country}
-                  onSelect={handleCountrySelect}
-                />
+                <PopularCountryCard key={country.code} country={country} onSelect={handleCountrySelect} />
               ))}
             </div>
           </div>
@@ -335,10 +353,7 @@ function CountryCard({
         </div>
       </div>
       {country.popular && (
-        <Badge
-          variant="secondary"
-          className="shrink-0 text-[10px] bg-amber-100 text-amber-700"
-        >
+        <Badge variant="secondary" className="shrink-0 text-[10px] bg-amber-100 text-amber-700">
           Popular
         </Badge>
       )}

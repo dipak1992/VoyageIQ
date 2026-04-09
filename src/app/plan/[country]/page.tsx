@@ -75,13 +75,17 @@ export default function PlanCountryPage() {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [compareView, setCompareView] = useState(false);
+  const [isPro, setIsPro] = useState(false);
 
   const { trip, loading, error, upgradeRequired, stage, generateTrip, retry, reset } = useTrip();
 
-  // Auth guard
+  // Auth guard + fetch pro status
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/auth/login");
+    }
+    if (user) {
+      fetch("/api/user/plan").then(r => r.json()).then(d => setIsPro(!!d.isPremium)).catch(() => {});
     }
   }, [user, authLoading, router]);
 
@@ -152,6 +156,7 @@ export default function PlanCountryPage() {
         userBudget={budget}
         countryName={country.name}
         tripId={trip?.id ?? null}
+        isPro={isPro}
         onBack={() => setSelectedSlug(null)}
       />
     );
@@ -609,6 +614,7 @@ function TripDetailView({
   userBudget,
   countryName,
   tripId,
+  isPro,
   onBack,
 }: {
   destination: DestinationResult;
@@ -616,6 +622,7 @@ function TripDetailView({
   userBudget: number;
   countryName: string;
   tripId: string | null;
+  isPro?: boolean;
   onBack: () => void;
 }) {
   const d = destination;
@@ -797,6 +804,7 @@ function TripDetailView({
               days={itineraryDays}
               tripId={tripId}
               editable={!!tripId}
+              isPro={isPro}
               onDaysChange={setItineraryDays}
             />
           ) : (
