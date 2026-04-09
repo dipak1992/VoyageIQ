@@ -74,12 +74,6 @@ export function Header() {
                 Explore
               </Link>
               <Link
-                href="/blog"
-                className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"
-              >
-                Blog
-              </Link>
-              <Link
                 href="/pricing"
                 className="text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors"
               >
