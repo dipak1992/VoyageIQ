@@ -393,7 +393,7 @@ export const destinationContent: Record<string, DestinationContent> = {
     ],
     bestTime: "Depends on region — spring/fall for most, summer for national parks",
     budgetRange: "$2,000 - $5,000 for 7 days",
-    imageUrl: "https://images.unsplash.com/photo-1485738422979-f5c462d49f04?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1501466044931-62695aada8e9?w=1200&h=630&fit=crop",
   },
 };
 

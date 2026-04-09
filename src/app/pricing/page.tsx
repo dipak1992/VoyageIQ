@@ -195,7 +195,7 @@ function PricingContent() {
               {isPro ? "Current Plan" : "Most Popular"}
             </Badge>
           </div>
-          <CardHeader className="text-center pb-2 pt-8">
+          <CardHeader className="text-center pb-2 pt-10">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-violet-100 to-pink-100">
               <Crown className="h-6 w-6 text-violet-600" />
             </div>
