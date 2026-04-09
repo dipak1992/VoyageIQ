@@ -157,9 +157,9 @@ function PricingContent() {
       </div>
 
       {/* Pricing Cards */}
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-3 mt-4">
         {/* Free */}
-        <Card className={`relative ${!isPro && plan === "free" ? "border-primary" : ""}`}>
+        <Card className={`relative overflow-visible ${!isPro && plan === "free" ? "border-primary" : ""}`}>
           {!isPro && plan === "free" && (
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
               <Badge>Current Plan</Badge>
@@ -190,7 +190,7 @@ function PricingContent() {
         </Card>
 
         {/* Pro */}
-        <Card className={`relative border-2 ${isPro ? "border-primary" : "border-primary/50"} shadow-lg`}>
+        <Card className={`relative overflow-visible border-2 ${isPro ? "border-primary" : "border-primary/50"} shadow-lg`}>
           <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
             <Badge className="bg-gradient-to-r from-violet-600 to-pink-600 border-0">
               {isPro ? "Current Plan" : "Most Popular"}
