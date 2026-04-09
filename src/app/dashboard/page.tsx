@@ -16,7 +16,6 @@ import {
 import type { Country } from "@/lib/countries";
 import { Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { OnboardingQuiz } from "@/components/onboarding/onboarding-quiz";
 import { QuickPlanCard } from "@/components/planner/quick-plan";
 
 export default function DashboardPage() {
@@ -26,18 +25,23 @@ export default function DashboardPage() {
   const [selectedContinent, setSelectedContinent] = useState<string | null>(
     null
   );
-  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [prefs, setPrefs] = useState<{
+    defaultBudget: number | null;
+    travelerType: string | null;
+    interests: string[];
+  } | null>(null);
 
-  // Check if user needs onboarding
+  // Load preferences from DB for Inspire Me
   useEffect(() => {
-    if (user && typeof window !== "undefined") {
-      const onboarded = localStorage.getItem("snaptrip_onboarded");
-      if (!onboarded) {
-        setShowOnboarding(true);
-      }
+    if (user) {
+      fetch("/api/user/profile")
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.preferences) setPrefs(data.preferences);
+        })
+        .catch(() => {});
     }
   }, [user]);
-
   useEffect(() => {
     if (!loading && !user) {
       router.push("/auth/login");
@@ -70,14 +74,6 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
-      {/* Onboarding Quiz */}
-      {showOnboarding && (
-        <OnboardingQuiz
-          userName={user.name}
-          onComplete={() => setShowOnboarding(false)}
-        />
-      )}
-
       {/* Welcome Banner */}
       <div className="bg-white border-b">
         <div className="mx-auto max-w-6xl px-4 py-8">
@@ -113,25 +109,14 @@ export default function DashboardPage() {
             <button
               onClick={() => {
                 const params = new URLSearchParams({
-                  budget: "3000",
+                  budget: prefs?.defaultBudget?.toString() || "3000",
                   days: "7",
-                  travelerType: "solo",
-                  interests: "culture,food,adventure",
+                  travelerType: prefs?.travelerType || "solo",
+                  interests: prefs?.interests?.length ? prefs.interests.join(",") : "culture,food,adventure",
                   departureCity: "New York",
                   season: "summer",
                   surprise: "true",
                 });
-                // Try to load saved prefs
-                try {
-                  const saved = localStorage.getItem("snaptrip_preferences");
-                  if (saved) {
-                    const p = JSON.parse(saved);
-                    if (p.budgetRange === "budget") params.set("budget", "1500");
-                    if (p.budgetRange === "luxury") params.set("budget", "6000");
-                    if (p.travelStyle) params.set("travelerType", p.travelStyle);
-                    if (p.interests?.length) params.set("interests", p.interests.join(","));
-                  }
-                } catch {}
                 router.push(`/plan/surprise?${params.toString()}`);
               }}
               className="group flex items-center gap-4 rounded-2xl bg-white/10 backdrop-blur-sm p-4 ring-1 ring-white/20 hover:bg-white/20 transition-all text-left"

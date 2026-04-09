@@ -4,12 +4,9 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
-  ArrowRight,
   ChevronDown,
   ChevronUp,
-  DollarSign,
   Loader2,
   MapPin,
   Sparkles,
@@ -28,6 +25,26 @@ const INTERESTS = [
   { id: "art", label: "Art", icon: "🎨" },
 ];
 
+const TRAVELER_STYLES = [
+  { value: "solo", label: "Solo", icon: "🧑" },
+  { value: "couple", label: "Couple", icon: "💑" },
+  { value: "family", label: "Family", icon: "👨‍👩‍👧" },
+  { value: "friends", label: "Friends", icon: "👯" },
+];
+
+const BUDGET_TIERS = [
+  { value: 1500, label: "Budget", desc: "Under $1,500", icon: "💰" },
+  { value: 3000, label: "Moderate", desc: "$1,500–$5,000", icon: "💳" },
+  { value: 6000, label: "Luxury", desc: "$5,000+", icon: "✨" },
+];
+
+interface Preferences {
+  defaultBudget: number | null;
+  travelerType: string | null;
+  interests: string[];
+  preferredPace: string | null;
+}
+
 export function QuickPlanCard() {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
@@ -38,20 +55,22 @@ export function QuickPlanCard() {
   const [departureCity, setDepartureCity] = useState("");
   const [season, setSeason] = useState("summer");
   const [loading, setLoading] = useState(false);
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
 
-  // Load saved preferences from onboarding
+  // Load preferences from DB
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("snaptrip_preferences");
-      if (saved) {
-        const prefs = JSON.parse(saved);
-        if (prefs.budgetRange === "budget") setBudget(1500);
-        if (prefs.budgetRange === "moderate") setBudget(3000);
-        if (prefs.budgetRange === "luxury") setBudget(6000);
-        if (prefs.travelStyle) setTravelerType(prefs.travelStyle);
-        if (prefs.interests?.length) setInterests(prefs.interests);
-      }
-    } catch {}
+    fetch("/api/user/profile")
+      .then((r) => r.json())
+      .then((data) => {
+        const p: Preferences | null = data.preferences;
+        if (p) {
+          if (p.defaultBudget) setBudget(p.defaultBudget);
+          if (p.travelerType) setTravelerType(p.travelerType);
+          if (p.interests?.length) setInterests(p.interests);
+        }
+        setPrefsLoaded(true);
+      })
+      .catch(() => setPrefsLoaded(true));
   }, []);
 
   const toggleInterest = (id: string) => {
@@ -66,7 +85,19 @@ export function QuickPlanCard() {
     if (!canSubmit) return;
     setLoading(true);
 
-    // Navigate to a special "surprise me" plan page with query params
+    // Save preferences to DB (fire and forget)
+    fetch("/api/user/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        preferences: {
+          defaultBudget: budget,
+          travelerType,
+          interests,
+        },
+      }),
+    }).catch(() => {});
+
     const params = new URLSearchParams({
       budget: budget.toString(),
       days: days.toString(),
@@ -96,7 +127,7 @@ export function QuickPlanCard() {
                 Don&apos;t know where to go? Let AI decide
               </h2>
               <p className="text-sm text-slate-500">
-                Tell us your preferences — we&apos;ll find the perfect destination
+                Set your preferences — we&apos;ll find the perfect destination
               </p>
             </div>
           </div>
@@ -110,26 +141,62 @@ export function QuickPlanCard() {
         </button>
 
         {expanded && (
-          <div className="mt-5 space-y-4 border-t border-blue-100 pt-5">
-            {/* Row 1: Budget, Days, Style */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-600">Budget (USD)</label>
-                <select
-                  value={budget}
-                  onChange={(e) => setBudget(Number(e.target.value))}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value={1000}>$1,000</option>
-                  <option value={1500}>$1,500</option>
-                  <option value={2000}>$2,000</option>
-                  <option value={3000}>$3,000</option>
-                  <option value={5000}>$5,000</option>
-                  <option value={7500}>$7,500</option>
-                  <option value={10000}>$10,000+</option>
-                </select>
+          <div className="mt-5 space-y-5 border-t border-blue-100 pt-5">
+            {/* Budget Tier — Visual Cards */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-slate-600">Budget</label>
+              <div className="grid grid-cols-3 gap-2">
+                {BUDGET_TIERS.map((tier) => {
+                  const isSelected =
+                    (tier.value === 1500 && budget <= 1500) ||
+                    (tier.value === 3000 && budget > 1500 && budget <= 5000) ||
+                    (tier.value === 6000 && budget > 5000);
+                  return (
+                    <button
+                      key={tier.value}
+                      onClick={() => setBudget(tier.value)}
+                      className={`rounded-xl border-2 p-3 text-center transition-all ${
+                        isSelected
+                          ? "border-blue-500 bg-blue-50 shadow-sm"
+                          : "border-slate-200 bg-white hover:border-blue-300"
+                      }`}
+                    >
+                      <span className="text-xl">{tier.icon}</span>
+                      <p className={`text-sm font-semibold mt-1 ${isSelected ? "text-blue-700" : "text-slate-700"}`}>
+                        {tier.label}
+                      </p>
+                      <p className="text-[10px] text-slate-400">{tier.desc}</p>
+                    </button>
+                  );
+                })}
               </div>
+            </div>
 
+            {/* Travel Style — Visual Cards */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-medium text-slate-600">Travel Style</label>
+              <div className="grid grid-cols-4 gap-2">
+                {TRAVELER_STYLES.map((s) => (
+                  <button
+                    key={s.value}
+                    onClick={() => setTravelerType(s.value)}
+                    className={`rounded-xl border-2 p-2.5 text-center transition-all ${
+                      travelerType === s.value
+                        ? "border-blue-500 bg-blue-50 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-blue-300"
+                    }`}
+                  >
+                    <span className="text-lg">{s.icon}</span>
+                    <p className={`text-xs font-medium mt-0.5 ${travelerType === s.value ? "text-blue-700" : "text-slate-600"}`}>
+                      {s.label}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Days + Departure + Season */}
+            <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-slate-600">Days</label>
                 <select
@@ -144,26 +211,9 @@ export function QuickPlanCard() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-slate-600">Traveler</label>
-                <select
-                  value={travelerType}
-                  onChange={(e) => setTravelerType(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                  <option value="solo">Solo</option>
-                  <option value="couple">Couple</option>
-                  <option value="family">Family</option>
-                  <option value="friends">Friends</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Row 2: Departure + Season */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-slate-600">
                   <MapPin className="inline h-3 w-3 mr-0.5" />
-                  Departure City
+                  From
                 </label>
                 <input
                   type="text"
@@ -173,6 +223,7 @@ export function QuickPlanCard() {
                   className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
+
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-slate-600">Season</label>
                 <select
@@ -188,7 +239,7 @@ export function QuickPlanCard() {
               </div>
             </div>
 
-            {/* Interests */}
+            {/* Interests — Colorful Pills */}
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-slate-600">
                 What interests you? <span className="text-slate-400">(pick 1+)</span>

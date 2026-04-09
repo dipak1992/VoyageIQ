@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
       isPremium: true,
       plan: true,
       createdAt: true,
+      profile: true,
       _count: { select: { trips: true, savedTrips: true } },
     },
   });
@@ -39,6 +40,14 @@ export async function GET(req: NextRequest) {
       tripCount: user._count.trips,
       savedTripCount: user._count.savedTrips,
     },
+    preferences: user.profile
+      ? {
+          defaultBudget: user.profile.defaultBudget,
+          travelerType: user.profile.travelerType,
+          interests: user.profile.interests,
+          preferredPace: user.profile.preferredPace,
+        }
+      : null,
   });
 }
 
@@ -85,6 +94,28 @@ export async function PATCH(req: NextRequest) {
 
     const hash = await bcrypt.hash(body.newPassword, 12);
     await prisma.user.update({ where: { id: payload.id }, data: { passwordHash: hash } });
+    return NextResponse.json({ success: true });
+  }
+
+  // Update preferences
+  if (body.preferences) {
+    const p = body.preferences;
+    await prisma.userProfile.upsert({
+      where: { userId: payload.id },
+      update: {
+        ...(p.defaultBudget !== undefined && { defaultBudget: p.defaultBudget }),
+        ...(p.travelerType !== undefined && { travelerType: p.travelerType }),
+        ...(p.interests !== undefined && { interests: p.interests }),
+        ...(p.preferredPace !== undefined && { preferredPace: p.preferredPace }),
+      },
+      create: {
+        userId: payload.id,
+        defaultBudget: p.defaultBudget || null,
+        travelerType: p.travelerType || null,
+        interests: p.interests || [],
+        preferredPace: p.preferredPace || null,
+      },
+    });
     return NextResponse.json({ success: true });
   }
 
