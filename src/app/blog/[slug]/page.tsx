@@ -1,0 +1,174 @@
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
+import { getPostBySlug, getAllPosts } from "@/lib/blog/posts";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft, Clock, Sparkles } from "lucide-react";
+import type { Metadata } from "next";
+
+// ─── Static generation for all blog posts ────────────
+
+export function generateStaticParams() {
+  return getAllPosts().map((post) => ({ slug: post.slug }));
+}
+
+// ─── Dynamic SEO metadata ────────────────────────────
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
+  if (!post) return { title: "Post Not Found" };
+
+  return {
+    title: post.title,
+    description: post.description,
+    openGraph: {
+      title: `${post.title} | SnapTrip`,
+      description: post.description,
+      type: "article",
+      publishedTime: post.publishedAt,
+      authors: [post.author],
+      images: [{ url: post.imageUrl, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
+      images: [post.imageUrl],
+    },
+  };
+}
+
+// ─── Page Component ──────────────────────────────────
+
+export default async function BlogPostPage({ params }: Props) {
+  const { slug } = await params;
+  const post = getPostBySlug(slug);
+  if (!post) notFound();
+
+  const allPosts = getAllPosts().filter((p) => p.slug !== slug);
+  const related = allPosts.slice(0, 3);
+
+  return (
+    <div className="min-h-screen bg-white">
+      {/* Hero image */}
+      <div className="relative h-64 md:h-96 bg-slate-100">
+        <Image
+          src={post.imageUrl}
+          alt={post.title}
+          fill
+          className="object-cover"
+          sizes="100vw"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 mx-auto max-w-3xl px-4 pb-8">
+          <Badge className="mb-3 bg-white/90 text-slate-700 backdrop-blur-sm">
+            {post.category}
+          </Badge>
+          <h1 className="text-3xl md:text-4xl font-bold text-white leading-tight drop-shadow-lg">
+            {post.title}
+          </h1>
+          <div className="mt-3 flex items-center gap-4 text-sm text-white/80">
+            <span>{post.author}</span>
+            <span>
+              {new Date(post.publishedAt).toLocaleDateString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </span>
+            <span className="flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5" />
+              {post.readTime}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Article body */}
+      <article className="mx-auto max-w-3xl px-4 py-10">
+        <Link href="/blog">
+          <Button variant="ghost" size="sm" className="mb-6 -ml-2 text-slate-500">
+            <ArrowLeft className="mr-1.5 h-4 w-4" />
+            All posts
+          </Button>
+        </Link>
+
+        <p className="text-lg text-slate-600 leading-relaxed mb-8 font-medium">
+          {post.description}
+        </p>
+
+        <div className="space-y-8">
+          {post.content.map((section, i) => (
+            <section key={i}>
+              <h2 className="text-xl md:text-2xl font-bold text-slate-900 mb-3">
+                {section.heading}
+              </h2>
+              <p className="text-slate-600 leading-relaxed">{section.body}</p>
+            </section>
+          ))}
+        </div>
+
+        {/* CTA */}
+        <div className="mt-12 rounded-2xl bg-gradient-to-r from-blue-50 to-violet-50 border p-8 text-center">
+          <Sparkles className="mx-auto mb-3 h-8 w-8 text-violet-500" />
+          <h3 className="text-xl font-bold text-slate-900">
+            Ready to plan your trip?
+          </h3>
+          <p className="mt-2 text-slate-500 max-w-md mx-auto">
+            SnapTrip generates personalized itineraries with budgets, hotels,
+            and day-by-day activities in seconds.
+          </p>
+          <Link href="/dashboard" className="inline-block mt-5">
+            <Button size="lg">
+              <Sparkles className="mr-2 h-4 w-4" />
+              Plan My Trip Free
+            </Button>
+          </Link>
+        </div>
+      </article>
+
+      {/* Related posts */}
+      {related.length > 0 && (
+        <div className="border-t bg-slate-50">
+          <div className="mx-auto max-w-6xl px-4 py-12">
+            <h3 className="text-xl font-bold text-slate-900 mb-6">
+              More from the blog
+            </h3>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((r) => (
+                <Link key={r.slug} href={`/blog/${r.slug}`}>
+                  <div className="group flex gap-4 rounded-xl border bg-white p-4 transition-all hover:shadow-md">
+                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                      <Image
+                        src={r.imageUrl}
+                        alt={r.title}
+                        fill
+                        className="object-cover"
+                        sizes="80px"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                        {r.title}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-400">
+                        {r.readTime}
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
