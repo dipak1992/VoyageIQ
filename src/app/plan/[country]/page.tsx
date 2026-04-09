@@ -69,6 +69,7 @@ export default function PlanCountryPage() {
   const [travelPace, setTravelPace] = useState<TravelPaceValue>("moderate");
   const [season, setSeason] = useState<Season>("summer");
   const [departureCity, setDepartureCity] = useState("");
+  const [specificDestination, setSpecificDestination] = useState("");
   const [kids, setKids] = useState(0);
   const [kidAges, setKidAges] = useState<number[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
@@ -124,6 +125,7 @@ export default function PlanCountryPage() {
       departureCity: departureCity.trim(),
       departureCountry: undefined,
       destinationCountry: country.name,
+      specificDestination: specificDestination.trim() || undefined,
       flexibility: "moderate",
       dietaryNeeds: [],
       accessibility: [],
@@ -203,6 +205,25 @@ export default function PlanCountryPage() {
               city={departureCity}
               onCityChange={setDepartureCity}
             />
+
+            {/* Specific destination */}
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-slate-700 flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                Specific destination{" "}
+                <span className="text-xs font-normal text-slate-400">(optional)</span>
+              </label>
+              <input
+                type="text"
+                value={specificDestination}
+                onChange={(e) => setSpecificDestination(e.target.value)}
+                placeholder={`e.g. Grand Canyon, Tokyo, Amalfi Coast`}
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+              <p className="text-xs text-slate-400">
+                Pro users get this as their #1 pick · Free users get it as a strong hint
+              </p>
+            </div>
 
             {error && upgradeRequired ? (
               <div className="rounded-xl border-2 border-violet-200 bg-violet-50 p-5 text-center">

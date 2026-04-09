@@ -811,16 +811,24 @@ function buildUserPrompt(input: TripInputData): string {
   const kidAges = input.kidAges ?? [];
   const country = input.destinationCountry || "any country";
   const daysPerDest = Math.ceil(input.days / 3);
+  const specific = input.specificDestination?.trim();
+  const isPro = (input as TripInputData & { isPro?: boolean }).isPro;
 
   const kidsInfo = hasKids
     ? `\nKids: ${input.kids} (ages: ${kidAges.join(", ")}). MUST suggest kid-friendly, safe destinations with family activities.${kidAges.some((a) => a < 3) ? " Need stroller-friendly places." : ""}`
+    : "";
+
+  const specificHint = specific
+    ? isPro
+      ? `\nUSER WANTS: "${specific}". Make "${specific}" your #1 destination. The other 2 must be nearby or complementary within ${country}.`
+      : `\nUSER PREFERS: "${specific}". Strongly consider it as one of the 3 destinations if it fits the budget and interests, but you may suggest better alternatives nearby.`
     : "";
 
   return `Pick 3 DIFFERENT cities/destinations WITHIN ${country}. IMPORTANT: All 3 must be real places in ${country}.
 Budget:$${input.budget} ${input.currency}, ${input.travelers} travelers, ${input.days} days total
 Type:${input.travelerType}, Pace:${input.travelPace}, Season:${input.season}
 Interests:${input.interests.join(",")}
-From:${input.departureCity}${input.departureCountry ? `,${input.departureCountry}` : ""}${kidsInfo}
+From:${input.departureCity}${input.departureCountry ? `,${input.departureCountry}` : ""}${kidsInfo}${specificHint}
 ${input.dietaryNeeds.length ? `Diet:${input.dietaryNeeds.join(",")}` : ""}
 
 IMPORTANT: daysRecommended for all 3 destinations must add up to exactly ${input.days}. Each destination should get at least 1 day.

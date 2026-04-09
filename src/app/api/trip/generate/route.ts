@@ -164,6 +164,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Check trip limits
+    let isPro = false;
     if (userId) {
       const access = await checkTripAccess(userId);
       if (!access.canGenerate) {
@@ -172,6 +173,7 @@ export async function POST(req: NextRequest) {
           { status: 403 }
         );
       }
+      isPro = access.isPremium;
     }
 
     const useMock = process.env.USE_MOCK === "true";
@@ -180,7 +182,7 @@ export async function POST(req: NextRequest) {
     if (useMock) {
       destinations = generateMockTrip(input);
     } else {
-      destinations = await runTripPipeline(input);
+      destinations = await runTripPipeline({ ...input, isPro } as typeof input & { isPro: boolean });
     }
 
     // Enrich with real landmark images
