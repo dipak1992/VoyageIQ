@@ -246,7 +246,7 @@ function PricingContent() {
             </div>
             <CardTitle>Per Trip</CardTitle>
             <div className="mt-2">
-              <span className="text-4xl font-bold">$3.99</span>
+              <span className="text-4xl font-bold">$4.99</span>
               <span className="text-muted-foreground">/trip</span>
             </div>
           </CardHeader>

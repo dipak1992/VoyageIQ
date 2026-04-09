@@ -243,7 +243,7 @@ export default function PlanCountryPage() {
                   </Link>
                   <Link href="/pricing">
                     <Button size="sm" variant="outline">
-                      Buy 1 Trip — $3.99
+                      Buy 1 Trip — $4.99
                     </Button>
                   </Link>
                 </div>

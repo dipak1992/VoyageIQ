@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
-import { checkTripAccess, recordTripUsage } from "@/lib/trip-limits";
+// Trip limits checked during generation, not during image analysis
 import { rateLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
@@ -33,39 +33,11 @@ export async function POST(req: NextRequest) {
     const user = await verifyToken(token);
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    // Check snap trip access: 1 free for everyone, unlimited for Pro
-    const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      select: { isPremium: true, plan: true, planExpiresAt: true, snapTripsUsed: true },
-    });
-
-    if (!dbUser) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    // Rate limit: 5 per hour
-    const rl = rateLimit(`snap:${user.id}`, 5, 60 * 60 * 1000);
+    // Snap Mode upload/detection is always free — the itinerary output is gated
+    // Rate limit: 10 per hour to prevent abuse
+    const rl = rateLimit(`snap:${user.id}`, 10, 60 * 60 * 1000);
     if (!rl.success) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
-    }
-
-    const now = new Date();
-    const isPro = (dbUser.plan === "pro" && (!dbUser.planExpiresAt || dbUser.planExpiresAt > now)) || dbUser.isPremium;
-
-    if (!isPro && dbUser.snapTripsUsed >= 1) {
-      return NextResponse.json(
-        { error: "You've used your free Snap Trip. Upgrade to Pro for unlimited Snap Trips.", upgradeRequired: true },
-        { status: 403 }
-      );
-    }
-
-    // Check general trip limits
-    const access = await checkTripAccess(user.id);
-    if (!access.canGenerate) {
-      return NextResponse.json(
-        { error: access.reason || "Trip limit reached", upgradeRequired: true },
-        { status: 403 }
-      );
     }
 
     const formData = await req.formData();
@@ -160,9 +132,8 @@ If you can't identify the exact location, make your best guess based on visual c
       );
     }
 
-    // Record usage (snap counter + general trip usage)
+    // Track snap usage for analytics (no gating)
     prisma.user.update({ where: { id: user.id }, data: { snapTripsUsed: { increment: 1 } } }).catch(() => {});
-    recordTripUsage(user.id).catch(() => {});
 
     return NextResponse.json({
       analysis,

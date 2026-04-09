@@ -404,14 +404,21 @@ export function ItineraryTimeline({ days, tripId, editable = false, isPro = fals
               <div className="px-4 pb-4">
                 <div className="rounded-xl bg-gradient-to-r from-violet-50 to-pink-50 border border-violet-200 p-5 text-center">
                   <Crown className="mx-auto mb-2 h-6 w-6 text-violet-500" />
-                  <p className="font-semibold text-slate-900 text-sm">Day {day.dayNumber} is locked</p>
-                  <p className="text-xs text-slate-500 mt-1">Upgrade to Pro to unlock the full itinerary</p>
-                  <Link href="/pricing">
-                    <Button size="sm" className="mt-3 bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
-                      <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-                      Unlock Full Trip
-                    </Button>
-                  </Link>
+                  <p className="font-semibold text-slate-900 text-sm">Day {day.dayNumber}+ is locked</p>
+                  <p className="text-xs text-slate-500 mt-1">Unlock the full itinerary with hotels, restaurants, and budget breakdown</p>
+                  <div className="mt-3 flex flex-col sm:flex-row items-center justify-center gap-2">
+                    <Link href="/pricing?unlock=trip">
+                      <Button size="sm" variant="outline" className="border-violet-300 text-violet-700 hover:bg-violet-50">
+                        Unlock This Trip — $4.99
+                      </Button>
+                    </Link>
+                    <Link href="/pricing">
+                      <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
+                        <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                        Go Pro — $9.99/mo
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
             )}
