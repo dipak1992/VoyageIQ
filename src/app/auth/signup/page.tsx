@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { Compass, Loader2 } from "lucide-react";
+import posthog from "posthog-js";
 
 function SignupContent() {
   const [name, setName] = useState("");
@@ -40,8 +41,10 @@ function SignupContent() {
     setLoading(true);
     try {
       await signup(email, password, name);
+      posthog.capture("user_signed_up", { method: "email" });
       router.push(redirect || "/dashboard");
     } catch (err) {
+      posthog.captureException(err);
       setError(err instanceof Error ? err.message : "Signup failed");
     } finally {
       setLoading(false);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createToken } from "@/lib/auth";
+import { getPostHogClient } from "@/lib/posthog-server";
 
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
@@ -44,6 +45,7 @@ export async function GET(req: NextRequest) {
 
     // Find or create user
     let user = await prisma.user.findUnique({ where: { email } });
+    const isNewUser = !user;
 
     if (!user) {
       user = await prisma.user.create({
@@ -66,6 +68,10 @@ export async function GET(req: NextRequest) {
     }
 
     const jwt = await createToken({ id: user.id, email: user.email, name: user.name || "" });
+
+    const posthog = getPostHogClient();
+    posthog.identify({ distinctId: user.id, properties: { email: user.email, name: user.name || "" } });
+    posthog.capture({ distinctId: user.id, event: "google_auth", properties: { is_new_user: isNewUser } });
 
     const response = NextResponse.redirect(new URL(state, req.url));
     response.cookies.set("token", jwt, {

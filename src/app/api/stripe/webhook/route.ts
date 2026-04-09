@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 import type Stripe from "stripe";
+import { getPostHogClient } from "@/lib/posthog-server";
 
 export async function POST(req: NextRequest) {
   const stripe = getStripe();
@@ -28,12 +29,14 @@ export async function POST(req: NextRequest) {
 
       if (!userId) break;
 
+      const posthog = getPostHogClient();
       if (priceType === "per_trip") {
         // Add 1 trip credit
         await prisma.user.update({
           where: { id: userId },
           data: { tripCredits: { increment: 1 } },
         });
+        posthog.capture({ distinctId: userId, event: "trip_credit_purchased", properties: { amount: session.amount_total ? session.amount_total / 100 : 4.99, currency: session.currency } });
       } else if (priceType === "pro_monthly" || priceType === "pro_yearly") {
         // Activate Pro
         const subId = session.subscription as string;
@@ -45,6 +48,7 @@ export async function POST(req: NextRequest) {
             stripeSubscriptionId: subId,
           },
         });
+        posthog.capture({ distinctId: userId, event: "subscription_activated", properties: { plan: priceType, amount: session.amount_total ? session.amount_total / 100 : null, currency: session.currency } });
       }
       break;
     }
@@ -89,6 +93,7 @@ export async function POST(req: NextRequest) {
           planExpiresAt: null,
         },
       });
+      getPostHogClient().capture({ distinctId: user.id, event: "subscription_canceled" });
       break;
     }
 

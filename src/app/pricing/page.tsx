@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import posthog from "posthog-js";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +58,7 @@ function PricingContent() {
       router.push("/auth/login");
       return;
     }
+    posthog.capture("checkout_started", { price_type: priceType });
     setCheckoutLoading(priceType);
     try {
       const res = await fetch("/api/stripe/checkout", {

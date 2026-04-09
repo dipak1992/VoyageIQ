@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyCredentials, createToken } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
+import { getPostHogClient } from "@/lib/posthog-server";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -30,6 +31,10 @@ export async function POST(req: NextRequest) {
     const { email, password } = parsed.data;
     const user = await verifyCredentials(email, password);
     const token = await createToken(user);
+
+    const posthog = getPostHogClient();
+    posthog.identify({ distinctId: user.id, properties: { email: user.email, name: user.name } });
+    posthog.capture({ distinctId: user.id, event: "user_logged_in", properties: { method: "email" } });
 
     const response = NextResponse.json({ user });
     response.cookies.set("token", token, {

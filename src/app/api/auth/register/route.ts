@@ -6,6 +6,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import crypto from "crypto";
 import { track, EVENTS } from "@/lib/analytics";
+import { getPostHogClient } from "@/lib/posthog-server";
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -43,6 +44,10 @@ export async function POST(req: NextRequest) {
     }).catch(console.error);
 
     track(EVENTS.SIGNUP, user.id, { method: "email" });
+
+    const posthog = getPostHogClient();
+    posthog.identify({ distinctId: user.id, properties: { email: user.email, name: user.name } });
+    posthog.capture({ distinctId: user.id, event: "user_signed_up", properties: { method: "email" } });
 
     const response = NextResponse.json({ user, emailVerified: false });
     response.cookies.set("token", token, {
