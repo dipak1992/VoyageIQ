@@ -16,7 +16,7 @@ export function Header() {
           <Logo size="md" />
         </Link>
 
-        <nav className="flex items-center gap-3">
+        <nav className="flex items-center gap-1.5 sm:gap-3">
           {user ? (
             <>
               <Link
@@ -27,27 +27,27 @@ export function Header() {
               </Link>
               <Link
                 href="/trips"
-                className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"
+                className="text-xs sm:text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors"
               >
                 My Trips
               </Link>
               <Link
                 href="/snap-trip"
-                className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-pink-600 transition-colors"
+                className="flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-pink-600 transition-colors"
               >
                 <Camera className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Snap Trip</span>
               </Link>
               <Link
                 href="/pricing"
-                className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors"
+                className="hidden sm:flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-amber-600 transition-colors"
               >
                 <Crown className="h-3.5 w-3.5" />
                 Pricing
               </Link>
-              <div className="flex items-center gap-2.5 ml-3 border-l border-slate-200 pl-4">
+              <div className="flex items-center gap-1.5 sm:gap-2.5 ml-1.5 sm:ml-3 border-l border-slate-200 pl-2 sm:pl-4">
                 <Link href="/account" className="flex items-center gap-2 hover:opacity-80 transition-opacity" title="Account Settings">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100">
+                  <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-blue-100">
                     <User className="h-4 w-4 text-blue-600" />
                   </div>
                   <span className="hidden text-sm font-semibold text-slate-900 sm:inline">
@@ -58,7 +58,7 @@ export function Header() {
                   variant="ghost"
                   size="sm"
                   onClick={() => logout()}
-                  className="h-9 w-9 p-0 text-slate-400 hover:text-red-500"
+                  className="h-8 w-8 sm:h-9 sm:w-9 p-0 text-slate-400 hover:text-red-500"
                   title="Log out"
                 >
                   <LogOut className="h-4 w-4" />
