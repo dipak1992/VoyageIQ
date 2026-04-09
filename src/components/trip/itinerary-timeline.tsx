@@ -1,28 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import type { ItineraryDay } from "@/types/trip";
+import { Button } from "@/components/ui/button";
+import type { ItineraryDay, ItineraryItem } from "@/types/trip";
 import {
   ChevronDown,
   ChevronUp,
   Clock,
-  Coffee,
   DollarSign,
+  GripVertical,
   Lightbulb,
   MapPin,
   Moon,
+  Pencil,
+  Save,
   Sunrise,
   Sun,
+  Trash2,
   Utensils,
   Camera,
   Bus,
   Bed,
+  X,
 } from "lucide-react";
 
 interface ItineraryTimelineProps {
   days: ItineraryDay[];
+  tripId?: string | null;
+  editable?: boolean;
+  onDaysChange?: (days: ItineraryDay[]) => void;
 }
 
 const typeConfig: Record<string, { icon: typeof Clock; color: string; bg: string }> = {
@@ -51,8 +59,128 @@ const timeOfDayConfig = {
   evening: { icon: Moon, label: "Evening", color: "text-indigo-600", bg: "bg-indigo-50" },
 };
 
-export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
-  const [expandedDays, setExpandedDays] = useState<Set<number>>(new Set([1])); // Day 1 open by default
+// ─── Edit Modal ────────────────────────────────────────
+
+function EditItemModal({
+  item,
+  onSave,
+  onClose,
+}: {
+  item: ItineraryItem;
+  onSave: (updated: Partial<ItineraryItem>) => void;
+  onClose: () => void;
+}) {
+  const [title, setTitle] = useState(item.title);
+  const [description, setDescription] = useState(item.description);
+  const [timeSlot, setTimeSlot] = useState(item.timeSlot);
+  const [cost, setCost] = useState(item.estimatedCost);
+  const [duration, setDuration] = useState(item.duration);
+  const [location, setLocation] = useState(item.location || "");
+  const [tip, setTip] = useState(item.tip || "");
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="w-full max-w-md rounded-xl bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b p-4">
+          <h3 className="font-semibold text-slate-900">Edit Activity</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="p-4 space-y-3 max-h-[60vh] overflow-y-auto">
+          <div>
+            <label className="text-xs font-medium text-slate-500">Title</label>
+            <input
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-slate-500">Description</label>
+            <textarea
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-medium text-slate-500">Time</label>
+              <input
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={timeSlot}
+                onChange={(e) => setTimeSlot(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-slate-500">Duration (min)</label>
+              <input
+                type="number"
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={duration}
+                onChange={(e) => setDuration(Number(e.target.value))}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-medium text-slate-500">Cost ($)</label>
+              <input
+                type="number"
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={cost}
+                onChange={(e) => setCost(Number(e.target.value))}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-slate-500">Location</label>
+              <input
+                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-medium text-slate-500">Tip</label>
+            <input
+              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={tip}
+              onChange={(e) => setTip(e.target.value)}
+            />
+          </div>
+        </div>
+        <div className="flex gap-2 border-t p-4">
+          <Button variant="outline" className="flex-1" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            className="flex-1"
+            onClick={() => {
+              onSave({ title, description, timeSlot, estimatedCost: cost, duration, location: location || undefined, tip: tip || undefined });
+              onClose();
+            }}
+          >
+            <Save className="mr-1.5 h-4 w-4" />
+            Save
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Component ────────────────────────────────────
+
+export function ItineraryTimeline({ days, tripId, editable = false, onDaysChange }: ItineraryTimelineProps) {
+  const [expandedDays, setExpandedDays] = useState<Set<number>>(new Set([1]));
+  const [editMode, setEditMode] = useState(false);
+  const [editingItem, setEditingItem] = useState<{ dayIdx: number; itemIdx: number } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const dragItem = useRef<{ dayIdx: number; itemIdx: number } | null>(null);
+  const dragOverItem = useRef<{ dayIdx: number; itemIdx: number } | null>(null);
 
   const toggleDay = (dayNumber: number) => {
     setExpandedDays((prev) => {
@@ -66,29 +194,162 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
   const expandAll = () => setExpandedDays(new Set(days.map((d) => d.dayNumber)));
   const collapseAll = () => setExpandedDays(new Set());
 
+  // ─── API helpers ─────────────────────────────────────
+
+  const saveReorder = useCallback(async (dayId: string, itemIds: string[]) => {
+    if (!tripId) return;
+    await fetch(`/api/trip/${tripId}/itinerary`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "reorder", dayId, itemIds }),
+    });
+  }, [tripId]);
+
+  const saveItemUpdate = useCallback(async (itemId: string, data: Partial<ItineraryItem>) => {
+    if (!tripId) return;
+    await fetch(`/api/trip/${tripId}/itinerary`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "update", itemId, data }),
+    });
+  }, [tripId]);
+
+  const saveItemDelete = useCallback(async (itemId: string) => {
+    if (!tripId) return;
+    await fetch(`/api/trip/${tripId}/itinerary`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete", itemId }),
+    });
+  }, [tripId]);
+
+  // ─── Drag and drop ──────────────────────────────────
+
+  const handleDragStart = (dayIdx: number, itemIdx: number) => {
+    dragItem.current = { dayIdx, itemIdx };
+  };
+
+  const handleDragEnter = (dayIdx: number, itemIdx: number) => {
+    dragOverItem.current = { dayIdx, itemIdx };
+  };
+
+  const handleDragEnd = async () => {
+    if (!dragItem.current || !dragOverItem.current || !onDaysChange) return;
+
+    const from = dragItem.current;
+    const to = dragOverItem.current;
+
+    // Only support reorder within the same day for now
+    if (from.dayIdx !== to.dayIdx) {
+      dragItem.current = null;
+      dragOverItem.current = null;
+      return;
+    }
+
+    const newDays = [...days];
+    const dayItems = [...newDays[from.dayIdx].items];
+    const [movedItem] = dayItems.splice(from.itemIdx, 1);
+    dayItems.splice(to.itemIdx, 0, movedItem);
+
+    // Update orderIndex
+    dayItems.forEach((item, i) => (item.orderIndex = i));
+    newDays[from.dayIdx] = { ...newDays[from.dayIdx], items: dayItems };
+    onDaysChange(newDays);
+
+    // Persist to DB
+    const day = newDays[from.dayIdx];
+    const itemIds = dayItems.map((item) => item.id).filter(Boolean) as string[];
+    if (day.id && itemIds.length > 0) {
+      setSaving(true);
+      await saveReorder(day.id, itemIds);
+      setSaving(false);
+    }
+
+    dragItem.current = null;
+    dragOverItem.current = null;
+  };
+
+  // ─── Item edit ──────────────────────────────────────
+
+  const handleItemUpdate = async (dayIdx: number, itemIdx: number, updates: Partial<ItineraryItem>) => {
+    if (!onDaysChange) return;
+    const newDays = [...days];
+    const item = { ...newDays[dayIdx].items[itemIdx], ...updates };
+    newDays[dayIdx] = {
+      ...newDays[dayIdx],
+      items: newDays[dayIdx].items.map((it, i) => (i === itemIdx ? item : it)),
+    };
+    onDaysChange(newDays);
+
+    if (item.id) {
+      setSaving(true);
+      await saveItemUpdate(item.id, updates);
+      setSaving(false);
+    }
+  };
+
+  // ─── Item delete ────────────────────────────────────
+
+  const handleItemDelete = async (dayIdx: number, itemIdx: number) => {
+    if (!onDaysChange) return;
+    const item = days[dayIdx].items[itemIdx];
+    const newDays = [...days];
+    newDays[dayIdx] = {
+      ...newDays[dayIdx],
+      items: newDays[dayIdx].items.filter((_, i) => i !== itemIdx),
+    };
+    onDaysChange(newDays);
+
+    if (item.id) {
+      setSaving(true);
+      await saveItemDelete(item.id);
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-3">
       {/* Controls */}
-      <div className="flex justify-end gap-2">
-        <button onClick={expandAll} className="text-xs text-blue-600 hover:underline">Expand all</button>
-        <span className="text-xs text-slate-300">|</span>
-        <button onClick={collapseAll} className="text-xs text-blue-600 hover:underline">Collapse all</button>
+      <div className="flex items-center justify-between">
+        <div className="flex gap-2">
+          <button onClick={expandAll} className="text-xs text-blue-600 hover:underline">Expand all</button>
+          <span className="text-xs text-slate-300">|</span>
+          <button onClick={collapseAll} className="text-xs text-blue-600 hover:underline">Collapse all</button>
+        </div>
+        {editable && tripId && (
+          <div className="flex items-center gap-2">
+            {saving && <span className="text-xs text-slate-400">Saving...</span>}
+            <Button
+              variant={editMode ? "default" : "outline"}
+              size="sm"
+              onClick={() => setEditMode(!editMode)}
+              className="text-xs"
+            >
+              <Pencil className="mr-1.5 h-3 w-3" />
+              {editMode ? "Done Editing" : "Edit Itinerary"}
+            </Button>
+          </div>
+        )}
       </div>
 
-      {days.map((day) => {
+      {days.map((day, dayIdx) => {
         const isExpanded = expandedDays.has(day.dayNumber);
         const dayTotal = day.items.reduce((sum, item) => sum + (item.estimatedCost || 0), 0);
 
-        // Group items by time of day
-        const groups: Record<string, typeof day.items> = { morning: [], afternoon: [], evening: [] };
-        day.items.forEach((item) => {
+        // Group items by time of day — but keep flat list for drag in edit mode
+        const groups: Record<string, { item: ItineraryItem; globalIdx: number }[]> = {
+          morning: [],
+          afternoon: [],
+          evening: [],
+        };
+        day.items.forEach((item, idx) => {
           const tod = getTimeOfDay(item.timeSlot);
-          groups[tod].push(item);
+          groups[tod].push({ item, globalIdx: idx });
         });
 
         return (
           <Card key={day.dayNumber} className={`overflow-hidden transition-shadow ${isExpanded ? "shadow-md" : ""}`}>
-            {/* Day Header — always visible */}
+            {/* Day Header */}
             <button
               onClick={() => toggleDay(day.dayNumber)}
               className="flex w-full items-center gap-4 p-4 text-left hover:bg-slate-50 transition-colors"
@@ -111,11 +372,7 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
                     </Badge>
                   )}
                 </div>
-                {isExpanded ? (
-                  <ChevronUp className="h-4 w-4 text-slate-400" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 text-slate-400" />
-                )}
+                {isExpanded ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
               </div>
             </button>
 
@@ -124,14 +381,13 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
               <CardContent className="pt-0 pb-5 px-4 sm:px-6">
                 <div className="space-y-4">
                   {(["morning", "afternoon", "evening"] as const).map((tod) => {
-                    const items = groups[tod];
-                    if (items.length === 0) return null;
+                    const entries = groups[tod];
+                    if (entries.length === 0) return null;
                     const config = timeOfDayConfig[tod];
                     const TodIcon = config.icon;
 
                     return (
                       <div key={tod}>
-                        {/* Time of day header */}
                         <div className={`flex items-center gap-2 mb-2 px-3 py-1.5 rounded-lg ${config.bg}`}>
                           <TodIcon className={`h-3.5 w-3.5 ${config.color}`} />
                           <span className={`text-xs font-semibold uppercase tracking-wider ${config.color}`}>
@@ -139,19 +395,48 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
                           </span>
                         </div>
 
-                        {/* Items */}
                         <div className="relative ml-5 border-l-2 border-slate-200 pl-5 space-y-3">
-                          {items.map((item, idx) => {
+                          {entries.map(({ item, globalIdx }) => {
                             const tc = typeConfig[item.type] || typeConfig.activity;
                             const Icon = tc.icon;
 
                             return (
-                              <div key={idx} className="relative group">
+                              <div
+                                key={item.id || globalIdx}
+                                className={`relative group ${editMode ? "cursor-grab active:cursor-grabbing" : ""}`}
+                                draggable={editMode}
+                                onDragStart={() => handleDragStart(dayIdx, globalIdx)}
+                                onDragEnter={() => handleDragEnter(dayIdx, globalIdx)}
+                                onDragEnd={handleDragEnd}
+                                onDragOver={(e) => e.preventDefault()}
+                              >
                                 {/* Timeline dot */}
                                 <div className={`absolute -left-[27px] top-2.5 h-3 w-3 rounded-full border-2 border-white ${tc.bg} ring-1 ring-slate-200`} />
 
-                                <div className={`rounded-xl border p-3 transition-colors hover:bg-slate-50 ${tc.bg.replace("bg-", "hover:border-").replace("100", "200")}`}>
-                                  {/* Top row: type + time + cost */}
+                                <div className={`rounded-xl border p-3 transition-colors hover:bg-slate-50 ${editMode ? "border-dashed border-blue-300" : ""}`}>
+                                  {/* Edit controls */}
+                                  {editMode && (
+                                    <div className="flex items-center gap-1 mb-2">
+                                      <GripVertical className="h-4 w-4 text-slate-300" />
+                                      <span className="text-xs text-slate-400 flex-1">Drag to reorder</span>
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); setEditingItem({ dayIdx, itemIdx: globalIdx }); }}
+                                        className="p-1 rounded hover:bg-blue-100 text-blue-500"
+                                        title="Edit"
+                                      >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                      </button>
+                                      <button
+                                        onClick={(e) => { e.stopPropagation(); handleItemDelete(dayIdx, globalIdx); }}
+                                        className="p-1 rounded hover:bg-red-100 text-red-500"
+                                        title="Delete"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  )}
+
+                                  {/* Top row */}
                                   <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                                     <div className={`flex items-center gap-1 ${tc.color}`}>
                                       <Icon className="h-3.5 w-3.5" />
@@ -161,8 +446,8 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
                                       <Clock className="h-3 w-3" />
                                       {item.timeSlot}
                                     </div>
-                                    {item.duration && (
-                                      <span className="text-xs text-muted-foreground">· {item.duration}</span>
+                                    {item.duration > 0 && (
+                                      <span className="text-xs text-muted-foreground">· {item.duration} min</span>
                                     )}
                                     {item.estimatedCost > 0 && (
                                       <div className="ml-auto flex items-center gap-0.5 text-xs font-semibold text-emerald-700">
@@ -172,13 +457,9 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
                                     )}
                                   </div>
 
-                                  {/* Title + description */}
                                   <h4 className="font-semibold text-slate-900 text-sm">{item.title}</h4>
-                                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                                    {item.description}
-                                  </p>
+                                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{item.description}</p>
 
-                                  {/* Location */}
                                   {item.location && (
                                     <div className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
                                       <MapPin className="h-3 w-3" />
@@ -186,7 +467,6 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
                                     </div>
                                   )}
 
-                                  {/* Tip */}
                                   {item.tip && (
                                     <div className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 border border-amber-100 p-2 text-xs text-amber-800">
                                       <Lightbulb className="mt-0.5 h-3 w-3 shrink-0 text-amber-500" />
@@ -203,7 +483,6 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
                   })}
                 </div>
 
-                {/* Day cost summary */}
                 {dayTotal > 0 && (
                   <div className="mt-4 flex items-center justify-between rounded-lg bg-slate-50 border border-slate-100 px-4 py-2.5">
                     <span className="text-xs font-medium text-slate-500">Day {day.dayNumber} estimated cost</span>
@@ -215,6 +494,15 @@ export function ItineraryTimeline({ days }: ItineraryTimelineProps) {
           </Card>
         );
       })}
+
+      {/* Edit modal */}
+      {editingItem && (
+        <EditItemModal
+          item={days[editingItem.dayIdx].items[editingItem.itemIdx]}
+          onSave={(updates) => handleItemUpdate(editingItem.dayIdx, editingItem.itemIdx, updates)}
+          onClose={() => setEditingItem(null)}
+        />
+      )}
     </div>
   );
 }

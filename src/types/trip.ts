@@ -63,6 +63,7 @@ export type BudgetCategory =
 // ─── Itinerary Types ───────────────────────────────────────
 
 export interface ItineraryDay {
+  id?: string;
   dayNumber: number;
   date?: string;
   theme: string;
@@ -71,6 +72,7 @@ export interface ItineraryDay {
 }
 
 export interface ItineraryItem {
+  id?: string;
   orderIndex: number;
   timeSlot: string;
   type: "activity" | "meal" | "transport" | "rest";

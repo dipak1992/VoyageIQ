@@ -29,6 +29,7 @@ import type {
   TripInputData,
   TripResponse,
   DestinationResult,
+  ItineraryDay,
 } from "@/types/trip";
 import {
   AlertCircle,
@@ -639,6 +640,7 @@ function TripDetailView({
   onBack: () => void;
 }) {
   const d = destination;
+  const [itineraryDays, setItineraryDays] = useState(d.itinerary);
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(false);
@@ -784,7 +786,12 @@ function TripDetailView({
 
         <TabsContent value="itinerary">
           {d.itinerary.length > 0 ? (
-            <ItineraryTimeline days={d.itinerary} />
+            <ItineraryTimeline
+              days={itineraryDays}
+              tripId={tripId}
+              editable={!!tripId}
+              onDaysChange={setItineraryDays}
+            />
           ) : (
             <Card>
               <CardContent className="p-8 text-center text-muted-foreground">

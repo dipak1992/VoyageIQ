@@ -29,6 +29,11 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "SnapTrip",
+  },
 };
 
 export default function RootLayout({

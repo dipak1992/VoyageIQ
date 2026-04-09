@@ -15,7 +15,7 @@ import { FoodSection } from "@/components/trip/food-section";
 import { ScoreBar } from "@/components/results/score-bar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { downloadTripPDF } from "@/lib/pdf";
-import type { TripInputData, DestinationResult, TripResponse } from "@/types/trip";
+import type { TripInputData, DestinationResult, TripResponse, ItineraryDay } from "@/types/trip";
 import {
   AlertCircle,
   ArrowLeft,
@@ -44,6 +44,7 @@ export default function SurprisePlanPage() {
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [triggered, setTriggered] = useState(false);
+  const [editedItinerary, setEditedItinerary] = useState<Record<string, ItineraryDay[]>>({});
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -227,7 +228,12 @@ export default function SurprisePlanPage() {
             <TabsTrigger value="food">Where to Eat</TabsTrigger>
           </TabsList>
           <TabsContent value="itinerary">
-            <ItineraryTimeline days={selectedDest.itinerary} />
+            <ItineraryTimeline
+              days={editedItinerary[selectedDest.destinationSlug] || selectedDest.itinerary}
+              tripId={trip?.id || null}
+              editable={!!trip?.id}
+              onDaysChange={(days) => setEditedItinerary((prev) => ({ ...prev, [selectedDest.destinationSlug]: days }))}
+            />
           </TabsContent>
           <TabsContent value="budget">
             <BudgetBreakdown items={selectedDest.budgetBreakdown} total={selectedDest.estimatedTotal} userBudget={Number(searchParams.get("budget")) || 3000} />

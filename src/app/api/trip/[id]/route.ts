@@ -67,11 +67,13 @@ export async function GET(
       notes: bi.notes ?? undefined,
     })),
     itinerary: td.itineraryDays.map((day) => ({
+      id: day.id,
       dayNumber: day.dayNumber,
       date: day.date ?? undefined,
       theme: day.theme,
       summary: day.summary,
       items: day.items.map((item) => ({
+        id: item.id,
         orderIndex: item.orderIndex,
         timeSlot: item.timeSlot,
         type: item.type as "activity" | "meal" | "transport" | "rest",
