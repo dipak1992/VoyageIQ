@@ -653,10 +653,20 @@ function TripDetailView({
       if (res.ok) {
         const data = await res.json();
         setShareUrl(data.shareUrl);
-        await navigator.clipboard.writeText(data.shareUrl);
+        const shareText = `Check out this ${d.daysAllocated}-day trip to ${d.name}! 🌍`;
+        if (navigator.share) {
+          await navigator.share({
+            title: `SnapTrip: ${d.name}`,
+            text: shareText,
+            url: data.shareUrl,
+          });
+        } else {
+          await navigator.clipboard.writeText(data.shareUrl);
+        }
       }
-    } catch {
-      //
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name === "AbortError") return;
+      if (shareUrl) await navigator.clipboard.writeText(shareUrl);
     } finally {
       setSharing(false);
     }
@@ -677,7 +687,7 @@ function TripDetailView({
           {tripId && (
             <Button variant="outline" onClick={handleShare} disabled={sharing} size="sm">
               {sharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
-              {shareUrl ? "Copied!" : "Share"}
+              Share
             </Button>
           )}
           {tripId && (

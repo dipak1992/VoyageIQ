@@ -113,9 +113,22 @@ export default function SurprisePlanPage() {
       if (res.ok) {
         const d = await res.json();
         setShareUrl(d.shareUrl);
-        await navigator.clipboard.writeText(d.shareUrl);
+        const dest = trip.destinations[0];
+        const shareText = `Check out this ${dest?.daysAllocated || ''}-day trip! 🌍`;
+        if (navigator.share) {
+          await navigator.share({
+            title: 'SnapTrip',
+            text: shareText,
+            url: d.shareUrl,
+          });
+        } else {
+          await navigator.clipboard.writeText(d.shareUrl);
+        }
       }
-    } catch {} finally { setSharing(false); }
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name === "AbortError") return;
+      if (shareUrl) navigator.clipboard.writeText(shareUrl);
+    } finally { setSharing(false); }
   };
 
   if (authLoading || !user) {
