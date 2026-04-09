@@ -39,8 +39,8 @@ export default function SurprisePlanPage() {
   const { trip, loading, error, stage, generateTrip, retry, reset } = useTrip();
 
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [savedMap, setSavedMap] = useState<Record<string, boolean>>({});
+  const [savingSlug, setSavingSlug] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [triggered, setTriggered] = useState(false);
@@ -78,29 +78,30 @@ export default function SurprisePlanPage() {
     generateTrip(input);
   }, [triggered, authLoading, user, searchParams, generateTrip]);
 
+  // Check save status for selected destination
   useEffect(() => {
-    if (trip?.id) {
-      fetch(`/api/trip/save?tripId=${trip.id}`)
+    if (trip?.id && selectedSlug) {
+      fetch(`/api/trip/save?tripId=${trip.id}&destinationSlug=${selectedSlug}`)
         .then((r) => r.json())
-        .then((d) => setSaved(d.saved))
+        .then((d) => setSavedMap((prev) => ({ ...prev, [selectedSlug]: d.saved })))
         .catch(() => {});
     }
-  }, [trip?.id]);
+  }, [trip?.id, selectedSlug]);
 
-  const handleSave = async () => {
-    if (!trip?.id || saving) return;
-    setSaving(true);
+  const handleSave = async (slug: string) => {
+    if (!trip?.id || savingSlug) return;
+    setSavingSlug(slug);
     try {
       const res = await fetch("/api/trip/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tripId: trip.id }),
+        body: JSON.stringify({ tripId: trip.id, destinationSlug: slug }),
       });
       if (res.ok) {
         const d = await res.json();
-        setSaved(d.saved);
+        setSavedMap((prev) => ({ ...prev, [slug]: d.saved }));
       }
-    } catch {} finally { setSaving(false); }
+    } catch {} finally { setSavingSlug(null); }
   };
 
   const [isPublic, setIsPublic] = useState(false);
@@ -179,9 +180,9 @@ export default function SurprisePlanPage() {
               {sharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
               {shareUrl ? "Copied!" : "Share"}
             </Button>
-            <Button variant={saved ? "default" : "outline"} size="sm" onClick={handleSave} disabled={saving}>
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : saved ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
-              {saved ? "Saved" : "Save"}
+            <Button variant={savedMap[selectedDest.destinationSlug] ? "default" : "outline"} size="sm" onClick={() => handleSave(selectedDest.destinationSlug)} disabled={savingSlug === selectedDest.destinationSlug}>
+              {savingSlug === selectedDest.destinationSlug ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : savedMap[selectedDest.destinationSlug] ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
+              {savedMap[selectedDest.destinationSlug] ? "Saved" : "Save"}
             </Button>
             <Button
               variant={isPublic ? "default" : "outline"}

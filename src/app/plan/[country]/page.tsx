@@ -72,8 +72,6 @@ export default function PlanCountryPage() {
   const [kids, setKids] = useState(0);
   const [kidAges, setKidAges] = useState<number[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
   const [compareView, setCompareView] = useState(false);
 
@@ -134,40 +132,9 @@ export default function PlanCountryPage() {
     generateTrip(input);
   };
 
-  // Check if trip is already saved when trip loads
-  useEffect(() => {
-    if (trip?.id) {
-      fetch(`/api/trip/save?tripId=${trip.id}`)
-        .then((res) => res.json())
-        .then((data) => setSaved(data.saved))
-        .catch(() => {});
-    }
-  }, [trip?.id]);
-
-  const handleSaveTrip = async () => {
-    if (!trip?.id || saving) return;
-    setSaving(true);
-    try {
-      const res = await fetch("/api/trip/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tripId: trip.id }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setSaved(data.saved);
-      }
-    } catch {
-      // silently fail
-    } finally {
-      setSaving(false);
-    }
-  };
-
   const handleReset = () => {
     reset();
     setSelectedSlug(null);
-    setSaved(false);
   };
 
   const selectedDestination = trip?.destinations.find(
@@ -183,9 +150,6 @@ export default function PlanCountryPage() {
         userBudget={budget}
         countryName={country.name}
         tripId={trip?.id ?? null}
-        saved={saved}
-        saving={saving}
-        onSave={handleSaveTrip}
         onBack={() => setSelectedSlug(null)}
       />
     );
@@ -624,9 +588,6 @@ function TripDetailView({
   userBudget,
   countryName,
   tripId,
-  saved,
-  saving,
-  onSave,
   onBack,
 }: {
   destination: DestinationResult;
@@ -634,17 +595,42 @@ function TripDetailView({
   userBudget: number;
   countryName: string;
   tripId: string | null;
-  saved: boolean;
-  saving: boolean;
-  onSave: () => void;
   onBack: () => void;
 }) {
   const d = destination;
   const [itineraryDays, setItineraryDays] = useState(d.itinerary);
+  const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(false);
   const [publishing, setPublishing] = useState(false);
+
+  // Check if this destination is saved
+  useEffect(() => {
+    if (tripId) {
+      fetch(`/api/trip/save?tripId=${tripId}&destinationSlug=${d.destinationSlug}`)
+        .then((r) => r.json())
+        .then((data) => setSaved(data.saved))
+        .catch(() => {});
+    }
+  }, [tripId, d.destinationSlug]);
+
+  const handleSave = async () => {
+    if (!tripId || saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/trip/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId, destinationSlug: d.destinationSlug }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setSaved(data.saved);
+      }
+    } catch {} finally { setSaving(false); }
+  };
 
   const handlePublish = async () => {
     if (!tripId || publishing) return;
@@ -716,7 +702,7 @@ function TripDetailView({
             </Button>
           )}
           {tripId && (
-            <Button variant={saved ? "default" : "outline"} onClick={onSave} disabled={saving} size="sm">
+            <Button variant={saved ? "default" : "outline"} onClick={handleSave} disabled={saving} size="sm">
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : saved ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
               {saved ? "Saved" : "Save"}
             </Button>
@@ -828,7 +814,7 @@ function TripDetailView({
                 Save it to My Trips so you don&apos;t lose it
               </p>
             </div>
-            <Button onClick={onSave} disabled={saving} size="lg">
+            <Button onClick={handleSave} disabled={saving} size="lg">
               {saving ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (

@@ -305,17 +305,18 @@ model TripNote {
 // ─── Saved Trips ────────────────────────────────────────────
 
 model SavedTrip {
-  id        String   @id @default(cuid())
-  userId    String
-  tripId    String
-  title     String?
-  notes     String?
-  createdAt DateTime @default(now())
+  id              String   @id @default(cuid())
+  userId          String
+  tripId          String
+  destinationSlug String?
+  title           String?
+  notes           String?
+  createdAt       DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, tripId])
+  @@unique([userId, tripId, destinationSlug])
   @@index([userId])
 }
 

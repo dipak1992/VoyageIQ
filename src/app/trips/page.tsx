@@ -12,21 +12,26 @@ import {
   Calendar,
   DollarSign,
   MapPin,
-  ArrowRight,
   Bookmark,
   Trash2,
+  Share2,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
-interface TripSummary {
+interface SavedDestination {
   id: string;
   savedId: string;
-  status: string;
-  version: number;
-  createdAt: string;
+  destinationSlug: string;
+  shareId: string | null;
   savedAt: string;
-  title: string | null;
-  notes: string | null;
+  name: string;
+  country: string;
+  continent: string;
+  imageUrl: string | null;
+  daysAllocated: number;
+  estimatedTotal: number;
+  rank: number;
   input: {
     budget: number;
     currency: string;
@@ -34,29 +39,23 @@ interface TripSummary {
     travelerType: string;
     season: string;
     departureCity: string;
-    destinationCountry: string | null;
   } | null;
-  destinations: {
-    name: string;
-    country: string;
-    imageUrl: string | null;
-    rank: number;
-  }[];
 }
 
 export default function TripsPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const [trips, setTrips] = useState<TripSummary[]>([]);
+  const [destinations, setDestinations] = useState<SavedDestination[]>([]);
   const [fetching, setFetching] = useState(true);
   const [removingId, setRemovingId] = useState<string | null>(null);
+  const [sharingId, setSharingId] = useState<string | null>(null);
 
   const fetchTrips = useCallback(async () => {
     try {
       const res = await fetch("/api/trip/list");
       if (res.ok) {
         const data = await res.json();
-        setTrips(data);
+        setDestinations(data);
       }
     } catch (err) {
       console.error("Failed to fetch trips:", err);
@@ -74,23 +73,56 @@ export default function TripsPage() {
     }
   }, [user, loading, router, fetchTrips]);
 
-  const handleRemove = async (tripId: string, e: React.MouseEvent) => {
+  const handleRemove = async (dest: SavedDestination, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setRemovingId(tripId);
+    setRemovingId(dest.savedId);
     try {
       const res = await fetch("/api/trip/save", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tripId }),
+        body: JSON.stringify({ tripId: dest.id, destinationSlug: dest.destinationSlug }),
       });
       if (res.ok) {
-        setTrips((prev) => prev.filter((t) => t.id !== tripId));
+        setDestinations((prev) => prev.filter((d) => d.savedId !== dest.savedId));
       }
     } catch {
       // silently fail
     } finally {
       setRemovingId(null);
+    }
+  };
+
+  const handleShare = async (dest: SavedDestination, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (sharingId) return;
+    setSharingId(dest.savedId);
+    try {
+      // Get or create share URL
+      const res = await fetch("/api/trip/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId: dest.id }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const shareUrl = data.shareUrl;
+      const shareText = `Check out this ${dest.daysAllocated}-day trip to ${dest.name}! 🌍`;
+
+      if (navigator.share) {
+        await navigator.share({
+          title: `${dest.name} - SnapTrip`,
+          text: shareText,
+          url: shareUrl,
+        });
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+      }
+    } catch (e: unknown) {
+      if (e instanceof Error && e.name === "AbortError") return;
+    } finally {
+      setSharingId(null);
     }
   };
 
@@ -103,12 +135,12 @@ export default function TripsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">My Saved Trips</h1>
           <p className="text-sm text-muted-foreground">
-            {trips.length} {trips.length === 1 ? "trip" : "trips"} saved
+            {destinations.length} {destinations.length === 1 ? "destination" : "destinations"} saved
           </p>
         </div>
         <Link href="/dashboard">
@@ -123,13 +155,13 @@ export default function TripsPage() {
         <div className="flex items-center justify-center py-20">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
-      ) : trips.length === 0 ? (
+      ) : destinations.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center p-12 text-center">
             <Bookmark className="mb-4 h-12 w-12 text-muted-foreground/50" />
-            <h3 className="text-lg font-semibold">No saved trips yet</h3>
+            <h3 className="text-lg font-semibold">No saved destinations yet</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Generate a trip and click &quot;Save Trip&quot; to keep it here.
+              Generate a trip and save individual destinations you love.
             </p>
             <Link href="/dashboard" className="mt-4">
               <Button variant="outline">
@@ -140,76 +172,99 @@ export default function TripsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-4">
-          {trips.map((trip) => (
-            <Link key={trip.id} href={`/trips/${trip.id}`}>
-              <Card className="transition-all hover:shadow-lg hover:-translate-y-0.5 cursor-pointer">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      {/* Destination country badge */}
-                      {trip.input?.destinationCountry && (
-                        <span className="mb-2 inline-block rounded-full bg-primary/10 px-3 py-0.5 text-xs font-medium text-primary">
-                          {trip.input.destinationCountry}
-                        </span>
-                      )}
-
-                      <h3 className="text-lg font-bold text-slate-900">
-                        {trip.destinations.length > 0
-                          ? trip.destinations
-                              .map((d) => d.name)
-                              .join(" → ")
-                          : "Trip Plan"}
-                      </h3>
-
-                      {trip.input && (
-                        <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-slate-500">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="h-3.5 w-3.5" />
-                            {trip.input.days} days
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <DollarSign className="h-3.5 w-3.5" />
-                            {trip.input.currency}{" "}
-                            {trip.input.budget.toLocaleString()}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <MapPin className="h-3.5 w-3.5" />
-                            From {trip.input.departureCity}
-                          </span>
-                          <span className="capitalize">
-                            {trip.input.season} · {trip.input.travelerType}
-                          </span>
-                        </div>
-                      )}
-
-                      <p className="mt-2 text-xs text-slate-400">
-                        Saved{" "}
-                        {new Date(trip.savedAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {destinations.map((dest) => (
+            <Link key={dest.savedId} href={`/trips/${dest.id}`}>
+              <Card className="group overflow-hidden transition-all hover:shadow-lg hover:-translate-y-0.5 cursor-pointer h-full">
+                {/* Image */}
+                <div className="relative h-44 overflow-hidden bg-slate-100">
+                  {dest.imageUrl ? (
+                    <Image
+                      src={dest.imageUrl}
+                      alt={dest.name}
+                      fill
+                      className="object-cover transition-transform group-hover:scale-105"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <MapPin className="h-10 w-10 text-slate-300" />
                     </div>
-
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                        onClick={(e) => handleRemove(trip.id, e)}
-                        disabled={removingId === trip.id}
-                      >
-                        {removingId === trip.id ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-4 w-4" />
-                        )}
-                      </Button>
-                      <ArrowRight className="h-5 w-5 text-slate-300" />
-                    </div>
+                  )}
+                  {/* Rank badge */}
+                  <div className="absolute top-2 left-2">
+                    <span className="rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                      #{dest.rank} Pick
+                    </span>
                   </div>
+                  {/* Action buttons */}
+                  <div className="absolute top-2 right-2 flex gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 bg-black/40 hover:bg-black/60 text-white backdrop-blur-sm"
+                      onClick={(e) => handleShare(dest, e)}
+                      disabled={sharingId === dest.savedId}
+                    >
+                      {sharingId === dest.savedId ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Share2 className="h-4 w-4" />
+                      )}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 bg-black/40 hover:bg-red-600/80 text-white backdrop-blur-sm"
+                      onClick={(e) => handleRemove(dest, e)}
+                      disabled={removingId === dest.savedId}
+                    >
+                      {removingId === dest.savedId ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Trash2 className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                <CardContent className="p-4">
+                  <h3 className="text-lg font-bold">{dest.name}</h3>
+                  <p className="text-sm text-muted-foreground">{dest.country} · {dest.continent}</p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="h-3.5 w-3.5" />
+                      {dest.daysAllocated} days
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <DollarSign className="h-3.5 w-3.5" />
+                      ~${dest.estimatedTotal.toLocaleString()}
+                    </span>
+                  </div>
+
+                  {dest.input && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 capitalize">
+                        {dest.input.season}
+                      </span>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 capitalize">
+                        {dest.input.travelerType}
+                      </span>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                        From {dest.input.departureCity}
+                      </span>
+                    </div>
+                  )}
+
+                  <p className="mt-3 text-xs text-slate-400">
+                    Saved{" "}
+                    {new Date(dest.savedAt).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </p>
                 </CardContent>
               </Card>
             </Link>

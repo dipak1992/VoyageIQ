@@ -45,11 +45,14 @@ export async function POST(req: NextRequest) {
   });
 
   // Auto-save trip for the collaborator
-  await prisma.savedTrip.upsert({
-    where: { userId_tripId: { userId: invitedUser.id, tripId } },
-    update: {},
-    create: { userId: invitedUser.id, tripId, title: "Shared with me" },
+  const existing = await prisma.savedTrip.findFirst({
+    where: { userId: invitedUser.id, tripId, destinationSlug: null },
   });
+  if (!existing) {
+    await prisma.savedTrip.create({
+      data: { userId: invitedUser.id, tripId, title: "Shared with me" },
+    });
+  }
 
   return NextResponse.json({
     collaborator: { id: collab.id, email: invitedUser.email, name: invitedUser.name, role },

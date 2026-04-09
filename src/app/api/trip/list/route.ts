@@ -4,16 +4,11 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET(req: NextRequest) {
   const token = req.cookies.get("token")?.value;
-  if (!token) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const user = await verifyToken(token);
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  // Fetch only saved trips for this user
   const savedTrips = await prisma.savedTrip.findMany({
     where: { userId: user.id },
     include: {
@@ -21,9 +16,11 @@ export async function GET(req: NextRequest) {
         include: {
           input: true,
           destinations: {
-            include: { destination: true },
+            include: {
+              destination: true,
+              itineraryDays: { select: { dayNumber: true } },
+            },
             orderBy: { rank: "asc" },
-            take: 3,
           },
         },
       },
@@ -31,33 +28,71 @@ export async function GET(req: NextRequest) {
     orderBy: { createdAt: "desc" },
   });
 
-  const result = savedTrips.map((saved) => ({
-    id: saved.trip.id,
-    savedId: saved.id,
-    status: saved.trip.status,
-    version: saved.trip.version,
-    createdAt: saved.trip.createdAt.toISOString(),
-    savedAt: saved.createdAt.toISOString(),
-    title: saved.title,
-    notes: saved.notes,
-    input: saved.trip.input
-      ? {
-          budget: saved.trip.input.budget,
-          currency: saved.trip.input.currency,
-          days: saved.trip.input.days,
-          travelerType: saved.trip.input.travelerType,
-          season: saved.trip.input.season,
-          departureCity: saved.trip.input.departureCity,
-          destinationCountry: saved.trip.input.destinationCountry,
-        }
-      : null,
-    destinations: saved.trip.destinations.map((td) => ({
-      name: td.destination.name,
-      country: td.destination.country,
-      imageUrl: td.destination.imageUrl,
-      rank: td.rank,
-    })),
-  }));
+  const result = savedTrips
+    .map((saved) => {
+      const trip = saved.trip;
+      const input = trip.input;
+      const slug = saved.destinationSlug;
+
+      // If saved with a specific destination, return just that one
+      if (slug) {
+        const td = trip.destinations.find((d) => d.destinationSlug === slug);
+        if (!td) return null;
+        return {
+          id: trip.id,
+          savedId: saved.id,
+          destinationSlug: slug,
+          shareId: trip.shareId,
+          savedAt: saved.createdAt.toISOString(),
+          name: td.destination.name,
+          country: td.destination.country,
+          continent: td.destination.continent,
+          imageUrl: td.destination.imageUrl,
+          daysAllocated: td.daysAllocated,
+          estimatedTotal: td.estimatedTotalReal,
+          rank: td.rank,
+          input: input
+            ? {
+                budget: input.budget,
+                currency: input.currency,
+                days: input.days,
+                travelerType: input.travelerType,
+                season: input.season,
+                departureCity: input.departureCity,
+              }
+            : null,
+        };
+      }
+
+      // Legacy: saved without destination slug — show first destination
+      const td = trip.destinations[0];
+      if (!td) return null;
+      return {
+        id: trip.id,
+        savedId: saved.id,
+        destinationSlug: td.destinationSlug,
+        shareId: trip.shareId,
+        savedAt: saved.createdAt.toISOString(),
+        name: td.destination.name,
+        country: td.destination.country,
+        continent: td.destination.continent,
+        imageUrl: td.destination.imageUrl,
+        daysAllocated: td.daysAllocated,
+        estimatedTotal: td.estimatedTotalReal,
+        rank: td.rank,
+        input: input
+          ? {
+              budget: input.budget,
+              currency: input.currency,
+              days: input.days,
+              travelerType: input.travelerType,
+              season: input.season,
+              departureCity: input.departureCity,
+            }
+          : null,
+      };
+    })
+    .filter(Boolean);
 
   return NextResponse.json(result);
 }
