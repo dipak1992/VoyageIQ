@@ -117,6 +117,129 @@ export async function sendWelcomeSequence(
   } as Parameters<ReturnType<typeof getResend>["emails"]["send"]>[0]).catch(console.error);
 }
 
+// ─── Checkout confirmation (user) ──────────────────────────────────────────
+
+export async function sendCheckoutConfirmationEmail(
+  to: string,
+  name: string,
+  plan: "pro_monthly" | "pro_yearly" | "per_trip",
+  amountPaid: number
+): Promise<void> {
+  const firstName = name.split(" ")[0] || "there";
+  const isPro = plan !== "per_trip";
+  const planLabel = plan === "pro_yearly" ? "Pro (Yearly)" : plan === "pro_monthly" ? "Pro (Monthly)" : "Per Trip Credit";
+
+  getResend().emails.send({
+    from: FROM_EMAIL,
+    to,
+    subject: isPro ? `Welcome to SnapTrip Pro! 🎉` : `Your trip credit is ready ✈️`,
+    html: emailWrapper(`
+      <h2 style="color:#0f172a;font-size:20px;margin:0 0 12px;">
+        ${isPro ? `You're now on Pro, ${firstName}!` : `Your trip credit is ready, ${firstName}!`}
+      </h2>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px;margin:0 0 20px;">
+        <p style="color:#166534;font-size:14px;margin:0 0 4px;font-weight:600;">Payment confirmed</p>
+        <p style="color:#166534;font-size:13px;margin:0;">${planLabel} — $${amountPaid.toFixed(2)} charged</p>
+      </div>
+      ${isPro ? `
+      <p style="color:#475569;line-height:1.7;margin:0 0 16px;">Your Pro account is now active. Here's what you've unlocked:</p>
+      <ul style="color:#475569;line-height:2;margin:0 0 24px;padding-left:20px;">
+        <li>Unlimited AI trip plans</li>
+        <li>Full itineraries — all days visible, no blur</li>
+        <li>Unlimited Snap Mode photo trips</li>
+        <li>Unlimited Maya AI chat</li>
+        <li>Unlimited saves & shareable links</li>
+      </ul>
+      ` : `
+      <p style="color:#475569;line-height:1.7;margin:0 0 24px;">
+        You have 1 trip credit ready to use. Generate any full trip plan — complete day-by-day itinerary with budget, hotels, and activities. Credits never expire.
+      </p>
+      `}
+      ${ctaButton(isPro ? "Start Planning →" : "Use My Credit →", `${BASE_URL}/dashboard`)}
+      <p style="color:#94a3b8;font-size:12px;margin:16px 0 0;">
+        Questions? Reply to this email or contact us at hello@snaptripai.com
+      </p>
+    `),
+  }).catch(console.error);
+}
+
+// ─── Password changed (user) ────────────────────────────────────────────────
+
+export async function sendPasswordChangedEmail(
+  to: string,
+  name: string
+): Promise<void> {
+  const firstName = name.split(" ")[0] || "there";
+
+  getResend().emails.send({
+    from: FROM_EMAIL,
+    to,
+    subject: "Your SnapTrip password was changed",
+    html: emailWrapper(`
+      <h2 style="color:#0f172a;font-size:20px;margin:0 0 12px;">Password changed successfully</h2>
+      <p style="color:#475569;line-height:1.7;margin:0 0 16px;">
+        Hi ${firstName}, your SnapTrip password was just changed successfully.
+      </p>
+      <p style="color:#475569;line-height:1.7;margin:0 0 24px;">
+        If you made this change, you're all set. If you did <strong>not</strong> change your password,
+        your account may be compromised — reset your password immediately.
+      </p>
+      ${ctaButton("Reset Password →", `${BASE_URL}/auth/forgot-password`)}
+      <p style="color:#94a3b8;font-size:12px;margin:16px 0 0;">
+        If you changed your password yourself, ignore this email.
+      </p>
+    `),
+  }).catch(console.error);
+}
+
+// ─── Admin notifications (hello@snaptripai.com) ─────────────────────────────
+
+const ADMIN_EMAIL = "hello@snaptripai.com";
+
+export async function notifyAdminNewSignup(
+  userEmail: string,
+  userName: string,
+  referred: boolean
+): Promise<void> {
+  getResend().emails.send({
+    from: FROM_EMAIL,
+    to: ADMIN_EMAIL,
+    subject: `🆕 New signup: ${userName}`,
+    html: `
+      <div style="font-family:monospace;max-width:480px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;margin:0 0 16px;color:#7c3aed;">🆕 New Signup</p>
+        <p style="margin:4px 0;"><span style="color:#94a3b8;">Name:</span> ${userName}</p>
+        <p style="margin:4px 0;"><span style="color:#94a3b8;">Email:</span> ${userEmail}</p>
+        <p style="margin:4px 0;"><span style="color:#94a3b8;">Referred:</span> ${referred ? "✅ Yes" : "No"}</p>
+        <p style="margin:4px 0;"><span style="color:#94a3b8;">Time:</span> ${new Date().toUTCString()}</p>
+      </div>
+    `,
+  }).catch(console.error);
+}
+
+export async function notifyAdminCheckout(
+  userEmail: string,
+  userName: string,
+  plan: string,
+  amountPaid: number
+): Promise<void> {
+  getResend().emails.send({
+    from: FROM_EMAIL,
+    to: ADMIN_EMAIL,
+    subject: `💰 New payment: ${plan} — $${amountPaid.toFixed(2)}`,
+    html: `
+      <div style="font-family:monospace;max-width:480px;margin:0 auto;padding:24px;background:#0f172a;color:#e2e8f0;border-radius:12px;">
+        <p style="font-size:18px;font-weight:bold;margin:0 0 16px;color:#10b981;">💰 New Payment</p>
+        <p style="margin:4px 0;"><span style="color:#94a3b8;">Name:</span> ${userName}</p>
+        <p style="margin:4px 0;"><span style="color:#94a3b8;">Email:</span> ${userEmail}</p>
+        <p style="margin:4px 0;"><span style="color:#94a3b8;">Plan:</span> ${plan}</p>
+        <p style="margin:4px 0;"><span style="color:#94a3b8;">Amount:</span> $${amountPaid.toFixed(2)}</p>
+        <p style="margin:4px 0;"><span style="color:#94a3b8;">Time:</span> ${new Date().toUTCString()}</p>
+      </div>
+    `,
+  }).catch(console.error);
+}
+
 export async function sendPasswordResetEmail(
   to: string,
   resetToken: string

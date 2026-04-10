@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 import type Stripe from "stripe";
 import { getPostHogClient } from "@/lib/posthog-server";
+import { sendCheckoutConfirmationEmail, notifyAdminCheckout } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   const stripe = getStripe();
@@ -30,25 +31,35 @@ export async function POST(req: NextRequest) {
       if (!userId) break;
 
       const posthog = getPostHogClient();
+      const amountPaid = session.amount_total ? session.amount_total / 100 : 0;
+
+      // Fetch user for email
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true, name: true },
+      });
+
       if (priceType === "per_trip") {
-        // Add 1 trip credit
         await prisma.user.update({
           where: { id: userId },
           data: { tripCredits: { increment: 1 } },
         });
-        posthog.capture({ distinctId: userId, event: "trip_credit_purchased", properties: { amount: session.amount_total ? session.amount_total / 100 : 4.99, currency: session.currency } });
+        posthog.capture({ distinctId: userId, event: "trip_credit_purchased", properties: { amount: amountPaid, currency: session.currency } });
+        if (user) {
+          sendCheckoutConfirmationEmail(user.email, user.name || "Traveler", "per_trip", amountPaid);
+          notifyAdminCheckout(user.email, user.name || "Traveler", "Per Trip Credit", amountPaid);
+        }
       } else if (priceType === "pro_monthly" || priceType === "pro_yearly") {
-        // Activate Pro
         const subId = session.subscription as string;
         await prisma.user.update({
           where: { id: userId },
-          data: {
-            plan: "pro",
-            isPremium: true,
-            stripeSubscriptionId: subId,
-          },
+          data: { plan: "pro", isPremium: true, stripeSubscriptionId: subId },
         });
-        posthog.capture({ distinctId: userId, event: "subscription_activated", properties: { plan: priceType, amount: session.amount_total ? session.amount_total / 100 : null, currency: session.currency } });
+        posthog.capture({ distinctId: userId, event: "subscription_activated", properties: { plan: priceType, amount: amountPaid, currency: session.currency } });
+        if (user) {
+          sendCheckoutConfirmationEmail(user.email, user.name || "Traveler", priceType as "pro_monthly" | "pro_yearly", amountPaid);
+          notifyAdminCheckout(user.email, user.name || "Traveler", priceType, amountPaid);
+        }
       }
       break;
     }

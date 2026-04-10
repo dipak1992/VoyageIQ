@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createUser, createToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { sendVerificationEmail, sendWelcomeSequence } from "@/lib/email";
+import { sendVerificationEmail, sendWelcomeSequence, notifyAdminNewSignup } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import crypto from "crypto";
@@ -71,6 +71,7 @@ export async function POST(req: NextRequest) {
     }).then(() => {
       sendVerificationEmail(email, verifyToken).catch(console.error);
       sendWelcomeSequence(email, name, newReferralCode).catch(console.error);
+      notifyAdminNewSignup(email, name, !!referredById).catch(console.error);
     }).catch(console.error);
 
     track(EVENTS.SIGNUP, user.id, { method: "email", referred: !!referredById });

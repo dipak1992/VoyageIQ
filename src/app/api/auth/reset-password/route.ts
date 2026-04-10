@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { sendPasswordChangedEmail } from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   try {
@@ -46,6 +47,9 @@ export async function POST(req: NextRequest) {
         resetTokenExpiry: null,
       },
     });
+
+    // Notify user their password was changed
+    sendPasswordChangedEmail(user.email, user.name || "Traveler").catch(console.error);
 
     return NextResponse.json({
       message: "Password has been reset successfully. You can now log in.",
