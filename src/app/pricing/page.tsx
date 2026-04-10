@@ -17,6 +17,12 @@ import {
   ArrowRight,
   CheckCircle2,
   XCircle,
+  Camera,
+  MapPin,
+  MessageCircle,
+  Bookmark,
+  Globe,
+  Lock,
 } from "lucide-react";
 import { Suspense } from "react";
 
@@ -179,11 +185,30 @@ function PricingContent() {
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 3 AI trips per month</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itineraries & budgets</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 77 countries supported</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 5 Maya messages/month</li>
-              <li className="flex items-start gap-2 text-muted-foreground"><XCircle className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" /> Unlimited saves</li>
+              <li className="flex items-start gap-2">
+                <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span><strong>Snap Mode free</strong> — upload any photo, AI detects destination</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>3 full AI trip plans/month — day-by-day itinerary, budget, hotels</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>77+ countries supported</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>5 Maya AI chat messages/month</span>
+              </li>
+              <li className="flex items-start gap-2 text-muted-foreground">
+                <Lock className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" />
+                <span>Day 1–2 itinerary visible (rest blurred)</span>
+              </li>
+              <li className="flex items-start gap-2 text-muted-foreground">
+                <Lock className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" />
+                <span>No unlimited saves</span>
+              </li>
             </ul>
             <Button variant="outline" className="w-full" disabled>
               {plan === "free" ? "Current Plan" : "Free"}
@@ -211,12 +236,34 @@ function PricingContent() {
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Unlimited</strong> AI trips</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itineraries & budgets</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 77 countries supported</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Unlimited</strong> trip saves</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> <strong>Unlimited</strong> Maya messages</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Priority generation</li>
+              <li className="flex items-start gap-2">
+                <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span><strong>Unlimited</strong> Snap Mode — photo-to-trip, no limits</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span><strong>Unlimited</strong> AI trip plans — full itinerary every day</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>Full itinerary unlocked — all days visible (no blur)</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>77+ countries + specific destination locking</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span><strong>Unlimited</strong> Maya AI chat — visa, budget, tips</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Bookmark className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span><strong>Unlimited</strong> saves, notes & shareable trip links</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>Priority AI generation</span>
+              </li>
             </ul>
             {isPro ? (
               <Button variant="outline" className="w-full" onClick={handleBillingPortal} disabled={billingLoading}>
@@ -254,10 +301,26 @@ function PricingContent() {
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> 1 extra AI trip credit</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Full itinerary & budget</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> Never expires</li>
-              <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" /> No subscription needed</li>
+              <li className="flex items-start gap-2">
+                <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>1 full AI trip plan — complete day-by-day itinerary</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>All days unlocked — no blur, no restrictions</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>Works with Snap Mode — upload photo, get trip</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>Never expires — use whenever you're ready</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>No subscription needed</span>
+              </li>
             </ul>
             {tripCredits > 0 && (
               <p className="text-center text-sm text-muted-foreground">
@@ -286,8 +349,12 @@ function PricingContent() {
         <h2 className="text-2xl font-bold text-center mb-8">Frequently Asked Questions</h2>
         <div className="space-y-6">
           <div>
+            <h3 className="font-semibold">What is Snap Mode?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Snap Mode lets you upload any travel photo — from Instagram, TikTok, Pinterest, or your camera roll — and our AI instantly detects the destination and builds a complete trip plan. Photo detection is always free. Generating the full itinerary uses a trip credit.</p>
+          </div>
+          <div>
             <h3 className="font-semibold">What counts as a trip?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Each time you click &quot;Plan My Trip&quot; and get AI-generated results, that counts as one trip. Viewing saved trips doesn&apos;t count.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Each time you generate an AI trip plan (via Snap Mode or manual planner) that counts as one trip. Viewing saved trips or using Maya chat doesn&apos;t count.</p>
           </div>
           <div>
             <h3 className="font-semibold">Can I cancel anytime?</h3>
