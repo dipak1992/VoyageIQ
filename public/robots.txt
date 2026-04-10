@@ -1,0 +1,14 @@
+# SnapTrip Robots.txt
+# Canonical domain: snaptripai.com (www redirects here)
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+
+# Prevent indexing of internal JSON endpoints
+Disallow: /*?*redirect=
+Disallow: /*?*error=
+
+# Sitemap
+Sitemap: https://snaptripai.com/sitemap.xml
