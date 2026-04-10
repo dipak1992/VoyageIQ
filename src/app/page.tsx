@@ -145,25 +145,25 @@ export default function LandingPage() {
         </div>
 
         {/* Content */}
-        <div className="relative z-10 mx-auto max-w-5xl px-4 text-center text-white">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm backdrop-blur-md">
+        <div className="relative z-10 mx-auto max-w-3xl px-4 text-center text-white">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm backdrop-blur-md">
             <Sparkles className="h-4 w-4 text-amber-300" />
-            <span className="font-medium">AI-Powered Travel Planning</span>
+            <span className="font-medium">Upload a photo. Get a trip. No signup.</span>
           </div>
-          <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl drop-shadow-lg">
-            Snap a Photo,
+          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl drop-shadow-lg">
+            Snap a Photo.
             <br />
             <span className="bg-gradient-to-r from-amber-300 via-orange-300 to-rose-300 bg-clip-text text-transparent">
-              Get a Trip Plan
+              Get a Trip Plan.
             </span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-white/85 sm:text-xl leading-relaxed">
-            Upload any travel photo or screenshot — our AI detects the destination
-            and builds a complete itinerary with budget. No signup required to try.
+          <p className="mx-auto mt-4 max-w-xl text-base text-white/85 sm:text-lg leading-relaxed">
+            Drop any travel photo — Instagram, TikTok, Pinterest — and our AI builds
+            your full itinerary with budget in seconds.
           </p>
 
-          {/* Snap Upload Widget */}
-          <div className="mt-10 mx-auto max-w-md">
+          {/* Snap Upload Widget — PRIMARY CTA */}
+          <div className="mt-8 mx-auto max-w-2xl">
             <input
               ref={fileRef}
               type="file"
@@ -180,40 +180,50 @@ export default function LandingPage() {
                 onClick={() => fileRef.current?.click()}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleSnapDrop}
-                className="cursor-pointer rounded-2xl border-2 border-dashed border-white/30 bg-white/10 backdrop-blur-md p-8 transition-all hover:bg-white/15 hover:border-white/50"
+                className="group cursor-pointer rounded-3xl border-2 border-dashed border-white/40 bg-white/10 backdrop-blur-md p-12 transition-all hover:bg-white/20 hover:border-white/70 hover:scale-[1.02] shadow-2xl"
               >
-                <Camera className="mx-auto h-10 w-10 text-white/80 mb-3" />
-                <p className="text-base font-semibold text-white">Drop a travel photo here</p>
-                <p className="text-sm text-white/60 mt-1">or click to browse · JPG, PNG, WebP</p>
+                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-rose-400 shadow-xl group-hover:scale-110 transition-transform">
+                  <Upload className="h-10 w-10 text-white" />
+                </div>
+                <p className="text-xl font-bold text-white sm:text-2xl">
+                  Drop your travel photo here
+                </p>
+                <p className="mt-2 text-sm text-white/70 sm:text-base">
+                  or click to upload · JPG, PNG, WebP · Max 10MB
+                </p>
+                <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-xs text-white backdrop-blur">
+                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                  <span>Works with TikTok, Instagram, Pinterest screenshots</span>
+                </div>
               </div>
             ) : (
-              <Card className="overflow-hidden bg-white/10 backdrop-blur-md border-white/20">
+              <Card className="overflow-hidden bg-white/10 backdrop-blur-md border-white/20 shadow-2xl">
                 <div className="relative">
-                  <img src={snapPreview} alt="Uploaded" className="w-full h-48 object-cover" />
+                  <img src={snapPreview} alt="Uploaded" className="w-full h-64 object-cover" />
                   {snapAnalyzing && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/50">
                       <div className="flex items-center gap-2 text-white">
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        <span className="font-medium">Detecting destination...</span>
+                        <Loader2 className="h-6 w-6 animate-spin" />
+                        <span className="font-medium text-lg">Detecting destination...</span>
                       </div>
                     </div>
                   )}
                 </div>
-                <CardContent className="p-4">
+                <CardContent className="p-5">
                   {snapResult && (
                     <div className="text-left space-y-3">
                       <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-amber-300" />
-                        <span className="font-semibold text-white text-lg">
+                        <MapPin className="h-5 w-5 text-amber-300" />
+                        <span className="font-semibold text-white text-xl">
                           {snapResult.city}, {snapResult.country}
                         </span>
                       </div>
                       <p className="text-sm text-white/70 line-clamp-2">{snapResult.description}</p>
                       <Link href="/snap-trip">
-                        <Button size="lg" className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 mt-1">
-                          <Sparkles className="mr-2 h-4 w-4" />
+                        <Button size="lg" className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 mt-1 h-12 text-base">
+                          <Sparkles className="mr-2 h-5 w-5" />
                           Generate Full Trip Plan
-                          <ArrowRight className="ml-2 h-4 w-4" />
+                          <ArrowRight className="ml-2 h-5 w-5" />
                         </Button>
                       </Link>
                     </div>
@@ -236,43 +246,19 @@ export default function LandingPage() {
             )}
           </div>
 
-          {/* Or plan from scratch */}
-          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <span className="text-sm text-white/50">or</span>
-            <Link href="/snap-trip">
-              <Button
-                variant="outline"
-                size="lg"
-                className="rounded-xl border-white/30 bg-white/10 px-8 text-base font-semibold text-white backdrop-blur hover:bg-white/20"
-              >
-                <Camera className="mr-2 h-4 w-4" />
-                Open Snap Mode
-              </Button>
-            </Link>
-            <Link href="/auth/signup">
-              <Button
-                variant="outline"
-                size="lg"
-                className="rounded-xl border-white/30 bg-white/10 px-8 text-base font-semibold text-white backdrop-blur hover:bg-white/20"
-              >
-                Sign Up to Plan from Scratch
-              </Button>
-            </Link>
-          </div>
-
-          {/* Stats */}
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-8 sm:gap-12 text-white/80">
-            <div className="flex items-center gap-2">
-              <Globe className="h-5 w-5 text-amber-300" />
-              <span className="text-sm font-medium">77+ Countries</span>
+          {/* Trust signals */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-white/70 text-xs sm:text-sm">
+            <div className="flex items-center gap-1.5">
+              <Globe className="h-4 w-4 text-amber-300" />
+              <span className="font-medium">77+ Countries</span>
             </div>
-            <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-amber-300" />
-              <span className="text-sm font-medium">Solo, Couple, Family & Friends</span>
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="h-4 w-4 text-amber-300" />
+              <span className="font-medium">Free to try</span>
             </div>
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-amber-300" />
-              <span className="text-sm font-medium">No Signup Required to Try</span>
+            <div className="flex items-center gap-1.5">
+              <Users className="h-4 w-4 text-amber-300" />
+              <span className="font-medium">No signup required</span>
             </div>
           </div>
         </div>
@@ -367,6 +353,19 @@ export default function LandingPage() {
                 </p>
               </div>
             ))}
+          </div>
+
+          {/* Secondary: Plan from Scratch (below fold, de-emphasized) */}
+          <div className="mt-16 text-center">
+            <p className="text-sm text-slate-500 mb-3">
+              Prefer traditional planning?
+            </p>
+            <Link href="/auth/signup">
+              <Button variant="outline" size="lg">
+                <Compass className="mr-2 h-4 w-4" />
+                Sign up to plan from scratch
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
