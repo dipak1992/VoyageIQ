@@ -1,3 +1,4 @@
+// Blog post definitions
 export interface BlogPost {
   slug: string;
   title: string;
@@ -244,7 +245,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-10-23",
-    imageUrl: "https://images.unsplash.com/photo-1506665531195-3566af2b4dbb?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -280,7 +281,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-01",
-    imageUrl: "https://images.unsplash.com/photo-1552177073-0aeee5efae5b?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -316,7 +317,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-04",
-    imageUrl: "https://images.unsplash.com/photo-1539650116574-75c0c6d11c36?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -352,7 +353,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-15",
-    imageUrl: "https://images.unsplash.com/photo-1524492412435-32bc6e6b64ae?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -388,7 +389,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-05",
-    imageUrl: "https://images.unsplash.com/photo-1574483966273-b34e67a2e6e3?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -460,7 +461,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-16",
-    imageUrl: "https://images.unsplash.com/photo-1516550135131-5b00cba56d8e?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1519677100203-a0e668c92439?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -568,7 +569,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-26",
-    imageUrl: "https://images.unsplash.com/photo-1564959130747-a9e22e3064b2?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1519197924294-4ba991a11128?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -712,7 +713,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-04",
-    imageUrl: "https://images.unsplash.com/photo-1502602915147-f4f87b01e7f0?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1516306580123-e6e52b1b7b5f?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -820,7 +821,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-15",
-    imageUrl: "https://images.unsplash.com/photo-1555881400-74d7acaacd47?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -964,7 +965,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-29",
-    imageUrl: "https://images.unsplash.com/photo-1587595431973-160bb0b60ff0?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -1000,7 +1001,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-01",
-    imageUrl: "https://images.unsplash.com/photo-1507699622467-6db32d4efae7?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1545558014-8692077e9b5c?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -1108,7 +1109,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-12",
-    imageUrl: "https://images.unsplash.com/photo-1580490696286-15b89c8034b8?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -1180,7 +1181,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-19",
-    imageUrl: "https://images.unsplash.com/photo-1566296314471-b7b2c8a1d9f3?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -1252,7 +1253,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-29",
-    imageUrl: "https://images.unsplash.com/photo-1516026672322-375526dcd591?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -1288,7 +1289,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-02-02",
-    imageUrl: "https://images.unsplash.com/photo-1518184116908-8baf09a4a9b2?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1539667893780-8b1f7da9b1b2?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -1324,7 +1325,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-05",
-    imageUrl: "https://images.unsplash.com/photo-1589909202802-8f4aadce9d45?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -1504,7 +1505,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-23",
-    imageUrl: "https://images.unsplash.com/photo-1525625293386-0f58b49c4e73?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
@@ -1540,7 +1541,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-26",
-    imageUrl: "https://images.unsplash.com/photo-1596422846543-e9e6b8fdca2e?w=1200&h=630&fit=crop",
+    imageUrl: "https://images.unsplash.com/photo-1518638150340-f706e86654de?w=1200&h=630&fit=crop",
     author: "SnapTrip",
     content: [
       {
