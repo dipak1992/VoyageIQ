@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { TripInputData } from "@/types/trip";
+import { ShareExperiencePrompt } from "@/components/trip/share-experience-prompt";
 
 interface ImageAnalysis {
   location: {
@@ -300,6 +301,12 @@ export default function SnapTripPage() {
             />
           ))}
         </div>
+
+        <ShareExperiencePrompt
+          tripId={trip.id}
+          destinationName={analysis?.location.country ?? undefined}
+          sessionKey="share_prompt_snap"
+        />
       </div>
     );
   }

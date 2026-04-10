@@ -52,6 +52,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { downloadTripPDF } from "@/lib/pdf";
+import { ShareExperiencePrompt } from "@/components/trip/share-experience-prompt";
 
 export default function PlanCountryPage() {
   const { user, loading: authLoading } = useAuth();
@@ -494,6 +495,15 @@ export default function PlanCountryPage() {
             </div>
           )}
 
+          {/* Share Experience Prompt */}
+          {!compareView && (
+            <ShareExperiencePrompt
+              tripId={trip.id}
+              destinationName={country.name}
+              sessionKey="share_prompt_plan"
+            />
+          )}
+
           {/* Compare View */}
           {compareView && (
             <Card>
@@ -868,6 +878,13 @@ function TripDetailView({
           </p>
         </div>
       )}
+
+      <ShareExperiencePrompt
+        tripId={tripId}
+        destinationName={d.name}
+        shareUrl={shareUrl}
+        sessionKey="share_prompt_detail"
+      />
     </div>
   );
 }
