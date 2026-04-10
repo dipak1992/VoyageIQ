@@ -14,7 +14,7 @@ import {
   searchCountries,
 } from "@/lib/countries";
 import type { Country } from "@/lib/countries";
-import { Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight, Compass, Upload } from "lucide-react";
+import { Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight, Compass, Upload, Gift, Copy, Check } from "lucide-react";
 import Link from "next/link";
 
 export default function DashboardPage() {
@@ -27,6 +27,8 @@ export default function DashboardPage() {
     travelerType: string | null;
     interests: string[];
   } | null>(null);
+  const [referral, setReferral] = useState<{ referralUrl: string; tripCredits: number; referralCount: number } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -36,8 +38,20 @@ export default function DashboardPage() {
           if (data.preferences) setPrefs(data.preferences);
         })
         .catch(() => {});
+      fetch("/api/referral")
+        .then((r) => r.json())
+        .then((data) => { if (data.referralUrl) setReferral(data); })
+        .catch(() => {});
     }
   }, [user]);
+
+  const handleCopyReferral = () => {
+    if (!referral?.referralUrl) return;
+    navigator.clipboard.writeText(referral.referralUrl).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
 
   useEffect(() => {
     if (!loading && !user) {
@@ -278,6 +292,49 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Referral Card */}
+      {referral && (
+        <div className="mx-auto max-w-6xl px-4 py-8">
+          <Card className="overflow-hidden border-0 bg-gradient-to-br from-violet-50 to-pink-50">
+            <CardContent className="p-6 sm:p-8">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500">
+                  <Gift className="h-7 w-7 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-lg font-bold text-slate-900">
+                    Invite friends — earn free trip credits
+                  </h3>
+                  <p className="text-sm text-slate-500 mt-0.5">
+                    Both you and your friend get 1 free trip credit when they sign up.
+                    {referral.referralCount > 0 && (
+                      <span className="font-medium text-violet-600"> You've referred {referral.referralCount} {referral.referralCount === 1 ? "person" : "people"}.</span>
+                    )}
+                    {referral.tripCredits > 0 && (
+                      <span className="font-medium text-emerald-600"> You have {referral.tripCredits} trip {referral.tripCredits === 1 ? "credit" : "credits"}.</span>
+                    )}
+                  </p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <code className="flex-1 min-w-0 truncate rounded-lg bg-white border border-slate-200 px-3 py-2 text-sm font-mono text-slate-700">
+                      {referral.referralUrl}
+                    </code>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={handleCopyReferral}
+                      className="shrink-0"
+                    >
+                      {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                      {copied ? "Copied!" : "Copy"}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
     </div>
   );
 }

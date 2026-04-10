@@ -23,6 +23,7 @@ function SignupContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect");
+  const refCode = searchParams.get("ref");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,8 +41,8 @@ function SignupContent() {
 
     setLoading(true);
     try {
-      await signup(email, password, name);
-      posthog.capture("user_signed_up", { method: "email" });
+      await signup(email, password, name, refCode || undefined);
+      posthog.capture("user_signed_up", { method: "email", referred: !!refCode });
       router.push(redirect || "/dashboard");
     } catch (err) {
       posthog.captureException(err);
