@@ -192,6 +192,58 @@ export async function sendPasswordChangedEmail(
   }).catch(console.error);
 }
 
+// ─── Trip ready email ───────────────────────────────────────────────────────
+
+export async function sendTripReadyEmail(
+  to: string,
+  name: string,
+  tripId: string,
+  destination: string,
+  country: string,
+  days: number,
+  budget: number,
+  isNepal: boolean
+): Promise<void> {
+  const firstName = name.split(" ")[0] || "there";
+  const tripUrl = `${BASE_URL}/plan/${encodeURIComponent(country)}?tripId=${tripId}`;
+
+  const nepalBlock = `
+    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px;margin:20px 0;">
+      <p style="color:#166534;font-size:13px;font-weight:600;margin:0 0 6px;">🏔️ Nepal Expert Mode activated</p>
+      <p style="color:#166534;font-size:13px;margin:0;line-height:1.6;">
+        Your plan includes real altitude data, permit costs, teahouse-by-teahouse itinerary,
+        and safety warnings — built from our Nepal trekking database, not generic AI guesses.
+      </p>
+    </div>`;
+
+  const genericBlock = `
+    <p style="color:#475569;line-height:1.7;margin:0 0 16px;">
+      Your plan includes a day-by-day itinerary, budget breakdown, hotel picks, and restaurant recommendations —
+      all personalized to your travel style.
+    </p>`;
+
+  getResend().emails.send({
+    from: FROM_EMAIL,
+    to,
+    subject: isNepal
+      ? `Your Nepal trek plan is ready 🏔️`
+      : `Your ${destination} trip plan is ready ✈️`,
+    html: emailWrapper(`
+      <h2 style="color:#0f172a;font-size:20px;margin:0 0 12px;">
+        ${isNepal ? `Your Nepal trek plan is ready, ${firstName}!` : `Your ${destination} plan is ready, ${firstName}!`}
+      </h2>
+      <p style="color:#475569;line-height:1.7;margin:0 0 4px;">
+        <strong>${destination}</strong> · ${days} days · ~$${budget.toLocaleString()} budget
+      </p>
+      ${isNepal ? nepalBlock : genericBlock}
+      ${ctaButton(`View My ${isNepal ? "Trek" : "Trip"} Plan →`, tripUrl)}
+      <p style="color:#94a3b8;font-size:12px;margin:16px 0 0;">
+        Your plan is saved to your dashboard. Share it with travel buddies or edit the itinerary anytime.
+      </p>
+    `),
+  }).catch(console.error);
+}
+
 // ─── Admin notifications (hello@snaptripai.com) ─────────────────────────────
 
 const ADMIN_EMAIL = "hello@snaptripai.com";

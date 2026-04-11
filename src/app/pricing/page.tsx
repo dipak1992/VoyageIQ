@@ -264,6 +264,10 @@ function PricingContent() {
                 <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
                 <span>Priority AI generation</span>
               </li>
+              <li className="flex items-start gap-2">
+                <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span><strong>Nepal Expert</strong> — AI-personalized trek itineraries, full budget breakdown, Kathmandu add-on &amp; 5 trek options</span>
+              </li>
             </ul>
             {isPro ? (
               <Button variant="outline" className="w-full" onClick={handleBillingPortal} disabled={billingLoading}>

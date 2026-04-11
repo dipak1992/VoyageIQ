@@ -11,6 +11,7 @@ import { enrichDestinationsWithImages } from "@/lib/unsplash";
 // Vercel Pro: allow up to 60s for AI generation
 export const maxDuration = 60;
 import { prisma } from "@/lib/prisma";
+import { sendTripReadyEmail } from "@/lib/email";
 import type { TripResponse, DestinationResult } from "@/types/trip";
 
 // Save trip to DB — awaited to ensure trip exists before response
@@ -208,11 +209,30 @@ export async function POST(req: NextRequest) {
       // Still return the trip to the user even if DB save fails
     }
 
-    // Record trip usage
+    // Record trip usage + fire trip-ready email (non-blocking)
     if (userId) {
       recordTripUsage(userId).catch((err) =>
         console.error("Failed to record trip usage:", err)
       );
+
+      // Send trip-ready email — fetch user email from DB, fire & forget
+      prisma.user.findUnique({ where: { id: userId }, select: { email: true, name: true } })
+        .then((u) => {
+          if (!u?.email) return;
+          const topDest = destinations[0];
+          const isNepal = (input.destinationCountry ?? "").toLowerCase().includes("nepal");
+          sendTripReadyEmail(
+            u.email,
+            u.name ?? "Traveler",
+            tripId,
+            topDest?.name ?? input.destinationCountry ?? "your destination",
+            input.destinationCountry ?? "Nepal",
+            input.days,
+            topDest?.estimatedTotal?.realistic ?? input.budget,
+            isNepal
+          );
+        })
+        .catch(() => {});
     }
 
     track(EVENTS.TRIP_GENERATED, userId, { country: input.destinationCountry, days: input.days, budget: input.budget });
