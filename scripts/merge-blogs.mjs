@@ -64,7 +64,7 @@ if (!existingSource.includes(insertMarker)) {
 
 const updated = existingSource.replace(
   insertMarker,
-  `,\n${tsEntries},\n${insertMarker}`
+  `,\n${tsEntries}\n${insertMarker}`
 );
 
 // Backup existing file

@@ -77,7 +77,52 @@ const DESTINATIONS = [
   { slug: "backpacking-europe-guide",   title: "Backpacking Europe: The Ultimate Guide",country:"Europe",category:"Budget Travel",image:"1499856871958-5b9627545d1a",budget:60,days:30},
   { slug: "adventure-travel-guide",     title: "Top Adventure Travel Destinations",country:"Multiple",category:"Adventure Travel",image:"1464822759023-fed622ff2c3b",budget:100,days:10},
   { slug: "digital-nomad-destinations", title: "Best Cities for Digital Nomads in 2026",country:"Multiple",category:"Travel Tips",image:"1488646953014-85cb44e25828",budget:80,days:30},
+
+  // ── Nepal Tourism SEO posts ──────────────────────────────────────────────
+  { slug: "nepal-everest-base-camp-trek-guide", title: "Everest Base Camp Trek: Complete Guide", country: "Nepal", category: "Adventure Travel", image: "1464822759023-fed622ff2c3b", budget: 50, days: 14, nepal: true },
+  { slug: "nepal-annapurna-circuit-guide",      title: "Annapurna Circuit Trek: Everything You Need to Know", country: "Nepal", category: "Adventure Travel", image: "1501785888041-af3ef285b470", budget: 45, days: 18, nepal: true },
+  { slug: "nepal-kathmandu-travel-guide",       title: "Kathmandu Travel Guide: UNESCO Heritage & Hidden Gems", country: "Nepal", category: "Destination Guides", image: "1544735716-392fe2489ffa", budget: 40, days: 3, nepal: true },
+  { slug: "nepal-pokhara-travel-guide",         title: "Pokhara Travel Guide: Nepal's Adventure Capital", country: "Nepal", category: "Destination Guides", image: "1539020140153-e479b8c22e70", budget: 35, days: 4, nepal: true },
+  { slug: "nepal-trekking-permits-costs-guide", title: "Nepal Trekking Permits 2026: Costs, How to Get Them & What You Need", country: "Nepal", category: "Adventure Travel", image: "1526392060635-9d6019884377", budget: 60, days: 14, nepal: true },
+  { slug: "nepal-best-time-to-visit",           title: "Best Time to Visit Nepal: Season-by-Season Trekking Guide", country: "Nepal", category: "Travel Tips", image: "1464822759023-fed622ff2c3b", budget: 50, days: 10, nepal: true },
+  { slug: "nepal-altitude-sickness-guide",      title: "Altitude Sickness in Nepal: Prevention, Symptoms & Treatment", country: "Nepal", category: "Adventure Travel", image: "1526392060635-9d6019884377", budget: 50, days: 14, nepal: true },
 ];
+
+// ─── Nepal-specific grounded prompt (uses real trek data) ────────────────
+function buildNepalPrompt(dest) {
+  const NEPAL_DATA = `Real Nepal trek data to use as grounding:
+- Everest Base Camp (EBC): 5364m, 12-16 days, strenuous, Sagarmatha NP permit $30 + TIMS $20, Lukla flight $180, teahouses $8-15/night, best in spring/fall
+- Annapurna Circuit: 5416m (Thorong La Pass), 10-21 days, strenuous, ACAP permit $30 + TIMS $20, best in spring/fall
+- Langtang Valley: 4984m, 7-12 days, moderate, 7 hours from Kathmandu, permit $30, best for beginners
+- Upper Mustang: 4200m, restricted area permit $500/10 days, ancient Kingdom of Lo, Tibetan culture
+- Pokhara + Chitwan: 1400m max, 5-8 days, moderate, Phewa Lake, Sarangkot sunrise, jungle safari
+- Kathmandu: 7 UNESCO World Heritage sites (Swayambhunath, Boudhanath, Pashupatinath, Bhaktapur, Patan)
+- Altitude sickness: AMS risk above 3000m, acclimatize properly, "climb high sleep low", carry Diamox
+- Best seasons: October-November (fall, clearest views), March-May (spring, rhododendrons). Avoid monsoon (Jun-Aug)
+- Typical costs: teahouse $8-15/night, dal bhat $3-5, guide $25-35/day, porter $15-20/day`;
+
+  return `Write a comprehensive, SEO-optimized travel guide for "${dest.title}" — a Nepal trekking/tourism topic.
+
+Use ONLY the following real Nepal data. Do not invent costs, altitudes, or place names:
+${NEPAL_DATA}
+
+Return ONLY valid JSON (no markdown, no extra text):
+{
+  "description": "One compelling meta description sentence (150-160 chars, include exact topic name)",
+  "readTime": "X min read",
+  "content": [
+    { "heading": "Section Title", "body": "3-4 sentence paragraph with practical advice and real costs" },
+    { "heading": "...", "body": "..." }
+  ]
+}
+
+Requirements:
+- Exactly 6 sections specific to this topic: "${dest.title}"
+- Use real place names, real altitudes, real permit costs from the data above
+- Each body: 3-4 sentences, practical and specific
+- Last section naturally mentions SnapTrip as the AI planner that knows Nepal like a local guide
+- Return raw JSON only — no markdown fences`;
+}
 
 // ─── Prompt builder ──────────────────────────────────────────────────────
 function buildPrompt(dest) {
@@ -127,10 +172,11 @@ async function main() {
     console.log(`[${i + 1}/${toGenerate.length}] Generating: ${dest.title}`);
 
     try {
+      const prompt = dest.nepal ? buildNepalPrompt(dest) : buildPrompt(dest);
       const res = await client.messages.create({
         model: "claude-haiku-4-5",
         max_tokens: 2048,
-        messages: [{ role: "user", content: buildPrompt(dest) }],
+        messages: [{ role: "user", content: prompt }],
       });
 
       const text = res.content[0].text.trim();
