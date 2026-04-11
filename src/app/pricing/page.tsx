@@ -198,6 +198,10 @@ function PricingContent() {
                 <span>77+ countries supported</span>
               </li>
               <li className="flex items-start gap-2">
+                <span className="mt-0.5 shrink-0">🏔️</span>
+                <span><strong>Nepal trekking always free</strong> — basic trek itinerary included, no plan used</span>
+              </li>
+              <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
                 <span>5 Maya AI chat messages/month</span>
               </li>
@@ -352,6 +356,10 @@ function PricingContent() {
       <div className="mt-16 max-w-2xl mx-auto">
         <h2 className="text-2xl font-bold text-center mb-8">Frequently Asked Questions</h2>
         <div className="space-y-6">
+          <div>
+            <h3 className="font-semibold">Is Nepal trekking planning really free?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Yes — Nepal trip plans are always free and don&apos;t count against your monthly limit. Free users get a basic trek itinerary (EBC, Annapurna, Langtang, and more). Upgrade to Pro for AI-personalized itineraries matched to your exact days, budget, and fitness level, plus the Kathmandu add-on and full budget breakdown.</p>
+          </div>
           <div>
             <h3 className="font-semibold">What is Snap Mode?</h3>
             <p className="mt-1 text-sm text-muted-foreground">Snap Mode lets you upload any travel photo — from Instagram, TikTok, Pinterest, or your camera roll — and our AI instantly detects the destination and builds a complete trip plan. Photo detection is always free. Generating the full itinerary uses a trip credit.</p>
