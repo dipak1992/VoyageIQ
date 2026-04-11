@@ -22,10 +22,10 @@ export function Header() {
               <Link href="/explore" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">
                 Explore
               </Link>
-              <Link href="/nepal" className="hidden sm:inline text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors">
+              <Link href="/nepal" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors">
                 🏔️ Nepal
               </Link>
-              <Link href="/trips" className="text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
+              <Link href="/trips" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
                 My Trips
               </Link>
               <Link href="/snap-trip" className="flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-pink-600 transition-colors">
@@ -57,7 +57,7 @@ export function Header() {
               <Link href="/explore" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">
                 Explore
               </Link>
-              <Link href="/nepal" className="hidden sm:inline text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors">
+              <Link href="/nepal" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors">
                 🏔️ Nepal
               </Link>
               <Link href="/auth/login">
