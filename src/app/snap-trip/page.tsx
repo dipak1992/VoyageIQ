@@ -114,6 +114,7 @@ export default function SnapTripPage() {
   const [error, setError] = useState<string | null>(null);
   const [departureCity, setDepartureCity] = useState("");
   const [showVisualClues, setShowVisualClues] = useState(false);
+  const [gpsConfirmed, setGpsConfirmed] = useState(false);
 
   const { trip, loading: generating, error: tripError, generateTrip, reset } = useTrip();
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
@@ -178,6 +179,7 @@ export default function SnapTripPage() {
       const data = await res.json();
       setAnalysis(data.analysis);
       setPrefill(data.prefill);
+      setGpsConfirmed(!!data.gpsConfirmed);
 
       // Auto-trigger generation if logged in
       if (data.prefill && user) {
@@ -241,6 +243,7 @@ export default function SnapTripPage() {
     setSelectedSlug(null);
     setSaved(false);
     setShowVisualClues(false);
+    setGpsConfirmed(false);
   };
 
   // Resume after login
@@ -484,7 +487,13 @@ export default function SnapTripPage() {
                       {analysis.location.city}{analysis.location.city !== analysis.location.country ? `, ${analysis.location.country}` : ""}
                     </span>
                   </div>
-                  <ConfidenceBadge level={analysis.confidence} />
+                  {gpsConfirmed ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 text-xs font-bold text-white">
+                      <CheckCircle2 className="h-3 w-3" /> GPS Confirmed
+                    </span>
+                  ) : (
+                    <ConfidenceBadge level={analysis.confidence} />
+                  )}
                 </div>
                 {analysis.location.landmark && (
                   <p className="text-sm text-white/80 ml-6">📍 {analysis.location.landmark}</p>

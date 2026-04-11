@@ -3,6 +3,7 @@ import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
+import Exifr from "exifr";
 
 export const maxDuration = 60;
 
@@ -27,6 +28,63 @@ function getBasebudget(country: string, days: number): number {
   const key = country.toLowerCase().replace(/\s+/g, "_");
   const daily = BUDGET_CALIBRATION[key] ?? BUDGET_CALIBRATION[country.toLowerCase()] ?? 150;
   return daily * days;
+}
+
+// ── GPS helpers ────────────────────────────────────────────
+
+interface GpsLocation {
+  city: string;
+  country: string;
+  neighborhood?: string;
+  region?: string;
+  lat: number;
+  lng: number;
+}
+
+async function extractGps(buffer: Buffer): Promise<{ lat: number; lng: number } | null> {
+  try {
+    const gps = await Exifr.gps(buffer);
+    if (gps?.latitude && gps?.longitude) {
+      return { lat: gps.latitude, lng: gps.longitude };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function reverseGeocode(lat: number, lng: number): Promise<GpsLocation | null> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1&zoom=14`;
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": "SnapTrip/1.0 (snaptripai.com)",
+        "Accept-Language": "en",
+      },
+      signal: AbortSignal.timeout(4000), // 4s timeout, don't block if slow
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const addr = data?.address;
+    if (!addr) return null;
+
+    const city =
+      addr.city || addr.town || addr.village || addr.municipality ||
+      addr.county || addr.state_district || addr.state || "";
+    const country = addr.country || "";
+    if (!city || !country) return null;
+
+    return {
+      city,
+      country,
+      neighborhood: addr.suburb || addr.neighbourhood || addr.quarter || undefined,
+      region: addr.state || addr.region || undefined,
+      lat,
+      lng,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export interface ImageAnalysis {
@@ -103,6 +161,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid image file. Please try a different photo." }, { status: 400 });
     }
 
+    // ── GPS extraction (parallel with base64 — no extra latency) ──────────
+    const gpsCoords = await extractGps(buffer);
+    const gpsLocation = gpsCoords ? await reverseGeocode(gpsCoords.lat, gpsCoords.lng) : null;
+
+    // GPS context injected into Claude prompt when available
+    const gpsContext = gpsLocation
+      ? `CONFIRMED GPS DATA: This photo was taken at coordinates ${gpsCoords!.lat.toFixed(5)}, ${gpsCoords!.lng.toFixed(5)}.
+Reverse geocoding confirms: ${gpsLocation.city}, ${gpsLocation.country}${gpsLocation.neighborhood ? ` (${gpsLocation.neighborhood})` : ""}${gpsLocation.region ? `, ${gpsLocation.region}` : ""}.
+Use this as ground truth for location fields — do NOT override it with visual guesses.
+Focus your analysis on: activities, vibe, interests, suggested days, season, pace, and a vivid description.`
+      : `No GPS data available. Identify the location from visual content and any text in the image.`;
+
     // ── Smart Vision Analysis ──────────────────────────────────────────────
     const analysisResponse = await anthropic.messages.create({
       model: AI_MODEL_FAST,
@@ -136,7 +206,9 @@ Always return ONLY valid JSON, no markdown fences.`,
             },
             {
               type: "text",
-              text: `Analyze this image for travel destination planning. Be specific and intelligent.
+              text: `${gpsContext}
+
+Analyze this image for travel destination planning. Be specific and intelligent.
 
 Return this exact JSON structure:
 {
@@ -204,6 +276,16 @@ Rules:
       );
     }
 
+    // GPS override — if we have confirmed GPS data, trust it over Claude's visual guess
+    if (gpsLocation) {
+      analysis.location.city = gpsLocation.city;
+      analysis.location.country = gpsLocation.country;
+      analysis.location.neighborhood = gpsLocation.neighborhood ?? analysis.location.neighborhood;
+      analysis.location.region = gpsLocation.region ?? analysis.location.region;
+      analysis.confidence = "high"; // GPS = always high confidence
+      analysis.altLocations = [];   // no alternatives needed
+    }
+
     // Fill in city if missing
     if (!analysis.location.city) {
       analysis.location.city = analysis.location.country;
@@ -228,6 +310,8 @@ Rules:
 
     return NextResponse.json({
       analysis,
+      gpsConfirmed: !!gpsLocation,
+      gpsCoords: gpsLocation ? { lat: gpsCoords!.lat, lng: gpsCoords!.lng } : null,
       prefill: {
         destinationCountry: analysis.location.country,
         specificDestination,                          // city + landmark, not just country
