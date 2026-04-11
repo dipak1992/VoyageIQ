@@ -24,7 +24,7 @@ const BUDGET_CALIBRATION: Record<string, number> = {
   iceland: 260, uae: 200, usa: 200, canada: 180,
 };
 
-function getBasebudget(country: string, days: number): number {
+function getBaseBudget(country: string, days: number): number {
   const key = country.toLowerCase().replace(/\s+/g, "_");
   const daily = BUDGET_CALIBRATION[key] ?? BUDGET_CALIBRATION[country.toLowerCase()] ?? 150;
   return daily * days;
@@ -294,7 +294,7 @@ Rules:
     // Use cost-of-living calibrated budget (override AI guess with real data)
     const calibratedDailyBudget = BUDGET_CALIBRATION[analysis.location.country.toLowerCase()] ?? analysis.suggestedBudgetPerDay ?? 150;
     const days = analysis.suggestedDays || 5;
-    const totalBudget = getBasebudget(analysis.location.country, days);
+    const totalBudget = getBaseBudget(analysis.location.country, days);
 
     // Build the specific destination string — use most specific info available
     const specificDestination = [
