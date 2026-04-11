@@ -335,6 +335,21 @@ export default function SnapTripPage() {
           <p className="text-muted-foreground mb-6">{dest.country} · {dest.daysAllocated} days · ~${dest.estimatedTotal.realistic.toLocaleString()}</p>
           <p className="mb-6 text-muted-foreground leading-relaxed">{dest.explanation}</p>
 
+          {/* Nepal Pro upsell */}
+          {dest.destinationSlug?.startsWith("nepal-") && (
+            <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div className="flex-1">
+                <p className="font-semibold text-emerald-900 text-sm">Unlock the full Nepal experience</p>
+                <p className="text-emerald-700 text-xs mt-1">Pro includes AI-personalized day-by-day itinerary, full budget breakdown, Kathmandu add-on, and 4 alternative trek routes.</p>
+              </div>
+              <Link href="/pricing" className="shrink-0">
+                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">
+                  Upgrade to Pro
+                </Button>
+              </Link>
+            </div>
+          )}
+
           <div className="space-y-4">
             {dest.itinerary.map((day) => (
               <Card key={day.dayNumber}>

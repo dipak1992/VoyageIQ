@@ -115,23 +115,43 @@ export default async function BlogPostPage({ params }: Props) {
           ))}
         </div>
 
-        {/* CTA */}
-        <div className="mt-12 rounded-2xl bg-gradient-to-r from-blue-50 to-violet-50 border p-8 text-center">
-          <Sparkles className="mx-auto mb-3 h-8 w-8 text-violet-500" />
-          <h3 className="text-xl font-bold text-slate-900">
-            Ready to plan your trip?
-          </h3>
-          <p className="mt-2 text-slate-500 max-w-md mx-auto">
-            SnapTrip generates personalized itineraries with budgets, hotels,
-            and day-by-day activities in seconds.
-          </p>
-          <Link href="/dashboard" className="inline-block mt-5">
-            <Button size="lg">
-              <Sparkles className="mr-2 h-4 w-4" />
-              Plan My Trip Free
-            </Button>
-          </Link>
-        </div>
+        {/* CTA — context-aware for Nepal posts */}
+        {(post.slug.startsWith("nepal-") || post.slug === "visit-nepal-guide") ? (
+          <div className="mt-12 rounded-2xl bg-gradient-to-r from-slate-900 to-emerald-900 p-8 text-center relative overflow-hidden">
+            <div className="relative z-10">
+              <span className="inline-block bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">Nepal Expert</span>
+              <h3 className="text-xl font-bold text-white">
+                Plan your Nepal trek with SnapTrip
+              </h3>
+              <p className="mt-2 text-slate-300 max-w-md mx-auto text-sm">
+                SnapTrip knows Nepal like a local — 5 curated treks matched to your days, budget, and fitness. Real altitude data, permit costs, and teahouse itineraries.
+              </p>
+              <Link href="/plan/Nepal" className="inline-block mt-5">
+                <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold">
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Plan My Nepal Trek Free
+                </Button>
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-12 rounded-2xl bg-gradient-to-r from-blue-50 to-violet-50 border p-8 text-center">
+            <Sparkles className="mx-auto mb-3 h-8 w-8 text-violet-500" />
+            <h3 className="text-xl font-bold text-slate-900">
+              Ready to plan your trip?
+            </h3>
+            <p className="mt-2 text-slate-500 max-w-md mx-auto">
+              SnapTrip generates personalized itineraries with budgets, hotels,
+              and day-by-day activities in seconds.
+            </p>
+            <Link href="/dashboard" className="inline-block mt-5">
+              <Button size="lg">
+                <Sparkles className="mr-2 h-4 w-4" />
+                Plan My Trip Free
+              </Button>
+            </Link>
+          </div>
+        )}
       </article>
 
       {/* Related posts */}
