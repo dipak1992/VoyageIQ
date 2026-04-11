@@ -22,6 +22,8 @@ export default function DashboardPage() {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [selectedContinent, setSelectedContinent] = useState<string | null>(null);
+  const [tripsCount, setTripsCount] = useState<number | null>(null);
+  const [hasHandoff, setHasHandoff] = useState(false);
   const [prefs, setPrefs] = useState<{
     defaultBudget: number | null;
     travelerType: string | null;
@@ -30,12 +32,19 @@ export default function DashboardPage() {
   const [referral, setReferral] = useState<{ referralUrl: string; tripCredits: number; referralCount: number } | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Check for unfinished snap-trip handoff on mount
+  useEffect(() => {
+    const h = sessionStorage.getItem("snapTripHandoff");
+    if (h) setHasHandoff(true);
+  }, []);
+
   useEffect(() => {
     if (user) {
       fetch("/api/user/profile")
         .then((r) => r.json())
         .then((data) => {
           if (data.preferences) setPrefs(data.preferences);
+          if (typeof data.tripsCount === "number") setTripsCount(data.tripsCount);
         })
         .catch(() => {});
       fetch("/api/referral")
@@ -85,6 +94,40 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
+      {/* Handoff restore banner */}
+      {hasHandoff && (
+        <div className="bg-violet-600 text-white px-4 py-3 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-sm">
+            <Sparkles className="h-4 w-4 text-violet-200 flex-shrink-0" />
+            <span>Your trip plan is waiting — finish generating it in Snap Mode</span>
+          </div>
+          <Link href="/snap-trip" className="shrink-0">
+            <Button size="sm" className="bg-white text-violet-700 hover:bg-white/90 font-semibold text-xs">
+              Continue <ArrowRight className="ml-1 h-3.5 w-3.5" />
+            </Button>
+          </Link>
+        </div>
+      )}
+
+      {/* First-time welcome banner */}
+      {tripsCount === 0 && !hasHandoff && (
+        <div className="bg-gradient-to-r from-emerald-50 to-violet-50 border-b border-slate-200 px-4 py-4">
+          <div className="mx-auto max-w-4xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex-1">
+              <p className="font-semibold text-slate-900 text-sm">🎁 Welcome! Your first trip is on us.</p>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Upload any travel photo, paste a link, or use the wizard below — your first full AI trip plan is completely free.
+              </p>
+            </div>
+            <Link href="/snap-trip" className="shrink-0">
+              <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 text-white text-xs font-semibold">
+                <Camera className="mr-1.5 h-3.5 w-3.5" /> Start with a Photo
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* Hero Section */}
       <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900">
         <div className="absolute inset-0 opacity-20">
@@ -93,7 +136,7 @@ export default function DashboardPage() {
         </div>
         <div className="relative mx-auto max-w-4xl px-4 py-12 text-center">
           <p className="mb-3 text-sm font-medium text-violet-300">
-            Welcome back, {user.name.split(" ")[0]}
+            {tripsCount === 0 ? `Welcome, ${user.name.split(" ")[0]}! 👋` : `Welcome back, ${user.name.split(" ")[0]}`}
           </p>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
             Where to next?

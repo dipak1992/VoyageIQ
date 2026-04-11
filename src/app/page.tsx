@@ -159,14 +159,14 @@ function PlanWizard({ user }: { user: { id: string } | null }) {
       </div>
 
       {/* Option cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-4">
         {current.options.map((opt) => {
           const isSelected = selections[current.id] === opt.value;
           return (
             <button
               key={String(opt.value)}
               onClick={() => select(opt.value)}
-              className={`group relative flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-4 text-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-violet-400 sm:p-5 ${
+              className={`group relative flex items-center gap-3 sm:flex-col sm:justify-center sm:gap-1.5 rounded-2xl border-2 p-4 sm:text-center text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-violet-400 ${
                 isSelected
                   ? "border-violet-400 bg-violet-500/30 shadow-lg shadow-violet-500/20 scale-105"
                   : "border-white/20 bg-white/10 hover:border-white/50 hover:bg-white/20 hover:scale-[1.02]"
@@ -354,9 +354,11 @@ export default function LandingPage() {
 
         {/* Content */}
         <div className="relative z-10 mx-auto max-w-3xl px-4 text-center text-white">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm backdrop-blur-md">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/15 px-5 py-2 text-sm backdrop-blur-md">
             <Sparkles className="h-4 w-4 text-amber-300" />
-            <span className="font-medium">Your friends will ask how you planned this so fast.</span>
+            <span className="font-semibold text-amber-200">World&apos;s first Snap-to-Trip AI</span>
+            <span className="text-white/50 hidden sm:inline">·</span>
+            <span className="text-white/80 hidden sm:inline">Free to try</span>
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl drop-shadow-lg">
             Snap a Photo.
@@ -367,7 +369,7 @@ export default function LandingPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-base text-white/85 sm:text-lg leading-relaxed">
             Drop any travel photo — Instagram, TikTok, Pinterest — and our AI builds
-            your full itinerary with budget in seconds.
+            your full itinerary with hotels, budget &amp; day-by-day plans in seconds.
           </p>
 
           {/* Snap Upload Widget — PRIMARY CTA */}
@@ -563,29 +565,29 @@ export default function LandingPage() {
               <p className="text-slate-500 leading-relaxed mb-5">
                 Three ways to kick off your trip — pick whichever feels natural.
               </p>
-              {/* Three input method pills */}
+              {/* Three input method pills — all clickable */}
               <div className="space-y-2.5">
-                <div className="flex items-start gap-3 rounded-xl bg-violet-50 border border-violet-100 px-4 py-3">
+                <Link href="/snap-trip" className="flex items-start gap-3 rounded-xl bg-violet-50 border border-violet-100 px-4 py-3 hover:bg-violet-100 hover:border-violet-200 transition-all group/pill">
                   <Camera className="h-4 w-4 text-violet-600 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <div className="text-sm font-semibold text-violet-900">Drop a photo</div>
+                  <div className="flex-1">
+                    <div className="text-sm font-semibold text-violet-900 flex items-center gap-1">Drop a photo <ArrowRight className="h-3 w-3 opacity-0 group-hover/pill:opacity-100 transition-opacity" /></div>
                     <div className="text-xs text-violet-600/80">Instagram, TikTok, Pinterest, or any travel pic</div>
                   </div>
-                </div>
-                <div className="flex items-start gap-3 rounded-xl bg-pink-50 border border-pink-100 px-4 py-3">
+                </Link>
+                <Link href="/snap-trip" className="flex items-start gap-3 rounded-xl bg-pink-50 border border-pink-100 px-4 py-3 hover:bg-pink-100 hover:border-pink-200 transition-all group/pill">
                   <Globe className="h-4 w-4 text-pink-600 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <div className="text-sm font-semibold text-pink-900">Paste a link</div>
+                  <div className="flex-1">
+                    <div className="text-sm font-semibold text-pink-900 flex items-center gap-1">Paste a link <ArrowRight className="h-3 w-3 opacity-0 group-hover/pill:opacity-100 transition-opacity" /></div>
                     <div className="text-xs text-pink-600/80">Google Maps, YouTube, any travel URL</div>
                   </div>
-                </div>
-                <div className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-100 px-4 py-3">
+                </Link>
+                <a href="#plan-wizard" className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-100 px-4 py-3 hover:bg-amber-100 hover:border-amber-200 transition-all group/pill">
                   <Compass className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <div className="text-sm font-semibold text-amber-900">Tell us your vibe</div>
+                  <div className="flex-1">
+                    <div className="text-sm font-semibold text-amber-900 flex items-center gap-1">Tell us your vibe <ArrowRight className="h-3 w-3 opacity-0 group-hover/pill:opacity-100 transition-opacity" /></div>
                     <div className="text-xs text-amber-600/80">Budget, duration, traveler type — AI picks destination</div>
                   </div>
-                </div>
+                </a>
               </div>
             </div>
 
@@ -930,10 +932,10 @@ export default function LandingPage() {
         <div className="relative mx-auto max-w-5xl px-4 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1 text-center md:text-left">
             <span className="inline-block bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
-              Nepal Expert
+              🏔️ Himalayan Expert
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              SnapTrip knows Nepal<br className="hidden md:block" /> like a local guide
+              SnapTrip knows the Himalayas<br className="hidden md:block" /> like a local guide
             </h2>
             <p className="text-slate-300 text-lg mb-6 max-w-lg">
               8 of the world&apos;s 14 highest peaks. 5 curated treks matched to your days, budget, and fitness. Real altitude data, permit costs, and teahouse-by-teahouse itineraries — not generic AI guesses.

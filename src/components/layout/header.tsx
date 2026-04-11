@@ -22,8 +22,8 @@ export function Header() {
               <Link href="/explore" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">
                 Explore
               </Link>
-              <Link href="/nepal" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors">
-                🏔️ Himalayan Treks
+              <Link href="/nepal" className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300 transition-all">
+                🏔️ <span>Himalayan Treks</span>
               </Link>
               <Link href="/trips" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
                 My Trips
@@ -57,8 +57,8 @@ export function Header() {
               <Link href="/explore" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">
                 Explore
               </Link>
-              <Link href="/nepal" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors">
-                🏔️ Himalayan Treks
+              <Link href="/nepal" className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300 transition-all">
+                🏔️ <span>Himalayan Treks</span>
               </Link>
               <Link href="/auth/login">
                 <Button variant="ghost" size="sm" className="text-slate-600 font-medium">

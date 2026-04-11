@@ -127,9 +127,12 @@ function PricingContent() {
 
       {/* Header */}
       <div className="text-center mb-10">
+        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-1.5 text-sm font-medium text-emerald-700 mb-4">
+          🎁 First trip always free — no credit card needed
+        </div>
         <h1 className="text-4xl font-bold">Simple, transparent pricing</h1>
         <p className="mt-3 text-lg text-muted-foreground">
-          Start free. Upgrade when you need more.
+          Try it free. Upgrade when you want unlimited trips.
         </p>
 
         {/* Current plan status */}
@@ -186,20 +189,20 @@ function PricingContent() {
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2">
-                <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Snap Mode free</strong> — upload any photo, AI detects destination</span>
+                <span className="mt-0.5 shrink-0 text-base">🎁</span>
+                <span><strong>1 full AI trip, completely free</strong> — full itinerary, budget & hotels unlocked</span>
               </li>
               <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>3 full AI trip plans/month — day-by-day itinerary, budget, hotels</span>
+                <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span><strong>Snap Mode included</strong> — photo, link, or preferences → trip in 12s</span>
               </li>
               <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>77+ countries supported</span>
+                <span>77+ countries · day-by-day itinerary · budget breakdown</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-0.5 shrink-0">🏔️</span>
-                <span><strong>Nepal trekking always free</strong> — basic trek itinerary included, no plan used</span>
+                <span><strong>Himalayan Treks always free</strong> — Nepal trek itinerary, no plan used</span>
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -207,11 +210,7 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2 text-muted-foreground">
                 <Lock className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" />
-                <span>Day 1–2 itinerary visible (rest blurred)</span>
-              </li>
-              <li className="flex items-start gap-2 text-muted-foreground">
-                <Lock className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" />
-                <span>No unlimited saves</span>
+                <span>After free trip: upgrade for more</span>
               </li>
             </ul>
             <Button variant="outline" className="w-full" disabled>

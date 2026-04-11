@@ -176,7 +176,7 @@ export default function SnapTripPage() {
   const [showVisualClues, setShowVisualClues] = useState(false);
 
   // Trip state — pre-generation runs in background; user explicitly views results
-  const { trip, loading: generating, error: tripError, generateTrip, reset } = useTrip();
+  const { trip, loading: generating, error: tripError, stage, generateTrip, reset } = useTrip();
   const [tripReady, setTripReady] = useState(false);        // trip generated, not yet viewed
   const [viewingTrip, setViewingTrip] = useState(false);    // user clicked "View Trip"
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
@@ -193,6 +193,16 @@ export default function SnapTripPage() {
       if (user) setViewingTrip(true);
     }
   }, [trip, user]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Post-signup: user just authenticated — if we already have analysis, either
+  // show the existing trip immediately or re-trigger generation
+  useEffect(() => {
+    if (!user) return;
+    if (trip) { setViewingTrip(true); return; } // trip already done → show it
+    if (analysis && prefill && !generating) {
+      generateTrip(buildTripInput(prefill, analysis, departureCity));
+    }
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── File select — extract GPS immediately, resize before upload ──
   const handleFileSelect = useCallback(async (f: File) => {
@@ -464,46 +474,99 @@ export default function SnapTripPage() {
   if (trip && viewingTrip && selectedSlug) {
     const dest = trip.destinations.find((d) => d.destinationSlug === selectedSlug);
     if (dest) return (
-      <div className="mx-auto max-w-5xl px-4 py-8">
-        <div className="mb-4 flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setSelectedSlug(null)}>
+      <div className="mx-auto max-w-4xl px-4 py-8">
+        {/* Top nav */}
+        <div className="mb-6 flex items-center justify-between">
+          <Button variant="ghost" onClick={() => setSelectedSlug(null)} className="text-slate-600">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to results
           </Button>
-          <Button variant={saved ? "default" : "outline"} onClick={handleSaveTrip} disabled={saving}>
+          <Button
+            variant={saved ? "default" : "outline"}
+            onClick={handleSaveTrip}
+            disabled={saving}
+            className={saved ? "bg-emerald-600 hover:bg-emerald-700" : ""}
+          >
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : saved ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
-            {saved ? "Saved" : "Save This Trip"}
+            {saved ? "Saved!" : "Save Trip"}
           </Button>
         </div>
-        <h1 className="text-3xl font-bold mb-1">{dest.name}</h1>
-        <p className="text-muted-foreground mb-6">{dest.country} · {dest.daysAllocated} days · ~${dest.estimatedTotal.realistic.toLocaleString()}</p>
-        <p className="mb-6 text-muted-foreground leading-relaxed">{dest.explanation}</p>
+
+        {/* Hero card */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 mb-8 shadow-2xl">
+          <div className="absolute inset-0 bg-gradient-to-br from-violet-900/40 to-pink-900/20" />
+          <div className="relative p-8 sm:p-10">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2 text-white/60 text-sm mb-2">
+                  <MapPin className="h-3.5 w-3.5" /> {dest.country}
+                </div>
+                <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2">{dest.name}</h1>
+                <p className="text-white/70 leading-relaxed max-w-xl text-sm sm:text-base">{dest.explanation}</p>
+              </div>
+              {/* Score badge */}
+              {dest.scores && (
+                <div className="flex-shrink-0 rounded-2xl bg-white/10 backdrop-blur border border-white/20 p-4 text-center min-w-[90px]">
+                  <div className="text-3xl font-black text-white">{dest.scores.tripFitScore}</div>
+                  <div className="text-xs text-white/60 mt-1">Trip Fit</div>
+                </div>
+              )}
+            </div>
+            {/* Stats strip */}
+            <div className="mt-6 flex flex-wrap gap-3">
+              {[
+                { icon: "📅", label: `${dest.daysAllocated} days` },
+                { icon: "💰", label: `~$${dest.estimatedTotal.realistic.toLocaleString()}` },
+                { icon: "🎯", label: `${dest.itinerary.reduce((s, d) => s + d.items.length, 0)} activities` },
+              ].map((s) => (
+                <div key={s.label} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white">
+                  <span>{s.icon}</span> {s.label}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Nepal upsell */}
         {dest.destinationSlug?.startsWith("nepal-") && (
           <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1">
-              <p className="font-semibold text-emerald-900 text-sm">Unlock the full Nepal experience</p>
+              <p className="font-semibold text-emerald-900 text-sm">🏔️ Unlock the full Himalayan Treks experience</p>
               <p className="text-emerald-700 text-xs mt-1">Pro includes AI-personalized itinerary, full budget breakdown, Kathmandu add-on, and 4 alternative treks.</p>
             </div>
             <Link href="/pricing" className="shrink-0"><Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Upgrade to Pro</Button></Link>
           </div>
         )}
+
+        {/* Day-by-day itinerary */}
         <div className="space-y-4">
           {dest.itinerary.map((day) => (
-            <Card key={day.dayNumber}><CardContent className="p-5">
-              <h3 className="font-semibold">Day {day.dayNumber}: {day.theme}</h3>
-              <p className="text-sm text-muted-foreground mb-3">{day.summary}</p>
-              <div className="space-y-2">
+            <div key={day.dayNumber} className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+              {/* Day header */}
+              <div className="flex items-center gap-3 px-5 py-3 bg-slate-50 border-b border-slate-100">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-white text-xs font-bold flex-shrink-0">
+                  {day.dayNumber}
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-sm">{day.theme}</h3>
+                  {day.summary && <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{day.summary}</p>}
+                </div>
+              </div>
+              {/* Items */}
+              <div className="divide-y divide-slate-50">
                 {day.items.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3 text-sm">
-                    <span className="shrink-0 text-xs text-muted-foreground w-24">{item.timeSlot}</span>
-                    <div>
-                      <span className="font-medium">{item.title}</span>
-                      <span className="text-muted-foreground"> — ${item.estimatedCost}</span>
-                      {item.tip && <p className="text-xs text-muted-foreground mt-0.5">💡 {item.tip}</p>}
+                  <div key={idx} className="flex items-start gap-3 px-5 py-3 hover:bg-slate-50/50 transition-colors">
+                    <span className="shrink-0 text-xs font-mono text-slate-400 w-20 pt-0.5">{item.timeSlot}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="font-semibold text-sm text-slate-900">{item.title}</span>
+                        <span className="shrink-0 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${item.estimatedCost}</span>
+                      </div>
+                      {item.tip && <p className="text-xs text-slate-500 mt-1 flex items-start gap-1"><span>💡</span> {item.tip}</p>}
                     </div>
                   </div>
                 ))}
               </div>
-            </CardContent></Card>
+            </div>
           ))}
         </div>
         {!saved && (
@@ -797,42 +860,64 @@ export default function SnapTripPage() {
           </Card>
 
           {/* ── Generating progress (shown while trip builds) ───── */}
-          {generating && !trip && (
-            <Card className="overflow-hidden border-violet-200">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-pink-500">
-                    <Loader2 className="h-5 w-5 text-white animate-spin" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900">Building your {analysis.location.city} trip</h3>
-                    <p className="text-xs text-slate-500">This takes about 10 seconds...</p>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  {[
-                    { label: "Analyzing destination", done: true },
-                    { label: "Finding hotels & activities", done: false, active: true },
-                    { label: "Building day-by-day itinerary", done: false },
-                    { label: "Calculating budget breakdown", done: false },
-                  ].map((s, i) => (
-                    <div key={i} className="flex items-center gap-2 text-sm">
-                      {s.done ? (
-                        <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
-                      ) : s.active ? (
-                        <Loader2 className="h-4 w-4 text-violet-500 animate-spin flex-shrink-0" />
-                      ) : (
-                        <div className="h-4 w-4 rounded-full border-2 border-slate-200 flex-shrink-0" />
-                      )}
-                      <span className={s.done ? "text-slate-700" : s.active ? "text-slate-700 font-medium" : "text-slate-400"}>
-                        {s.label}
-                      </span>
+          {generating && !trip && (() => {
+            const STAGES = [
+              { key: "analyzing",  label: "Analyzing destination & vibe" },
+              { key: "finding",    label: "Finding hotels & top activities" },
+              { key: "building",   label: "Building day-by-day itinerary" },
+              { key: "enriching",  label: "Calculating budget breakdown" },
+            ] as const;
+            const currentIdx = STAGES.findIndex(s => s.key === stage);
+            return (
+              <Card className="overflow-hidden border-violet-200">
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-pink-500">
+                      <Loader2 className="h-5 w-5 text-white animate-spin" />
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
+                    <div>
+                      <h3 className="font-bold text-slate-900">Building your {analysis.location.city} trip</h3>
+                      <p className="text-xs text-slate-500">
+                        {stage === "analyzing" && "Reading destination details…"}
+                        {stage === "finding"   && "Searching hotels & activities…"}
+                        {stage === "building"  && "Writing your itinerary…"}
+                        {stage === "enriching" && "Finalising budget & tips…"}
+                        {!stage               && "Starting up…"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-2.5">
+                    {STAGES.map((s, i) => {
+                      const done   = currentIdx > i;
+                      const active = currentIdx === i;
+                      return (
+                        <div key={s.key} className="flex items-center gap-2.5 text-sm">
+                          {done ? (
+                            <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                          ) : active ? (
+                            <Loader2 className="h-4 w-4 text-violet-500 animate-spin flex-shrink-0" />
+                          ) : (
+                            <div className="h-4 w-4 rounded-full border-2 border-slate-200 flex-shrink-0" />
+                          )}
+                          <span className={done ? "text-slate-600 line-through decoration-emerald-400" : active ? "text-slate-900 font-semibold" : "text-slate-400"}>
+                            {s.label}
+                          </span>
+                          {done && <CheckCircle2 className="h-3 w-3 text-emerald-400 ml-auto flex-shrink-0" />}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  {/* Animated progress bar */}
+                  <div className="mt-4 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-violet-500 to-pink-500 transition-all duration-700"
+                      style={{ width: `${currentIdx < 0 ? 5 : ((currentIdx + 1) / STAGES.length) * 100}%` }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })()}
 
           {/* ── Error state ─────────────────────────────────────── */}
           {(error || tripError) && !generating && (
