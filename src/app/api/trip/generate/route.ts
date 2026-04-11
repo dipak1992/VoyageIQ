@@ -12,6 +12,7 @@ import { enrichDestinationsWithImages } from "@/lib/unsplash";
 export const maxDuration = 60;
 import { prisma } from "@/lib/prisma";
 import { sendTripReadyEmail } from "@/lib/email";
+import { isNepalTrip } from "@/lib/nepal";
 import type { TripResponse, DestinationResult } from "@/types/trip";
 
 // Save trip to DB — awaited to ensure trip exists before response
@@ -164,11 +165,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
-    // Check trip limits
+    // Nepal trips are always free — deterministic pipeline, zero AI cost
+    const isNepal = isNepalTrip(input);
+
+    // Check trip limits (skipped for Nepal)
     let isPro = false;
     if (userId) {
       const access = await checkTripAccess(userId);
-      if (!access.canGenerate) {
+      if (!access.canGenerate && !isNepal) {
         return NextResponse.json(
           { error: access.reason || "Trip limit reached", upgradeRequired: true },
           { status: 403 }
@@ -210,10 +214,13 @@ export async function POST(req: NextRequest) {
     }
 
     // Record trip usage + fire trip-ready email (non-blocking)
+    // Nepal free trips don't count against monthly limit
     if (userId) {
-      recordTripUsage(userId).catch((err) =>
-        console.error("Failed to record trip usage:", err)
-      );
+      if (!isNepal || isPro) {
+        recordTripUsage(userId).catch((err) =>
+          console.error("Failed to record trip usage:", err)
+        );
+      }
 
       // Send trip-ready email — fetch user email from DB, fire & forget
       prisma.user.findUnique({ where: { id: userId }, select: { email: true, name: true } })
