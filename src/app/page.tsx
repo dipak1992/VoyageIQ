@@ -20,6 +20,15 @@ import {
   Upload,
   ChevronLeft,
   Check,
+  Clock,
+  Coffee,
+  Utensils,
+  Moon,
+  Hotel,
+  Plane,
+  TrendingUp,
+  Wallet,
+  CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -571,6 +580,235 @@ export default function LandingPage() {
                 Plan from preferences →
               </Button>
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Real Output Showcase ───────────────────────────── */}
+      <section className="relative py-24 bg-gradient-to-b from-white via-slate-50 to-white overflow-hidden">
+        {/* Background decoration */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute top-20 -left-20 h-72 w-72 rounded-full bg-violet-200/30 blur-3xl" />
+          <div className="absolute bottom-20 -right-20 h-72 w-72 rounded-full bg-pink-200/30 blur-3xl" />
+        </div>
+
+        <div className="relative mx-auto max-w-6xl px-4">
+          {/* Section header */}
+          <div className="text-center mb-14">
+            <div className="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 px-4 py-1.5 text-xs font-medium text-violet-700 mb-4">
+              <Sparkles className="h-3.5 w-3.5" />
+              Real AI output · Not a demo
+            </div>
+            <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl lg:text-5xl">
+              This is what you&apos;ll actually get.
+            </h2>
+            <p className="mt-4 text-base text-slate-600 sm:text-lg max-w-2xl mx-auto">
+              Here&apos;s a real 7-day Kyoto trip our AI generated in <span className="font-semibold text-violet-600">12 seconds</span>. Full itinerary, budget, hotels, food — everything personalized.
+            </p>
+          </div>
+
+          {/* Browser mockup frame */}
+          <div className="relative mx-auto max-w-5xl">
+            {/* Glow behind */}
+            <div className="absolute -inset-4 bg-gradient-to-r from-violet-500/20 via-pink-500/20 to-orange-500/20 rounded-3xl blur-2xl" />
+
+            <div className="relative rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200 overflow-hidden">
+              {/* Browser chrome */}
+              <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+                <div className="flex gap-1.5">
+                  <div className="h-3 w-3 rounded-full bg-red-400" />
+                  <div className="h-3 w-3 rounded-full bg-amber-400" />
+                  <div className="h-3 w-3 rounded-full bg-emerald-400" />
+                </div>
+                <div className="ml-3 flex-1 rounded-md bg-white border border-slate-200 px-3 py-1 text-xs text-slate-500 flex items-center gap-1.5">
+                  <svg className="h-3 w-3 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                  </svg>
+                  snaptripai.com/plan/japan
+                </div>
+              </div>
+
+              {/* Content area */}
+              <div className="p-6 sm:p-8 lg:p-10 bg-gradient-to-b from-white to-slate-50">
+                {/* Top: Destination header */}
+                <div className="flex items-start justify-between gap-4 mb-6 flex-wrap">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
+                      <MapPin className="h-3.5 w-3.5" />
+                      <span>Japan · Kansai region</span>
+                    </div>
+                    <h3 className="text-2xl sm:text-3xl font-bold text-slate-900">Kyoto, Japan</h3>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-slate-600">
+                      <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> 7 days</span>
+                      <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Couple</span>
+                      <span className="flex items-center gap-1"><Wallet className="h-3.5 w-3.5" /> $2,100</span>
+                    </div>
+                  </div>
+                  {/* Score badge */}
+                  <div className="flex-shrink-0 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 px-4 py-3 text-white shadow-lg">
+                    <div className="text-[10px] uppercase tracking-wider opacity-80">Trip Fit</div>
+                    <div className="flex items-baseline gap-0.5">
+                      <span className="text-2xl font-bold">94</span>
+                      <span className="text-xs opacity-80">/100</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Score bars */}
+                <div className="mb-6 grid grid-cols-3 gap-3">
+                  {[
+                    { label: "Budget fit", value: 96, color: "from-emerald-400 to-emerald-600" },
+                    { label: "Vibe match", value: 92, color: "from-violet-400 to-violet-600" },
+                    { label: "Ease of travel", value: 88, color: "from-blue-400 to-blue-600" },
+                  ].map((s) => (
+                    <div key={s.label} className="rounded-xl border border-slate-200 bg-white p-3">
+                      <div className="text-[10px] text-slate-500 uppercase tracking-wider mb-1.5">{s.label}</div>
+                      <div className="flex items-center gap-2">
+                        <div className="h-1.5 flex-1 rounded-full bg-slate-100 overflow-hidden">
+                          <div className={`h-full rounded-full bg-gradient-to-r ${s.color}`} style={{ width: `${s.value}%` }} />
+                        </div>
+                        <span className="text-xs font-bold text-slate-700">{s.value}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Main grid: Itinerary (left) + Budget (right) */}
+                <div className="grid gap-5 lg:grid-cols-5">
+                  {/* Itinerary card */}
+                  <div className="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-violet-600" />
+                        Day 3 · Thursday
+                      </h4>
+                      <span className="text-[10px] text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">Arashiyama day</span>
+                    </div>
+
+                    <div className="space-y-3">
+                      {[
+                        { icon: Coffee, time: "8:00 AM", title: "Breakfast at % Arabica Kyoto", sub: "Minimalist coffee + view of Katsura River", color: "text-amber-600 bg-amber-50" },
+                        { icon: Clock, time: "9:30 AM", title: "Bamboo Grove + Tenryu-ji Temple", sub: "Walk the iconic path before crowds arrive", color: "text-emerald-600 bg-emerald-50" },
+                        { icon: Utensils, time: "12:30 PM", title: "Yudofu lunch at Shoraian", sub: "Riverside tofu kaiseki · $28/person", color: "text-rose-600 bg-rose-50" },
+                        { icon: Clock, time: "2:30 PM", title: "Sagano Romantic Train", sub: "Scenic ride through mountain gorges", color: "text-blue-600 bg-blue-50" },
+                        { icon: Moon, time: "7:00 PM", title: "Dinner in Pontocho Alley", sub: "Traditional izakaya with river views", color: "text-violet-600 bg-violet-50" },
+                      ].map((item, i) => (
+                        <div key={i} className="flex gap-3 group">
+                          <div className={`flex-shrink-0 h-8 w-8 rounded-lg flex items-center justify-center ${item.color}`}>
+                            <item.icon className="h-4 w-4" />
+                          </div>
+                          <div className="flex-1 min-w-0 pb-3 border-b border-slate-100 last:border-0 last:pb-0">
+                            <div className="flex items-baseline gap-2">
+                              <span className="text-[10px] font-mono text-slate-400">{item.time}</span>
+                            </div>
+                            <div className="text-sm font-semibold text-slate-800 truncate">{item.title}</div>
+                            <div className="text-xs text-slate-500 truncate">{item.sub}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-4 flex items-center gap-1.5 text-[11px] text-slate-400">
+                      <div className="flex gap-1">
+                        {[1,2,3,4,5,6,7].map(d => (
+                          <div key={d} className={`h-1 w-4 rounded-full ${d === 3 ? "bg-violet-500" : "bg-slate-200"}`} />
+                        ))}
+                      </div>
+                      <span className="ml-2">Day 3 of 7</span>
+                    </div>
+                  </div>
+
+                  {/* Right column: Budget + Hotel */}
+                  <div className="lg:col-span-2 space-y-5">
+                    {/* Budget breakdown */}
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                      <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2 mb-4">
+                        <Wallet className="h-4 w-4 text-emerald-600" />
+                        Budget breakdown
+                      </h4>
+                      <div className="space-y-2.5">
+                        {[
+                          { label: "Flights", amount: 820, pct: 39, color: "bg-violet-500" },
+                          { label: "Stay", amount: 490, pct: 23, color: "bg-pink-500" },
+                          { label: "Food", amount: 380, pct: 18, color: "bg-amber-500" },
+                          { label: "Activities", amount: 280, pct: 13, color: "bg-emerald-500" },
+                          { label: "Transit", amount: 130, pct: 7, color: "bg-blue-500" },
+                        ].map((b) => (
+                          <div key={b.label}>
+                            <div className="flex items-center justify-between text-xs mb-1">
+                              <span className="text-slate-600">{b.label}</span>
+                              <span className="font-semibold text-slate-800">${b.amount}</span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                              <div className={`h-full rounded-full ${b.color}`} style={{ width: `${b.pct}%` }} />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span className="text-xs text-slate-500">Total</span>
+                        <span className="text-lg font-bold text-slate-900">$2,100</span>
+                      </div>
+                    </div>
+
+                    {/* Hotel pick */}
+                    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                      <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2 mb-3">
+                        <Hotel className="h-4 w-4 text-pink-600" />
+                        Top hotel pick
+                      </h4>
+                      <div className="flex gap-3">
+                        <div className="flex-shrink-0 h-14 w-14 rounded-lg overflow-hidden relative">
+                          <Image
+                            src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=200&q=80&auto=format&fit=crop"
+                            alt="Kyoto ryokan"
+                            fill
+                            className="object-cover"
+                            sizes="56px"
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-semibold text-slate-800 truncate">Ryokan Yachiyo</div>
+                          <div className="text-xs text-slate-500 truncate">Nanzen-ji · Traditional</div>
+                          <div className="flex items-center gap-1 mt-1">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            <span className="text-xs font-semibold text-slate-700">4.8</span>
+                            <span className="text-xs text-slate-400">· $70/night</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Bottom stat strip */}
+                <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4">
+                  {[
+                    { icon: CheckCircle2, label: "21 activities planned", color: "text-emerald-600" },
+                    { icon: Utensils, label: "14 food recs", color: "text-rose-600" },
+                    { icon: TrendingUp, label: "Budget optimized", color: "text-violet-600" },
+                  ].map((s, i) => (
+                    <div key={i} className="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2">
+                      <s.icon className={`h-4 w-4 ${s.color}`} />
+                      <span className="text-[11px] sm:text-xs text-slate-600 font-medium truncate">{s.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* CTA below mockup */}
+          <div className="mt-12 text-center">
+            <p className="text-sm text-slate-500 mb-4">Built in 12 seconds. Yours in 10.</p>
+            <Link href="/snap-trip">
+              <Button size="lg" className="h-13 bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-white shadow-xl px-8">
+                <Camera className="mr-2 h-5 w-5" />
+                Generate My Trip
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+            <p className="mt-3 text-xs text-slate-400">Free · No signup needed to try</p>
           </div>
         </div>
       </section>
