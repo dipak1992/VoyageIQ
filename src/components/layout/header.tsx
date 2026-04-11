@@ -23,7 +23,7 @@ export function Header() {
                 Explore
               </Link>
               <Link href="/nepal" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors">
-                🏔️ Nepal
+                🏔️ Himalayan Treks
               </Link>
               <Link href="/trips" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
                 My Trips
@@ -58,7 +58,7 @@ export function Header() {
                 Explore
               </Link>
               <Link href="/nepal" className="text-sm font-medium text-emerald-600 hover:text-emerald-700 transition-colors">
-                🏔️ Nepal
+                🏔️ Himalayan Treks
               </Link>
               <Link href="/auth/login">
                 <Button variant="ghost" size="sm" className="text-slate-600 font-medium">
