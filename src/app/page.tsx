@@ -271,25 +271,49 @@ export default function LandingPage() {
     setSnapError(null);
     setSnapAnalyzing(true);
 
+    // Read file as dataURL so we can restore preview on snap-trip page
+    const previewPromise = new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = () => resolve("");
+      reader.readAsDataURL(f);
+    });
+
     const formData = new FormData();
     formData.append("image", f);
-    fetch("/api/trip/from-image", { method: "POST", body: formData })
-      .then(async (res) => {
+    Promise.all([
+      fetch("/api/trip/from-image", { method: "POST", body: formData }).then(async (res) => {
         if (!res.ok) throw new Error((await res.json()).error || "Failed");
         return res.json();
-      })
-      .then((data) => {
+      }),
+      previewPromise,
+    ])
+      .then(([data, previewDataUrl]) => {
         setSnapResult({
           city: data.analysis.location.city,
           country: data.analysis.location.country,
           description: data.analysis.description,
         });
-        // Save to localStorage so snap-trip page can resume
-        localStorage.setItem("snapTripPrefill", JSON.stringify({
-          analysis: data.analysis,
-          prefill: data.prefill,
-          departureCity: "",
-        }));
+        // Save to sessionStorage so snap-trip page can resume — includes preview
+        try {
+          sessionStorage.setItem("snapTripHandoff", JSON.stringify({
+            analysis: data.analysis,
+            prefill: data.prefill,
+            previewDataUrl,
+            departureCity: "",
+            gpsConfirmed: !!data.gpsConfirmed,
+            timestamp: Date.now(),
+          }));
+        } catch {
+          // sessionStorage may fail if dataUrl is too big — fall back to no preview
+          sessionStorage.setItem("snapTripHandoff", JSON.stringify({
+            analysis: data.analysis,
+            prefill: data.prefill,
+            departureCity: "",
+            gpsConfirmed: !!data.gpsConfirmed,
+            timestamp: Date.now(),
+          }));
+        }
       })
       .catch((err) => {
         setSnapError(err instanceof Error ? err.message : "Could not analyze image");
