@@ -154,7 +154,7 @@ export default function LandingPage() {
         <div className="relative z-10 mx-auto max-w-3xl px-4 text-center text-white">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-sm backdrop-blur-md">
             <Sparkles className="h-4 w-4 text-amber-300" />
-            <span className="font-medium">Upload a photo. Get a trip. No signup.</span>
+            <span className="font-medium">Your friends will ask how you planned this so fast.</span>
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl drop-shadow-lg">
             Snap a Photo.
