@@ -51,12 +51,6 @@ const GALLERY = [
 
 const DESTINATIONS_SHOWCASE = [
   {
-    src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80&auto=format&fit=crop",
-    name: "Nepal Himalayas",
-    badge: "Expert Guide",
-    link: "/plan/Nepal",
-  },
-  {
     src: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80&auto=format&fit=crop",
     name: "Tokyo, Japan",
     badge: null,
@@ -65,6 +59,12 @@ const DESTINATIONS_SHOWCASE = [
   {
     src: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=600&q=80&auto=format&fit=crop",
     name: "Venice, Italy",
+    badge: null,
+    link: null,
+  },
+  {
+    src: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80&auto=format&fit=crop",
+    name: "Bali, Indonesia",
     badge: null,
     link: null,
   },
