@@ -51,16 +51,22 @@ const GALLERY = [
 
 const DESTINATIONS_SHOWCASE = [
   {
-    src: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=600&q=80&auto=format&fit=crop",
-    name: "Venice, Italy",
+    src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80&auto=format&fit=crop",
+    name: "Nepal Himalayas",
+    badge: "Expert Guide",
+    link: "/plan/Nepal",
   },
   {
     src: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80&auto=format&fit=crop",
     name: "Tokyo, Japan",
+    badge: null,
+    link: null,
   },
   {
-    src: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=600&q=80&auto=format&fit=crop",
-    name: "Dubai, UAE",
+    src: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=600&q=80&auto=format&fit=crop",
+    name: "Venice, Italy",
+    badge: null,
+    link: null,
   },
 ];
 
@@ -380,28 +386,80 @@ export default function LandingPage() {
             Explore trending destinations loved by travelers worldwide
           </p>
           <div className="grid gap-6 md:grid-cols-3">
-            {DESTINATIONS_SHOWCASE.map((dest) => (
-              <div
-                key={dest.name}
-                className="group relative overflow-hidden rounded-2xl aspect-[4/5] cursor-pointer"
-              >
-                <Image
-                  src={dest.src}
-                  alt={dest.name}
-                  fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-110"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6">
-                  <h3 className="text-2xl font-bold text-white drop-shadow-lg">
-                    {dest.name}
-                  </h3>
-                  <div className="mt-2 flex items-center gap-1 text-white/80">
-                    <MapPin className="h-4 w-4" />
-                    <span className="text-sm">Click to explore</span>
+            {DESTINATIONS_SHOWCASE.map((dest) => {
+              const inner = (
+                <div className="group relative overflow-hidden rounded-2xl aspect-[4/5] cursor-pointer">
+                  <Image
+                    src={dest.src}
+                    alt={dest.name}
+                    fill
+                    className="object-cover transition-transform duration-700 group-hover:scale-110"
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                  {dest.badge && (
+                    <div className="absolute top-4 left-4">
+                      <span className="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+                        {dest.badge}
+                      </span>
+                    </div>
+                  )}
+                  <div className="absolute bottom-6 left-6 right-6">
+                    <h3 className="text-2xl font-bold text-white drop-shadow-lg">
+                      {dest.name}
+                    </h3>
+                    <div className="mt-2 flex items-center gap-1 text-white/80">
+                      <MapPin className="h-4 w-4" />
+                      <span className="text-sm">{dest.link ? "Plan your trek →" : "Click to explore"}</span>
+                    </div>
                   </div>
                 </div>
+              );
+              return dest.link ? (
+                <Link key={dest.name} href={dest.link}>{inner}</Link>
+              ) : (
+                <div key={dest.name}>{inner}</div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Nepal Expert Banner ────────────────────────────── */}
+      <section className="py-16 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-20" style={{backgroundImage:"url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=60&fit=crop')",backgroundSize:"cover",backgroundPosition:"center"}} />
+        <div className="relative mx-auto max-w-5xl px-4 flex flex-col md:flex-row items-center gap-8">
+          <div className="flex-1 text-center md:text-left">
+            <span className="inline-block bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
+              Nepal Expert
+            </span>
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+              SnapTrip knows Nepal<br className="hidden md:block" /> like a local guide
+            </h2>
+            <p className="text-slate-300 text-lg mb-6 max-w-lg">
+              8 of the world&apos;s 14 highest peaks. 5 curated treks matched to your days, budget, and fitness. Real altitude data, permit costs, and teahouse-by-teahouse itineraries — not generic AI guesses.
+            </p>
+            <div className="flex flex-wrap gap-3 justify-center md:justify-start mb-8">
+              {["Everest Base Camp","Annapurna Circuit","Langtang Valley","Upper Mustang","Pokhara + Chitwan"].map((t) => (
+                <span key={t} className="bg-white/10 text-white text-sm px-3 py-1 rounded-full border border-white/20">{t}</span>
+              ))}
+            </div>
+            <Link href="/plan/Nepal">
+              <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold gap-2">
+                Plan My Nepal Trek <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+          <div className="hidden md:grid grid-cols-2 gap-3 flex-shrink-0">
+            {[
+              { label: "Treks", value: "5 routes" },
+              { label: "Max altitude", value: "8,849m" },
+              { label: "Avg budget fit", value: "92%" },
+              { label: "Safety warnings", value: "Built-in" },
+            ].map((s) => (
+              <div key={s.label} className="bg-white/10 backdrop-blur rounded-xl p-4 text-center border border-white/20 w-28">
+                <div className="text-xl font-bold text-emerald-400">{s.value}</div>
+                <div className="text-xs text-slate-300 mt-1">{s.label}</div>
               </div>
             ))}
           </div>

@@ -785,6 +785,23 @@ function TripDetailView({
         <p className="mt-4 text-muted-foreground leading-relaxed">
           {d.explanation}
         </p>
+
+        {/* Nepal Pro upsell — shown only for free tier Nepal results */}
+        {!isPro && d.destinationSlug?.startsWith("nepal-") && (
+          <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex-1">
+              <p className="font-semibold text-emerald-900 text-sm">Unlock the full Nepal experience</p>
+              <p className="text-emerald-700 text-xs mt-1">
+                Pro includes AI-personalized day-by-day itinerary, full budget breakdown, Kathmandu add-on, and 4 alternative trek routes.
+              </p>
+            </div>
+            <Link href="/pricing" className="shrink-0">
+              <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">
+                Upgrade to Pro
+              </Button>
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Scores */}
