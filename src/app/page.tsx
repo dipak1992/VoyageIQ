@@ -18,10 +18,179 @@ import {
   Globe,
   Users,
   Upload,
+  ChevronLeft,
+  Check,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, useCallback } from "react";
+
+// ── Plan My Trip Wizard ───────────────────────────────────────────
+
+const WIZARD_STEPS = [
+  {
+    id: "duration",
+    label: "How long is your trip?",
+    emoji: "📅",
+    options: [
+      { label: "Long weekend", sub: "3–4 days", value: 3, icon: "⚡" },
+      { label: "One week", sub: "7 days", value: 7, icon: "🗓️" },
+      { label: "Two weeks", sub: "14 days", value: 14, icon: "🌍" },
+      { label: "3+ weeks", sub: "21+ days", value: 21, icon: "🏕️" },
+    ],
+  },
+  {
+    id: "budget",
+    label: "What's your total budget?",
+    emoji: "💰",
+    options: [
+      { label: "Budget", sub: "Under $1,000", value: 800, icon: "🎒" },
+      { label: "Mid-range", sub: "$1,000–$3,000", value: 2000, icon: "✈️" },
+      { label: "Comfort", sub: "$3,000–$6,000", value: 4500, icon: "🌟" },
+      { label: "Luxury", sub: "$6,000+", value: 8000, icon: "💎" },
+    ],
+  },
+  {
+    id: "travelers",
+    label: "Who's travelling?",
+    emoji: "👥",
+    options: [
+      { label: "Solo", sub: "Just me", value: "solo", icon: "🧳" },
+      { label: "Couple", sub: "Two of us", value: "couple", icon: "💑" },
+      { label: "Friends", sub: "Group trip", value: "friends", icon: "🍻" },
+      { label: "Family", sub: "With kids", value: "family", icon: "👨‍👩‍👧" },
+    ],
+  },
+  {
+    id: "vibe",
+    label: "What's the vibe?",
+    emoji: "✨",
+    options: [
+      { label: "Adventure", sub: "Hike, trek, explore", value: "adventure,outdoors,hiking", icon: "⛰️" },
+      { label: "Culture", sub: "History, art, local life", value: "culture,history,local-food", icon: "🏛️" },
+      { label: "Relaxation", sub: "Beaches, spas, slow pace", value: "beach,relaxation,wellness", icon: "🏖️" },
+      { label: "Food & Nightlife", sub: "Eat, drink, explore", value: "food,nightlife,city-life", icon: "🍜" },
+    ],
+  },
+];
+
+function PlanWizard({ user }: { user: { id: string } | null }) {
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [selections, setSelections] = useState<Record<string, string | number>>({});
+  const [animDir, setAnimDir] = useState<"forward" | "back">("forward");
+
+  const current = WIZARD_STEPS[step];
+  const isLast = step === WIZARD_STEPS.length - 1;
+  const isComplete = Object.keys(selections).length === WIZARD_STEPS.length;
+
+  function select(value: string | number) {
+    const next = { ...selections, [current.id]: value };
+    setSelections(next);
+    if (!isLast) {
+      setAnimDir("forward");
+      setStep((s) => s + 1);
+    } else {
+      // Build URL and navigate
+      const days = next.duration as number;
+      const budget = next.budget as number;
+      const travelerType = next.travelers as string;
+      const interests = next.vibe as string;
+      const params = new URLSearchParams({
+        surprise: "true",
+        days: String(days),
+        budget: String(budget),
+        travelerType,
+        interests,
+        season: getSeason(),
+      });
+      const destination = `/plan/surprise?${params.toString()}`;
+      if (user) {
+        router.push(destination);
+      } else {
+        router.push(`/auth/signup?redirect=${encodeURIComponent(destination)}`);
+      }
+    }
+  }
+
+  function back() {
+    if (step === 0) return;
+    setAnimDir("back");
+    setStep((s) => s - 1);
+  }
+
+  function getSeason(): string {
+    const m = new Date().getMonth();
+    if (m >= 2 && m <= 4) return "spring";
+    if (m >= 5 && m <= 7) return "summer";
+    if (m >= 8 && m <= 10) return "fall";
+    return "winter";
+  }
+
+  return (
+    <div className="w-full max-w-2xl mx-auto">
+      {/* Progress bar */}
+      <div className="flex items-center gap-2 mb-6">
+        {WIZARD_STEPS.map((s, i) => (
+          <div key={s.id} className="flex-1 flex items-center gap-2">
+            <div
+              className={`flex-1 h-1.5 rounded-full transition-all duration-500 ${
+                i < step ? "bg-violet-500" : i === step ? "bg-violet-400" : "bg-white/20"
+              }`}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Step label */}
+      <div className="text-center mb-6">
+        <span className="text-2xl">{current.emoji}</span>
+        <h3 className="mt-1 text-xl font-bold text-white sm:text-2xl">{current.label}</h3>
+        <p className="text-white/50 text-sm mt-1">Step {step + 1} of {WIZARD_STEPS.length}</p>
+      </div>
+
+      {/* Option cards */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {current.options.map((opt) => {
+          const isSelected = selections[current.id] === opt.value;
+          return (
+            <button
+              key={String(opt.value)}
+              onClick={() => select(opt.value)}
+              className={`group relative flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-4 text-center transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-violet-400 sm:p-5 ${
+                isSelected
+                  ? "border-violet-400 bg-violet-500/30 shadow-lg shadow-violet-500/20 scale-105"
+                  : "border-white/20 bg-white/10 hover:border-white/50 hover:bg-white/20 hover:scale-[1.02]"
+              }`}
+            >
+              {isSelected && (
+                <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-violet-500">
+                  <Check className="h-3 w-3 text-white" />
+                </span>
+              )}
+              <span className="text-2xl">{opt.icon}</span>
+              <span className="font-semibold text-white text-sm leading-tight">{opt.label}</span>
+              <span className="text-white/60 text-xs leading-tight">{opt.sub}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Back button */}
+      {step > 0 && (
+        <div className="mt-5 flex justify-center">
+          <button
+            onClick={back}
+            className="flex items-center gap-1.5 text-sm text-white/50 hover:text-white/80 transition-colors"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Back
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const HERO_IMAGE =
   "https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=1920&q=80&auto=format&fit=crop";
@@ -277,6 +446,36 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── Plan My Trip Wizard ────────────────────────────── */}
+      <section id="plan-wizard" className="relative py-20 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
+        {/* Background glow */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -top-40 left-1/3 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
+          <div className="absolute -bottom-40 right-1/3 h-96 w-96 rounded-full bg-pink-600/10 blur-3xl" />
+        </div>
+        <div className="relative mx-auto max-w-3xl px-4">
+          {/* Header */}
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs text-white/80 mb-4 backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5 text-violet-400" />
+              No photo? No problem.
+            </div>
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+              Tell us what you want.
+              <br />
+              <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
+                AI picks the perfect destination.
+              </span>
+            </h2>
+            <p className="mt-3 text-white/60 text-sm sm:text-base max-w-md mx-auto">
+              Answer 4 quick questions and we'll surprise you with a destination + full trip plan tailored to you.
+            </p>
+          </div>
+
+          <PlanWizard user={user} />
+        </div>
+      </section>
+
       {/* ── Photo Gallery Strip ────────────────────────────── */}
       <section className="py-16 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4">
@@ -361,17 +560,17 @@ export default function LandingPage() {
             ))}
           </div>
 
-          {/* Secondary: Plan from Scratch (below fold, de-emphasized) */}
+          {/* Secondary: No photo? Try the wizard */}
           <div className="mt-16 text-center">
             <p className="text-sm text-slate-500 mb-3">
-              Prefer traditional planning?
+              Don&apos;t have a photo? Tell us your preferences instead.
             </p>
-            <Link href="/auth/signup">
+            <a href="#plan-wizard">
               <Button variant="outline" size="lg">
-                <Compass className="mr-2 h-4 w-4" />
-                Sign up to plan from scratch
+                <Sparkles className="mr-2 h-4 w-4" />
+                Plan from preferences →
               </Button>
-            </Link>
+            </a>
           </div>
         </div>
       </section>
