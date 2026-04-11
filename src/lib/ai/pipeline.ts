@@ -9,6 +9,7 @@ import { aiJsonRequest, AI_MODEL_FAST } from "./client";
 import { calcTripFitScore } from "@/lib/scoring/engine";
 import { calculateBudget } from "@/lib/budget/engine";
 import { hashInput, getCachedResult, setCachedResult } from "./cache";
+import { isNepalTrip, runNepalPipeline } from "@/lib/nepal";
 
 // ─── AI Response (lightweight — destinations + recs only) ──
 
@@ -57,6 +58,11 @@ interface AIDestination {
 export async function runTripPipeline(
   input: TripInputData
 ): Promise<DestinationResult[]> {
+  // ── Nepal module: deterministic, no AI cost, higher accuracy ──
+  if (isNepalTrip(input)) {
+    return runNepalPipeline(input);
+  }
+
   // Check cache first — same inputs = same AI response, saves ~$0.05-0.10
   const cacheKey = hashInput({
     budget: input.budget,
