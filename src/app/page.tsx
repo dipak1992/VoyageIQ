@@ -523,63 +523,101 @@ export default function LandingPage() {
             How It Works
           </h2>
           <p className="mb-14 text-center text-slate-500">
-            Three simple steps to your dream trip
+            Three steps. Three ways to start. One great trip plan.
           </p>
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              {
-                icon: Camera,
-                step: "01",
-                title: "Snap a Photo",
-                desc: "Upload any travel photo, TikTok screenshot, or Instagram save. Our AI instantly detects the destination — no signup needed.",
-                gradient: "from-violet-500 to-pink-500",
-              },
-              {
-                icon: Sparkles,
-                step: "02",
-                title: "AI Builds Your Trip",
-                desc: "Get a full day-by-day itinerary with budget breakdown, where to stay, what to eat, and local tips — all personalized to you.",
-                gradient: "from-blue-500 to-cyan-500",
-              },
-              {
-                icon: Calendar,
-                step: "03",
-                title: "Save & Go",
-                desc: "Save your itinerary, share it with travel buddies, and add personal notes. Your trip plan is ready whenever you are.",
-                gradient: "from-orange-500 to-rose-500",
-              },
-            ].map((feature) => (
-              <div
-                key={feature.step}
-                className="group relative rounded-2xl border border-slate-200 bg-white p-8 transition-all hover:shadow-xl hover:-translate-y-1"
-              >
-                <div className={`mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${feature.gradient}`}>
-                  <feature.icon className="h-7 w-7 text-white" />
-                </div>
-                <span className="absolute top-6 right-6 text-5xl font-black text-slate-100 group-hover:text-slate-200 transition-colors">
-                  {feature.step}
-                </span>
-                <h3 className="mb-3 text-xl font-bold text-slate-900">
-                  {feature.title}
-                </h3>
-                <p className="text-slate-500 leading-relaxed">
-                  {feature.desc}
-                </p>
-              </div>
-            ))}
-          </div>
 
-          {/* Secondary: No photo? Try the wizard */}
-          <div className="mt-16 text-center">
-            <p className="text-sm text-slate-500 mb-3">
-              Don&apos;t have a photo? Tell us your preferences instead.
-            </p>
-            <a href="#plan-wizard">
-              <Button variant="outline" size="lg">
-                <Sparkles className="mr-2 h-4 w-4" />
-                Plan from preferences →
-              </Button>
-            </a>
+          <div className="grid gap-8 md:grid-cols-3">
+            {/* Step 01 — Start your way */}
+            <div className="group relative rounded-2xl border border-slate-200 bg-white p-8 transition-all hover:shadow-xl hover:-translate-y-1">
+              <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500">
+                <Sparkles className="h-7 w-7 text-white" />
+              </div>
+              <span className="absolute top-6 right-6 text-5xl font-black text-slate-100 group-hover:text-slate-200 transition-colors">
+                01
+              </span>
+              <h3 className="mb-2 text-xl font-bold text-slate-900">Start your way</h3>
+              <p className="text-slate-500 leading-relaxed mb-5">
+                Three ways to kick off your trip — pick whichever feels natural.
+              </p>
+              {/* Three input method pills */}
+              <div className="space-y-2.5">
+                <div className="flex items-start gap-3 rounded-xl bg-violet-50 border border-violet-100 px-4 py-3">
+                  <Camera className="h-4 w-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <div className="text-sm font-semibold text-violet-900">Drop a photo</div>
+                    <div className="text-xs text-violet-600/80">Instagram, TikTok, Pinterest, or any travel pic</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 rounded-xl bg-pink-50 border border-pink-100 px-4 py-3">
+                  <Globe className="h-4 w-4 text-pink-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <div className="text-sm font-semibold text-pink-900">Paste a link</div>
+                    <div className="text-xs text-pink-600/80">Google Maps, YouTube, any travel URL</div>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 rounded-xl bg-amber-50 border border-amber-100 px-4 py-3">
+                  <Compass className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <div className="text-sm font-semibold text-amber-900">Tell us your vibe</div>
+                    <div className="text-xs text-amber-600/80">Budget, duration, traveler type — AI picks destination</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Step 02 — AI Plans Your Trip */}
+            <div className="group relative rounded-2xl border border-slate-200 bg-white p-8 transition-all hover:shadow-xl hover:-translate-y-1">
+              <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500">
+                <Sparkles className="h-7 w-7 text-white" />
+              </div>
+              <span className="absolute top-6 right-6 text-5xl font-black text-slate-100 group-hover:text-slate-200 transition-colors">
+                02
+              </span>
+              <h3 className="mb-3 text-xl font-bold text-slate-900">AI builds your trip</h3>
+              <p className="text-slate-500 leading-relaxed mb-5">
+                Our AI detects your destination and personalizes everything to your budget, pace, and travel style — in seconds.
+              </p>
+              <div className="space-y-2">
+                {[
+                  "Day-by-day itinerary with timings",
+                  "Real budget breakdown by category",
+                  "Hotel & restaurant picks",
+                  "Local tips & hidden gems",
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-2 text-sm text-slate-600">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                    {item}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Step 03 — Save & Go */}
+            <div className="group relative rounded-2xl border border-slate-200 bg-white p-8 transition-all hover:shadow-xl hover:-translate-y-1">
+              <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-rose-500">
+                <Calendar className="h-7 w-7 text-white" />
+              </div>
+              <span className="absolute top-6 right-6 text-5xl font-black text-slate-100 group-hover:text-slate-200 transition-colors">
+                03
+              </span>
+              <h3 className="mb-3 text-xl font-bold text-slate-900">Save & go</h3>
+              <p className="text-slate-500 leading-relaxed mb-5">
+                Save your plan, share it with travel buddies, download as PDF, and tweak any detail. Your trip is ready when you are.
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { emoji: "💾", label: "Save trips" },
+                  { emoji: "🔗", label: "Share link" },
+                  { emoji: "📄", label: "Download PDF" },
+                  { emoji: "✏️", label: "Edit anytime" },
+                ].map((f) => (
+                  <div key={f.label} className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                    <span>{f.emoji}</span>
+                    <span>{f.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
