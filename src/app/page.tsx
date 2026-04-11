@@ -510,7 +510,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Photo Gallery Strip ────────────────────────────── */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-20 bg-white border-t border-slate-100">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
             Every Type of Adventure
@@ -541,7 +541,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── How It Works ───────────────────────────────────── */}
-      <section className="py-20">
+      <section className="py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
             How It Works
@@ -647,7 +647,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Real Output Showcase ───────────────────────────── */}
-      <section className="relative py-24 bg-gradient-to-b from-white via-slate-50 to-white overflow-hidden">
+      <section className="relative py-20 bg-white overflow-hidden">
         {/* Background decoration */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute top-20 -left-20 h-72 w-72 rounded-full bg-violet-200/30 blur-3xl" />
@@ -925,7 +925,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Nepal Expert Banner ────────────────────────────── */}
-      <section className="py-16 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 relative overflow-hidden">
+      <section className="py-20 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 relative overflow-hidden">
         <div className="absolute inset-0 opacity-20" style={{backgroundImage:"url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=60&fit=crop')",backgroundSize:"cover",backgroundPosition:"center"}} />
         <div className="relative mx-auto max-w-5xl px-4 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1 text-center md:text-left">
@@ -966,7 +966,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Features Grid ──────────────────────────────────── */}
-      <section className="py-20">
+      <section className="py-20 bg-white">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
             Everything You Need
