@@ -314,20 +314,29 @@ export default function PlanCountryPage() {
                   </div>
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900">
-                  Building your {country.name} trip
+                  {country.name === "Nepal"
+                    ? "Matching your Nepal trek"
+                    : `Building your ${country.name} trip`}
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">
-                  Our AI is crafting a personalized itinerary just for you
+                  {country.name === "Nepal"
+                    ? "Checking altitude, permits, budget fit, and teahouse routes…"
+                    : "Our AI is crafting a personalized itinerary just for you"}
                 </p>
               </div>
 
               <div className="space-y-3">
-                {[
+                {(country.name === "Nepal" ? [
+                  { id: "analyzing", label: "Matching trek to your days & budget", icon: "🏔️" },
+                  { id: "finding", label: "Calculating altitude & permit costs", icon: "📋" },
+                  { id: "building", label: "Building teahouse-by-teahouse route", icon: "🛖" },
+                  { id: "enriching", label: "Adding safety warnings & photos", icon: "🛡️" },
+                ] : [
                   { id: "analyzing", label: "Analyzing your preferences", icon: "🎯" },
                   { id: "finding", label: "Finding best destinations", icon: "🌍" },
                   { id: "building", label: "Building day-by-day itinerary", icon: "📋" },
                   { id: "enriching", label: "Adding photos & final touches", icon: "✨" },
-                ].map((s) => {
+                ]).map((s) => {
                   const stages = ["analyzing", "finding", "building", "enriching"];
                   const currentIdx = stage ? stages.indexOf(stage) : 0;
                   const thisIdx = stages.indexOf(s.id);

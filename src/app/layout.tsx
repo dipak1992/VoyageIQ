@@ -27,20 +27,11 @@ export const metadata: Metadata = {
     siteName: "SnapTrip",
     locale: "en_US",
     type: "website",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "SnapTrip — AI Travel Planner",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "SnapTrip — AI Travel Planner",
     description: "Plan your perfect trip with AI. Get personalized destinations, day-by-day itineraries, and budget breakdowns in seconds.",
-    images: ["/og-image.png"],
   },
   appleWebApp: {
     capable: true,
