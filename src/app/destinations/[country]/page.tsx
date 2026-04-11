@@ -205,7 +205,7 @@ export default async function DestinationPage({ params }: Props) {
             and activities — tailored to your travel style and budget.
           </p>
           <div className="mt-5 flex justify-center gap-3 flex-wrap">
-            <Link href="/auth/signup">
+            <Link href={`/plan/${code.toLowerCase()}`}>
               <Button size="lg" className="bg-gradient-to-r from-blue-600 to-violet-600 hover:from-blue-700 hover:to-violet-700">
                 <Sparkles className="mr-2 h-4 w-4" />
                 Plan My {country.name} Trip

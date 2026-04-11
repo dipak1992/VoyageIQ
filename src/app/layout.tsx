@@ -19,11 +19,11 @@ export const metadata: Metadata = {
     template: "%s | SnapTrip",
   },
   description:
-    "Plan your perfect trip with AI. Get personalized destinations, day-by-day itineraries, and budget breakdowns in seconds.",
+    "Free AI trip planner for Nepal, Japan, Bali and 77+ countries. Get a personalized day-by-day itinerary with budget breakdown in seconds — no signup needed.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com"),
   openGraph: {
     title: "SnapTrip — AI Travel Planner",
-    description: "Plan your perfect trip with AI. Get personalized destinations, day-by-day itineraries, and budget breakdowns in seconds.",
+    description: "Free AI trip planner for Nepal, Japan, Bali and 77+ countries. Get a personalized day-by-day itinerary with budget breakdown in seconds — no signup needed.",
     siteName: "SnapTrip",
     locale: "en_US",
     type: "website",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "SnapTrip — AI Travel Planner",
-    description: "Plan your perfect trip with AI. Get personalized destinations, day-by-day itineraries, and budget breakdowns in seconds.",
+    description: "Free AI trip planner for Nepal, Japan, Bali and 77+ countries. Personalized itinerary with budget in seconds.",
   },
   appleWebApp: {
     capable: true,

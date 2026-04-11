@@ -2,9 +2,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { getPostBySlug, getAllPosts } from "@/lib/blog/posts";
+import { POST_FAQS } from "@/lib/blog/faqs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Sparkles } from "lucide-react";
+import { ArrowLeft, Clock, Sparkles, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 
 // ─── Static generation for all blog posts ────────────
@@ -67,6 +68,39 @@ export default async function BlogPostPage({ params }: Props) {
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
+  const faqs = POST_FAQS[slug] ?? [];
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com";
+
+  // JSON-LD: Article schema
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.description,
+    image: post.imageUrl,
+    datePublished: post.publishedAt,
+    dateModified: post.publishedAt,
+    author: { "@type": "Organization", name: "SnapTrip", url: baseUrl },
+    publisher: {
+      "@type": "Organization",
+      name: "SnapTrip",
+      url: baseUrl,
+      logo: { "@type": "ImageObject", url: `${baseUrl}/logo.png` },
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": `${baseUrl}/blog/${slug}` },
+  };
+
+  // JSON-LD: FAQ schema (only when FAQs exist)
+  const faqSchema = faqs.length > 0 ? {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.q,
+      acceptedAnswer: { "@type": "Answer", text: faq.a },
+    })),
+  } : null;
+
   const isNepalPost = NEPAL_SLUGS.includes(slug);
   const allPosts = getAllPosts().filter((p) => p.slug !== slug);
 
@@ -80,6 +114,18 @@ export default async function BlogPostPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-white">
+      {/* JSON-LD structured data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
+
       {/* Hero image */}
       <div className="relative h-64 md:h-96 bg-slate-100">
         <Image
@@ -138,6 +184,28 @@ export default async function BlogPostPage({ params }: Props) {
             </section>
           ))}
         </div>
+
+        {/* FAQ Section — shown when FAQs exist */}
+        {faqs.length > 0 && (
+          <div className="mt-12">
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-3">
+              {faqs.map((faq, i) => (
+                <details key={i} className="group rounded-xl border border-slate-200 bg-slate-50 open:bg-white open:shadow-sm transition-all">
+                  <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-semibold text-slate-900 hover:text-blue-600 transition-colors">
+                    {faq.q}
+                    <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+                    {faq.a}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* CTA — context-aware for Nepal posts */}
         {isNepalPost ? (
