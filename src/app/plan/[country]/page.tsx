@@ -469,9 +469,9 @@ export default function PlanCountryPage() {
             </Card>
           )}
 
-          {/* View Toggle */}
+          {/* View Toggle — hidden on mobile (table doesn't work on small screens) */}
           {trip.destinations.length > 1 && (
-            <div className="flex items-center gap-2">
+            <div className="hidden sm:flex items-center gap-2">
               <Button
                 variant={compareView ? "outline" : "default"}
                 size="sm"

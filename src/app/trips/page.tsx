@@ -6,15 +6,14 @@ import { useAuth } from "@/hooks/use-auth";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
-  Compass,
   Loader2,
   Plus,
   Calendar,
   DollarSign,
   MapPin,
-  Bookmark,
   Trash2,
   Share2,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -156,21 +155,29 @@ export default function TripsPage() {
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : destinations.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center p-12 text-center">
-            <Bookmark className="mb-4 h-12 w-12 text-muted-foreground/50" />
-            <h3 className="text-lg font-semibold">No saved destinations yet</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Generate a trip and save individual destinations you love.
-            </p>
-            <Link href="/dashboard" className="mt-4">
-              <Button variant="outline">
-                <Compass className="mr-2 h-4 w-4" />
-                Start Planning
+        <div className="flex flex-col items-center justify-center py-20 text-center px-4">
+          <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-blue-50 to-emerald-50 text-4xl">
+            🗺️
+          </div>
+          <h3 className="text-xl font-bold text-slate-800">No saved trips yet</h3>
+          <p className="mt-2 max-w-sm text-sm text-slate-500">
+            Generate a trip plan and tap <strong>Save</strong> on any destination you love — find them all here.
+          </p>
+          <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
+            <Link href="/dashboard">
+              <Button size="lg" className="gap-2">
+                <Sparkles className="h-4 w-4" />
+                Plan a Trip with AI
               </Button>
             </Link>
-          </CardContent>
-        </Card>
+            <Link href="/nepal">
+              <Button size="lg" variant="outline" className="gap-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50">
+                🏔️ Explore Nepal
+              </Button>
+            </Link>
+          </div>
+          <p className="mt-4 text-xs text-slate-400">Takes 10 seconds · Free to start</p>
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {destinations.map((dest) => (
