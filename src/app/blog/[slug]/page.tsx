@@ -46,13 +46,32 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 // ─── Page Component ──────────────────────────────────
 
+const NEPAL_SLUGS = [
+  "visit-nepal-guide",
+  "nepal-everest-base-camp-trek-guide",
+  "nepal-annapurna-circuit-guide",
+  "nepal-kathmandu-travel-guide",
+  "nepal-pokhara-travel-guide",
+  "nepal-trekking-permits-costs-guide",
+  "nepal-best-time-to-visit",
+  "nepal-altitude-sickness-guide",
+];
+
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
+  const isNepalPost = NEPAL_SLUGS.includes(slug);
   const allPosts = getAllPosts().filter((p) => p.slug !== slug);
-  const related = allPosts.slice(0, 3);
+
+  // For Nepal posts: show other Nepal guides first, then generic related
+  const nepalGuides = isNepalPost
+    ? allPosts.filter((p) => NEPAL_SLUGS.includes(p.slug))
+    : [];
+  const related = isNepalPost
+    ? allPosts.filter((p) => !NEPAL_SLUGS.includes(p.slug)).slice(0, 3)
+    : allPosts.slice(0, 3);
 
   return (
     <div className="min-h-screen bg-white">
@@ -116,7 +135,7 @@ export default async function BlogPostPage({ params }: Props) {
         </div>
 
         {/* CTA — context-aware for Nepal posts */}
-        {(post.slug.startsWith("nepal-") || post.slug === "visit-nepal-guide") ? (
+        {isNepalPost ? (
           <div className="mt-12 rounded-2xl bg-gradient-to-r from-slate-900 to-emerald-900 p-8 text-center relative overflow-hidden">
             <div className="relative z-10">
               <span className="inline-block bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">Nepal Expert</span>
@@ -153,6 +172,36 @@ export default async function BlogPostPage({ params }: Props) {
           </div>
         )}
       </article>
+
+      {/* Nepal internal links — shown on all Nepal posts */}
+      {isNepalPost && nepalGuides.length > 0 && (
+        <div className="border-t border-emerald-100 bg-emerald-50">
+          <div className="mx-auto max-w-6xl px-4 py-10">
+            <div className="flex items-center gap-2 mb-6">
+              <span className="text-emerald-600 text-lg">🏔️</span>
+              <h3 className="text-lg font-bold text-slate-900">Complete Nepal Trekking Guide</h3>
+              <span className="text-xs text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-medium">{nepalGuides.length} more guides</span>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {nepalGuides.map((g) => (
+                <Link key={g.slug} href={`/blog/${g.slug}`}>
+                  <div className="group flex items-center gap-3 rounded-xl border border-emerald-200 bg-white p-3.5 transition-all hover:shadow-md hover:border-emerald-400">
+                    <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                      <Image src={g.imageUrl} alt={g.title} fill className="object-cover" sizes="56px" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-medium text-sm text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-2 leading-snug">
+                        {g.title}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-400">{g.readTime}</p>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Related posts */}
       {related.length > 0 && (
