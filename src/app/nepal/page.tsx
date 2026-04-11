@@ -262,6 +262,38 @@ export default function NepalPage() {
         </div>
       </section>
 
+      {/* Hidden Gems */}
+      <section className="py-16">
+        <div className="mx-auto max-w-4xl px-4">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-xs font-bold uppercase tracking-widest text-emerald-600">Off the Beaten Path</span>
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2">Nepal Hidden Gems</h2>
+          <p className="text-slate-500 mb-8 max-w-xl">Beyond Everest and Annapurna — these treks see a fraction of the crowds but deliver equal or greater rewards.</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              { title: "Tsum Valley", tag: "Restricted zone", desc: "Sacred Himalayan valley on the Tibet border — Buddhist culture unchanged for centuries. Almost no Western coverage online.", slug: "nepal-tsum-valley-trek-guide", days: "14–16 days" },
+              { title: "Rara Lake", tag: "Most remote", desc: "Nepal's largest and deepest lake hidden in the far northwest. Pristine wilderness, almost zero tourists.", slug: "nepal-rara-lake-trek-guide", days: "12–14 days" },
+              { title: "Kanchenjunga BC", tag: "3rd highest peak", desc: "Base camp of the world's 3rd highest mountain. Remote, raw, and completely uncrowded.", slug: "nepal-kanchenjunga-base-camp-guide", days: "18–21 days" },
+              { title: "Manaslu Circuit", tag: "Growing favourite", desc: "A complete Himalayan circuit around the 8th highest peak. Less crowded than Annapurna, equally stunning.", slug: "nepal-manaslu-circuit-guide", days: "14–16 days" },
+              { title: "Dolpo Circuit", tag: "Most remote trek", desc: "The most isolated trek in Nepal — Tibetan plateau culture, crystal mountains, and true wilderness.", slug: "nepal-dolpo-circuit-guide", days: "21–28 days" },
+            ].map((g) => (
+              <Link key={g.slug} href={`/blog/${g.slug}`}>
+                <div className="group rounded-2xl border border-slate-200 bg-white p-5 hover:border-emerald-300 hover:shadow-md transition-all h-full">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">{g.tag}</span>
+                    <span className="text-xs text-slate-400">{g.days}</span>
+                  </div>
+                  <h3 className="font-bold text-slate-900 group-hover:text-emerald-700 transition-colors mb-2">{g.title}</h3>
+                  <p className="text-sm text-slate-500 leading-relaxed">{g.desc}</p>
+                  <p className="mt-3 text-xs text-emerald-600 font-medium">Read guide →</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Final CTA */}
       <section className="py-16 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 text-center">
         <div className="mx-auto max-w-2xl px-4">

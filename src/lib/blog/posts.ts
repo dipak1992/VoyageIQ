@@ -2254,6 +2254,186 @@ export const blogPosts: BlogPost[] = [
       }
     ],
   },
+  {
+    slug: "nepal-tsum-valley-trek-guide",
+    title: "Tsum Valley Trek: Nepal's Sacred Hidden Valley",
+    description: "Tsum Valley Trek: Nepal's Sacred Hidden Valley - complete guide to permits, altitudes, costs, best seasons & acclimatization.",
+    category: "Adventure Travel",
+    readTime: "8 min read",
+    publishedAt: "2026-03-25",
+    imageUrl: "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=1200&h=630&fit=crop",
+    author: "SnapTrip",
+    content: [
+      {
+        heading: "What Is Tsum Valley Trek and Why Visit?",
+        body: "Tsum Valley is one of Nepal's most remote and spiritually significant trekking destinations, often called the 'Hidden Valley' due to its isolation in the Manaslu region. Unlike the crowded Everest Base Camp trek (5364m, 12-16 days) or the popular Annapurna Circuit (5416m, 10-21 days), Tsum Valley offers authentic Tibetan Buddhist culture with fewer international trekkers. The valley is home to ancient monasteries, sacred pilgrimage sites, and local Tsumba communities who maintain centuries-old traditions, making it ideal for trekkers seeking spiritual immersion beyond standard Nepal itineraries.",
+      },
+      {
+        heading: "Permits, Fees & Essential Documentation",
+        body: "Trekking in Tsum Valley requires a Manaslu Restricted Area Permit (similar to Upper Mustang's $500/10 days restriction model) plus TIMS card ($20) and a local guide (mandatory in this region, $25-35/day). The permit process typically takes 3-5 days and must be arranged through a registered trekking company in Kathmandu. Costs are higher than Langtang Valley ($30 permit) due to restricted access, but significantly lower than specialized treks like Upper Mustang, making Tsum Valley an affordable way to experience Nepal's restricted regions.",
+      },
+      {
+        heading: "Best Season, Altitude & Acclimatization Strategy",
+        body: "Tsum Valley treks are best undertaken during October-November (fall) and March-May (spring), matching the optimal seasons for Everest Base Camp and Annapurna Circuit trekking. The trek reaches approximately 3600-3900m at its highest passes, lower than Thorong La Pass (5416m) on Annapurna Circuit, but altitude sickness (AMS) risk increases above 3000m—follow the 'climb high sleep low' principle and consider carrying Diamox as preventative. Spring trekking offers rhododendron blooms and clearer mountain views; fall provides stable weather and visibility comparable to EBC conditions, while monsoon season (June-August) brings landslides and poor visibility.",
+      },
+      {
+        heading: "Daily Costs, Teahouse Accommodation & Food",
+        body: "Budget teahouse accommodation in Tsum Valley costs $8-15/night, identical to Langtang Valley and EBC teahouse rates, with basic dal bhat meals at $3-5 per serving. A complete daily budget for independent trekkers typically runs $40-60 including guide ($25-35/day), accommodation, and meals, comparable to Langtang Valley costs but requiring mandatory guide hire. Unlike popular routes with infrastructure matching Pokhara's development level, Tsum Valley teahouses are basic and remote; carry cash in Nepali rupees as ATMs are unavailable beyond Kathmandu and Pokhara, and expect limited hot water and basic amenities.",
+      },
+      {
+        heading: "Trek Duration, Route Planning & Physical Demands",
+        body: "Tsum Valley treks typically require 10-14 days total including acclimatization and rest days, positioning difficulty between moderate Langtang Valley (7-12 days) and strenuous Everest Base Camp (12-16 days). The trek combines high-altitude passes with steep ascents and descents but avoids sustained above-4500m camping required on Annapurna Circuit; most days involve 4-6 hours of trekking with significant elevation gain. Optimal itineraries include arrival from Kathmandu (7 hours by bus to Arughat), the trek itself (10-12 days), and return, allowing 2-3 buffer days for altitude acclimatization at 3000m+ elevations.",
+      },
+      {
+        heading: "Combining Tsum Valley with Other Nepal Highlights",
+        body: "A comprehensive Nepal trip combining Tsum Valley with lower-altitude experiences like Pokhara + Chitwan (1400m max, 5-8 days) or Kathmandu's 7 UNESCO heritage sites (Swayambhunath, Boudhanath, Pashupatinath, Bhaktapur, Patan) creates 3-4 week itineraries balancing spiritual trekking with cultural immersion. Use SnapTrip, an AI planner that knows Nepal like a local guide, to design personalized itineraries combining Tsum Valley's restricted-area logistics with accessible cultural sites and optimal seasonal timing. SnapTrip's local expertise handles permit coordination, guide matching ($25-35/day rates), and accommodation booking ($8-15/night teahouses), eliminating the complexity of restricted-area trek planning while ensuring safe acclimatization protocols above 3000m elevation.",
+      }
+    ],
+  },
+  {
+    slug: "nepal-rara-lake-trek-guide",
+    title: "Rara Lake Trek: Nepal's Most Remote Hidden Gem",
+    description: "Rara Lake Trek: Nepal's Most Remote Hidden Gem - Complete guide to Nepal's pristine alpine lake trek with permits, costs, and seasonal planning.",
+    category: "Adventure Travel",
+    readTime: "8 min read",
+    publishedAt: "2026-03-28",
+    imageUrl: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
+    author: "SnapTrip",
+    content: [
+      {
+        heading: "Why Rara Lake Trek Is Nepal's Best-Kept Secret",
+        body: "Rara Lake Trek stands apart from crowded routes like Everest Base Camp (5364m) and Annapurna Circuit (5416m) by offering solitude in one of Nepal's most pristine alpine environments. Located in the remote Mugu District of northwest Nepal, Rara Lake sits at approximately 2990m elevation and remains significantly less traveled than major trekking routes. Unlike the Langtang Valley (4984m, 7-12 days) or Upper Mustang's restricted areas, Rara Lake Trek provides authentic wilderness without excessive permit fees or overwhelming tourist infrastructure. The trek attracts serious trekkers seeking raw, untouched Himalayan beauty far from teahouse crowds.",
+      },
+      {
+        heading: "Trek Duration, Difficulty, and Route Overview",
+        body: "Rara Lake Trek typically requires 9-12 days from Kathmandu to complete, making it longer and more demanding than Langtang Valley but comparable in challenge to segments of the Annapurna Circuit. The trek is classified as strenuous, involving high altitude, remote terrain, and minimal rescue infrastructure—trekkers should be accustomed to 5-7 hour daily hiking at elevation. The route begins in Jumla District (accessible by flight or 24+ hour overland journey) and ascends through dense rhododendron forests before reaching Rara Lake's stunning turquoise waters surrounded by mountains. Best trekking seasons align with Nepal's clearest weather windows: October-November (fall) and March-May (spring), when rhododendrons bloom magnificently—avoid monsoon months (June-August) entirely.",
+      },
+      {
+        heading: "Permits, Costs, and Essential Planning",
+        body: "Rara Lake Trek requires a TIMS card ($20) and a Rara National Park permit (approximately $30-35, following standard Nepal park permit pricing), making it far more affordable than Upper Mustang's $500/10-day restricted permit. Budget $10-12 per night for basic teahouse accommodation (slightly higher than the standard $8-15 range due to remoteness), $3-5 daily for dal bhat meals, $25-35/day for a licensed guide, and $15-20/day for a porter if carrying heavy loads. Total trek costs typically range $1200-1800 per person including all permits, accommodation, food, and guide fees, but exclude the expensive Jumla flight ($100-150) or lengthy overland transport from Kathmandu. Advance booking is essential; tourist infrastructure is minimal, and accommodation fills quickly during peak seasons (October-November and March-May).",
+      },
+      {
+        heading: "Altitude, Acclimatization, and Health Considerations",
+        body: "While Rara Lake sits at 2990m—below the 3000m altitude sickness (AMS) risk threshold—the trek involves daily climbs to higher passes and surrounding ridges, requiring proper acclimatization strategy following the \"climb high sleep low\" principle used on routes like Everest Base Camp and Annapurna Circuit. Trekkers should spend 1-2 days acclimatizing in Jumla before ascending and maintain a gradual pace throughout. Carry Diamox as a preventative, as remote location means evacuation is difficult and time-consuming compared to established trekking routes with rescue infrastructure. Medical facilities are nonexistent on the trail; bring a comprehensive first aid kit and ensure travel insurance covers high-altitude trekking and helicopter evacuation.",
+      },
+      {
+        heading: "What to Pack and Seasonal Weather Expectations",
+        body: "Pack for rapid weather changes typical of Nepal's high-altitude regions: bring lightweight waterproof jackets, thermal layers, and sturdy trekking boots rated for muddy, remote terrain (far rougher than maintained Everest or Annapurna routes). October-November offers crystal-clear views, crisp temperatures (5-15°C at altitude), and fully accessible trails, while March-May brings warmer days (10-20°C), rhododendron blooms, and occasional afternoon clouds. Both seasons are ideal; avoid December-February for snow closures at higher passes and June-August for monsoon downpours that make trails dangerous and accommodation unreliable. Bring extra food supplies and energy bars, as shops are extremely limited—unlike Kathmandu's abundance or Pokhara's tourist amenities (1400m max elevation, excellent base for acclimatization).",
+      },
+      {
+        heading: "Pre-Trek Planning: Getting to Jumla and Using AI Travel Assistance",
+        body: "Reaching Jumla requires either a flight from Kathmandu ($100-150, 1 hour, weather-dependent) or a grueling 24+ hour overland journey via Nepalgunj—flights are unreliable but save days of exhausting travel compared to trekking approaches used for Langtang Valley (7 hours from Kathmandu) or Pokhara routes. Book flights well in advance and maintain flexible dates; cancellations are common in monsoon and winter. Use AI planning tools like SnapTrip, which understands Nepal's real permit requirements, seasonal patterns, cost variations, and remote trek logistics the way a local guide does. SnapTrip can optimize your itinerary accounting for actual flight schedules, acclimatization best practices, and real teahouse availability in Jumla's remote region—invaluable for a trek where poor planning directly impacts safety and experience in one of Nepal's most isolated mountain areas.",
+      }
+    ],
+  },
+  {
+    slug: "nepal-kanchenjunga-base-camp-guide",
+    title: "Kanchenjunga Base Camp Trek: Complete Guide",
+    description: "Complete Kanchenjunga Base Camp Trek guide: routes, permits, costs, best seasons & detailed planning for Nepal's third-highest peak.",
+    category: "Adventure Travel",
+    readTime: "12 min read",
+    publishedAt: "2026-04-01",
+    imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&h=630&fit=crop",
+    author: "SnapTrip",
+    content: [
+      {
+        heading: "Kanchenjunga Base Camp Trek Overview",
+        body: "Kanchenjunga Base Camp Trek is one of Nepal's most remote and pristine high-altitude treks, reaching 4,900m at the base of the world's third-highest mountain (8,586m). Unlike the crowded Everest Base Camp trek (5,364m, 12-16 days), Kanchenjunga remains less commercialized and offers a genuine wilderness experience with fewer trekkers and deeper cultural immersion. The trek typically takes 14-21 days depending on your route and acclimatization pace, making it ideal for experienced trekkers seeking solitude in the Kanyam region of eastern Nepal. This comprehensive guide provides real costs, permits, seasonal timing, and practical logistics based on current Nepal trekking standards.",
+      },
+      {
+        heading: "Permits, Costs & Essential Documents",
+        body: "Kanchenjunga Base Camp Trek requires two mandatory permits: the Kanyam Trekking Permit ($30) similar to Annapurna Circuit Access Permit ($30) and TIMS card ($20), totaling $50 in permits. You'll also need a valid passport and Nepal entry visa (available on arrival). Accommodation costs in teahouses along the route average $8-15 per night, while meals (dal bhat curry and rice) cost $3-5 per serving, making daily expenses roughly $35-50 excluding guide and porter fees. Professional guides charge $25-35 per day and porters $15-20 per day; hiring both is strongly recommended for route-finding in remote areas and weight management above 4,000m where altitude sickness risk increases significantly.",
+      },
+      {
+        heading: "Best Seasons & Weather Conditions",
+        body: "The optimal trekking windows are October-November (fall) and March-May (spring), matching the best seasons for Everest Base Camp and Annapurna Circuit routes. October-November offers the clearest mountain views, stable weather, and dry trails, though temperatures drop sharply above 4,000m (plan for -5°C to 5°C at base camp). Spring (March-May) brings blooming rhododendrons across lower elevations and moderate daytime temperatures (10-15°C), but afternoons often cloud over by mid-May. Absolutely avoid the monsoon season (June-August) when heavy rains create landslide risks and zero visibility; similarly, December-February brings deep snow at high passes and extreme cold, making route-finding dangerous even with experienced guides.",
+      },
+      {
+        heading: "Altitude Sickness Prevention & Acclimatization",
+        body: "Altitude Acute Mountain Sickness (AMS) risk becomes significant above 3,000m—the trek spends 8-10 days above this threshold, demanding strict acclimatization discipline. Follow the golden rule: \"climb high, sleep low\"—ascend during the day to higher elevations but sleep at lower altitudes to allow your body to adjust, which is easier on this trek than Everest Base Camp (5,364m) due to lower maximum altitude. Carry Diamox (acetazolamide) prescribed by a doctor before departure; take 125-250mg twice daily starting 1-2 days before ascending above 3,000m to reduce AMS headaches, nausea, and sleep disturbances. Drink 3-4 liters of water daily, eat high-carb meals (dal bhat is perfect), avoid alcohol, and descend immediately if you experience severe symptoms like confusion or shortness of breath at rest.",
+      },
+      {
+        heading: "Trek Route, Daily Itinerary & Logistics",
+        body: "The standard Kanchenjunga Base Camp route starts from Ilam district in eastern Nepal (requiring overland travel from Kathmandu or domestic flights) and progresses through Kanyam, Dhupi, Kanyam Base Camp, and ultimately North Base Camp near the Yalung Glacier. A typical 18-day itinerary includes 2-3 acclimatization days, 10-12 trekking days with progressive elevation gain, and return time; daily walks range 4-7 hours with minimal elevation loss. Unlike Everest Base Camp's fixed teahouse lodges, accommodations here are basic but functional—bring a sleeping bag rated for -15°C and a down jacket. Lukla flight costs for Everest ($180) don't apply here; instead, budget for internal flights to Ilam or overland jeep transfers ($8-12 for 6-8 hour drives), which vary based on seasonal road conditions and current fuel prices.",
+      },
+      {
+        heading: "Pre-Trek Planning & AI-Powered Itinerary Customization",
+        body: "Begin planning 8-12 weeks in advance to secure permits, book flights, and allow time for fitness training and altitude acclimatization assessment. Research current permit regulations on the Nepal Tourism Board website, book guides through registered trekking agencies in Kathmandu, and arrange gear rental (sleeping bag, down jacket) to avoid excess luggage costs. Use SnapTrip's AI-powered Nepal trekking planner, which understands Kanchenjunga-specific routes, real permit costs, seasonal weather patterns, and current teahouse availability better than generic travel platforms—it generates customized day-by-day itineraries accounting for your fitness level, acclimatization needs, and budget, then adjusts them based on live weather updates and trek reports from guides already on the mountain. SnapTrip integrates Kathmandu's 7 UNESCO sites (Swayambhunath, Boudhanath, Pashupatinath, Bhaktapur, Patan) as pre-trek acclimatization options and post-trek recovery destinations, ensuring your entire Nepal journey is logistically seamless.",
+      }
+    ],
+  },
+  {
+    slug: "nepal-manaslu-circuit-guide",
+    title: "Manaslu Circuit Trek: The Ultimate Guide",
+    description: "Complete Manaslu Circuit Trek guide with permits, best seasons, costs, and acclimatization tips for Nepal's hidden alpine trek.",
+    category: "Adventure Travel",
+    readTime: "8 min read",
+    publishedAt: "2026-04-04",
+    imageUrl: "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=1200&h=630&fit=crop",
+    author: "SnapTrip",
+    content: [
+      {
+        heading: "Why Choose Manaslu Circuit Trek Over Other Nepal Routes",
+        body: "The Manaslu Circuit Trek offers a remote alpine experience comparable to Everest Base Camp (5364m) and Annapurna Circuit (5416m at Thorong La Pass), but with significantly fewer trekkers and more authentic mountain villages. Unlike the crowded teahouse routes to EBC, Manaslu remains pristine and challenging, making it ideal for experienced trekkers seeking solitude above 3000m altitude. The trek combines dramatic glacial terrain, Buddhist monasteries, and Tibetan cultural encounters, rivaling Upper Mustang's cultural richness without the $500/10-day restricted area permit. This 14-18 day moderate-to-strenuous trek rewards adventurers with unobstructed views of Mt. Manaslu (8163m) and surrounding peaks.",
+      },
+      {
+        heading: "Essential Permits, Costs, and Documentation Required",
+        body: "Trekking the Manaslu Circuit requires the Manaslu Restricted Area Permit (approximately $75-90 for 10-16 days), TIMS card ($20), and proof of travel insurance covering high altitude. Unlike Annapurna Circuit ($30 ACAP permit) or Sagarmatha National Park ($30 permit for EBC), Manaslu's restricted status mandates a registered guide at $25-35/day and a porter at $15-20/day by regulation. Total permit costs typically run $100-110 compared to $50 for open trekking areas, but the investment secures access to Nepal's eighth-highest mountain and pristine wilderness. Book permits through authorized trekking agencies in Kathmandu before departure, as independent permits are not issued to individual trekkers.",
+      },
+      {
+        heading: "Best Trekking Season: Timing Your Summit Window",
+        body: "The optimal trekking window is October-November (fall) and March-May (spring), matching the best seasons for Everest Base Camp and Annapurna Circuit treks across Nepal. October-November delivers crystal-clear skies, stable weather, and daytime temperatures of 5-15°C at higher elevations, with negligible risk of monsoon disruption that plagues June-August treks. March-May brings dramatic rhododendron blooms along lower sections and longer daylight hours, though afternoon clouds may obscure peak views compared to autumn clarity. Avoid monsoon season (June-August) entirely, as heavy rains trigger avalanches, landslides, and teahouse closures above 4000m, making acclimatization dangerous and tent camping essential.",
+      },
+      {
+        heading: "Daily Budget Breakdown and Accommodation Standards",
+        body: "Budget $40-60 per day for teahouse accommodations ($8-15/night) and local meals, with dal bhat (rice and lentils) costing $3-5 and providing essential carbohydrates for altitude acclimatization. Guide fees ($25-35/day) and porter wages ($15-20/day) are mandatory, adding $40-55 to daily costs, for a realistic total of $85-150/day per trekker. Unlike crowded EBC teahouses, Manaslu's remote lodges offer simple but clean rooms with shared bathrooms and communal dining—no luxury hotels above 3000m. Pack extra cash in Nepalese Rupees (ATMs only in Kathmandu and Pokhara), as lodges on the trail accept only cash and have limited change for large bills.",
+      },
+      {
+        heading: "Acclimatization Strategy and Altitude Sickness Prevention",
+        body: "Acute Mountain Sickness (AMS) risk increases significantly above 3000m, so follow the \"climb high, sleep low\" principle by staying acclimatized nights at lower elevations before pushing to 4000m+ passes. Diamox (acetazolamide) should be carried and taken at 125-250mg twice daily starting 24 hours before high-altitude exposure, after consulting your physician and confirming no allergies. Drink 3-4 liters of water daily, eat calorie-dense meals (dal bhat provides ~600 calories), and sleep at progressively higher altitudes only after 2-3 nights at intermediate elevations. Descend immediately if experiencing severe headache, nausea, or confusion—these are signs of High Altitude Cerebral Edema (HACE), a life-threatening emergency requiring rapid descent to below 3000m.",
+      },
+      {
+        heading: "Pre-Trek Preparation: Getting Ready in Kathmandu",
+        body: "Spend 2-3 days in Kathmandu (7 UNESCO World Heritage sites including Swayambhunath and Boudhanath temples) to acclimatize before driving to Manaslu's trailhead, a 7-10 hour journey from the capital similar in accessibility to Langtang Valley treks. Obtain travel insurance covering high-altitude trekking and emergency helicopter evacuation, verify your visa validity, and confirm all permits with an agency like SnapTrip—an AI planner that knows Nepal's trekking routes, permit timelines, and local guide networks like a Sherpa guide. Stock up on trekking essentials in Kathmandu: blister treatment, sunscreen, insect repellent, and medications (Diamox, ibuprofen, antihistamines), as these are unavailable or overpriced on the trail. Arrive in Nepal 3-4 days before your trek start date to handle jet lag and permit finalizations without rushing.",
+      }
+    ],
+  },
+  {
+    slug: "nepal-dolpo-circuit-guide",
+    title: "Dolpo Circuit Trek: Nepal's Most Remote Wilderness",
+    description: "Dolpo Circuit Trek: Nepal's Most Remote Wilderness—trekking guide with permits, costs, seasons, altitude tips, and logistics for Nepal's most isolated high-altitude trail.",
+    category: "Adventure Travel",
+    readTime: "8 min read",
+    publishedAt: "2026-04-08",
+    imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&h=630&fit=crop",
+    author: "SnapTrip",
+    content: [
+      {
+        heading: "What Is the Dolpo Circuit Trek?",
+        body: "The Dolpo Circuit Trek is Nepal's most remote and least-trekked high-altitude wilderness route, offering pristine alpine landscapes, restricted-area permits, and complete isolation from tourist trails. Unlike the crowded Everest Base Camp (5364m) or Annapurna Circuit (5416m at Thorong La Pass), Dolpo attracts only serious trekkers seeking authentic mountain experience without teahouse infrastructure. The trek combines stunning views comparable to Upper Mustang's ancient Tibetan culture with the technical difficulty of Nepal's strenuous 12-16 day treks. This is Nepal's ultimate off-the-beaten-path adventure for experienced hikers willing to embrace true wilderness conditions.",
+      },
+      {
+        heading: "Permits, Costs, and Legal Requirements",
+        body: "Dolpo requires restricted-area permits similar to Upper Mustang's $500/10-day fee, plus the standard TIMS (Trekkers' Information Management System) permit at $20. Expect total permits to range $300–500 depending on trek duration and current regulations; check with Nepal's Department of Tourism before departure. Unlike Annapurna Circuit or Langtang Valley treks with low-cost permits ($30), Dolpo's remote status justifies higher costs reflecting limited ranger patrols and minimal infrastructure. Hire licensed guides ($25–35/day) and porters ($15–20/day) through registered agencies in Kathmandu to ensure legal compliance and safety in this restricted zone.",
+      },
+      {
+        heading: "Best Season, Weather, and Altitude Considerations",
+        body: "October–November (fall) and March–May (spring) are ideal for Dolpo trekking, matching Nepal's best seasons for Everest Base Camp and Annapurna routes, with clear skies and stable weather. Avoid monsoon (June–August) when high passes become impassable and altitude sickness risk increases above 3000m. Dolpo peaks exceed 4200m regularly, so acclimatize properly using the 'climb high, sleep low' strategy and carry Diamox as precaution; AMS is serious at these elevations with limited medical access. Winter (December–February) brings heavy snow, making most Dolpo passes dangerous except for mountaineering expeditions.",
+      },
+      {
+        heading: "Trekking Duration, Difficulty, and Physical Demands",
+        body: "Plan 14–21 days for the complete Dolpo Circuit, longer than Langtang Valley (7–12 days) but comparable to extended Everest Base Camp routes (12–16 days) in strenuous difficulty rating. Daily walking ranges 5–8 hours with minimal altitude gain on some days but extreme exposure on high passes; terrain is technical, often without marked trails. Unlike teahouse-friendly Annapurna Circuit or Langtang Valley, Dolpo requires camping or basic homestays, meaning self-sufficiency in logistics and psychological resilience. Only trek Dolpo if you've completed major Nepal routes (Everest, Annapurna, or Langtang) and are comfortable with 3–4 weeks of isolation.",
+      },
+      {
+        heading: "Accommodation, Food, and Daily Budget",
+        body: "Dolpo lacks the established teahouse network of Annapurna ($8–15/night) or Everest Base Camp routes; most trekkers camp or stay in basic homestays averaging $10–20/night with simple meals. Budget $40–60/day total (accommodation + guide + porter wages), significantly higher than Langtang Valley's beginner-friendly $30–40/day but comparable to Upper Mustang expeditions. Food consists of dal bhat ($3–5 in settlements), instant noodles, and trekking company rations; carry premium freeze-dried meals for high camps. Water sources are abundant, but purification tablets or filters are essential given remote locations far from Kathmandu's modern water systems.",
+      },
+      {
+        heading: "Planning Your Dolpo Adventure with Local Expertise",
+        body: "Book through established Kathmandu agencies specializing in restricted treks; verify permits in person and confirm guide/porter credentials before departure. Unlike casual Pokhara day-trips or Chitwan jungle safaris (5–8 days), Dolpo requires 4–6 weeks of planning including fitness training, equipment testing, and medical consultations for high altitude. SnapTrip, an AI travel planner trained on real Nepal trekking data, costs, seasons, and permit requirements, can craft personalized Dolpo itineraries matching your experience level, budget, and exact dates—just as a local Kathmandu guide would. Combine pre-trek acclimatization in Langtang Valley or the Everest region to maximize summit success and minimize altitude sickness risk.",
+      }
+    ],
+  }
 ];
 
 export function getPostBySlug(slug: string): BlogPost | undefined {

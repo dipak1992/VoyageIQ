@@ -78,6 +78,13 @@ const DESTINATIONS = [
   { slug: "adventure-travel-guide",     title: "Top Adventure Travel Destinations",country:"Multiple",category:"Adventure Travel",image:"1464822759023-fed622ff2c3b",budget:100,days:10},
   { slug: "digital-nomad-destinations", title: "Best Cities for Digital Nomads in 2026",country:"Multiple",category:"Travel Tips",image:"1488646953014-85cb44e25828",budget:80,days:30},
 
+  // ── Nepal Hidden Gems SEO posts (zero-competition keywords) ────────────
+  { slug: "nepal-tsum-valley-trek-guide",       title: "Tsum Valley Trek: Nepal's Sacred Hidden Valley", country: "Nepal", category: "Adventure Travel", image: "1526392060635-9d6019884377", budget: 60, days: 14, nepal: true },
+  { slug: "nepal-rara-lake-trek-guide",         title: "Rara Lake Trek: Nepal's Most Remote Hidden Gem", country: "Nepal", category: "Adventure Travel", image: "1501785888041-af3ef285b470", budget: 55, days: 12, nepal: true },
+  { slug: "nepal-kanchenjunga-base-camp-guide", title: "Kanchenjunga Base Camp Trek: Complete Guide", country: "Nepal", category: "Adventure Travel", image: "1464822759023-fed622ff2c3b", budget: 70, days: 21, nepal: true },
+  { slug: "nepal-manaslu-circuit-guide",        title: "Manaslu Circuit Trek: The Ultimate Guide", country: "Nepal", category: "Adventure Travel", image: "1526392060635-9d6019884377", budget: 65, days: 16, nepal: true },
+  { slug: "nepal-dolpo-circuit-guide",          title: "Dolpo Circuit Trek: Nepal's Most Remote Wilderness", country: "Nepal", category: "Adventure Travel", image: "1464822759023-fed622ff2c3b", budget: 80, days: 21, nepal: true },
+
   // ── Nepal Tourism SEO posts ──────────────────────────────────────────────
   { slug: "nepal-everest-base-camp-trek-guide", title: "Everest Base Camp Trek: Complete Guide", country: "Nepal", category: "Adventure Travel", image: "1464822759023-fed622ff2c3b", budget: 50, days: 14, nepal: true },
   { slug: "nepal-annapurna-circuit-guide",      title: "Annapurna Circuit Trek: Everything You Need to Know", country: "Nepal", category: "Adventure Travel", image: "1501785888041-af3ef285b470", budget: 45, days: 18, nepal: true },

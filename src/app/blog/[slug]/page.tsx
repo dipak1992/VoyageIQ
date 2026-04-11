@@ -55,6 +55,11 @@ const NEPAL_SLUGS = [
   "nepal-trekking-permits-costs-guide",
   "nepal-best-time-to-visit",
   "nepal-altitude-sickness-guide",
+  "nepal-tsum-valley-trek-guide",
+  "nepal-rara-lake-trek-guide",
+  "nepal-kanchenjunga-base-camp-guide",
+  "nepal-manaslu-circuit-guide",
+  "nepal-dolpo-circuit-guide",
 ];
 
 export default async function BlogPostPage({ params }: Props) {
