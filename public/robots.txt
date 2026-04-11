@@ -3,12 +3,21 @@
 
 User-agent: *
 Allow: /
-Disallow: /admin/
+
+# Internal API routes — never index
 Disallow: /api/
 
-# Prevent indexing of internal JSON endpoints
+# User-specific / authenticated pages — no SEO value
+Disallow: /dashboard
+Disallow: /trips
+Disallow: /settings
+Disallow: /auth/
+
+# Query strings that generate duplicate content
+Disallow: /*?*tripId=
 Disallow: /*?*redirect=
 Disallow: /*?*error=
+Disallow: /*?*token=
 
 # Sitemap
 Sitemap: https://snaptripai.com/sitemap.xml
