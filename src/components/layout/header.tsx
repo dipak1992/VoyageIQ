@@ -16,14 +16,14 @@ export function Header() {
           <Logo size="md" />
         </Link>
 
-        <nav className="flex items-center gap-4 sm:gap-6">
+        <nav className="flex items-center gap-2 sm:gap-5">
           {user ? (
             <>
               <Link href="/explore" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">
                 Explore
               </Link>
               <Link href="/nepal" className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300 transition-all">
-                🏔️ <span>Himalayan Treks</span>
+                🏔️ <span className="hidden sm:inline">Himalayan Treks</span>
               </Link>
               <Link href="/trips" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
                 My Trips
@@ -32,7 +32,7 @@ export function Header() {
                 <Camera className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Snap Trip</span>
               </Link>
-              <div className="flex items-center gap-2.5 ml-1 border-l border-slate-200 pl-4">
+              <div className="flex items-center gap-2 ml-1 border-l border-slate-200 pl-3">
                 <Link href="/account" className="flex items-center gap-2 hover:opacity-80 transition-opacity" title="Account Settings">
                   <div className="flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-blue-100">
                     <User className="h-4 w-4 text-blue-600" />
@@ -58,18 +58,20 @@ export function Header() {
                 Explore
               </Link>
               <Link href="/nepal" className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300 transition-all">
-                🏔️ <span>Himalayan Treks</span>
+                🏔️ <span className="hidden sm:inline">Himalayan Treks</span>
               </Link>
-              <Link href="/auth/login">
-                <Button variant="ghost" size="sm" className="text-slate-600 font-medium">
-                  Log In
-                </Button>
-              </Link>
-              <Link href="/auth/signup">
-                <Button size="sm" className="rounded-lg bg-blue-600 hover:bg-blue-700 font-medium">
-                  Sign Up
-                </Button>
-              </Link>
+              <div className="flex items-center gap-1.5 ml-1 border-l border-slate-200 pl-3">
+                <Link href="/auth/login">
+                  <Button variant="ghost" size="sm" className="h-8 px-3 text-slate-600 font-medium text-sm">
+                    Log In
+                  </Button>
+                </Link>
+                <Link href="/auth/signup">
+                  <Button size="sm" className="h-8 px-3 rounded-lg bg-blue-600 hover:bg-blue-700 font-medium text-sm">
+                    Sign Up
+                  </Button>
+                </Link>
+              </div>
             </>
           )}
         </nav>
