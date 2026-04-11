@@ -42,3 +42,14 @@ next-env.d.ts
 
 /src/generated/prisma
 .env.local
+
+# Claude Code config — local dev tooling, not part of codebase
+.claude/
+
+# Generated/build artifacts — not source of truth
+scripts/generated-posts.json
+scripts/generation-log.txt
+src/lib/blog/posts.ts.bak
+
+# Documents
+*.pdf

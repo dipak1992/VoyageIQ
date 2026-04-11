@@ -1,8 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(export PATH=\"/usr/local/bin:$PATH\")",
-      "Bash(npx shadcn@latest add card slider select badge tabs separator input label textarea dialog sheet progress -y)"
-    ]
-  }
-}
