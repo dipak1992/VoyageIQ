@@ -25,13 +25,18 @@ export function estimateNepalBudget(
     ? range(300, 500, 800)
     : range(700, 1100, 1800);
 
-  // Domestic flight (Kathmandu → Lukla for EBC, else bus)
-  const domesticFlight: BudgetRange =
-    trek.id === "ebc"
-      ? range(150, 180, 220)
-      : trek.id === "upper-mustang"
-      ? range(130, 160, 200)
-      : range(0, 0, 0);
+  // Domestic flight (Kathmandu -> trailhead, varies by trek)
+  const domesticFlightMap: Record<string, BudgetRange> = {
+    ebc: range(150, 180, 220),
+    gokyo: range(150, 180, 220),
+    "three-passes": range(150, 180, 220),
+    "upper-mustang": range(130, 160, 200),
+    kanchenjunga: range(140, 170, 210),
+    rara: range(120, 150, 190),
+    "upper-dolpo": range(160, 200, 250),
+    // Bus/taxi treks: manaslu, abc, mardi-himal, tsum-valley, poon-hill -> $0
+  };
+  const domesticFlight: BudgetRange = domesticFlightMap[trek.id] ?? range(0, 0, 0);
 
   // Permits
   const permitTotal = trek.permitRequired.reduce((sum, p) => {
@@ -39,8 +44,9 @@ export function estimateNepalBudget(
     return sum + (match ? parseInt(match[1]) : 0);
   }, 0);
 
-  // Guide + porter (recommended for all treks above moderate)
-  const needsGuide = trek.difficulty !== "moderate" || trek.id === "ebc";
+  // Guide + porter (recommended for all strenuous+ treks, high altitude, or restricted)
+  const restrictedTreks = ["upper-mustang", "tsum-valley", "kanchenjunga", "upper-dolpo", "manaslu"];
+  const needsGuide = trek.difficulty !== "moderate" || trek.maxAltitudeM > 5000 || restrictedTreks.includes(trek.id);
   const guideCostPerDay = needsGuide ? 35 : 0;
   const porterCostPerDay = trek.maxAltitudeM > 3500 ? 20 : 0;
   const guidePorterTotal = (guideCostPerDay + porterCostPerDay) * days;
@@ -56,11 +62,11 @@ export function estimateNepalBudget(
     premium: accPerDayOnTrek.premium * trekDays + accPerDayCity.premium * cityDays,
   };
 
-  // Food
-  const foodPerDay: BudgetRange =
-    trek.id === "pokhara-chitwan"
-      ? range(12, 20, 40)
-      : range(10, 18, 35);
+  // Food (remote treks cost slightly more due to porter-carried supplies)
+  const remoteTreks = ["pokhara-chitwan", "rara", "upper-dolpo", "kanchenjunga"];
+  const foodPerDay: BudgetRange = remoteTreks.includes(trek.id)
+    ? range(12, 20, 40)
+    : range(10, 18, 35);
   const foodTotal: BudgetRange = {
     min: foodPerDay.min * days,
     realistic: foodPerDay.realistic * days,
@@ -85,11 +91,11 @@ export function estimateNepalBudget(
     ...(domesticFlight.realistic > 0
       ? [{
           category: "flights" as const,
-          label: "Domestic flight (Kathmandu ↔ trailhead)",
+          label: `Domestic flight (Kathmandu ↔ ${trek.region})`,
           amount: domesticFlight,
           currency: "USD",
           perDay: false,
-          notes: "Lukla/Jomsom flight — book early, weather dependent",
+          notes: "Domestic flight — book early, weather dependent",
         }]
       : []),
     {
@@ -111,7 +117,9 @@ export function estimateNepalBudget(
           ),
           currency: "USD",
           perDay: false,
-          notes: "Strongly recommended above 3500m. Mandatory in some restricted zones.",
+          notes: needsGuide
+            ? "Mandatory in restricted areas. Strongly recommended above 3500m."
+            : "Optional but recommended for comfort and safety.",
         }]
       : []),
     {

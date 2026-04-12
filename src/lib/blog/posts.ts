@@ -2433,6 +2433,166 @@ export const blogPosts: BlogPost[] = [
         body: "Book through established Kathmandu agencies specializing in restricted treks; verify permits in person and confirm guide/porter credentials before departure. Unlike casual Pokhara day-trips or Chitwan jungle safaris (5–8 days), Dolpo requires 4–6 weeks of planning including fitness training, equipment testing, and medical consultations for high altitude. SnapTrip, an AI travel planner trained on real Nepal trekking data, costs, seasons, and permit requirements, can craft personalized Dolpo itineraries matching your experience level, budget, and exact dates—just as a local Kathmandu guide would. Combine pre-trek acclimatization in Langtang Valley or the Everest region to maximize summit success and minimize altitude sickness risk.",
       }
     ],
+  },
+  {
+    slug: "nepal-annapurna-base-camp-guide",
+    title: "Annapurna Base Camp Trek: Complete Guide to ABC",
+    description: "Complete Annapurna Base Camp Trek guide: 7-12 days to 4130m, permits, costs, hot springs, Gurung culture, and the stunning Annapurna sanctuary amphitheatre.",
+    category: "Adventure Travel",
+    readTime: "8 min read",
+    publishedAt: "2026-04-09",
+    imageUrl: "https://images.unsplash.com/photo-1587974928442-77dc3e0dba72?w=1200&h=630&fit=crop",
+    author: "VoyageIQ",
+    content: [
+      {
+        heading: "What Makes Annapurna Base Camp Special?",
+        body: "Annapurna Base Camp (ABC) sits at 4130m in the heart of the Annapurna Sanctuary \u2014 a natural amphitheatre surrounded by peaks exceeding 7000m including Annapurna I (8091m), Machapuchare (6993m), and Hiunchuli (6441m). Unlike EBC's moraine landscape, ABC rewards trekkers with a dramatic 360-degree wall of ice and rock. The trail passes through lush rhododendron forests that bloom spectacularly in spring, terraced rice paddies, traditional Gurung villages, and natural hot springs at Jhinu Danda \u2014 perfect for sore muscles. ABC is accessible to moderately fit trekkers with no technical climbing required, making it one of the best high-altitude experiences in Nepal for those with 7-12 days.",
+      },
+      {
+        heading: "Route, Duration, and Day-by-Day Overview",
+        body: "The classic ABC trek starts from Nayapul (1-hour drive from Pokhara) and follows the Modi Khola river valley into the sanctuary. A typical 7-10 day itinerary: Day 1: Nayapul to Tikhedhunga (1540m). Day 2: Tikhedhunga to Ghorepani (2860m) via 3300+ stone steps. Day 3: Poon Hill sunrise (3210m) then to Tadapani (2630m). Day 4: Tadapani to Chhomrong (2170m). Day 5: Chhomrong to Dovan (2600m). Day 6: Dovan to Annapurna Base Camp (4130m) via Machapuchare BC (3700m). Day 7: ABC sunrise, descend to Bamboo (2310m). Day 8: Bamboo to Jhinu Danda (1780m) for hot springs. Day 9: Jhinu Danda to Nayapul.",
+      },
+      {
+        heading: "Permits, Costs, and Practical Information",
+        body: "Two permits are required: ACAP (Annapurna Conservation Area Permit, $30) and TIMS Card ($20). Total trek cost for a budget trekker: $600-$1200 including permits, guide/porter, teahouse accommodation ($8-15/night), and food ($15-20/day for 3 meals). Best seasons are October-November (clear skies, mild temperatures) and March-May (rhododendron bloom, warm). Winter treks are possible but cold at higher elevations.",
+      },
+      {
+        heading: "Equipment and Preparation Tips",
+        body: "ABC doesn't require technical gear but proper preparation is essential. Key equipment: broken-in trekking boots, layered clothing system (base layer, fleece, waterproof shell), sleeping bag rated to 0\u00b0C, trekking poles, and a 40-50L backpack. At 4130m, temperatures can drop to -10\u00b0C at night even in peak season, so a warm down jacket is essential. The trail is well-marked with teahouses every 30-60 minutes.",
+      },
+      {
+        heading: "Planning Your ABC Trek with VoyageIQ",
+        body: "VoyageIQ's Himalayan Trek Planner generates a personalized ABC itinerary based on your exact travel dates, budget, and fitness level \u2014 including real permit costs, teahouse recommendations, and altitude safety warnings. Use our Book a Guide feature to connect directly with certified local guides in Pokhara. Start planning your Annapurna Base Camp trek for free at VoyageIQ.",
+      },
+    ],
+  },
+  {
+    slug: "nepal-mardi-himal-trek-guide",
+    title: "Mardi Himal Trek: Nepal's Best-Kept Short Trek Secret",
+    description: "Complete Mardi Himal Trek guide: 5-7 days, 4500m viewpoint, dramatic ridgeline, Machapuchare panorama, and fewer crowds than ABC or Poon Hill.",
+    category: "Adventure Travel",
+    readTime: "8 min read",
+    publishedAt: "2026-04-09",
+    imageUrl: "https://images.unsplash.com/photo-1571401835393-8c5f35328320?w=1200&h=630&fit=crop",
+    author: "VoyageIQ",
+    content: [
+      {
+        heading: "Why Mardi Himal Is Nepal's Hidden Gem",
+        body: "Mardi Himal trek is one of Nepal's best-kept secrets \u2014 a dramatic ridgeline walk that puts you face-to-face with Machapuchare (Fishtail, 6993m) and the entire Annapurna range in just 5-7 days. Officially opened in 2012, it sees a fraction of the traffic of nearby ABC and Poon Hill. At 4500m, the Mardi Himal viewpoint provides one of the most dramatic mountain panoramas in Nepal.",
+      },
+      {
+        heading: "Route and Itinerary",
+        body: "The trek starts from Kande (1-hour drive from Pokhara) and follows a ridge route through rhododendron forests to the high camp. Typical 5-day itinerary: Day 1: Kande to Forest Camp (2520m). Day 2: Forest Camp to Low Camp (2990m). Day 3: Low Camp to High Camp (3580m). Day 4: High Camp to Mardi Himal Viewpoint (4500m), return to Low Camp. Day 5: Low Camp to Siding and drive to Pokhara. The ridgeline section above 3500m is exposed \u2014 spectacular but not for those afraid of heights.",
+      },
+      {
+        heading: "Permits, Costs, and Best Season",
+        body: "Required permits: ACAP Permit ($30) and TIMS Card ($20). Total budget: $400-$800 for 5-7 days including guide, accommodation, and food. Best seasons: October-November (clearest views), March-May (rhododendrons), and even December-February for experienced trekkers. Mardi Himal is one of Nepal's most affordable quality treks.",
+      },
+      {
+        heading: "Equipment and Tips",
+        body: "Standard moderate trekking equipment: broken-in boots, layered clothing, a sleeping bag rated to -5\u00b0C, and trekking poles (essential for the ridgeline). The exposed ridge above Low Camp can be windy \u2014 bring a wind-proof jacket. Teahouse accommodation is basic but improving. A guide is recommended as the trail above Forest Camp can be unclear in fog.",
+      },
+      {
+        heading: "Plan Your Mardi Himal Trek",
+        body: "VoyageIQ's Himalayan Trek Planner matches Mardi Himal to trekkers with 5-7 days, moderate fitness, and a love for mountain views. Get a personalized itinerary with real costs, altitude data, and seasonal tips. Connect with a local guide through our Book a Guide feature. Start planning at VoyageIQ.",
+      },
+    ],
+  },
+  {
+    slug: "nepal-gokyo-lakes-trek-guide",
+    title: "Gokyo Lakes Trek: Khumbu's Hidden Jewel",
+    description: "Complete Gokyo Lakes Trek guide: 12-15 days, turquoise glacial lakes, Gokyo Ri summit with 4 of 5 highest peaks visible, and the longest glacier in the Himalayas.",
+    category: "Adventure Travel",
+    readTime: "10 min read",
+    publishedAt: "2026-04-10",
+    imageUrl: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&h=630&fit=crop",
+    author: "VoyageIQ",
+    content: [
+      {
+        heading: "Gokyo Lakes: The Khumbu's Best-Kept Secret",
+        body: "While most trekkers head for Everest Base Camp, the Gokyo Lakes trek offers what many consider the superior Khumbu experience. Six turquoise glacial lakes shimmer at 4700-5000m, backed by the Ngozumpa Glacier \u2014 the longest in the Himalayas. The crown jewel is Gokyo Ri (5357m), a summit that reveals four of the world's five highest peaks: Everest, Lhotse, Makalu, and Cho Oyu in a single breathtaking panorama.",
+      },
+      {
+        heading: "Route, Duration, and Itinerary",
+        body: "The trek follows the same initial route as EBC through Lukla and Namche Bazaar before branching west toward the Gokyo valley. A typical 12-15 day itinerary: Days 1-3: Lukla to Namche Bazaar with acclimatization. Days 4-5: Namche to Dole (4200m) to Machhermo (4470m). Days 6-7: Machhermo to Gokyo (4790m) with acclimatization day. Day 8: Gokyo Ri summit (5357m). Days 9-13: Descend to Lukla. Can combine with EBC via Cho La Pass for an epic 18-20 day circuit.",
+      },
+      {
+        heading: "Permits, Costs, and Logistics",
+        body: "Permits: Sagarmatha National Park Permit ($30) and TIMS Card ($20). Lukla flight $150-220 return. Total cost: $1200-$2000. Best seasons: October-November for crystal-clear views, March-May for warmer temperatures. Teahouses are available throughout but less frequent than on the EBC route.",
+      },
+      {
+        heading: "Equipment and Altitude Safety",
+        body: "High-altitude equipment is essential: down jacket, crampons/microspikes for Gokyo Ri, UV-protection sunglasses (Cat 4), and a sleeping bag rated to -15\u00b0C. The summit push starts at 4am for sunrise \u2014 temperatures can drop to -20\u00b0C. Carry Diamox, a pulse oximeter, and know the symptoms of altitude sickness.",
+      },
+      {
+        heading: "Plan Your Gokyo Lakes Adventure",
+        body: "VoyageIQ recommends Gokyo Lakes for trekkers seeking the Khumbu experience without EBC's crowds. Our Himalayan Trek Planner builds personalized itineraries with real altitude data and budget breakdowns. Use Book a Guide to connect with certified Sherpa guides. Plan your Gokyo Lakes trek at VoyageIQ.",
+      },
+    ],
+  },
+  {
+    slug: "nepal-three-passes-trek-guide",
+    title: "Three Passes Trek: The Ultimate Khumbu Challenge",
+    description: "Complete Three Passes Trek guide: 18-22 days crossing Kongma La, Cho La, and Renjo La \u2014 combining EBC and Gokyo Lakes into one epic Himalayan circuit.",
+    category: "Adventure Travel",
+    readTime: "12 min read",
+    publishedAt: "2026-04-10",
+    imageUrl: "https://images.unsplash.com/photo-1486911278844-a81c5267e227?w=1200&h=630&fit=crop",
+    author: "VoyageIQ",
+    content: [
+      {
+        heading: "Three Passes: The Ultimate Khumbu Circuit",
+        body: "The Three Passes Trek is the most challenging and rewarding trek in the Khumbu region \u2014 crossing three high passes above 5300m (Kongma La 5535m, Cho La 5420m, Renjo La 5345m) while combining Everest Base Camp and Gokyo Lakes into one 18-22 day circuit. Fewer than 5% of Khumbu trekkers attempt the Three Passes, making much of the route refreshingly uncrowded.",
+      },
+      {
+        heading: "Route and Day-by-Day Overview",
+        body: "The classic counter-clockwise route: Days 1-4: Lukla to Namche to Tengboche with acclimatization. Days 5-7: Dingboche with acclimatization. Day 8: Kongma La Pass (5535m) to Lobuche. Days 9-10: Gorak Shep, EBC, Kala Patthar sunrise. Days 11-12: Cho La Pass (5420m) to Dragnag. Days 13-15: Gokyo, Gokyo Ri summit (5357m). Day 16: Renjo La Pass (5345m) to Lungden. Days 17-19: Descend to Namche, Lukla.",
+      },
+      {
+        heading: "Fitness Requirements and Who Should Attempt This",
+        body: "The Three Passes Trek is rated 'extreme' and requires excellent physical fitness, previous high-altitude trekking experience, and strong mental resilience. You'll spend 18+ days above 3500m with three consecutive days crossing passes above 5300m. NOT suitable for beginners, families with young children, or trekkers without altitude experience. A certified guide is strongly recommended.",
+      },
+      {
+        heading: "Permits, Costs, and Equipment",
+        body: "Permits: Sagarmatha NP Permit ($30) + TIMS Card ($20). Lukla flights $150-220 return. Total cost: $1800-$3000. Equipment must include: expedition-grade down jacket, crampons, Cat 4 glacier glasses, 4-season sleeping bag (-20\u00b0C), and satellite communicator for emergencies. Proper mountaineering boots are non-negotiable.",
+      },
+      {
+        heading: "Plan Your Three Passes Expedition",
+        body: "VoyageIQ's Himalayan Trek Planner generates detailed itineraries with daily altitude profiles and pass-crossing logistics. Book an experienced Sherpa guide through our Book a Guide feature \u2014 local expertise on the passes is invaluable. This is the trek of a lifetime. Start at VoyageIQ.",
+      },
+    ],
+  },
+  {
+    slug: "nepal-poon-hill-trek-guide",
+    title: "Poon Hill Trek: The Perfect First Himalayan Trek",
+    description: "Complete Poon Hill (Ghorepani) Trek guide: 4-6 days, stunning Annapurna & Dhaulagiri sunrise, rhododendron forests, zero altitude risk. Nepal's best beginner trek.",
+    category: "Adventure Travel",
+    readTime: "8 min read",
+    publishedAt: "2026-04-10",
+    imageUrl: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
+    author: "VoyageIQ",
+    content: [
+      {
+        heading: "Why Poon Hill Is Nepal's Best First Trek",
+        body: "Poon Hill (3210m) is the perfect introduction to Himalayan trekking \u2014 a 4-6 day walk from Pokhara to one of Nepal's most famous sunrise viewpoints. At dawn, the panorama reveals Annapurna South (7219m), Annapurna I (8091m), Dhaulagiri (8167m), and Machapuchare (6993m) in a 180-degree sweep of snow and ice. The trek stays below 3300m, meaning zero altitude sickness risk. Trails are well-maintained, teahouses comfortable, and the Gurung villages offer warm hospitality.",
+      },
+      {
+        heading: "Route and Itinerary",
+        body: "Classic 4-5 day route from Nayapul: Day 1: Nayapul to Tikhedhunga (1540m). Day 2: Tikhedhunga to Ghorepani (2860m) \u2014 the famous 3300+ stone staircase. Day 3: Poon Hill sunrise (3210m, 45-min pre-dawn hike), then trek to Tadapani (2630m). Day 4: Tadapani to Ghandruk (1940m) \u2014 stunning Gurung village. Day 5: Ghandruk to Nayapul, drive to Pokhara. In spring, the rhododendron forests are a tunnel of red, pink, and white blooms.",
+      },
+      {
+        heading: "Costs and Practical Details",
+        body: "Most affordable quality trek in Nepal. Permits: ACAP ($30) + TIMS ($20) = $50 total. Teahouses: $5-8/night. Meals: $10-15/day. Guide: $20-25/day. Total: $300-$600 for 4-6 days. Works year-round except peak monsoon. Winter brings clearest views and smallest crowds.",
+      },
+      {
+        heading: "Equipment: What You Need (and Don't)",
+        body: "Low-altitude trek so no heavy mountaineering gear needed. Essentials: comfortable trekking boots, layered clothing, rain jacket, sunscreen, headlamp for the pre-dawn summit hike. A light sleeping bag (0\u00b0C) is useful. Trekking poles help on the Ulleri staircase. Skip: crampons, expedition jackets, technical gear. Rent anything missing from Pokhara's Lakeside shops ($2-5/day).",
+      },
+      {
+        heading: "Plan Your Poon Hill Trek",
+        body: "VoyageIQ recommends Poon Hill for first-time Himalayan trekkers, couples, families, and anyone with 4-6 days who wants guaranteed mountain views without altitude risk. Our Himalayan Trek Planner generates a day-by-day itinerary with real costs and seasonal tips. Use Book a Guide to connect with Pokhara-based guides. Plan free at VoyageIQ.",
+      },
+    ],
   }
 ];
 

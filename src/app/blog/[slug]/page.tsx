@@ -61,6 +61,11 @@ const NEPAL_SLUGS = [
   "nepal-kanchenjunga-base-camp-guide",
   "nepal-manaslu-circuit-guide",
   "nepal-dolpo-circuit-guide",
+  "nepal-annapurna-base-camp-guide",
+  "nepal-mardi-himal-trek-guide",
+  "nepal-gokyo-lakes-trek-guide",
+  "nepal-three-passes-trek-guide",
+  "nepal-poon-hill-trek-guide",
 ];
 
 export default async function BlogPostPage({ params }: Props) {

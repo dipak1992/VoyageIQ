@@ -355,3 +355,26 @@ model AnalyticsEvent {
   @@index([userId])
   @@index([createdAt])
 }
+
+// ─── Trek Inquiries (Lead Generation) ──────────────────────
+
+model TrekInquiry {
+  id             String   @id @default(cuid())
+  trekId         String
+  trekName       String
+  name           String
+  email          String
+  travelers      Int      @default(1)
+  preferredDates String?
+  budgetUSD      Int?
+  message        String?
+  status         String   @default("new") // new | contacted | booked | expired
+  source         String   @default("website") // website | blog | quiz
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([trekId])
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+}

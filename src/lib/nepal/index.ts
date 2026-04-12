@@ -203,35 +203,45 @@ function stripDayDetails(day: ItineraryDay): ItineraryDay {
 }
 
 function pickAccommodation(trek: Trek, tier: "comfort" | "budget"): Accommodation {
+  const comfortMap: Record<string, { name: string; price: number; neighborhood: string }> = {
+    ebc: { name: "Yeti Mountain Home Namche", price: 25, neighborhood: "Namche Bazaar" },
+    "pokhara-chitwan": { name: "Temple Tree Resort & Spa", price: 80, neighborhood: "Lakeside Pokhara" },
+    gokyo: { name: "Gokyo Resort", price: 20, neighborhood: "Gokyo Village" },
+    abc: { name: "ABC Lodge", price: 15, neighborhood: "Annapurna Base Camp" },
+    kanchenjunga: { name: "Mountain Lodge", price: 15, neighborhood: "Ghunsa" },
+    "poon-hill": { name: "Sunny Lodge Ghorepani", price: 15, neighborhood: "Ghorepani" },
+  };
+
+  const budgetMap: Record<string, { name: string; price: number; neighborhood: string }> = {
+    ebc: { name: "Everest Summit Lodge", price: 12, neighborhood: "Khumbu Trail Teahouses" },
+    gokyo: { name: "Gokyo Teahouse", price: 10, neighborhood: "Gokyo Village" },
+    abc: { name: "Deurali Lodge", price: 8, neighborhood: "Annapurna Sanctuary" },
+    kanchenjunga: { name: "Ghunsa Guesthouse", price: 8, neighborhood: "Ghunsa" },
+    "poon-hill": { name: "Ghorepani Teahouse", price: 8, neighborhood: "Ghorepani" },
+  };
+
   if (tier === "comfort") {
+    const c = comfortMap[trek.id];
     return {
-      name:
-        trek.id === "ebc"
-          ? "Yeti Mountain Home Namche"
-          : trek.id === "pokhara-chitwan"
-          ? "Temple Tree Resort & Spa"
-          : "Mountain Lodges of Nepal",
+      name: c?.name ?? "Mountain Lodge",
       type: "hotel",
-      pricePerNight: trek.id === "pokhara-chitwan" ? 80 : 25,
+      pricePerNight: c?.price ?? 15,
       rating: 4.3,
-      neighborhood:
-        trek.id === "ebc"
-          ? "Namche Bazaar"
-          : trek.id === "pokhara-chitwan"
-          ? "Lakeside Pokhara"
-          : trek.region,
+      neighborhood: c?.neighborhood ?? trek.region,
       whyRecommended:
         "Best comfort-to-altitude ratio. Reliable hot water and charging facilities.",
     };
   }
+
+  const b = budgetMap[trek.id];
   return {
-    name: trek.id === "ebc" ? "Everest Summit Lodge" : "Heritage Guesthouse Thamel",
+    name: b?.name ?? "Heritage Guesthouse Thamel",
     type: "hostel",
-    pricePerNight: trek.id === "ebc" ? 12 : 20,
+    pricePerNight: b?.price ?? 10,
     rating: 4.0,
-    neighborhood: trek.id === "ebc" ? "Khumbu Trail Teahouses" : "Thamel, Kathmandu",
+    neighborhood: b?.neighborhood ?? trek.region,
     whyRecommended:
-      "Budget-friendly teahouse style with authentic Sherpa hospitality.",
+      "Budget-friendly teahouse style with authentic local hospitality.",
   };
 }
 
@@ -382,6 +392,26 @@ function getNepalImage(trekId: string): string {
       "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=1200&h=630&fit=crop",
     "pokhara-chitwan":
       "https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=1200&h=630&fit=crop",
+    manaslu:
+      "https://images.unsplash.com/photo-1585409677983-0f6c41128c89?w=1200&h=630&fit=crop",
+    abc:
+      "https://images.unsplash.com/photo-1587974928442-77dc3e0dba72?w=1200&h=630&fit=crop",
+    "mardi-himal":
+      "https://images.unsplash.com/photo-1571401835393-8c5f35328320?w=1200&h=630&fit=crop",
+    gokyo:
+      "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&h=630&fit=crop",
+    "three-passes":
+      "https://images.unsplash.com/photo-1486911278844-a81c5267e227?w=1200&h=630&fit=crop",
+    kanchenjunga:
+      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=630&fit=crop",
+    "tsum-valley":
+      "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&h=630&fit=crop",
+    rara:
+      "https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=1200&h=630&fit=crop",
+    "poon-hill":
+      "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
+    "upper-dolpo":
+      "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=1200&h=630&fit=crop",
   };
   return (
     images[trekId] ??
