@@ -1,0 +1,238 @@
+/**
+ * Google Cloud Vision API — Landmark + Web Detection
+ *
+ * Uses the REST API with an API key (no service account needed).
+ * Provides two critical capabilities Claude alone can't match:
+ *
+ *   1. LANDMARK_DETECTION — identifies natural & man-made landmarks from
+ *      Google's index of billions of images. Returns GPS coordinates.
+ *
+ *   2. WEB_DETECTION — reverse image search. Finds matching images across
+ *      the internet and extracts entity names + page titles.
+ *
+ * Cost: ~$1.50 per 1,000 images (LANDMARK + WEB together).
+ */
+
+const VISION_API_URL = "https://vision.googleapis.com/v1/images:annotate";
+
+// ── Types ────────────────────────────────────────────────────
+
+export interface VisionLandmark {
+  description: string; // e.g. "Olympic National Park"
+  score: number;       // 0–1 confidence
+  locations: { latitude: number; longitude: number }[];
+}
+
+export interface WebEntity {
+  description: string;
+  score: number;
+}
+
+export interface WebPage {
+  url: string;
+  pageTitle: string;
+  score: number;
+}
+
+export interface GoogleVisionResult {
+  /** Top landmarks detected (empty if none recognised) */
+  landmarks: VisionLandmark[];
+  /** Web entities — nouns extracted from reverse-image matched pages */
+  webEntities: WebEntity[];
+  /** Best-guess label Google assigns to the image */
+  bestGuessLabel: string | null;
+  /** Pages across the web that contain visually similar images */
+  matchingPages: WebPage[];
+  /** Whether Google found anything useful */
+  hasResults: boolean;
+  /** Raw error if the API call failed (null on success) */
+  error: string | null;
+}
+
+// ── API Call ─────────────────────────────────────────────────
+
+/**
+ * Analyse an image via Google Cloud Vision API.
+ * Returns landmark detections + web entity context.
+ *
+ * @param base64Image  Base64-encoded image data (no data-uri prefix)
+ * @returns            GoogleVisionResult
+ */
+export async function analyseWithGoogleVision(
+  base64Image: string
+): Promise<GoogleVisionResult> {
+  const apiKey = process.env.GOOGLE_CLOUD_VISION_KEY;
+
+  if (!apiKey) {
+    return {
+      landmarks: [],
+      webEntities: [],
+      bestGuessLabel: null,
+      matchingPages: [],
+      hasResults: false,
+      error: "GOOGLE_CLOUD_VISION_KEY not configured",
+    };
+  }
+
+  try {
+    const body = {
+      requests: [
+        {
+          image: { content: base64Image },
+          features: [
+            { type: "LANDMARK_DETECTION", maxResults: 5 },
+            { type: "WEB_DETECTION",      maxResults: 10 },
+          ],
+        },
+      ],
+    };
+
+    const response = await fetch(`${VISION_API_URL}?key=${apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(10_000), // 10s timeout
+    });
+
+    if (!response.ok) {
+      const errText = await response.text().catch(() => "unknown error");
+      console.error("[GoogleVision] API error:", response.status, errText.slice(0, 300));
+      return {
+        landmarks: [],
+        webEntities: [],
+        bestGuessLabel: null,
+        matchingPages: [],
+        hasResults: false,
+        error: `Vision API ${response.status}`,
+      };
+    }
+
+    const data = await response.json();
+    const annotations = data.responses?.[0];
+
+    if (!annotations) {
+      return {
+        landmarks: [],
+        webEntities: [],
+        bestGuessLabel: null,
+        matchingPages: [],
+        hasResults: false,
+        error: null,
+      };
+    }
+
+    // ── Parse landmark detections ────────────────────────────
+    const landmarks: VisionLandmark[] = (
+      annotations.landmarkAnnotations ?? []
+    ).map((lm: Record<string, unknown>) => ({
+      description: (lm.description as string) || "",
+      score: (lm.score as number) || 0,
+      locations: (
+        (lm.locations as Array<{ latLng?: { latitude?: number; longitude?: number } }>) ?? []
+      ).map((loc) => ({
+        latitude: loc.latLng?.latitude ?? 0,
+        longitude: loc.latLng?.longitude ?? 0,
+      })),
+    }));
+
+    // ── Parse web detection ──────────────────────────────────
+    const webDetection = annotations.webDetection ?? {};
+
+    const webEntities: WebEntity[] = (
+      webDetection.webEntities ?? []
+    )
+      .filter((e: Record<string, unknown>) => e.description)
+      .map((e: Record<string, unknown>) => ({
+        description: (e.description as string) || "",
+        score: (e.score as number) || 0,
+      }));
+
+    const bestGuessLabel: string | null =
+      webDetection.bestGuessLabels?.[0]?.label ?? null;
+
+    const matchingPages: WebPage[] = (
+      webDetection.pagesWithMatchingImages ?? []
+    )
+      .slice(0, 5)
+      .map((p: Record<string, unknown>) => ({
+        url: (p.url as string) || "",
+        pageTitle: (p.pageTitle as string) || "",
+        score: (p.score as number) || 0,
+      }));
+
+    const hasResults = landmarks.length > 0 || webEntities.length > 0 || !!bestGuessLabel;
+
+    return {
+      landmarks,
+      webEntities,
+      bestGuessLabel,
+      matchingPages,
+      hasResults,
+      error: null,
+    };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error("[GoogleVision] Request failed:", message);
+    return {
+      landmarks: [],
+      webEntities: [],
+      bestGuessLabel: null,
+      matchingPages: [],
+      hasResults: false,
+      error: message,
+    };
+  }
+}
+
+// ── Helper: build context string for Claude ──────────────────
+
+/**
+ * Converts Google Vision results into a concise context block
+ * that gets injected into Claude's prompt to dramatically improve
+ * location identification accuracy.
+ */
+export function buildGoogleVisionContext(result: GoogleVisionResult): string {
+  if (!result.hasResults) return "";
+
+  const parts: string[] = [];
+
+  // Landmarks with coordinates
+  if (result.landmarks.length > 0) {
+    const lmLines = result.landmarks.map((lm) => {
+      const coords = lm.locations[0];
+      const coordStr = coords
+        ? ` (${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)})`
+        : "";
+      return `  - "${lm.description}" (confidence: ${(lm.score * 100).toFixed(0)}%)${coordStr}`;
+    });
+    parts.push(`GOOGLE LANDMARK DETECTION:\n${lmLines.join("\n")}`);
+  }
+
+  // Best guess label
+  if (result.bestGuessLabel) {
+    parts.push(`GOOGLE BEST GUESS: "${result.bestGuessLabel}"`);
+  }
+
+  // Top web entities (filter low-score noise)
+  const strongEntities = result.webEntities.filter((e) => e.score > 0.3);
+  if (strongEntities.length > 0) {
+    const entityNames = strongEntities
+      .slice(0, 8)
+      .map((e) => `"${e.description}"`)
+      .join(", ");
+    parts.push(`GOOGLE WEB ENTITIES (from reverse image search): ${entityNames}`);
+  }
+
+  // Matching page titles (useful for context)
+  const pageTitles = result.matchingPages
+    .filter((p) => p.pageTitle)
+    .slice(0, 3)
+    .map((p) => `"${p.pageTitle}"`);
+  if (pageTitles.length > 0) {
+    parts.push(`MATCHING WEB PAGES: ${pageTitles.join(", ")}`);
+  }
+
+  if (parts.length === 0) return "";
+
+  return `\n\nGOOGLE VISION API RESULTS (high-reliability source — trust these over visual guesses):\n${parts.join("\n")}\n\nUse Google's findings as strong evidence. If Google identified a specific landmark, set that as the primary location with confidenceScore 90+.`;
+}
