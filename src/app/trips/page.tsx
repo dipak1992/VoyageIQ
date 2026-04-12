@@ -9,6 +9,7 @@ import {
   Loader2,
   Plus,
   Calendar,
+  Camera,
   DollarSign,
   MapPin,
   Trash2,
@@ -164,15 +165,21 @@ export default function TripsPage() {
             Generate a trip plan and tap <strong>Save</strong> on any destination you love — find them all here.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
+            <Link href="/snap-trip">
+              <Button size="lg" className="gap-2 bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
+                <Camera className="h-4 w-4" />
+                Snap a Trip
+              </Button>
+            </Link>
             <Link href="/dashboard">
-              <Button size="lg" className="gap-2">
+              <Button size="lg" variant="outline" className="gap-2">
                 <Sparkles className="h-4 w-4" />
-                Plan a Trip with AI
+                Plan from Scratch
               </Button>
             </Link>
             <Link href="/nepal">
               <Button size="lg" variant="outline" className="gap-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50">
-                🏔️ Explore Nepal
+                🏔️ Himalayan Treks
               </Button>
             </Link>
           </div>
