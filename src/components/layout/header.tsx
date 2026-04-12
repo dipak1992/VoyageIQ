@@ -22,8 +22,9 @@ export function Header() {
               <Link href="/explore" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">
                 Explore
               </Link>
-              <Link href="/nepal" className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300 transition-all">
-                🏔️ Himalayan Treks
+              <Link href="/nepal" className="inline-flex items-center justify-center sm:gap-1 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-300 transition-all h-8 w-8 sm:w-auto sm:px-3 sm:py-1 text-xs font-bold text-emerald-700 whitespace-nowrap">
+                <span className="text-base leading-none">🏔️</span>
+                <span className="hidden sm:inline">Himalayan Treks</span>
               </Link>
               <Link href="/trips" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
                 My Trips
@@ -57,8 +58,9 @@ export function Header() {
               <Link href="/explore" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">
                 Explore
               </Link>
-              <Link href="/nepal" className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300 transition-all">
-                🏔️ Himalayan Treks
+              <Link href="/nepal" className="inline-flex items-center justify-center sm:gap-1 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-300 transition-all h-8 w-8 sm:w-auto sm:px-3 sm:py-1 text-xs font-bold text-emerald-700 whitespace-nowrap">
+                <span className="text-base leading-none">🏔️</span>
+                <span className="hidden sm:inline">Himalayan Treks</span>
               </Link>
               <div className="flex items-center gap-1.5 ml-1 border-l border-slate-200 pl-3">
                 <Link href="/auth/login">
