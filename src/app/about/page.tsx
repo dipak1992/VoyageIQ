@@ -13,6 +13,11 @@ import {
   Zap,
   Globe,
   Sparkles,
+  SlidersHorizontal,
+  Compass,
+  CalendarDays,
+  Map,
+  Plane,
 } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -72,28 +77,6 @@ const DIFFERENTIATORS = [
   },
 ];
 
-/* ── How It Works Steps ──────────────────────────────────────── */
-
-const STEPS = [
-  {
-    num: "01",
-    title: "Snap a photo",
-    description:
-      "Upload any travel photo — a screenshot from Instagram, a picture from your camera roll, or something a friend texted you.",
-  },
-  {
-    num: "02",
-    title: "AI identifies the location",
-    description:
-      "Our AI pinpoints exactly where it is — even obscure spots, thanks to enhanced landmark detection that goes beyond basic image recognition.",
-  },
-  {
-    num: "03",
-    title: "Get your full itinerary",
-    description:
-      "Flights, hotels, daily plans, budget estimates, visa info — everything you need to actually book the trip, generated in seconds.",
-  },
-];
 
 export default function AboutPage() {
   return (
@@ -150,11 +133,12 @@ export default function AboutPage() {
       <section className="py-16 px-4 border-b border-slate-100">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-2xl md:text-3xl font-semibold text-slate-900 leading-snug">
-            SnapTrip is an AI travel planner that turns{" "}
+            SnapTrip is an AI travel planner that builds{" "}
             <span className="bg-gradient-to-r from-violet-600 to-pink-600 bg-clip-text text-transparent">
-              any photo into a complete trip itinerary
+              complete trip itineraries
             </span>{" "}
-            — flights, hotels, daily plans, and budget — in under 60 seconds.
+            — whether you start with a photo or your preferences — flights,
+            hotels, daily plans, and budget — in under 60 seconds.
           </p>
         </div>
       </section>
@@ -214,13 +198,16 @@ export default function AboutPage() {
                 The research phase alone killed every trip before it started.
               </p>
               <p className="font-semibold text-slate-800 text-lg border-l-4 border-violet-500 pl-4">
-                So we asked a simple question: what if you could skip the
-                research entirely? What if a photo was all you needed?
+                So we asked two simple questions: what if a photo was all you
+                needed to plan a trip? And what if you didn&apos;t even need the
+                photo — just your preferences?
               </p>
               <p>
-                That question became SnapTrip — an AI that identifies any
-                location from a photo and builds a complete, bookable
-                itinerary in seconds. No browsing. No tabs. No stress.
+                Those questions became SnapTrip — an AI that can either identify
+                any location from a photo <em>or</em> find your perfect
+                destination based on your budget, dates, and interests — and
+                build a complete, bookable itinerary in seconds. No browsing. No
+                tabs. No stress.
               </p>
             </div>
           </div>
@@ -283,7 +270,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* ── The Solution — How It Works ──────────────────── */}
+      {/* ── Two Ways We Solve It ────────────────────────── */}
       <section className="relative overflow-hidden py-24 px-4">
         {/* Subtle travel-themed background */}
         <div className="absolute inset-0">
@@ -294,52 +281,154 @@ export default function AboutPage() {
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-white/[0.92] backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-white/[0.93] backdrop-blur-sm" />
         </div>
-        {/* Accent glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-violet-300/10 blur-3xl" />
 
-        <div className="relative z-10 mx-auto max-w-4xl">
+        <div className="relative z-10 mx-auto max-w-5xl">
           <div className="text-center mb-14">
             <span className="inline-block bg-violet-50 text-violet-600 text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-wider">
               The solution
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4 tracking-tight">
-              One photo. One minute. One complete trip plan.
+              Two ways to plan. Zero hours of research.
             </h2>
-            <p className="text-slate-500 max-w-xl mx-auto">
-              No accounts, no research rabbit holes, no decision fatigue. Just
-              results.
+            <p className="text-slate-500 max-w-2xl mx-auto">
+              Whether you already know where you want to go or you&apos;re
+              starting from scratch — SnapTrip meets you where you are and
+              builds the full plan.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {STEPS.map(({ num, title, description }) => (
-              <div key={num} className="relative">
-                <div className="text-5xl font-black text-violet-100 mb-3">
-                  {num}
+          {/* ── Two mode cards ── */}
+          <div className="grid md:grid-cols-2 gap-6 mb-20">
+            {/* Snap Trip card */}
+            <div className="group rounded-3xl bg-white border border-slate-200 p-8 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
+              {/* Accent gradient top bar */}
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-violet-500 to-pink-500" />
+
+              <div className="flex items-center gap-3 mb-5">
+                <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 shadow-lg shadow-violet-500/20">
+                  <Camera className="h-6 w-6 text-white" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-2">
-                  {title}
-                </h3>
-                <p className="text-sm text-slate-500 leading-relaxed">
-                  {description}
-                </p>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-xl">Snap Trip</h3>
+                  <p className="text-xs text-violet-600 font-medium">Photo → Itinerary</p>
+                </div>
               </div>
-            ))}
+
+              <p className="text-slate-900 font-semibold mb-3 text-lg">
+                &ldquo;I saw a place — plan the trip for me.&rdquo;
+              </p>
+              <p className="text-sm text-slate-500 leading-relaxed mb-6">
+                Upload any travel photo — a screenshot, a postcard, a random
+                snap — and our AI identifies the location and builds a complete
+                itinerary in seconds.
+              </p>
+
+              {/* Steps */}
+              <div className="space-y-3 mb-6">
+                {[
+                  { icon: Camera, text: "Upload any travel photo" },
+                  { icon: Sparkles, text: "AI identifies the exact location" },
+                  { icon: Map, text: "Get flights, hotels & daily plans instantly" },
+                ].map(({ icon: StepIcon, text }) => (
+                  <div key={text} className="flex items-center gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-violet-50">
+                      <StepIcon className="h-4 w-4 text-violet-600" />
+                    </div>
+                    <span className="text-sm text-slate-600">{text}</span>
+                  </div>
+                ))}
+              </div>
+
+              <Link href="/snap-trip">
+                <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 text-white font-semibold hover:opacity-90 shadow-md">
+                  <Camera className="mr-2 h-4 w-4" />
+                  Try Snap Trip
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+
+            {/* AI Trip Planner card */}
+            <div className="group rounded-3xl bg-white border border-slate-200 p-8 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
+              {/* Accent gradient top bar */}
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-500 to-emerald-500" />
+
+              <div className="flex items-center gap-3 mb-5">
+                <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-emerald-500 shadow-lg shadow-blue-500/20">
+                  <Compass className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900 text-xl">AI Trip Planner</h3>
+                  <p className="text-xs text-blue-600 font-medium">Preferences → Perfect Trip</p>
+                </div>
+              </div>
+
+              <p className="text-slate-900 font-semibold mb-3 text-lg">
+                &ldquo;I want to travel — find the perfect trip for me.&rdquo;
+              </p>
+              <p className="text-sm text-slate-500 leading-relaxed mb-6">
+                Tell us your budget, dates, interests, and who&apos;s traveling
+                — our AI picks the ideal destination and builds a personalized
+                itinerary tailored to your life.
+              </p>
+
+              {/* Steps */}
+              <div className="space-y-3 mb-6">
+                {[
+                  { icon: SlidersHorizontal, text: "Set budget, dates & travel style" },
+                  { icon: CalendarDays, text: "Add interests, pace & group size" },
+                  { icon: Plane, text: "Get a personalized trip — destination included" },
+                ].map(({ icon: StepIcon, text }) => (
+                  <div key={text} className="flex items-center gap-3">
+                    <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50">
+                      <StepIcon className="h-4 w-4 text-blue-600" />
+                    </div>
+                    <span className="text-sm text-slate-600">{text}</span>
+                  </div>
+                ))}
+              </div>
+
+              <Link href="/dashboard">
+                <Button className="w-full bg-gradient-to-r from-blue-600 to-emerald-600 text-white font-semibold hover:opacity-90 shadow-md">
+                  <Compass className="mr-2 h-4 w-4" />
+                  Plan a Trip
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
           </div>
 
-          {/* CTA after how-it-works */}
-          <div className="text-center mt-14">
-            <Link href="/snap-trip">
-              <Button
-                size="lg"
-                className="h-13 rounded-xl bg-gradient-to-r from-violet-600 to-pink-600 text-white px-8 font-semibold hover:opacity-90 shadow-lg"
-              >
-                <Sparkles className="mr-2 h-4 w-4" />
-                Try It Now — It&apos;s Free
-              </Button>
-            </Link>
+          {/* ── Connector text ── */}
+          <div className="text-center mb-6">
+            <p className="inline-flex items-center gap-2 text-slate-400 text-sm font-medium">
+              <span className="h-px w-8 bg-slate-200" />
+              Both modes generate the same detailed output
+              <span className="h-px w-8 bg-slate-200" />
+            </p>
+          </div>
+
+          {/* ── What you get strip ── */}
+          <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+              {[
+                { label: "Day-by-day itinerary", icon: CalendarDays },
+                { label: "Flight & hotel picks", icon: Plane },
+                { label: "Full budget breakdown", icon: SlidersHorizontal },
+                { label: "Visa & permit info", icon: Globe },
+              ].map(({ label, icon: ItemIcon }) => (
+                <div key={label} className="flex flex-col items-center gap-2">
+                  <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-sm">
+                    <ItemIcon className="h-5 w-5 text-slate-600" />
+                  </div>
+                  <span className="text-xs font-medium text-slate-600">
+                    {label}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -482,13 +571,13 @@ export default function AboutPage() {
           <div className="absolute inset-0 bg-slate-900/60" />
         </div>
         <div className="relative z-10 mx-auto max-w-2xl">
-          <Camera className="mx-auto mb-5 h-10 w-10 text-amber-300" />
+          <Sparkles className="mx-auto mb-5 h-10 w-10 text-amber-300" />
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
-            Your next trip is one photo away.
+            Your next trip starts here.
           </h2>
           <p className="text-white/70 mb-8 text-lg">
-            Upload any travel photo. Get flights, hotels, and a day-by-day
-            itinerary in under 60 seconds. No signup. No credit card. Just go.
+            Got a photo? Upload it. Don&apos;t know where to go? Tell us what
+            you want. Either way — full itinerary in 60 seconds.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/snap-trip">
@@ -497,21 +586,26 @@ export default function AboutPage() {
                 className="h-13 rounded-xl bg-white text-slate-900 px-8 font-semibold hover:bg-white/90 shadow-xl"
               >
                 <Camera className="mr-2 h-5 w-5" />
-                Try Snap Trip — It&apos;s Free
+                Snap a Photo
               </Button>
             </Link>
-            <a href="mailto:hello@snaptripai.com">
+            <Link href="/dashboard">
               <Button
                 size="lg"
-                variant="outline"
-                className="h-13 rounded-xl border-white/30 bg-white/10 px-8 font-semibold text-white backdrop-blur hover:bg-white/20"
+                className="h-13 rounded-xl bg-gradient-to-r from-blue-500 to-emerald-500 text-white px-8 font-semibold hover:opacity-90 shadow-xl border-0"
               >
-                <Mail className="mr-2 h-4 w-4" />
-                Say Hello
-                <ArrowRight className="ml-2 h-4 w-4" />
+                <Compass className="mr-2 h-5 w-5" />
+                Plan by Preferences
               </Button>
-            </a>
+            </Link>
           </div>
+          <a
+            href="mailto:hello@snaptripai.com"
+            className="inline-flex items-center gap-1.5 text-white/50 hover:text-white/70 text-sm mt-6 transition-colors"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            Or just say hello
+          </a>
         </div>
       </section>
     </div>
