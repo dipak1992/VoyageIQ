@@ -52,32 +52,46 @@ export default function OGImage() {
             width: 300,
             height: 300,
             borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%)",
+            background: "radial-gradient(circle, rgba(245,158,11,0.15) 0%, transparent 70%)",
           }}
         />
 
-        {/* Brand pill top */}
+        {/* Brand pill with new logo */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 10,
+            gap: 12,
             background: "rgba(255,255,255,0.08)",
             border: "1px solid rgba(255,255,255,0.12)",
             borderRadius: 999,
-            padding: "8px 20px",
-            marginBottom: 32,
+            padding: "10px 24px",
+            marginBottom: 36,
           }}
         >
-          {/* Camera icon */}
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <rect x="2" y="6" width="20" height="14" rx="3" stroke="#a78bfa" strokeWidth="2" />
-            <circle cx="12" cy="13" r="4" stroke="#a78bfa" strokeWidth="2" />
-            <circle cx="12" cy="13" r="1.5" fill="#a78bfa" />
-            <path d="M7 6V4.5C7 4.22 7.22 4 7.5 4H10L11 6" stroke="#a78bfa" strokeWidth="1.5" />
-            <circle cx="18" cy="9" r="1" fill="#FCD34D" />
-          </svg>
-          <span style={{ color: "#c4b5fd", fontSize: 16, fontWeight: 600, letterSpacing: "0.05em" }}>
+          {/* Logo icon — Himalayan peaks in circle */}
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: "50%",
+              background: "linear-gradient(135deg, #f59e0b, #f43f5e, #7c3aed)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M2 20 L7.5 13 L10 16 L12 9 L14 16 L16.5 13 L22 20 Z"
+                fill="white"
+                fillOpacity="0.95"
+              />
+              <path d="M12 9 L10.2 13 L13.8 13 Z" fill="white" />
+              <circle cx="18.5" cy="7" r="2" fill="#FDE68A" fillOpacity="0.95" />
+            </svg>
+          </div>
+          <span style={{ color: "#e2d6f8", fontSize: 18, fontWeight: 700, letterSpacing: "0.04em" }}>
             SNAPTRIPAI.COM
           </span>
         </div>
@@ -99,7 +113,7 @@ export default function OGImage() {
           <span>Snap a Photo.</span>
           <span
             style={{
-              background: "linear-gradient(90deg, #f472b6, #a78bfa, #60a5fa)",
+              background: "linear-gradient(90deg, #f59e0b, #f472b6, #a78bfa)",
               backgroundClip: "text",
               color: "transparent",
             }}
@@ -145,7 +159,7 @@ export default function OGImage() {
                 width: 72,
                 height: 72,
                 borderRadius: 20,
-                background: "linear-gradient(135deg, #7c3aed, #ec4899)",
+                background: "linear-gradient(135deg, #f59e0b, #f43f5e)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -187,7 +201,7 @@ export default function OGImage() {
                 width: 72,
                 height: 72,
                 borderRadius: 20,
-                background: "linear-gradient(135deg, #2563eb, #7c3aed)",
+                background: "linear-gradient(135deg, #f43f5e, #7c3aed)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -270,7 +284,7 @@ export default function OGImage() {
                   width: 5,
                   height: 5,
                   borderRadius: "50%",
-                  background: "#7c3aed",
+                  background: "linear-gradient(135deg, #f59e0b, #7c3aed)",
                 }}
               />
               {item}
