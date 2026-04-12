@@ -101,6 +101,14 @@ function ConfidenceBadge({ level }: { level: "high" | "medium" | "low" }) {
   );
 }
 
+function EnhancedDetectionBadge() {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-violet-500 to-pink-500 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
+      <Sparkles className="h-3 w-3" /> Enhanced AI Detection
+    </span>
+  );
+}
+
 function ImageTypeBadge({ type }: { type: ImageAnalysis["imageType"] }) {
   const map: Record<string, { label: string; emoji: string; color: string }> = {
     real_photo:   { label: "Real Photo",   emoji: "📸", color: "bg-blue-100 text-blue-700" },
@@ -176,6 +184,11 @@ export default function SnapTripPage() {
   const [clientGps, setClientGps] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsDetecting, setGpsDetecting] = useState(false);
   const [gpsConfirmed, setGpsConfirmed] = useState(_handoff?.gpsConfirmed ?? false);
+
+  // Enhanced detection (Google Vision fallback)
+  const [enhancedDetection, setEnhancedDetection] = useState<{
+    used: boolean; upgraded: boolean; previousScore: number; finalScore: number;
+  } | null>(null);
 
   // Analysis result
   const [analysis, setAnalysis] = useState<ImageAnalysis | null>(_handoff?.analysis ?? null);
@@ -274,6 +287,7 @@ export default function SnapTripPage() {
       setAnalysis(data.analysis);
       setPrefill(data.prefill);
       setGpsConfirmed(!!data.gpsConfirmed);
+      setEnhancedDetection(data.enhancedDetection ?? null);
 
       if (data.prefill) {
         generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
@@ -466,10 +480,11 @@ export default function SnapTripPage() {
             </span>
             {analysis && <ImageTypeBadge type={analysis.imageType} />}
           </div>
-          <div className="absolute top-4 right-4">
+          <div className="absolute top-4 right-4 flex flex-col items-end gap-1.5">
             {gpsConfirmed
               ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS Verified</span>
               : analysis && <ConfidenceBadge level={analysis.confidence} />}
+            {enhancedDetection?.upgraded && <EnhancedDetectionBadge />}
           </div>
           <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
             <div className="flex items-center gap-2 text-white/60 text-sm mb-1">
@@ -477,6 +492,14 @@ export default function SnapTripPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2">{dest.name}</h1>
             <p className="text-white/70 leading-relaxed max-w-xl text-sm sm:text-base">{dest.explanation}</p>
+            {/* Conversion nudge for non-Pro users when enhanced detection was used */}
+            {enhancedDetection?.upgraded && !isPremium && (
+              <Link href="/pricing" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur px-3 py-1.5 text-xs font-medium text-white/90 hover:bg-white/25 transition-colors">
+                <Sparkles className="h-3 w-3 text-amber-300" />
+                Enhanced AI identified this location — included free with Pro
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            )}
             {/* Mood/season/time tags */}
             {analysis && (
               <div className="mt-4 flex flex-wrap gap-2">
@@ -841,10 +864,11 @@ export default function SnapTripPage() {
                         <p className="text-xs text-white/60 ml-7 mt-0.5">{analysis.location.region}</p>
                       )}
                     </div>
-                    <div className="shrink-0 mt-1">
+                    <div className="shrink-0 mt-1 flex flex-col items-end gap-1">
                       {gpsConfirmed
                         ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS</span>
                         : <ConfidenceBadge level={analysis.confidence} />}
+                      {enhancedDetection?.upgraded && <EnhancedDetectionBadge />}
                     </div>
                   </div>
                 </div>
@@ -861,10 +885,11 @@ export default function SnapTripPage() {
                     </div>
                     {analysis.location.landmark && <p className="text-sm text-white/80 ml-7">📍 {analysis.location.landmark}</p>}
                   </div>
-                  <div className="shrink-0 mt-1">
+                  <div className="shrink-0 mt-1 flex flex-col items-end gap-1">
                     {gpsConfirmed
                       ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS</span>
                       : <ConfidenceBadge level={analysis.confidence} />}
+                    {enhancedDetection?.upgraded && <EnhancedDetectionBadge />}
                   </div>
                 </div>
               </div>

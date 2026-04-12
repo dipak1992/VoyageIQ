@@ -4,10 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { anthropic, AI_MODEL } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
 import Exifr from "exifr";
-import {
-  analyseWithGoogleVision,
-  buildGoogleVisionContext,
-} from "@/lib/ai/google-vision";
+import { analyseWithGoogleVision } from "@/lib/ai/google-vision";
 
 export const maxDuration = 60;
 
@@ -201,42 +198,35 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid image file. Please try a different photo." }, { status: 400 });
     }
 
-    // ── Parallel extraction: GPS + Google Vision ──────────────────
-    // Run both simultaneously — saves 2-3 seconds vs sequential
-    const [gpsResult, googleVisionResult] = await Promise.all([
-      (async () => {
-        const coords = await extractGps(buffer);
-        const location = coords ? await reverseGeocode(coords.lat, coords.lng) : null;
-        return { coords, location };
-      })(),
-      analyseWithGoogleVision(base64),
-    ]);
+    // ── Phase 1: GPS extraction (parallel with Claude) ────────────
+    // Google Vision is NOT called here — it only fires if Claude scores < 70
+    const gpsPromise = (async () => {
+      const coords = await extractGps(buffer);
+      const location = coords ? await reverseGeocode(coords.lat, coords.lng) : null;
+      return { coords, location };
+    })();
 
+    // Build GPS context (resolve before Claude call)
+    const gpsResult = await gpsPromise;
     const gpsCoords = gpsResult.coords;
     const gpsLocation = gpsResult.location;
 
-    // ── Build context from all sources ───────────────────────────
     const gpsContext = gpsLocation
       ? `CONFIRMED GPS DATA: This photo was taken at coordinates ${gpsCoords!.lat.toFixed(5)}, ${gpsCoords!.lng.toFixed(5)}.
 Reverse geocoding confirms: ${gpsLocation.city}, ${gpsLocation.country}${gpsLocation.neighborhood ? ` (${gpsLocation.neighborhood})` : ""}${gpsLocation.region ? `, ${gpsLocation.region}` : ""}.
 Use this as ground truth for location fields — do NOT override it with visual guesses. Set confidenceScore to 95+.
 Focus your analysis on: activities, vibe, mood, season, time of day, interests, and a vivid description.`
-      : `No GPS data available. Identify the location from visual content, any text in the image, and Google Vision results below.`;
+      : `No GPS data available. Identify the location from visual content and any text in the image.`;
 
-    // Google Vision context — landmark/web detection results
-    const googleContext = buildGoogleVisionContext(googleVisionResult);
+    // Enhanced detection tracking
+    const enhancedDetection = {
+      used: false,
+      upgraded: false,
+      previousScore: 0,
+      finalScore: 0,
+    };
 
-    // ── Google landmark override (if high-confidence landmark detected) ──
-    // If Google detected a specific landmark with >70% confidence AND has coordinates,
-    // we can use it as near-ground-truth (similar to GPS)
-    const googleLandmark = googleVisionResult.landmarks.find((lm) => lm.score > 0.7 && lm.locations.length > 0);
-    let googleGeoOverride: GpsLocation | null = null;
-    if (googleLandmark && !gpsLocation) {
-      const coords = googleLandmark.locations[0];
-      googleGeoOverride = await reverseGeocode(coords.latitude, coords.longitude);
-    }
-
-    // ── Enhanced Vision Analysis (multi-source: GPS + Google + Claude) ──
+    // ── Phase 1: Claude Vision Analysis (no Google Vision yet) ──
     const analysisResponse = await anthropic.messages.create({
       model: AI_MODEL,
       max_tokens: 2000,
@@ -307,7 +297,7 @@ Return ONLY valid JSON, no markdown.`,
             },
             {
               type: "text",
-              text: `${gpsContext}${googleContext}
+              text: `${gpsContext}
 
 Analyze this image for travel destination planning.
 
@@ -443,74 +433,105 @@ altLocations MUST have their own confidenceScore numbers.`,
       analysis.altLocations = [];
     }
 
-    // Google Vision landmark override — trust when GPS is absent
-    if (!gpsLocation && googleGeoOverride && googleLandmark) {
-      analysis.location.city = googleGeoOverride.city;
-      analysis.location.country = googleGeoOverride.country;
-      analysis.location.landmark = googleLandmark.description;
-      analysis.location.region = googleGeoOverride.region ?? analysis.location.region;
-      analysis.location.neighborhood = googleGeoOverride.neighborhood ?? analysis.location.neighborhood;
-      analysis.confidence = "high";
-      analysis.confidenceScore = Math.max(
-        analysis.confidenceScore,
-        Math.round(googleLandmark.score * 100)
-      );
-      // Keep altLocations from Claude as supplementary suggestions
-    }
-
-    // Google Vision boost — even without coordinate override, if Google identified
-    // a strong best-guess label, boost Claude's confidence if they agree
-    if (
-      !gpsLocation &&
-      !googleGeoOverride &&
-      googleVisionResult.bestGuessLabel &&
-      analysis.confidenceScore < 80
-    ) {
-      const guessLower = googleVisionResult.bestGuessLabel.toLowerCase();
-      const cityLower = (analysis.location.city || "").toLowerCase();
-      const countryLower = (analysis.location.country || "").toLowerCase();
-      // If Google's best guess matches Claude's answer, boost confidence
-      if (guessLower.includes(cityLower) || guessLower.includes(countryLower) ||
-          cityLower.includes(guessLower.split(/[\s,]+/)[0])) {
-        analysis.confidenceScore = Math.min(analysis.confidenceScore + 15, 88);
-        if (analysis.confidenceScore >= 80) analysis.confidence = "high";
-      }
-    }
-
     // Fill in city if missing
     if (!analysis.location.city) {
       analysis.location.city = analysis.location.country;
     }
 
-    // ── Never-fail: use Google web entities as fallback location ──
-    // If Claude couldn't identify a location but Google found web entities,
-    // extract a location from those entities instead of rejecting
-    if (
-      isGarbageLocation(analysis.location.city, analysis.location.country) &&
-      googleVisionResult.hasResults
-    ) {
-      // Try best guess label first (e.g. "Olympic National Park Washington")
-      if (googleVisionResult.bestGuessLabel) {
-        analysis.location.landmark = googleVisionResult.bestGuessLabel;
-        // Ask Claude one more time with just the label (cheap Haiku call)
-        // For now, use the label as-is and set a moderate confidence
-        if (!analysis.location.city || isGarbageLocation(analysis.location.city, analysis.location.country)) {
-          analysis.location.city = googleVisionResult.bestGuessLabel;
-          analysis.location.country = ""; // Will be enriched by trip pipeline
+    // ── Phase 2: Google Vision — only when Claude confidence < 70 ──
+    // Saves ~70% of Google Vision API calls (screenshots / GPS photos skip this)
+    let googleLandmark: { description: string; score: number; locations: { latitude: number; longitude: number }[] } | undefined;
+    let googleVisionResult: Awaited<ReturnType<typeof analyseWithGoogleVision>> = {
+      landmarks: [], webEntities: [], bestGuessLabel: null, matchingPages: [], hasResults: false, error: null,
+    };
+
+    const needsEnhancedDetection =
+      !gpsLocation &&
+      analysis.confidenceScore < 70 &&
+      !analysis.rejected;
+
+    if (needsEnhancedDetection) {
+      enhancedDetection.used = true;
+      enhancedDetection.previousScore = analysis.confidenceScore;
+
+      // Call Google Vision API
+      googleVisionResult = await analyseWithGoogleVision(base64);
+
+      // Find high-confidence landmark with coordinates
+      googleLandmark = googleVisionResult.landmarks.find(
+        (lm) => lm.score > 0.7 && lm.locations.length > 0
+      );
+
+      // ── Apply Google Vision overrides ────────────────────────
+      // Landmark with coordinates → reverse geocode and override
+      if (googleLandmark) {
+        const coords = googleLandmark.locations[0];
+        const googleGeo = await reverseGeocode(coords.latitude, coords.longitude);
+        if (googleGeo) {
+          analysis.location.city = googleGeo.city;
+          analysis.location.country = googleGeo.country;
+          analysis.location.landmark = googleLandmark.description;
+          analysis.location.region = googleGeo.region ?? analysis.location.region;
+          analysis.location.neighborhood = googleGeo.neighborhood ?? analysis.location.neighborhood;
+          analysis.confidence = "high";
+          analysis.confidenceScore = Math.max(
+            analysis.confidenceScore,
+            Math.round(googleLandmark.score * 100)
+          );
         }
-        analysis.confidenceScore = Math.max(analysis.confidenceScore, 55);
-        analysis.confidence = "medium";
       }
-      // Try top web entity as last resort
+
+      // Best-guess label match → boost confidence if Claude agrees
+      if (
+        !googleLandmark &&
+        googleVisionResult.bestGuessLabel &&
+        analysis.confidenceScore < 80
+      ) {
+        const guessLower = googleVisionResult.bestGuessLabel.toLowerCase();
+        const cityLower = (analysis.location.city || "").toLowerCase();
+        const countryLower = (analysis.location.country || "").toLowerCase();
+        if (
+          guessLower.includes(cityLower) ||
+          guessLower.includes(countryLower) ||
+          cityLower.includes(guessLower.split(/[\s,]+/)[0])
+        ) {
+          analysis.confidenceScore = Math.min(analysis.confidenceScore + 15, 88);
+          if (analysis.confidenceScore >= 80) analysis.confidence = "high";
+        }
+      }
+
+      // Fallback: use Google web entities when Claude produced garbage
       if (
         isGarbageLocation(analysis.location.city, analysis.location.country) &&
-        googleVisionResult.webEntities.length > 0
+        googleVisionResult.hasResults
       ) {
-        const topEntity = googleVisionResult.webEntities[0];
-        analysis.location.city = topEntity.description;
-        analysis.confidenceScore = Math.max(analysis.confidenceScore, 40);
-        analysis.confidence = "low";
+        if (googleVisionResult.bestGuessLabel) {
+          analysis.location.landmark = googleVisionResult.bestGuessLabel;
+          if (isGarbageLocation(analysis.location.city, analysis.location.country)) {
+            analysis.location.city = googleVisionResult.bestGuessLabel;
+            analysis.location.country = "";
+          }
+          analysis.confidenceScore = Math.max(analysis.confidenceScore, 55);
+          analysis.confidence = "medium";
+        }
+        if (
+          isGarbageLocation(analysis.location.city, analysis.location.country) &&
+          googleVisionResult.webEntities.length > 0
+        ) {
+          const topEntity = googleVisionResult.webEntities[0];
+          analysis.location.city = topEntity.description;
+          analysis.confidenceScore = Math.max(analysis.confidenceScore, 40);
+          analysis.confidence = "low";
+        }
       }
+
+      // Track whether enhancement actually improved the result
+      enhancedDetection.finalScore = analysis.confidenceScore;
+      enhancedDetection.upgraded =
+        analysis.confidenceScore > enhancedDetection.previousScore;
+    } else {
+      enhancedDetection.previousScore = analysis.confidenceScore;
+      enhancedDetection.finalScore = analysis.confidenceScore;
     }
 
     // Use cost-of-living calibrated budget
@@ -533,6 +554,7 @@ altLocations MUST have their own confidenceScore numbers.`,
       analysis,
       gpsConfirmed: !!gpsLocation,
       gpsCoords: gpsLocation ? { lat: gpsCoords!.lat, lng: gpsCoords!.lng } : null,
+      enhancedDetection,
       googleVision: {
         landmarkDetected: googleLandmark?.description ?? null,
         landmarkConfidence: googleLandmark ? Math.round(googleLandmark.score * 100) : null,

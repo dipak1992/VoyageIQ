@@ -197,6 +197,10 @@ function PricingContent() {
                 <span><strong>Snap Mode included</strong> — photo, link, or preferences → trip in 12s</span>
               </li>
               <li className="flex items-start gap-2">
+                <Zap className="mt-0.5 h-4 w-4 text-violet-500 shrink-0" />
+                <span><strong>Smart AI detection</strong> — enhanced detection activates automatically when needed</span>
+              </li>
+              <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
                 <span>77+ countries · day-by-day itinerary · budget breakdown</span>
               </li>
@@ -242,6 +246,15 @@ function PricingContent() {
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
                 <span><strong>Unlimited</strong> Snap Mode — photo-to-trip, no limits</span>
+              </li>
+              <li className="flex items-start gap-2 rounded-lg bg-violet-50 -mx-2 px-2 py-1.5">
+                <Sparkles className="mt-0.5 h-4 w-4 text-violet-600 shrink-0" />
+                <span>
+                  <strong className="text-violet-700">Enhanced AI photo detection</strong>
+                  <Badge className="ml-1.5 bg-violet-600 text-white text-[10px] px-1.5 py-0">NEW</Badge>
+                  <br />
+                  <span className="text-xs text-violet-600">Google Vision landmark recognition for tricky photos</span>
+                </span>
               </li>
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -362,6 +375,10 @@ function PricingContent() {
           <div>
             <h3 className="font-semibold">What is Snap Mode?</h3>
             <p className="mt-1 text-sm text-muted-foreground">Snap Mode lets you upload any travel photo — from Instagram, TikTok, Pinterest, or your camera roll — and our AI instantly detects the destination and builds a complete trip plan. Photo detection is always free. Generating the full itinerary uses a trip credit.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold">What is Enhanced AI Detection?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">When our primary AI isn&apos;t confident about a location, we automatically activate Google Cloud Vision for landmark recognition and reverse image search. This identifies specific parks, temples, beaches, and landmarks that visual analysis alone might miss. Enhanced detection triggers automatically for all users — it&apos;s included free with Pro and activates as-needed for free users.</p>
           </div>
           <div>
             <h3 className="font-semibold">What counts as a trip?</h3>
