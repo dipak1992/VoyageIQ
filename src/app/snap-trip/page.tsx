@@ -2,18 +2,20 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { useUserPlan } from "@/hooks/use-user-plan";
 import posthog from "posthog-js";
 import { useTrip } from "@/hooks/use-trip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { DestinationCard } from "@/components/results/destination-card";
+import { UpgradeGate } from "@/components/upgrade-gate";
 import {
   Camera, Upload, Loader2, MapPin, Sparkles, ImageIcon,
   X, Lock, ArrowLeft, Compass, Bookmark, BookmarkCheck,
   CheckCircle2, AlertCircle, HelpCircle, Eye, Link2,
   ArrowRight, Calendar, DollarSign, Hotel, Zap, Mountain,
-  Settings2, RefreshCw,
+  Settings2, RefreshCw, Globe, Utensils, Clock, Star,
+  Sun, CloudRain, Sunrise, Moon,
 } from "lucide-react";
 import Link from "next/link";
 import type { TripInputData } from "@/types/trip";
@@ -137,8 +139,22 @@ function readHandoff() {
 }
 
 // ── Main page ─────────────────────────────────────────────────
+// ── Season/mood/time icons ───────────────────────────────────
+function SeasonIcon({ season }: { season: string }) {
+  if (season?.includes("winter") || season?.includes("snow")) return <CloudRain className="h-3.5 w-3.5" />;
+  if (season?.includes("spring")) return <Sun className="h-3.5 w-3.5" />;
+  if (season?.includes("monsoon")) return <CloudRain className="h-3.5 w-3.5" />;
+  return <Sun className="h-3.5 w-3.5" />;
+}
+function TimeIcon({ time }: { time: string }) {
+  if (time?.includes("night")) return <Moon className="h-3.5 w-3.5" />;
+  if (time?.includes("sunrise") || time?.includes("golden")) return <Sunrise className="h-3.5 w-3.5" />;
+  return <Clock className="h-3.5 w-3.5" />;
+}
+
 export default function SnapTripPage() {
   const { user, loading: authLoading } = useAuth();
+  const { isPremium, loading: planLoading } = useUserPlan();
   const fileRef = useRef<HTMLInputElement>(null);
   const [_handoff] = useState(() => {
     const h = readHandoff();
@@ -299,12 +315,60 @@ export default function SnapTripPage() {
     }
   };
 
+  const [customizing, setCustomizing] = useState(false);
+
   const handleSettingsChange = (newPrefill: Prefill) => {
     setPrefill(newPrefill);
     setTripReady(false);
     setViewingTrip(false);
     reset();
     generateTrip(buildTripInput(newPrefill, analysis!, departureCity));
+  };
+
+  // ── Paid customization via /api/trip/customize ──────────────
+  const handleCustomize = async (newPrefill: Prefill) => {
+    if (!analysis) return;
+    setCustomizing(true);
+    setPrefill(newPrefill);
+    setTripReady(false);
+    reset();
+
+    try {
+      const originalInput = buildTripInput(prefill!, analysis, departureCity);
+      const adjustments: Partial<TripInputData> = {
+        days: newPrefill.days,
+        budget: newPrefill.budget,
+        travelPace: newPrefill.travelPace as TripInputData["travelPace"],
+        season: newPrefill.season as TripInputData["season"],
+        travelerType: newPrefill.travelerType as TripInputData["travelerType"],
+      };
+
+      const res = await fetch("/api/trip/customize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ originalInput, adjustments }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        if (errData.upgradeRequired) {
+          // Fallback: show upgrade prompt (shouldn't happen since gated)
+          setError("Upgrade to Pro to customize your trip.");
+        } else {
+          throw new Error(errData.error || "Failed to customize");
+        }
+        return;
+      }
+
+      const data = await res.json();
+      // Manually set the trip from the customize response
+      // We need to use generateTrip's internal state, so we re-generate
+      generateTrip(buildTripInput(newPrefill, analysis, departureCity));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Customization failed");
+    } finally {
+      setCustomizing(false);
+    }
   };
 
   const handleSwitchLocation = (alt: { city: string; country: string }) => {
@@ -362,130 +426,16 @@ export default function SnapTripPage() {
   );
 
   // ══════════════════════════════════════════════════════════════
-  // ── VIEW: Trip Results ───────────────────────────────────────
+  // ── VIEW: Single Immersive Trip Detail ───────────────────────
   // ══════════════════════════════════════════════════════════════
-  if (trip && viewingTrip && !selectedSlug) return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <Button variant="ghost" onClick={() => { setViewingTrip(false); clearAll(); }} className="mb-4">
-        <ArrowLeft className="mr-2 h-4 w-4" /> Try another photo
-      </Button>
-
-      <div className="mb-6 flex items-start justify-between flex-wrap gap-4">
-        <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-700 px-2.5 py-0.5 text-xs font-semibold mb-2">
-            <CheckCircle2 className="h-3 w-3" /> Ready
-          </div>
-          <h2 className="text-2xl font-bold text-slate-900">
-            Your {analysis?.location.city}, {analysis?.location.country} Trip
-          </h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            {prefill?.days} days · {prefill?.travelerType} · ${prefill?.budget.toLocaleString()} budget
-          </p>
-        </div>
-      </div>
-
-      {prefill && analysis && (
-        <details className="mb-6 rounded-xl border border-slate-200 bg-white overflow-hidden group">
-          <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50 transition-colors list-none">
-            <div className="flex items-center gap-2">
-              <Compass className="h-4 w-4 text-violet-600" />
-              <span className="font-semibold text-sm text-slate-900">Customize your trip</span>
-              <span className="text-xs text-slate-500">· change days, budget, pace & regenerate</span>
-            </div>
-            <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90" />
-          </summary>
-          <div className="border-t border-slate-100 p-4 space-y-4">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Days</label>
-                <select value={prefill.days}
-                  onChange={(e) => { const d = Number(e.target.value); handleSettingsChange({ ...prefill, days: d, budget: d * (prefill.dailyBudget || 150) }); }}
-                  className="w-full rounded-md border px-3 py-2 text-sm">
-                  {[2,3,4,5,6,7,8,9,10,12,14].map(d => <option key={d} value={d}>{d} days</option>)}
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Budget (USD)</label>
-                <input type="number" value={prefill.budget}
-                  onChange={(e) => handleSettingsChange({ ...prefill, budget: Number(e.target.value) })}
-                  className="w-full rounded-md border px-3 py-2 text-sm" />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Traveler</label>
-                <select value={prefill.travelerType}
-                  onChange={(e) => handleSettingsChange({ ...prefill, travelerType: e.target.value })}
-                  className="w-full rounded-md border px-3 py-2 text-sm">
-                  <option value="solo">Solo</option>
-                  <option value="couple">Couple</option>
-                  <option value="family">Family</option>
-                  <option value="friends">Friends</option>
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Pace</label>
-                <select value={prefill.travelPace}
-                  onChange={(e) => handleSettingsChange({ ...prefill, travelPace: e.target.value })}
-                  className="w-full rounded-md border px-3 py-2 text-sm">
-                  <option value="relaxed">Relaxed</option>
-                  <option value="moderate">Moderate</option>
-                  <option value="packed">Packed</option>
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Season</label>
-                <select value={prefill.season}
-                  onChange={(e) => handleSettingsChange({ ...prefill, season: e.target.value })}
-                  className="w-full rounded-md border px-3 py-2 text-sm">
-                  <option value="spring">Spring</option>
-                  <option value="summer">Summer</option>
-                  <option value="fall">Fall</option>
-                  <option value="winter">Winter</option>
-                </select>
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs text-muted-foreground">Departure City</label>
-                <input type="text" value={departureCity}
-                  onChange={(e) => setDepartureCity(e.target.value)}
-                  placeholder="e.g. New York"
-                  className="w-full rounded-md border px-3 py-2 text-sm" />
-              </div>
-            </div>
-            <p className="text-xs text-slate-500">Any change will regenerate your trip with the new settings.</p>
-          </div>
-        </details>
-      )}
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {trip.destinations.map((dest) => (
-          <DestinationCard key={dest.destinationSlug} destination={dest} onSelect={setSelectedSlug} />
-        ))}
-      </div>
-      <ShareExperiencePrompt tripId={trip.id} destinationName={analysis?.location.country ?? undefined} sessionKey="share_prompt_snap" />
-
-      <div className="mt-8 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-pink-50 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-center sm:text-left">
-          <p className="font-semibold text-slate-900 text-sm">✅ You&apos;ve used your free trip</p>
-          <p className="text-xs text-slate-500 mt-0.5">Upgrade to Pro for unlimited AI trips, PDF exports, and priority generation.</p>
-        </div>
-        <Link href="/pricing" className="shrink-0">
-          <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-white text-xs font-semibold px-5">
-            Upgrade to Pro <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-          </Button>
-        </Link>
-      </div>
-    </div>
-  );
-
-  // ══════════════════════════════════════════════════════════════
-  // ── VIEW: Destination Detail ─────────────────────────────────
-  // ══════════════════════════════════════════════════════════════
-  if (trip && viewingTrip && selectedSlug) {
-    const dest = trip.destinations.find((d) => d.destinationSlug === selectedSlug);
+  if (trip && viewingTrip) {
+    const dest = trip.destinations[0]; // Single trip — always show the first destination
     if (dest) return (
       <div className="mx-auto max-w-4xl px-4 py-8">
+        {/* ── Top bar ────────────────────────────────────────────── */}
         <div className="mb-6 flex items-center justify-between">
-          <Button variant="ghost" onClick={() => setSelectedSlug(null)} className="text-slate-600">
-            <ArrowLeft className="mr-2 h-4 w-4" /> Back to results
+          <Button variant="ghost" onClick={() => { setViewingTrip(false); clearAll(); }} className="text-slate-600">
+            <ArrowLeft className="mr-2 h-4 w-4" /> Snap another photo
           </Button>
           <Button
             variant={saved ? "default" : "outline"}
@@ -498,38 +448,312 @@ export default function SnapTripPage() {
           </Button>
         </div>
 
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 mb-8 shadow-2xl">
-          <div className="absolute inset-0 bg-gradient-to-br from-violet-900/40 to-pink-900/20" />
-          <div className="relative p-8 sm:p-10">
-            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 text-white/60 text-sm mb-2">
-                  <MapPin className="h-3.5 w-3.5" /> {dest.country}
-                </div>
-                <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2">{dest.name}</h1>
-                <p className="text-white/70 leading-relaxed max-w-xl text-sm sm:text-base">{dest.explanation}</p>
-              </div>
-              {dest.scores && (
-                <div className="flex-shrink-0 rounded-2xl bg-white/10 backdrop-blur border border-white/20 p-4 text-center min-w-[90px]">
-                  <div className="text-3xl font-black text-white">{dest.scores.tripFitScore}</div>
-                  <div className="text-xs text-white/60 mt-1">Trip Fit</div>
-                </div>
-              )}
+        {/* ── Hero section with photo backdrop ───────────────────── */}
+        <div className="relative overflow-hidden rounded-3xl mb-8 shadow-2xl">
+          {preview ? (
+            <>
+              <img src={preview} alt={dest.name} className="w-full h-64 sm:h-80 object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+            </>
+          ) : (
+            <div className="h-64 sm:h-80 bg-gradient-to-br from-slate-900 to-slate-800">
+              <div className="absolute inset-0 bg-gradient-to-br from-violet-900/40 to-pink-900/20" />
             </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {[
-                { icon: "📅", label: `${dest.daysAllocated} days` },
-                { icon: "💰", label: `~$${dest.estimatedTotal.realistic.toLocaleString()}` },
-                { icon: "🎯", label: `${dest.itinerary.reduce((s, d) => s + d.items.length, 0)} activities` },
-              ].map((s) => (
-                <div key={s.label} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white">
-                  <span>{s.icon}</span> {s.label}
+          )}
+          <div className="absolute top-4 left-4 flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/90 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
+              <Sparkles className="h-3 w-3" /> AI-Generated Trip
+            </span>
+            {analysis && <ImageTypeBadge type={analysis.imageType} />}
+          </div>
+          <div className="absolute top-4 right-4">
+            {gpsConfirmed
+              ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS Verified</span>
+              : analysis && <ConfidenceBadge level={analysis.confidence} />}
+          </div>
+          <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
+            <div className="flex items-center gap-2 text-white/60 text-sm mb-1">
+              <MapPin className="h-3.5 w-3.5" /> {dest.country}
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2">{dest.name}</h1>
+            <p className="text-white/70 leading-relaxed max-w-xl text-sm sm:text-base">{dest.explanation}</p>
+            {/* Mood/season/time tags */}
+            {analysis && (
+              <div className="mt-4 flex flex-wrap gap-2">
+                {analysis.detectedMood && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur px-2.5 py-1 text-xs font-medium text-white/90">
+                    <Star className="h-3 w-3" /> {analysis.detectedMood.replace(/-/g, " ")}
+                  </span>
+                )}
+                {analysis.detectedSeason && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur px-2.5 py-1 text-xs font-medium text-white/90">
+                    <SeasonIcon season={analysis.detectedSeason} /> {analysis.detectedSeason.replace(/-/g, " ")}
+                  </span>
+                )}
+                {analysis.activityFocus && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur px-2.5 py-1 text-xs font-medium text-white/90">
+                    <Compass className="h-3 w-3" /> {analysis.activityFocus.replace(/-/g, " ")}
+                  </span>
+                )}
+                {analysis.detectedTimeOfDay && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 backdrop-blur px-2.5 py-1 text-xs font-medium text-white/90">
+                    <TimeIcon time={analysis.detectedTimeOfDay} /> {analysis.detectedTimeOfDay.replace(/-/g, " ")}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ── Trip overview bar ──────────────────────────────────── */}
+        <div className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-slate-100">
+            {[
+              { icon: <Calendar className="h-4 w-4 text-violet-600" />, bg: "bg-violet-50", val: `${dest.daysAllocated} days`, sub: "Duration" },
+              { icon: <DollarSign className="h-4 w-4 text-emerald-600" />, bg: "bg-emerald-50", val: `$${dest.estimatedTotal.realistic.toLocaleString()}`, sub: "Est. budget" },
+              { icon: <Zap className="h-4 w-4 text-amber-600" />, bg: "bg-amber-50", val: `${dest.itinerary.reduce((s, d) => s + d.items.length, 0)}`, sub: "Activities" },
+              { icon: <Hotel className="h-4 w-4 text-blue-600" />, bg: "bg-blue-50", val: `${Math.max(0, dest.daysAllocated - 1)}`, sub: "Hotel nights" },
+            ].map((s) => (
+              <div key={s.sub} className="flex items-center gap-3 p-4">
+                <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.bg} flex-shrink-0`}>{s.icon}</div>
+                <div>
+                  <div className="text-lg font-bold text-slate-900">{s.val}</div>
+                  <div className="text-xs text-slate-500">{s.sub}</div>
                 </div>
-              ))}
+              </div>
+            ))}
+          </div>
+          {/* Budget tiers */}
+          <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-500">Budget range:</span>
+              <div className="flex items-center gap-4">
+                <span className="text-emerald-700 font-medium">💰 Budget ${dest.estimatedTotal.min.toLocaleString()}</span>
+                <span className="text-blue-700 font-medium">✨ Mid ${dest.estimatedTotal.realistic.toLocaleString()}</span>
+                <span className="text-violet-700 font-medium">👑 Premium ${dest.estimatedTotal.premium.toLocaleString()}</span>
+              </div>
             </div>
           </div>
         </div>
 
+        {/* ── Practical info strip ──────────────────────────────── */}
+        {analysis && (
+          <div className="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { icon: <Globe className="h-4 w-4" />, label: analysis.location.country, sub: "Country" },
+              { icon: <MapPin className="h-4 w-4" />, label: analysis.location.region || analysis.location.city, sub: "Region" },
+              { icon: <Compass className="h-4 w-4" />, label: analysis.vibe || "Cultural", sub: "Vibe" },
+              { icon: <Star className="h-4 w-4" />, label: analysis.bestFor || "Everyone", sub: "Best for" },
+            ].map((item) => (
+              <div key={item.sub} className="rounded-xl border border-slate-100 bg-white p-3">
+                <div className="flex items-center gap-2 text-slate-600 mb-1">{item.icon}<span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{item.sub}</span></div>
+                <p className="text-sm font-semibold text-slate-900 capitalize">{item.label}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ── Alt locations footnote ─────────────────────────────── */}
+        {analysis?.altLocations && analysis.altLocations.length > 0 && (
+          <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center gap-2">
+            <span className="text-xs text-slate-500">AI also considered:</span>
+            <div className="flex flex-wrap gap-1.5">
+              {analysis.altLocations.map((alt, i) => (
+                <button key={i} onClick={() => handleSwitchLocation(alt)}
+                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-violet-300 hover:bg-violet-50 transition-colors">
+                  <MapPin className="h-2.5 w-2.5 text-slate-400" />
+                  {alt.city}, {alt.country}
+                  <span className="text-slate-400">({alt.confidenceScore}%)</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── Customize panel — GATED behind Pro ─────────────────── */}
+        {prefill && analysis && (
+          <div className="mb-6">
+            <UpgradeGate
+              isPremium={isPremium}
+              feature="trip customization"
+              title="Customize Your Trip"
+              description="Pro members can adjust days, budget, travel pace, season & more — then regenerate a personalized itinerary."
+            >
+              <div className="rounded-2xl border border-violet-200 bg-white overflow-hidden">
+                <div className="flex items-center gap-2 p-4 border-b border-violet-100 bg-violet-50/50">
+                  <Settings2 className="h-4 w-4 text-violet-600" />
+                  <span className="font-semibold text-sm text-slate-900">Customize your trip</span>
+                  <span className="text-xs text-slate-500">· adjust & regenerate</span>
+                </div>
+                <div className="p-4 space-y-4">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground font-medium">Days</label>
+                      <select value={prefill.days}
+                        onChange={(e) => { const d = Number(e.target.value); handleCustomize({ ...prefill, days: d, budget: d * (prefill.dailyBudget || 150) }); }}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
+                        {[2,3,4,5,6,7,8,9,10,12,14].map(d => <option key={d} value={d}>{d} days</option>)}
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground font-medium">Budget (USD)</label>
+                      <input type="number" value={prefill.budget}
+                        onBlur={(e) => handleCustomize({ ...prefill, budget: Number(e.target.value) })}
+                        onChange={(e) => setPrefill({ ...prefill, budget: Number(e.target.value) })}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500" />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground font-medium">Traveler</label>
+                      <select value={prefill.travelerType}
+                        onChange={(e) => handleCustomize({ ...prefill, travelerType: e.target.value })}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
+                        <option value="solo">Solo</option>
+                        <option value="couple">Couple</option>
+                        <option value="family">Family</option>
+                        <option value="friends">Friends</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground font-medium">Pace</label>
+                      <select value={prefill.travelPace}
+                        onChange={(e) => handleCustomize({ ...prefill, travelPace: e.target.value })}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
+                        <option value="relaxed">Relaxed</option>
+                        <option value="moderate">Moderate</option>
+                        <option value="packed">Packed</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground font-medium">Season</label>
+                      <select value={prefill.season}
+                        onChange={(e) => handleCustomize({ ...prefill, season: e.target.value })}
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
+                        <option value="spring">Spring</option>
+                        <option value="summer">Summer</option>
+                        <option value="fall">Fall</option>
+                        <option value="winter">Winter</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs text-muted-foreground font-medium">Departure City</label>
+                      <input type="text" value={departureCity}
+                        onBlur={() => { if (departureCity.trim()) handleCustomize({ ...prefill }); }}
+                        onChange={(e) => setDepartureCity(e.target.value)}
+                        placeholder="e.g. New York"
+                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500" />
+                    </div>
+                  </div>
+                  {customizing && (
+                    <div className="flex items-center gap-2 text-sm text-violet-600">
+                      <Loader2 className="h-4 w-4 animate-spin" /> Regenerating your customized trip...
+                    </div>
+                  )}
+                </div>
+              </div>
+            </UpgradeGate>
+          </div>
+        )}
+
+        {/* ── Accommodations ─────────────────────────────────────── */}
+        {dest.accommodations && dest.accommodations.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <Hotel className="h-4 w-4 text-blue-600" /> Where to Stay
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {dest.accommodations.map((acc, i) => (
+                <div key={i} className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-sm text-slate-900">{acc.name}</p>
+                      <p className="text-xs text-slate-500 capitalize">{acc.type}{acc.neighborhood ? ` · ${acc.neighborhood}` : ""}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">
+                      ${acc.pricePerNight}/night
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">{acc.whyRecommended}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── Restaurants ────────────────────────────────────────── */}
+        {dest.restaurants && dest.restaurants.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <Utensils className="h-4 w-4 text-orange-600" /> Where to Eat
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {dest.restaurants.map((rest, i) => (
+                <div key={i} className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-semibold text-sm text-slate-900">{rest.name}</p>
+                    <span className="shrink-0 text-xs text-amber-600 font-bold">{"$".repeat(rest.priceLevel)}</span>
+                  </div>
+                  <p className="text-xs text-slate-500 mt-0.5 capitalize">{rest.cuisine} · {rest.meal}</p>
+                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{rest.whyRecommended}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ── Day-by-day itinerary (vertical timeline) ──────────── */}
+        <div className="mb-6">
+          <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-violet-600" /> Day-by-Day Itinerary
+          </h3>
+          <div className="space-y-4">
+            {dest.itinerary.map((day, dayIdx) => (
+              <details key={day.dayNumber} open={dayIdx === 0} className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm group/day">
+                <summary className="flex items-center gap-3 px-5 py-3.5 bg-slate-50 border-b border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors list-none">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-pink-600 text-white text-sm font-bold flex-shrink-0">
+                    {day.dayNumber}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-bold text-slate-900 text-sm">{day.theme}</h4>
+                    {day.summary && <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{day.summary}</p>}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs text-slate-400 hidden sm:block">{day.items.length} activities</span>
+                    <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-open/day:rotate-90" />
+                  </div>
+                </summary>
+                <div className="divide-y divide-slate-50">
+                  {day.items.map((item, idx) => (
+                    <div key={idx} className="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50/50 transition-colors">
+                      {/* Timeline connector */}
+                      <div className="flex flex-col items-center shrink-0 w-20">
+                        <span className="text-xs font-mono text-slate-400 text-center">{item.timeSlot}</span>
+                        {idx < day.items.length - 1 && <div className="w-px h-6 bg-slate-200 mt-1" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="font-semibold text-sm text-slate-900">{item.title}</span>
+                          <span className="shrink-0 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${item.estimatedCost}</span>
+                        </div>
+                        {item.description && <p className="text-xs text-slate-600 mt-0.5 leading-relaxed line-clamp-2">{item.description}</p>}
+                        {item.tip && <p className="text-xs text-slate-500 mt-1 flex items-start gap-1"><span>💡</span> {item.tip}</p>}
+                        {item.duration > 0 && <span className="inline-block mt-1 text-[10px] text-slate-400">{item.duration} min</span>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {/* Day cost summary */}
+                <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2 flex items-center justify-between">
+                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Day {day.dayNumber} total</span>
+                  <span className="text-xs font-bold text-emerald-700">
+                    ~${day.items.reduce((sum, item) => sum + item.estimatedCost, 0).toLocaleString()}
+                  </span>
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Nepal trek upsell ──────────────────────────────────── */}
         {dest.destinationSlug?.startsWith("nepal-") && (
           <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1">
@@ -540,49 +764,40 @@ export default function SnapTripPage() {
           </div>
         )}
 
-        <div className="space-y-4">
-          {dest.itinerary.map((day) => (
-            <div key={day.dayNumber} className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-              <div className="flex items-center gap-3 px-5 py-3 bg-slate-50 border-b border-slate-100">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-white text-xs font-bold flex-shrink-0">
-                  {day.dayNumber}
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900 text-sm">{day.theme}</h3>
-                  {day.summary && <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{day.summary}</p>}
-                </div>
+        {/* ── Save / Saved state ─────────────────────────────────── */}
+        {saved ? (
+          <div className="mb-6 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-center">
+            <div className="flex items-center justify-center gap-2 text-emerald-700"><BookmarkCheck className="h-5 w-5" /><span className="font-semibold">Trip saved!</span></div>
+            <p className="mt-1 text-sm text-emerald-600">Find it in <a href="/trips" className="underline font-medium">My Trips</a></p>
+          </div>
+        ) : (
+          <div className="mb-6 sticky bottom-0 -mx-4 border-t bg-background/95 backdrop-blur px-4 py-4 rounded-b-2xl">
+            <div className="mx-auto flex max-w-4xl items-center justify-between">
+              <div>
+                <p className="font-semibold text-sm">Like this itinerary?</p>
+                <p className="text-xs text-muted-foreground">Save it to My Trips</p>
               </div>
-              <div className="divide-y divide-slate-50">
-                {day.items.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3 px-5 py-3 hover:bg-slate-50/50 transition-colors">
-                    <span className="shrink-0 text-xs font-mono text-slate-400 w-20 pt-0.5">{item.timeSlot}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="font-semibold text-sm text-slate-900">{item.title}</span>
-                        <span className="shrink-0 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${item.estimatedCost}</span>
-                      </div>
-                      {item.tip && <p className="text-xs text-slate-500 mt-1 flex items-start gap-1"><span>💡</span> {item.tip}</p>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-        {!saved && (
-          <div className="sticky bottom-0 mt-6 -mx-4 border-t bg-background/95 backdrop-blur px-4 py-4">
-            <div className="mx-auto flex max-w-5xl items-center justify-between">
-              <div><p className="font-semibold">Like this itinerary?</p><p className="text-sm text-muted-foreground">Save it to My Trips</p></div>
-              <Button onClick={handleSaveTrip} disabled={saving} size="lg">
+              <Button onClick={handleSaveTrip} disabled={saving}>
                 {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bookmark className="mr-2 h-4 w-4" />} Save This Trip
               </Button>
             </div>
           </div>
         )}
-        {saved && (
-          <div className="mt-6 rounded-lg bg-emerald-50 border border-emerald-200 p-4 text-center">
-            <div className="flex items-center justify-center gap-2 text-emerald-700"><BookmarkCheck className="h-5 w-5" /><span className="font-semibold">Trip saved!</span></div>
-            <p className="mt-1 text-sm text-emerald-600">Find it in <a href="/trips" className="underline font-medium">My Trips</a></p>
+
+        <ShareExperiencePrompt tripId={trip.id} destinationName={analysis?.location.country ?? undefined} sessionKey="share_prompt_snap" />
+
+        {/* ── Upgrade CTA (free users) ───────────────────────────── */}
+        {!isPremium && (
+          <div className="mt-6 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-pink-50 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-center sm:text-left">
+              <p className="font-semibold text-slate-900 text-sm">Want to customize this trip?</p>
+              <p className="text-xs text-slate-500 mt-0.5">Upgrade to Pro for trip customization, unlimited AI trips, PDF exports, and priority generation.</p>
+            </div>
+            <Link href="/pricing" className="shrink-0">
+              <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-white text-xs font-semibold px-5">
+                Upgrade to Pro <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Button>
+            </Link>
           </div>
         )}
       </div>
