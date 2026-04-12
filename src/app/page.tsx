@@ -1066,13 +1066,13 @@ export default function LandingPage() {
       <section className="relative py-24 overflow-hidden">
         <div className="absolute inset-0">
           <Image
-            src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1920&q=80&auto=format&fit=crop"
-            alt="Road trip on mountain highway"
+            src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1920&q=80&auto=format&fit=crop"
+            alt="Santorini sunset with blue domes"
             fill
-            className="object-cover"
+            className="object-cover object-center"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-blue-900/75 backdrop-blur-sm" />
+          <div className="absolute inset-0 bg-slate-900/55" />
         </div>
         <div className="relative z-10 mx-auto max-w-2xl px-4 text-center text-white">
           <Camera className="mx-auto mb-5 h-12 w-12 text-amber-300" />
