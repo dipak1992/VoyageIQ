@@ -669,7 +669,7 @@ export default function NepalPage() {
       <section className="py-16 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 text-center">
         <div className="mx-auto max-w-2xl px-4">
           <h2 className="text-3xl font-bold text-white mb-4">Ready to plan your Nepal adventure?</h2>
-          <p className="text-slate-300 mb-8">VoyageIQ matches your days, budget, and fitness to the right trek — real altitude data, permit costs, and teahouse itineraries included.</p>
+          <p className="text-slate-300 mb-8">SnapTrip matches your days, budget, and fitness to the right trek — real altitude data, permit costs, and teahouse itineraries included.</p>
           <Link href="/plan/Nepal">
             <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold gap-2 text-base px-8">
               Plan My Nepal Trek Free <ArrowRight className="h-5 w-5" />

@@ -59,7 +59,7 @@ async function reverseGeocode(lat: number, lng: number): Promise<GpsLocation | n
     const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1&zoom=14`;
     const res = await fetch(url, {
       headers: {
-        "User-Agent": "VoyageIQ/1.0 (voyageiq.com)",
+        "User-Agent": "SnapTrip/1.0 (snaptripai.com)",
         "Accept-Language": "en",
       },
       signal: AbortSignal.timeout(4000),

@@ -180,7 +180,7 @@ export const blogPosts: BlogPost[] = [
     publishedAt: "2026-04-08",
     imageUrl: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&h=630&fit=crop",
     author: "SnapTrip",
-    quickAnswer: "AI travel planners in 2026 can generate complete day-by-day itineraries with budgets, hotels, and activities in under 60 seconds — replacing 10–20 hours of manual research. They personalize trips based on budget, travel style, pace, and interests. VoyageIQ's Snap Trip feature goes further: upload any travel photo and AI identifies the destination and builds a full trip plan around it.",
+    quickAnswer: "AI travel planners in 2026 can generate complete day-by-day itineraries with budgets, hotels, and activities in under 60 seconds — replacing 10–20 hours of manual research. They personalize trips based on budget, travel style, pace, and interests. SnapTrip's Snap Trip feature goes further: upload any travel photo and AI identifies the destination and builds a full trip plan around it.",
     content: [
       {
         heading: "The End of Hours-Long Trip Planning",
@@ -2510,7 +2510,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "8 min read",
     publishedAt: "2026-04-09",
     imageUrl: "https://images.unsplash.com/photo-1587974928442-77dc3e0dba72?w=1200&h=630&fit=crop",
-    author: "VoyageIQ",
+    author: "SnapTrip",
     quickAnswer: "Annapurna Base Camp trek takes 7–12 days and reaches a natural amphitheatre at 4,130m surrounded by 7,000m+ peaks. Cost: $600–$1,200 including ACAP permit ($30). Highlights: Machapuchare (Fishtail) peak at sunrise, rhododendron forests in spring, Jhinu Danda hot springs, and Gurung villages. More accessible than EBC — suitable for average fitness levels. Best seasons: March–May and October–November. Finish with a soak in the natural hot springs at Jhinu.",
     content: [
       {
@@ -2530,8 +2530,8 @@ export const blogPosts: BlogPost[] = [
         body: "ABC doesn't require technical gear but proper preparation is essential. Key equipment: broken-in trekking boots, layered clothing system (base layer, fleece, waterproof shell), sleeping bag rated to 0\u00b0C, trekking poles, and a 40-50L backpack. At 4130m, temperatures can drop to -10\u00b0C at night even in peak season, so a warm down jacket is essential. The trail is well-marked with teahouses every 30-60 minutes.",
       },
       {
-        heading: "Planning Your ABC Trek with VoyageIQ",
-        body: "VoyageIQ's Himalayan Trek Planner generates a personalized ABC itinerary based on your exact travel dates, budget, and fitness level \u2014 including real permit costs, teahouse recommendations, and altitude safety warnings. Use our Book a Guide feature to connect directly with certified local guides in Pokhara. Start planning your Annapurna Base Camp trek for free at VoyageIQ.",
+        heading: "Planning Your ABC Trek with SnapTrip",
+        body: "SnapTrip's Himalayan Trek Planner generates a personalized ABC itinerary based on your exact travel dates, budget, and fitness level \u2014 including real permit costs, teahouse recommendations, and altitude safety warnings. Use our Book a Guide feature to connect directly with certified local guides in Pokhara. Start planning your Annapurna Base Camp trek for free at SnapTrip.",
       },
     ],
   },
@@ -2543,7 +2543,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "8 min read",
     publishedAt: "2026-04-09",
     imageUrl: "https://images.unsplash.com/photo-1571401835393-8c5f35328320?w=1200&h=630&fit=crop",
-    author: "VoyageIQ",
+    author: "SnapTrip",
     quickAnswer: "Mardi Himal trek takes 5–7 days and reaches 4,500m on a dramatic ridgeline with close-up views of Machapuchare and Annapurna South. Cost: $400–$800 including ACAP permit ($30). Nepal's best short trek — uncrowded, scenic, and perfect for trekkers with limited time. Best seasons: March–May and October–November. Start and end in Pokhara.",
     content: [
       {
@@ -2564,7 +2564,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Mardi Himal Trek",
-        body: "VoyageIQ's Himalayan Trek Planner matches Mardi Himal to trekkers with 5-7 days, moderate fitness, and a love for mountain views. Get a personalized itinerary with real costs, altitude data, and seasonal tips. Connect with a local guide through our Book a Guide feature. Start planning at VoyageIQ.",
+        body: "SnapTrip's Himalayan Trek Planner matches Mardi Himal to trekkers with 5-7 days, moderate fitness, and a love for mountain views. Get a personalized itinerary with real costs, altitude data, and seasonal tips. Connect with a local guide through our Book a Guide feature. Start planning at SnapTrip.",
       },
     ],
   },
@@ -2576,7 +2576,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "10 min read",
     publishedAt: "2026-04-10",
     imageUrl: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&h=630&fit=crop",
-    author: "VoyageIQ",
+    author: "SnapTrip",
     quickAnswer: "Gokyo Lakes trek takes 12–15 days and summits Gokyo Ri (5,357m) for views of 4 of the world's 5 highest peaks. Cost: $1,200–$2,000 including Sagarmatha NP permit ($30). Turquoise glacial lakes at 4,700m and far fewer trekkers than EBC. Best seasons: October–November and March–May.",
     content: [
       {
@@ -2597,7 +2597,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Gokyo Lakes Adventure",
-        body: "VoyageIQ recommends Gokyo Lakes for trekkers seeking the Khumbu experience without EBC's crowds. Our Himalayan Trek Planner builds personalized itineraries with real altitude data and budget breakdowns. Use Book a Guide to connect with certified Sherpa guides. Plan your Gokyo Lakes trek at VoyageIQ.",
+        body: "SnapTrip recommends Gokyo Lakes for trekkers seeking the Khumbu experience without EBC's crowds. Our Himalayan Trek Planner builds personalized itineraries with real altitude data and budget breakdowns. Use Book a Guide to connect with certified Sherpa guides. Plan your Gokyo Lakes trek at SnapTrip.",
       },
     ],
   },
@@ -2609,7 +2609,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "12 min read",
     publishedAt: "2026-04-10",
     imageUrl: "https://images.unsplash.com/photo-1486911278844-a81c5267e227?w=1200&h=630&fit=crop",
-    author: "VoyageIQ",
+    author: "SnapTrip",
     quickAnswer: "Three Passes Trek takes 18–22 days crossing Kongma La (5,535m), Cho La (5,420m), and Renjo La (5,345m) combining EBC and Gokyo Lakes. Cost: $1,800–$3,000. For experienced trekkers only with excellent fitness and 4 rest days. Best seasons: October–November and April–May only.",
     content: [
       {
@@ -2630,7 +2630,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Three Passes Expedition",
-        body: "VoyageIQ's Himalayan Trek Planner generates detailed itineraries with daily altitude profiles and pass-crossing logistics. Book an experienced Sherpa guide through our Book a Guide feature \u2014 local expertise on the passes is invaluable. This is the trek of a lifetime. Start at VoyageIQ.",
+        body: "SnapTrip's Himalayan Trek Planner generates detailed itineraries with daily altitude profiles and pass-crossing logistics. Book an experienced Sherpa guide through our Book a Guide feature \u2014 local expertise on the passes is invaluable. This is the trek of a lifetime. Start at SnapTrip.",
       },
     ],
   },
@@ -2642,7 +2642,7 @@ export const blogPosts: BlogPost[] = [
     readTime: "8 min read",
     publishedAt: "2026-04-10",
     imageUrl: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
-    author: "VoyageIQ",
+    author: "SnapTrip",
     quickAnswer: "Poon Hill trek takes 4–6 days to reach 3,210m — panoramic sunrise views of Annapurna, Dhaulagiri, and Machapuchare. Cost: $300–$600 including ACAP permit ($30). Perfect first Himalayan trek — no altitude risk, suitable for families. Best seasons: October–November and March–May.",
     content: [
       {
@@ -2663,7 +2663,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Poon Hill Trek",
-        body: "VoyageIQ recommends Poon Hill for first-time Himalayan trekkers, couples, families, and anyone with 4-6 days who wants guaranteed mountain views without altitude risk. Our Himalayan Trek Planner generates a day-by-day itinerary with real costs and seasonal tips. Use Book a Guide to connect with Pokhara-based guides. Plan free at VoyageIQ.",
+        body: "SnapTrip recommends Poon Hill for first-time Himalayan trekkers, couples, families, and anyone with 4-6 days who wants guaranteed mountain views without altitude risk. Our Himalayan Trek Planner generates a day-by-day itinerary with real costs and seasonal tips. Use Book a Guide to connect with Pokhara-based guides. Plan free at SnapTrip.",
       },
     ],
   },
@@ -2674,13 +2674,13 @@ export const blogPosts: BlogPost[] = [
     slug: "snap-to-trip-ai-travel-planning",
     title: "Snap to Trip: How AI Turns Any Travel Photo Into a Full Itinerary",
     description:
-      "Upload a photo from Instagram, TikTok, or your camera roll — VoyageIQ's Snap Trip AI instantly identifies the destination and generates a complete day-by-day trip plan. Here's exactly how it works.",
+      "Upload a photo from Instagram, TikTok, or your camera roll — SnapTrip's Snap Trip AI instantly identifies the destination and generates a complete day-by-day trip plan. Here's exactly how it works.",
     category: "Travel Tech",
     readTime: "7 min read",
     publishedAt: "2026-04-12",
     imageUrl: "https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=1200&h=630&fit=crop",
-    author: "VoyageIQ",
-    quickAnswer: "VoyageIQ's Snap Trip feature lets you upload any travel photo — Instagram screenshot, vacation photo, Pinterest pin, or TikTok screenshot — and AI instantly identifies the destination then generates a complete day-by-day itinerary with hotels, restaurants, activities, and a budget breakdown. It works with GPS-tagged photos for exact locations, or uses visual AI to detect landmarks, architecture, and landscape patterns. Your first trip is completely free.",
+    author: "SnapTrip",
+    quickAnswer: "SnapTrip's Snap Trip feature lets you upload any travel photo — Instagram screenshot, vacation photo, Pinterest pin, or TikTok screenshot — and AI instantly identifies the destination then generates a complete day-by-day itinerary with hotels, restaurants, activities, and a budget breakdown. It works with GPS-tagged photos for exact locations, or uses visual AI to detect landmarks, architecture, and landscape patterns. Your first trip is completely free.",
     content: [
       {
         heading: "You Saw a Photo. 30 Seconds Later, You Have a Trip Plan.",
@@ -2712,7 +2712,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Try Snap Trip Free — Your First Trip Is On Us",
-        body: "Snap Trip is free for your first trip — no credit card required, no account needed to analyze your photo. Create a free account to unlock the full day-by-day itinerary, save trips to your account, and share them. Pro users can additionally customize their generated trip: adjust days, budget, travel pace, and season, then regenerate a tailored version of the same destination. Upload your first travel photo now at VoyageIQ and see your dream destination turned into a real trip plan in under a minute.",
+        body: "Snap Trip is free for your first trip — no credit card required, no account needed to analyze your photo. Create a free account to unlock the full day-by-day itinerary, save trips to your account, and share them. Pro users can additionally customize their generated trip: adjust days, budget, travel pace, and season, then regenerate a tailored version of the same destination. Upload your first travel photo now at SnapTrip and see your dream destination turned into a real trip plan in under a minute.",
       },
     ],
   },
@@ -2726,8 +2726,8 @@ export const blogPosts: BlogPost[] = [
     readTime: "9 min read",
     publishedAt: "2026-04-12",
     imageUrl: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=1200&h=630&fit=crop",
-    author: "VoyageIQ",
-    quickAnswer: "In 2026, AI travel planners can generate complete day-by-day itineraries with hotels, restaurants, activities, and budget breakdowns in under 60 seconds — replacing 10–20 hours of manual research. The most advanced tools like VoyageIQ combine visual photo recognition (detect any destination from a photo), GPS extraction, cost-of-living calibration, and deep personalization. Over 60% of travelers now use AI at some stage of trip planning. AI excels at logistics and discovery; human judgment remains essential for final decisions and spontaneity.",
+    author: "SnapTrip",
+    quickAnswer: "In 2026, AI travel planners can generate complete day-by-day itineraries with hotels, restaurants, activities, and budget breakdowns in under 60 seconds — replacing 10–20 hours of manual research. The most advanced tools like SnapTrip combine visual photo recognition (detect any destination from a photo), GPS extraction, cost-of-living calibration, and deep personalization. Over 60% of travelers now use AI at some stage of trip planning. AI excels at logistics and discovery; human judgment remains essential for final decisions and spontaneity.",
     content: [
       {
         heading: "The State of AI Travel Planning: April 2026",
@@ -2735,7 +2735,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "5 Ways AI Is Transforming Travel in 2026",
-        body: "1. Photo-to-Itinerary (Visual AI): Upload any travel photo and AI identifies the destination using GPS data, landmark recognition, architecture patterns, and text scanning — then generates a full trip plan. VoyageIQ's Snap Trip does this in under 60 seconds. 2. Cost-of-Living Calibration: AI knows that a 'budget' trip to Switzerland ($280/day) looks nothing like a 'budget' trip to Nepal ($45/day). Itineraries automatically calibrate accommodation, food, and activity recommendations to real local prices. 3. Hyper-Personalization: Solo traveler vs. couple vs. family with kids vs. group of friends — each gets completely different recommendations from the same destination. AI factors in pace preference, dietary needs, accessibility requirements, and interests. 4. Seasonal Intelligence: AI recommends the right activities for when you're actually going, not generic year-round suggestions. Cherry blossom season vs. summer festival season vs. ski season in Japan each get different day plans. 5. Discovery at Scale: AI surfaces places that don't appear in top-10 blog posts — local neighborhoods, off-season alternatives, budget-friendly versions of popular experiences.",
+        body: "1. Photo-to-Itinerary (Visual AI): Upload any travel photo and AI identifies the destination using GPS data, landmark recognition, architecture patterns, and text scanning — then generates a full trip plan. SnapTrip's Snap Trip does this in under 60 seconds. 2. Cost-of-Living Calibration: AI knows that a 'budget' trip to Switzerland ($280/day) looks nothing like a 'budget' trip to Nepal ($45/day). Itineraries automatically calibrate accommodation, food, and activity recommendations to real local prices. 3. Hyper-Personalization: Solo traveler vs. couple vs. family with kids vs. group of friends — each gets completely different recommendations from the same destination. AI factors in pace preference, dietary needs, accessibility requirements, and interests. 4. Seasonal Intelligence: AI recommends the right activities for when you're actually going, not generic year-round suggestions. Cherry blossom season vs. summer festival season vs. ski season in Japan each get different day plans. 5. Discovery at Scale: AI surfaces places that don't appear in top-10 blog posts — local neighborhoods, off-season alternatives, budget-friendly versions of popular experiences.",
       },
       {
         heading: "AI vs. Human Travel Agents in 2026: An Honest Comparison",
@@ -2743,7 +2743,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "How AI Detects Destinations From Photos",
-        body: "Modern travel AI combines several detection methods. EXIF GPS extraction reads the latitude/longitude embedded in most smartphone photos and reverse-geocodes it to a precise neighborhood. Visual landmark recognition identifies famous structures — the Eiffel Tower, Machu Picchu, Angkor Wat — with near-certainty. Architecture pattern analysis identifies regional building styles: Moroccan riads, Japanese machiya townhouses, Greek Cycladic whitewashed walls. Text scanning reads Instagram geotags, hashtags, business signs, and street names. Vegetation and terrain analysis distinguishes tropical beaches from Alpine meadows from desert dunes. The best systems (like VoyageIQ's Snap Trip) layer all of these simultaneously, assign a confidence score, and show alternative locations when certainty is low.",
+        body: "Modern travel AI combines several detection methods. EXIF GPS extraction reads the latitude/longitude embedded in most smartphone photos and reverse-geocodes it to a precise neighborhood. Visual landmark recognition identifies famous structures — the Eiffel Tower, Machu Picchu, Angkor Wat — with near-certainty. Architecture pattern analysis identifies regional building styles: Moroccan riads, Japanese machiya townhouses, Greek Cycladic whitewashed walls. Text scanning reads Instagram geotags, hashtags, business signs, and street names. Vegetation and terrain analysis distinguishes tropical beaches from Alpine meadows from desert dunes. The best systems (like SnapTrip's Snap Trip) layer all of these simultaneously, assign a confidence score, and show alternative locations when certainty is low.",
       },
       {
         heading: "Real-Time Budget Intelligence: Why It Matters",
@@ -2751,11 +2751,11 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "The Rise of 'Snap Travel': Photo-First Trip Planning",
-        body: "The most significant shift in travel behavior in 2025–2026 has been the emergence of photo-first trip discovery. TikTok and Instagram have made visual inspiration the primary driver of destination choice — people see a place they want to visit before they even know what it's called. 'Snap Travel' platforms (VoyageIQ being the most advanced) close the gap between inspiration and action. You see a photo → you upload it → you have a trip plan. No Googling the location, no researching what to do there, no building an itinerary from scratch. The photo is the entire starting point, and the AI handles everything else. Early data suggests this flow converts 3–4x better than traditional search-based trip planning.",
+        body: "The most significant shift in travel behavior in 2025–2026 has been the emergence of photo-first trip discovery. TikTok and Instagram have made visual inspiration the primary driver of destination choice — people see a place they want to visit before they even know what it's called. 'Snap Travel' platforms (SnapTrip being the most advanced) close the gap between inspiration and action. You see a photo → you upload it → you have a trip plan. No Googling the location, no researching what to do there, no building an itinerary from scratch. The photo is the entire starting point, and the AI handles everything else. Early data suggests this flow converts 3–4x better than traditional search-based trip planning.",
       },
       {
         heading: "Personalization Depth: What AI Actually Knows About You",
-        body: "Modern AI travel planners consider: traveler type (solo, couple, family, group), number of travelers, travel pace (relaxed vs. moderate vs. packed), budget tier, dietary needs (vegetarian, vegan, halal, gluten-free), accessibility requirements, specific interests (history, food, nightlife, adventure, wellness, photography), departure city (affects flight costs and routes), and preferred season. For Nepal treks, VoyageIQ additionally considers trekking fitness level, duration available, and whether the traveler needs a guide or permit assistance. This depth of personalization produces recommendations that feel like they came from a friend who knows you well — not a generic guidebook.",
+        body: "Modern AI travel planners consider: traveler type (solo, couple, family, group), number of travelers, travel pace (relaxed vs. moderate vs. packed), budget tier, dietary needs (vegetarian, vegan, halal, gluten-free), accessibility requirements, specific interests (history, food, nightlife, adventure, wellness, photography), departure city (affects flight costs and routes), and preferred season. For Nepal treks, SnapTrip additionally considers trekking fitness level, duration available, and whether the traveler needs a guide or permit assistance. This depth of personalization produces recommendations that feel like they came from a friend who knows you well — not a generic guidebook.",
       },
       {
         heading: "What AI Travel Planning Still Can't Do",
@@ -2763,7 +2763,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "How to Use AI Travel Tools for Your Next Trip",
-        body: "Practical workflow for 2026: Start with VoyageIQ's Snap Trip — upload a photo that inspired you or just describe your destination. Get your base itinerary in 60 seconds. Review and customize: adjust days, budget, and pace to match your reality. Use the itinerary as a framework, not a rigid schedule — day plans are starting points. Cross-reference restaurant picks with Google Maps reviews for current ratings. For complex elements (unusual activities, remote trekking, luxury hotel upgrades), bring in a local specialist or use the AI's recommendations as a briefing for a human conversation. Save your itinerary to your account so it's accessible offline. The travelers getting the best results in 2026 use AI for the 80% of trip planning that's logistical, and apply human judgment to the 20% that's personal.",
+        body: "Practical workflow for 2026: Start with SnapTrip's Snap Trip — upload a photo that inspired you or just describe your destination. Get your base itinerary in 60 seconds. Review and customize: adjust days, budget, and pace to match your reality. Use the itinerary as a framework, not a rigid schedule — day plans are starting points. Cross-reference restaurant picks with Google Maps reviews for current ratings. For complex elements (unusual activities, remote trekking, luxury hotel upgrades), bring in a local specialist or use the AI's recommendations as a briefing for a human conversation. Save your itinerary to your account so it's accessible offline. The travelers getting the best results in 2026 use AI for the 80% of trip planning that's logistical, and apply human judgment to the 20% that's personal.",
       },
     ],
   }
