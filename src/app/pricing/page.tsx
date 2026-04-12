@@ -202,7 +202,7 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="mt-0.5 shrink-0">🏔️</span>
-                <span><strong>Himalayan Treks always free</strong> — Nepal trek itinerary, no plan used</span>
+                <span><strong>Himalayan Treks always free</strong> — full trek itinerary, no credit used</span>
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -269,7 +269,7 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Nepal Expert</strong> — AI-personalized trek itineraries, full budget breakdown, Kathmandu add-on &amp; 5 trek options</span>
+                <span><strong>🏔️ Himalayan Trek Planner</strong> — AI-personalized itineraries for 5 iconic treks, permit &amp; teahouse costs, Kathmandu gateway add-on</span>
               </li>
             </ul>
             {isPro ? (
@@ -356,8 +356,8 @@ function PricingContent() {
         <h2 className="text-2xl font-bold text-center mb-8">Frequently Asked Questions</h2>
         <div className="space-y-6">
           <div>
-            <h3 className="font-semibold">Is Nepal trekking planning really free?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Yes — Nepal trip plans are always free and don&apos;t count against your monthly limit. Free users get a basic trek itinerary (EBC, Annapurna, Langtang, and more). Upgrade to Pro for AI-personalized itineraries matched to your exact days, budget, and fitness level, plus the Kathmandu add-on and full budget breakdown.</p>
+            <h3 className="font-semibold">Is Himalayan trekking planning really free?</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Yes — Himalayan trek plans are always free and don&apos;t count against your trip limit. Free users get a full trek itinerary across 5 iconic routes (EBC, Annapurna, Langtang, and more). Upgrade to Pro for AI-personalized itineraries matched to your exact days, budget, and fitness level, plus real permit costs, teahouse-by-teahouse breakdowns, and the Kathmandu gateway add-on.</p>
           </div>
           <div>
             <h3 className="font-semibold">What is Snap Mode?</h3>
