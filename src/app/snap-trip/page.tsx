@@ -13,7 +13,7 @@ import {
   X, Lock, ArrowLeft, Compass, Bookmark, BookmarkCheck,
   CheckCircle2, AlertCircle, HelpCircle, Eye, Link2,
   ArrowRight, Calendar, DollarSign, Hotel, Zap, Mountain,
-  Settings2,
+  Settings2, RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
 import type { TripInputData } from "@/types/trip";
@@ -85,6 +85,33 @@ function buildTripInput(prefill: Prefill, analysis: ImageAnalysis, departureCity
   };
 }
 
+// ── Fun travel facts for loading screens ──────────────────────
+const TRAVEL_FACTS = [
+  "Japan has over 6,852 islands — and counting.",
+  "France is the most visited country on Earth: 89 million tourists/year.",
+  "Iceland has no mosquitoes. Seriously, zero.",
+  "There are more than 7,000 languages spoken worldwide.",
+  "Singapore's airport has a butterfly garden with 1,000 butterflies.",
+  "Venice is built on 118 small islands connected by 400+ bridges.",
+  "The Great Wall of China spans over 13,000 miles.",
+  "Bhutan measures success by Gross National Happiness.",
+  "Colombia is the world's #1 emerald producer.",
+  "New Zealand was the first country to give women the right to vote.",
+  "Thailand's real name has 168 characters — the longest country name in the world.",
+  "Switzerland has 7,000+ lakes, one for every 1,200 people.",
+  "Morocco has a goat tree — goats actually climb argan trees.",
+  "Norway has a town called Hell. It freezes over every winter.",
+  "Australia's Great Barrier Reef is visible from space.",
+];
+
+const DETECTING_STEPS = [
+  "Reading visual clues from your image...",
+  "Scanning for text, signs & geotags...",
+  "Matching architecture & landscape patterns...",
+  "Cross-referencing with global landmarks...",
+  "Identifying the destination...",
+];
+
 // ── Badges ────────────────────────────────────────────────────
 function ConfidenceBadge({ level }: { level: "high" | "medium" | "low" }) {
   if (level === "high") return (
@@ -120,7 +147,7 @@ function ImageTypeBadge({ type }: { type: ImageAnalysis["imageType"] }) {
   );
 }
 
-// ── Read landing-page handoff synchronously (prevents upload flash) ──
+// ── Read landing-page handoff synchronously ───────────────────
 function readHandoff() {
   if (typeof window === "undefined") return null;
   try {
@@ -145,7 +172,6 @@ function readHandoff() {
 export default function SnapTripPage() {
   const { user, loading: authLoading } = useAuth();
   const fileRef = useRef<HTMLInputElement>(null);
-  // Read handoff ONCE synchronously so first render already has state — zero flash
   const [_handoff] = useState(() => {
     const h = readHandoff();
     if (h) sessionStorage.removeItem("snapTripHandoff");
@@ -162,12 +188,12 @@ export default function SnapTripPage() {
   const [file, setFile] = useState<File | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
 
-  // GPS state — detected CLIENT-SIDE immediately on file select
+  // GPS
   const [clientGps, setClientGps] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsDetecting, setGpsDetecting] = useState(false);
   const [gpsConfirmed, setGpsConfirmed] = useState(_handoff?.gpsConfirmed ?? false);
 
-  // Analysis result — pre-populated from handoff for zero-flash
+  // Analysis result
   const [analysis, setAnalysis] = useState<ImageAnalysis | null>(_handoff?.analysis ?? null);
   const [prefill, setPrefill] = useState<Prefill | null>(_handoff?.prefill ?? null);
   const [ogPreview, setOgPreview] = useState<{ title?: string; imageUrl?: string; siteName?: string } | null>(null);
@@ -175,18 +201,34 @@ export default function SnapTripPage() {
   const [departureCity, setDepartureCity] = useState(_handoff?.departureCity ?? "");
   const [showVisualClues, setShowVisualClues] = useState(false);
 
-  // Trip state — pre-generation runs in background; user explicitly views results
+  // Trip state
   const { trip, loading: generating, error: tripError, stage, generateTrip, reset } = useTrip();
-  const [tripReady, setTripReady] = useState(false);        // trip generated, not yet viewed
-  const [viewingTrip, setViewingTrip] = useState(false);    // user clicked "View Trip"
+  const [tripReady, setTripReady] = useState(false);
+  const [viewingTrip, setViewingTrip] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
 
-  // When trip finishes generating:
-  //  · Logged-in users → auto-reveal the full trip
-  //  · Logged-out users → stay on analysis page with blurry preview inline
+  // Fun fact rotation for loading states
+  const [factIndex, setFactIndex] = useState(0);
+  const [detectStep, setDetectStep] = useState(0);
+
+  // Rotate fun facts every 3.5s during generation
+  useEffect(() => {
+    if (!generating && !analyzing) return;
+    const id = setInterval(() => setFactIndex(i => (i + 1) % TRAVEL_FACTS.length), 3500);
+    return () => clearInterval(id);
+  }, [generating, analyzing]);
+
+  // Rotate detecting steps every 2s during analysis
+  useEffect(() => {
+    if (!analyzing) { setDetectStep(0); return; }
+    const id = setInterval(() => setDetectStep(i => (i + 1) % DETECTING_STEPS.length), 2000);
+    return () => clearInterval(id);
+  }, [analyzing]);
+
+  // When trip finishes generating
   useEffect(() => {
     if (trip && !tripReady && !viewingTrip) {
       setTripReady(true);
@@ -194,17 +236,16 @@ export default function SnapTripPage() {
     }
   }, [trip, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Post-signup: user just authenticated — if we already have analysis, either
-  // show the existing trip immediately or re-trigger generation
+  // Post-signup: auto-show or re-generate
   useEffect(() => {
     if (!user) return;
-    if (trip) { setViewingTrip(true); return; } // trip already done → show it
+    if (trip) { setViewingTrip(true); return; }
     if (analysis && prefill && !generating) {
       generateTrip(buildTripInput(prefill, analysis, departureCity));
     }
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── File select — extract GPS immediately, resize before upload ──
+  // ── File select ─────────────────────────────────────────────
   const handleFileSelect = useCallback(async (f: File) => {
     if (!f.type.startsWith("image/")) { setError("Please upload an image file (JPG, PNG, WebP)"); return; }
     if (f.size > 10 * 1024 * 1024) { setError("Image must be under 10MB"); return; }
@@ -216,7 +257,6 @@ export default function SnapTripPage() {
     reset(); setSelectedSlug(null); setSaved(false);
     setTripReady(false); setViewingTrip(false); setShowVisualClues(false);
 
-    // Client-side GPS extraction — instant feedback before user hits Analyze
     setGpsDetecting(true);
     const gps = await extractClientGps(f);
     setClientGps(gps);
@@ -229,27 +269,28 @@ export default function SnapTripPage() {
     if (f?.type.startsWith("image/")) handleFileSelect(f);
   }, [handleFileSelect]);
 
-  // ── Analyze photo ─────────────────────────────────────────────
+  // ── Analyze photo ───────────────────────────────────────────
   const handleAnalyzePhoto = async () => {
     if (!file) return;
     setAnalyzing(true); setError(null);
     posthog.capture("snap_trip_upload", { file_size_mb: +(file.size / 1024 / 1024).toFixed(2) });
 
     try {
-      // Resize client-side before upload
       const resized = await resizeImage(file);
       const formData = new FormData();
       formData.append("image", resized);
 
       const res = await fetch("/api/trip/from-image", { method: "POST", body: formData });
-      if (!res.ok) throw new Error((await res.json()).error || "Failed to analyze image");
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || "Failed to analyze image");
+      }
 
       const data = await res.json();
       setAnalysis(data.analysis);
       setPrefill(data.prefill);
       setGpsConfirmed(!!data.gpsConfirmed);
 
-      // Auto-generate trip immediately — blurry preview for logged-out, full for logged-in
       if (data.prefill) {
         generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
       }
@@ -260,7 +301,7 @@ export default function SnapTripPage() {
     }
   };
 
-  // ── Analyze URL ───────────────────────────────────────────────
+  // ── Analyze URL ─────────────────────────────────────────────
   const handleAnalyzeUrl = async () => {
     if (!urlInput.trim()) return;
     setUrlAnalyzing(true); setError(null);
@@ -280,7 +321,6 @@ export default function SnapTripPage() {
       setGpsConfirmed(!!data.gpsConfirmed);
       if (data.ogData) setOgPreview(data.ogData);
 
-      // Auto-generate trip immediately
       if (data.prefill) {
         generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
       }
@@ -291,11 +331,10 @@ export default function SnapTripPage() {
     }
   };
 
-  // When settings change after generation, re-generate the trip
   const handleSettingsChange = (newPrefill: Prefill) => {
     setPrefill(newPrefill);
     setTripReady(false);
-    setViewingTrip(false); // Fall back to analysis view while regenerating
+    setViewingTrip(false);
     reset();
     generateTrip(buildTripInput(newPrefill, analysis!, departureCity));
   };
@@ -325,14 +364,14 @@ export default function SnapTripPage() {
     setTripReady(false); setViewingTrip(false); setShowVisualClues(false);
   };
 
-  // Auto-generate trip from handoff on first mount (no user click needed)
+  // Auto-generate from handoff
   useEffect(() => {
     if (_handoff?.prefill && _handoff?.analysis) {
       generateTrip(buildTripInput(_handoff.prefill, _handoff.analysis, _handoff.departureCity || ""));
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Legacy: post-login resume from localStorage (old flow)
+  // Legacy: post-login resume from localStorage
   useEffect(() => {
     if (user && !analysis) {
       const stored = localStorage.getItem("snapTripPrefill");
@@ -354,14 +393,15 @@ export default function SnapTripPage() {
     </div>
   );
 
-  // ── Trip results ──────────────────────────────────────────────
+  // ══════════════════════════════════════════════════════════════
+  // ── VIEW: Trip Results ───────────────────────────────────────
+  // ══════════════════════════════════════════════════════════════
   if (trip && viewingTrip && !selectedSlug) return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <Button variant="ghost" onClick={() => { setViewingTrip(false); clearAll(); }} className="mb-4">
         <ArrowLeft className="mr-2 h-4 w-4" /> Try another photo
       </Button>
 
-      {/* Trip header */}
       <div className="mb-6 flex items-start justify-between flex-wrap gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-700 px-2.5 py-0.5 text-xs font-semibold mb-2">
@@ -376,7 +416,6 @@ export default function SnapTripPage() {
         </div>
       </div>
 
-      {/* Customize your trip — collapsible */}
       {prefill && analysis && (
         <details className="mb-6 rounded-xl border border-slate-200 bg-white overflow-hidden group">
           <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50 transition-colors list-none">
@@ -455,7 +494,6 @@ export default function SnapTripPage() {
       </div>
       <ShareExperiencePrompt tripId={trip.id} destinationName={analysis?.location.country ?? undefined} sessionKey="share_prompt_snap" />
 
-      {/* Sticky upgrade nudge */}
       <div className="mt-8 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-pink-50 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="text-center sm:text-left">
           <p className="font-semibold text-slate-900 text-sm">✅ You&apos;ve used your free trip</p>
@@ -470,12 +508,13 @@ export default function SnapTripPage() {
     </div>
   );
 
-  // ── Destination detail ────────────────────────────────────────
+  // ══════════════════════════════════════════════════════════════
+  // ── VIEW: Destination Detail ─────────────────────────────────
+  // ══════════════════════════════════════════════════════════════
   if (trip && viewingTrip && selectedSlug) {
     const dest = trip.destinations.find((d) => d.destinationSlug === selectedSlug);
     if (dest) return (
       <div className="mx-auto max-w-4xl px-4 py-8">
-        {/* Top nav */}
         <div className="mb-6 flex items-center justify-between">
           <Button variant="ghost" onClick={() => setSelectedSlug(null)} className="text-slate-600">
             <ArrowLeft className="mr-2 h-4 w-4" /> Back to results
@@ -491,7 +530,6 @@ export default function SnapTripPage() {
           </Button>
         </div>
 
-        {/* Hero card */}
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 mb-8 shadow-2xl">
           <div className="absolute inset-0 bg-gradient-to-br from-violet-900/40 to-pink-900/20" />
           <div className="relative p-8 sm:p-10">
@@ -503,7 +541,6 @@ export default function SnapTripPage() {
                 <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2">{dest.name}</h1>
                 <p className="text-white/70 leading-relaxed max-w-xl text-sm sm:text-base">{dest.explanation}</p>
               </div>
-              {/* Score badge */}
               {dest.scores && (
                 <div className="flex-shrink-0 rounded-2xl bg-white/10 backdrop-blur border border-white/20 p-4 text-center min-w-[90px]">
                   <div className="text-3xl font-black text-white">{dest.scores.tripFitScore}</div>
@@ -511,7 +548,6 @@ export default function SnapTripPage() {
                 </div>
               )}
             </div>
-            {/* Stats strip */}
             <div className="mt-6 flex flex-wrap gap-3">
               {[
                 { icon: "📅", label: `${dest.daysAllocated} days` },
@@ -526,22 +562,19 @@ export default function SnapTripPage() {
           </div>
         </div>
 
-        {/* Nepal upsell */}
         {dest.destinationSlug?.startsWith("nepal-") && (
           <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <div className="flex-1">
               <p className="font-semibold text-emerald-900 text-sm">🏔️ Unlock the full Himalayan Treks experience</p>
-              <p className="text-emerald-700 text-xs mt-1">Pro includes AI-personalized itinerary, full budget breakdown, Kathmandu add-on, and 4 alternative treks.</p>
+              <p className="text-emerald-700 text-xs mt-1">Pro includes personalised itinerary, full budget breakdown, Kathmandu add-on, and 4 alternative treks.</p>
             </div>
             <Link href="/pricing" className="shrink-0"><Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Upgrade to Pro</Button></Link>
           </div>
         )}
 
-        {/* Day-by-day itinerary */}
         <div className="space-y-4">
           {dest.itinerary.map((day) => (
             <div key={day.dayNumber} className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-              {/* Day header */}
               <div className="flex items-center gap-3 px-5 py-3 bg-slate-50 border-b border-slate-100">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-600 text-white text-xs font-bold flex-shrink-0">
                   {day.dayNumber}
@@ -551,7 +584,6 @@ export default function SnapTripPage() {
                   {day.summary && <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{day.summary}</p>}
                 </div>
               </div>
-              {/* Items */}
               <div className="divide-y divide-slate-50">
                 {day.items.map((item, idx) => (
                   <div key={idx} className="flex items-start gap-3 px-5 py-3 hover:bg-slate-50/50 transition-colors">
@@ -589,257 +621,106 @@ export default function SnapTripPage() {
     );
   }
 
-  // ── Upload + analysis flow ────────────────────────────────────
+  // ══════════════════════════════════════════════════════════════
+  // ── VIEW: Upload + Analysis Flow ─────────────────────────────
+  // ══════════════════════════════════════════════════════════════
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
 
-      {/* Header */}
-      <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 text-white">
-          <Camera className="h-8 w-8" />
-        </div>
-        <h1 className="text-3xl font-bold">Snap Trip</h1>
-        <p className="mt-2 text-muted-foreground">
-          Upload a photo or paste any link — AI detects the destination instantly
-        </p>
-      </div>
-
-      {/* Input mode tabs */}
-      {!analysis && (
-        <div className="mb-6 flex rounded-xl border bg-muted/40 p-1">
-          <button
-            onClick={() => setInputMode("photo")}
-            className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${inputMode === "photo" ? "bg-white shadow text-slate-900" : "text-muted-foreground hover:text-slate-700"}`}
-          >
-            <Camera className="h-4 w-4" /> Upload Photo
-          </button>
-          <button
-            onClick={() => setInputMode("url")}
-            className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${inputMode === "url" ? "bg-white shadow text-slate-900" : "text-muted-foreground hover:text-slate-700"}`}
-          >
-            <Link2 className="h-4 w-4" /> Paste Link
-          </button>
-        </div>
-      )}
-
-      {/* ── PHOTO MODE ─────────────────────────────────────── */}
-      {inputMode === "photo" && !analysis && (
-        <>
-          {!preview ? (
-            <Card
-              className="border-2 border-dashed hover:border-primary/50 transition-colors cursor-pointer"
-              onClick={() => fileRef.current?.click()}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={handleDrop}
-            >
-              <CardContent className="flex flex-col items-center justify-center p-12">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-                  <Upload className="h-8 w-8 text-muted-foreground" />
-                </div>
-                <h3 className="text-lg font-semibold">Drop any travel image here</h3>
-                <p className="mt-1 text-sm text-muted-foreground text-center">or click to browse · JPG, PNG, WebP · Max 10MB</p>
-                <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                  {["Instagram/TikTok screenshots", "Vacation photos", "AI-generated images", "Pinterest / blog screenshots"].map(t => (
-                    <div key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />{t}</div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-4">
-              <Card className="overflow-hidden">
-                <div className="relative">
-                  <img src={preview} alt="Uploaded" className="w-full max-h-96 object-cover" />
-                  <Button variant="secondary" size="icon" className="absolute top-3 right-3 h-8 w-8 rounded-full" onClick={clearAll}>
-                    <X className="h-4 w-4" />
-                  </Button>
-                  {/* GPS detected badge — shown immediately before even hitting Analyze */}
-                  {gpsDetecting && (
-                    <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs text-white backdrop-blur">
-                      <Loader2 className="h-3 w-3 animate-spin" /> Checking GPS...
-                    </div>
-                  )}
-                  {!gpsDetecting && clientGps && (
-                    <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-emerald-600/90 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-                      <CheckCircle2 className="h-3 w-3" /> GPS detected — location will be exact
-                    </div>
-                  )}
-                  {!gpsDetecting && !clientGps && preview && (
-                    <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs text-white/80 backdrop-blur">
-                      <Eye className="h-3 w-3" /> AI will detect from visual content
-                    </div>
-                  )}
-                </div>
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <ImageIcon className="h-4 w-4" />
-                    <span className="truncate">{file?.name}</span>
-                    <span className="ml-auto shrink-0">{file ? (file.size / 1024 / 1024).toFixed(1) + " MB" : ""}</span>
-                  </div>
-                </CardContent>
-              </Card>
-              {error && <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
-              <Button onClick={handleAnalyzePhoto} disabled={analyzing} size="lg"
-                className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
-                {analyzing ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />Detecting destination...</>
-                  : <><Sparkles className="mr-2 h-5 w-5" />Detect Location & Plan Trip</>}
-              </Button>
-            </div>
-          )}
-          <input ref={fileRef} type="file" accept="image/*" className="hidden"
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileSelect(f); }} />
-        </>
-      )}
-
-      {/* ── URL MODE ───────────────────────────────────────── */}
-      {inputMode === "url" && !analysis && (
-        <div className="space-y-4">
-          <Card>
-            <CardContent className="p-5 space-y-4">
-              <div className="space-y-1">
-                <label className="text-sm font-semibold text-slate-700">Paste any travel link</label>
-                <input
-                  type="url"
-                  value={urlInput}
-                  onChange={(e) => setUrlInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && handleAnalyzeUrl()}
-                  placeholder="https://maps.google.com/... or Instagram/TikTok/Pinterest URL"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs text-slate-500">
-                {[
-                  { icon: "🗺️", label: "Google Maps links" },
-                  { icon: "📸", label: "Instagram posts" },
-                  { icon: "🎵", label: "TikTok travel videos" },
-                  { icon: "📌", label: "Pinterest pins" },
-                ].map(({ icon, label }) => (
-                  <div key={label} className="flex items-center gap-1.5">
-                    <span>{icon}</span><span>{label}</span>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-          {error && <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</div>}
-          <Button onClick={handleAnalyzeUrl} disabled={urlAnalyzing || !urlInput.trim()} size="lg"
-            className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
-            {urlAnalyzing ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />Analyzing link...</>
-              : <><Sparkles className="mr-2 h-5 w-5" />Detect Location from Link</>}
-          </Button>
-        </div>
-      )}
-
-      {/* ── ANALYSIS RESULT ────────────────────────────────── */}
-      {analysis && prefill && (
+      {/* ──────────────────────────────────────────────────────── */}
+      {/* STATE: Analysis exists → Photo Hero + Results           */}
+      {/* ──────────────────────────────────────────────────────── */}
+      {analysis && prefill ? (
         <div className="space-y-6">
 
-          {/* Detection card */}
-          <Card className="overflow-hidden">
-            {/* Image preview (photo or OG image) */}
-            {(preview || ogPreview?.imageUrl) && (
-              <div className="relative">
+          {/* Hero — uploaded photo with detection overlay */}
+          <div className="relative overflow-hidden rounded-3xl shadow-xl">
+            {(preview || ogPreview?.imageUrl) ? (
+              <>
                 <img
                   src={preview ?? ogPreview!.imageUrl}
-                  alt="Location preview"
-                  className="w-full max-h-64 object-cover"
+                  alt="Your travel photo"
+                  className="w-full max-h-80 object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-5 text-white">
-                  <div className="flex items-start justify-between gap-2 mb-1">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 shrink-0" />
-                      <span className="font-bold text-lg leading-tight">
-                        {analysis.location.city}{analysis.location.city !== analysis.location.country ? `, ${analysis.location.country}` : ""}
-                      </span>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                <div className="absolute top-4 left-4"><ImageTypeBadge type={analysis.imageType} /></div>
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1">
+                        <MapPin className="h-5 w-5 text-white shrink-0" />
+                        <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                          {analysis.location.city}{analysis.location.city !== analysis.location.country ? `, ${analysis.location.country}` : ""}
+                        </h1>
+                      </div>
+                      {analysis.location.landmark && <p className="text-sm text-white/80 ml-7">📍 {analysis.location.landmark}</p>}
+                      {analysis.location.region && analysis.location.region !== analysis.location.city && (
+                        <p className="text-xs text-white/60 ml-7 mt-0.5">{analysis.location.region}</p>
+                      )}
                     </div>
+                    <div className="shrink-0 mt-1">
+                      {gpsConfirmed
+                        ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS</span>
+                        : <ConfidenceBadge level={analysis.confidence} />}
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="bg-gradient-to-br from-violet-600 to-pink-600 p-8">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <MapPin className="h-5 w-5 text-white shrink-0" />
+                      <h1 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                        {analysis.location.city}{analysis.location.city !== analysis.location.country ? `, ${analysis.location.country}` : ""}
+                      </h1>
+                    </div>
+                    {analysis.location.landmark && <p className="text-sm text-white/80 ml-7">📍 {analysis.location.landmark}</p>}
+                  </div>
+                  <div className="shrink-0 mt-1">
                     {gpsConfirmed
-                      ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS Confirmed</span>
+                      ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS</span>
                       : <ConfidenceBadge level={analysis.confidence} />}
                   </div>
-                  {analysis.location.landmark && <p className="text-sm text-white/80 ml-6">📍 {analysis.location.landmark}</p>}
-                  {analysis.location.region && analysis.location.region !== analysis.location.city && (
-                    <p className="text-xs text-white/60 ml-6 mt-0.5">{analysis.location.region}</p>
-                  )}
                 </div>
-                <div className="absolute top-3 left-3"><ImageTypeBadge type={analysis.imageType} /></div>
               </div>
             )}
+          </div>
 
-            {/* No image (URL mode without OG image) */}
-            {!preview && !ogPreview?.imageUrl && (
-              <div className="bg-gradient-to-r from-violet-50 to-pink-50 px-5 py-4 border-b">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-violet-600" />
-                    <span className="font-bold text-lg text-slate-900">
-                      {analysis.location.city}{analysis.location.city !== analysis.location.country ? `, ${analysis.location.country}` : ""}
-                    </span>
-                  </div>
-                  {gpsConfirmed
-                    ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-0.5 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS Confirmed</span>
-                    : <ConfidenceBadge level={analysis.confidence} />}
-                </div>
-                {analysis.location.landmark && <p className="text-sm text-slate-500 mt-1 ml-6">📍 {analysis.location.landmark}</p>}
-              </div>
-            )}
-
+          {/* Description + activities + trip-at-a-glance */}
+          <Card>
             <CardContent className="p-5 space-y-4">
               <p className="text-sm text-muted-foreground leading-relaxed">{analysis.description}</p>
 
-              {/* Activities + vibe */}
               <div className="flex flex-wrap gap-2">
                 <Badge variant="outline">🎯 {analysis.vibe}</Badge>
                 <Badge variant="outline">👥 {analysis.bestFor}</Badge>
                 {analysis.activities.slice(0, 4).map((a, i) => <Badge key={i} variant="secondary">{a}</Badge>)}
               </div>
 
-              {/* Trip at a glance — conversion hook */}
-              {prefill && (
-                <div className="rounded-xl bg-gradient-to-br from-violet-50 to-pink-50 border border-violet-100 p-4">
-                  <p className="text-xs font-semibold text-violet-700 mb-3 flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5" /> Your trip at a glance
-                  </p>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100">
-                        <Calendar className="h-4 w-4 text-violet-600" />
-                      </div>
+              {/* Trip at a glance */}
+              <div className="rounded-xl bg-gradient-to-br from-violet-50 to-pink-50 border border-violet-100 p-4">
+                <p className="text-xs font-semibold text-violet-700 mb-3 flex items-center gap-1.5">
+                  <Sparkles className="h-3.5 w-3.5" /> Your trip at a glance
+                </p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {[
+                    { icon: <Calendar className="h-4 w-4 text-violet-600" />, bg: "bg-violet-100", val: `${prefill.days} days`, sub: "Duration" },
+                    { icon: <DollarSign className="h-4 w-4 text-emerald-600" />, bg: "bg-emerald-100", val: `$${prefill.budget.toLocaleString()}`, sub: "Est. budget" },
+                    { icon: <Zap className="h-4 w-4 text-amber-600" />, bg: "bg-amber-100", val: `${prefill.days * 3}+`, sub: "Activities" },
+                    { icon: <Hotel className="h-4 w-4 text-blue-600" />, bg: "bg-blue-100", val: `${prefill.days - 1}`, sub: "Hotel nights" },
+                  ].map((s) => (
+                    <div key={s.sub} className="flex items-center gap-2">
+                      <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${s.bg}`}>{s.icon}</div>
                       <div>
-                        <div className="text-sm font-bold text-slate-900">{prefill.days} days</div>
-                        <div className="text-[10px] text-slate-500">Duration</div>
+                        <div className="text-sm font-bold text-slate-900">{s.val}</div>
+                        <div className="text-[10px] text-slate-500">{s.sub}</div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-100">
-                        <DollarSign className="h-4 w-4 text-emerald-600" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-slate-900">${prefill.budget.toLocaleString()}</div>
-                        <div className="text-[10px] text-slate-500">Est. budget</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100">
-                        <Zap className="h-4 w-4 text-amber-600" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-slate-900">{prefill.days * 3}+</div>
-                        <div className="text-[10px] text-slate-500">Activities</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100">
-                        <Hotel className="h-4 w-4 text-blue-600" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-bold text-slate-900">{prefill.days - 1}</div>
-                        <div className="text-[10px] text-slate-500">Hotel nights</div>
-                      </div>
-                    </div>
-                  </div>
+                  ))}
                 </div>
-              )}
+              </div>
 
               {/* Alt locations */}
               {analysis.altLocations && analysis.altLocations.length > 0 && (
@@ -859,7 +740,7 @@ export default function SnapTripPage() {
             </CardContent>
           </Card>
 
-          {/* ── Generating progress (shown while trip builds) ───── */}
+          {/* ── Generating progress ─────────────────────────────── */}
           {generating && !trip && (() => {
             const STAGES = [
               { key: "analyzing",  label: "Analyzing destination & vibe" },
@@ -907,12 +788,16 @@ export default function SnapTripPage() {
                       );
                     })}
                   </div>
-                  {/* Animated progress bar */}
                   <div className="mt-4 h-1.5 rounded-full bg-slate-100 overflow-hidden">
                     <div
                       className="h-full rounded-full bg-gradient-to-r from-violet-500 to-pink-500 transition-all duration-700"
                       style={{ width: `${currentIdx < 0 ? 5 : ((currentIdx + 1) / STAGES.length) * 100}%` }}
                     />
+                  </div>
+                  {/* Fun fact during wait */}
+                  <div className="mt-4 rounded-lg bg-slate-50 px-4 py-2.5 flex items-start gap-2">
+                    <span className="text-base leading-none mt-0.5">🌍</span>
+                    <p className="text-xs text-slate-500 leading-relaxed transition-all duration-300">{TRAVEL_FACTS[factIndex]}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -945,7 +830,6 @@ export default function SnapTripPage() {
           {/* ── Blurry Preview + Signup Gate (logged-out only) ─── */}
           {trip && !user && (
             <div className="relative rounded-2xl border-2 border-violet-200 bg-white overflow-hidden shadow-xl">
-              {/* Header — clearly visible */}
               <div className="relative bg-gradient-to-r from-violet-600 to-pink-600 p-5 text-white">
                 <div className="flex items-center gap-2 mb-1">
                   <Sparkles className="h-4 w-4" />
@@ -963,7 +847,6 @@ export default function SnapTripPage() {
                 )}
               </div>
 
-              {/* Blurry itinerary content */}
               <div className="relative">
                 <div className="p-5 space-y-4 select-none pointer-events-none" aria-hidden="true">
                   {trip.destinations[0]?.itinerary.slice(0, 4).map((day) => (
@@ -988,7 +871,6 @@ export default function SnapTripPage() {
                   ))}
                 </div>
 
-                {/* Locked overlay with "first trip free" CTA */}
                 <div className="absolute inset-0 bg-gradient-to-t from-white via-white/95 to-transparent flex items-end justify-center pb-6 pt-20">
                   <div className="mx-4 w-full max-w-sm rounded-2xl border border-violet-200 bg-white p-6 text-center shadow-2xl">
                     <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
@@ -1024,7 +906,6 @@ export default function SnapTripPage() {
                 </div>
               </div>
 
-              {/* Bottom stat strip */}
               <div className="border-t border-slate-100 grid grid-cols-3 gap-0">
                 <div className="p-3 text-center border-r border-slate-100">
                   <div className="text-lg font-bold text-slate-900">{trip.destinations[0]?.itinerary.length || 0}</div>
@@ -1044,9 +925,8 @@ export default function SnapTripPage() {
             </div>
           )}
 
-          {/* ── Hook cards: Nepal + Preferences ────────────────── */}
+          {/* ── Hook cards ────────────────────────────────────────── */}
           <div className="grid gap-4 sm:grid-cols-2">
-            {/* Himalayan Treks hook */}
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-emerald-900 p-5 text-white">
               <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-emerald-500/20 blur-2xl" />
               <Mountain className="h-7 w-7 text-emerald-400 mb-3" />
@@ -1060,8 +940,6 @@ export default function SnapTripPage() {
                 </Button>
               </Link>
             </div>
-
-            {/* Preferences hook */}
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-900 to-pink-900 p-5 text-white">
               <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-violet-500/20 blur-2xl" />
               <Settings2 className="h-7 w-7 text-violet-400 mb-3" />
@@ -1077,13 +955,278 @@ export default function SnapTripPage() {
             </div>
           </div>
 
-          <Button variant="ghost" onClick={clearAll} className="w-full">
-            <X className="mr-2 h-4 w-4" /> Try a Different Image or Link
-          </Button>
+          {/* ── Try a different photo — collapsible at BOTTOM ───── */}
+          <details className="rounded-2xl border border-slate-200 bg-white overflow-hidden group">
+            <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50 transition-colors list-none">
+              <div className="flex items-center gap-2">
+                <RefreshCw className="h-4 w-4 text-slate-500" />
+                <span className="font-semibold text-sm text-slate-700">Want to try a different photo or link?</span>
+              </div>
+              <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="border-t border-slate-100 p-5 space-y-4">
+              {/* Compact upload zone */}
+              <div
+                className="cursor-pointer rounded-xl border-2 border-dashed border-slate-200 hover:border-violet-400 bg-slate-50 hover:bg-violet-50 p-6 text-center transition-all"
+                onClick={() => { clearAll(); fileRef.current?.click(); }}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => { e.preventDefault(); clearAll(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith("image/")) handleFileSelect(f); }}
+              >
+                <Upload className="h-6 w-6 text-slate-400 mx-auto mb-2" />
+                <p className="text-sm font-semibold text-slate-700">Drop a new photo or click to upload</p>
+                <p className="text-xs text-slate-500 mt-1">JPG, PNG, WebP · Max 10MB</p>
+              </div>
+              {/* Compact URL input */}
+              <div className="flex gap-2">
+                <input
+                  type="url"
+                  placeholder="Or paste a travel URL..."
+                  className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      const val = (e.target as HTMLInputElement).value.trim();
+                      if (val) { clearAll(); setUrlInput(val); setInputMode("url"); }
+                    }
+                  }}
+                />
+                <Button variant="outline" size="sm" className="shrink-0"
+                  onClick={() => clearAll()}
+                >
+                  <Link2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </details>
         </div>
+
+      ) : (
+        /* ──────────────────────────────────────────────────────── */
+        /* STATE: Fresh — No analysis yet → Upload / URL           */
+        /* ──────────────────────────────────────────────────────── */
+        <>
+          {/* Header */}
+          <div className="mb-8 text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 text-white">
+              <Camera className="h-8 w-8" />
+            </div>
+            <h1 className="text-3xl font-bold">Snap Trip</h1>
+            <p className="mt-2 text-muted-foreground">
+              Upload a photo or paste any link — AI detects the destination instantly
+            </p>
+          </div>
+
+          {/* Input mode tabs */}
+          <div className="mb-6 flex rounded-xl border bg-muted/40 p-1">
+            <button
+              onClick={() => setInputMode("photo")}
+              className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${inputMode === "photo" ? "bg-white shadow text-slate-900" : "text-muted-foreground hover:text-slate-700"}`}
+            >
+              <Camera className="h-4 w-4" /> Upload Photo
+            </button>
+            <button
+              onClick={() => setInputMode("url")}
+              className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${inputMode === "url" ? "bg-white shadow text-slate-900" : "text-muted-foreground hover:text-slate-700"}`}
+            >
+              <Link2 className="h-4 w-4" /> Paste Link
+            </button>
+          </div>
+
+          {/* ── PHOTO MODE ──────────────────────────────────────── */}
+          {inputMode === "photo" && (
+            <>
+              {!preview && !analyzing ? (
+                <Card
+                  className="border-2 border-dashed hover:border-primary/50 transition-colors cursor-pointer"
+                  onClick={() => fileRef.current?.click()}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={handleDrop}
+                >
+                  <CardContent className="flex flex-col items-center justify-center p-12">
+                    <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
+                      <Upload className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                    <h3 className="text-lg font-semibold">Drop any travel image here</h3>
+                    <p className="mt-1 text-sm text-muted-foreground text-center">or click to browse · JPG, PNG, WebP · Max 10MB</p>
+                    <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                      {["Instagram/TikTok screenshots", "Vacation photos", "Pinterest pins", "Google Maps screenshots"].map(t => (
+                        <div key={t} className="flex items-center gap-1.5"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />{t}</div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : analyzing ? (
+                /* ── Creative detection loading ───────────────── */
+                <Card className="overflow-hidden border-violet-200">
+                  <div className="relative">
+                    {preview && (
+                      <>
+                        <img src={preview} alt="Analyzing" className="w-full max-h-64 object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-white via-white/60 to-transparent" />
+                        {/* Shimmer overlay */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-[shimmer_2s_infinite]"
+                          style={{ animation: "shimmer 2s infinite", backgroundSize: "200% 100%" }} />
+                      </>
+                    )}
+                  </div>
+                  <CardContent className="p-6 space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 shadow-lg">
+                        <Sparkles className="h-6 w-6 text-white animate-pulse" />
+                      </div>
+                      <div>
+                        <h3 className="font-bold text-slate-900 text-lg">Detecting your destination</h3>
+                        <p className="text-sm text-violet-600 font-medium transition-all duration-500" key={detectStep}>
+                          {DETECTING_STEPS[detectStep]}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Animated detection steps */}
+                    <div className="space-y-2">
+                      {DETECTING_STEPS.slice(0, 4).map((step, i) => {
+                        const done = detectStep > i;
+                        const active = detectStep === i;
+                        return (
+                          <div key={step} className="flex items-center gap-2.5 text-sm">
+                            {done ? (
+                              <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
+                            ) : active ? (
+                              <Loader2 className="h-4 w-4 text-violet-500 animate-spin flex-shrink-0" />
+                            ) : (
+                              <div className="h-4 w-4 rounded-full border-2 border-slate-200 flex-shrink-0" />
+                            )}
+                            <span className={done ? "text-slate-500" : active ? "text-slate-900 font-medium" : "text-slate-300"}>
+                              {step}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Progress bar */}
+                    <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-pink-500 transition-all duration-700"
+                        style={{ width: `${((detectStep + 1) / DETECTING_STEPS.length) * 100}%` }} />
+                    </div>
+
+                    {/* Fun fact */}
+                    <div className="rounded-lg bg-violet-50 px-4 py-2.5 flex items-start gap-2">
+                      <span className="text-base leading-none mt-0.5">✈️</span>
+                      <div>
+                        <p className="text-[10px] font-semibold text-violet-600 uppercase tracking-wider mb-0.5">Did you know?</p>
+                        <p className="text-xs text-violet-700 leading-relaxed">{TRAVEL_FACTS[factIndex]}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : preview ? (
+                <div className="space-y-4">
+                  <Card className="overflow-hidden">
+                    <div className="relative">
+                      <img src={preview} alt="Uploaded" className="w-full max-h-96 object-cover" />
+                      <Button variant="secondary" size="icon" className="absolute top-3 right-3 h-8 w-8 rounded-full" onClick={clearAll}>
+                        <X className="h-4 w-4" />
+                      </Button>
+                      {gpsDetecting && (
+                        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs text-white backdrop-blur">
+                          <Loader2 className="h-3 w-3 animate-spin" /> Checking GPS...
+                        </div>
+                      )}
+                      {!gpsDetecting && clientGps && (
+                        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-emerald-600/90 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+                          <CheckCircle2 className="h-3 w-3" /> GPS detected — location will be exact
+                        </div>
+                      )}
+                      {!gpsDetecting && !clientGps && preview && (
+                        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs text-white/80 backdrop-blur">
+                          <Eye className="h-3 w-3" /> AI will detect from visual content
+                        </div>
+                      )}
+                    </div>
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <ImageIcon className="h-4 w-4" />
+                        <span className="truncate">{file?.name}</span>
+                        <span className="ml-auto shrink-0">{file ? (file.size / 1024 / 1024).toFixed(1) + " MB" : ""}</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  {error && (
+                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+                      <div className="text-2xl leading-none mt-0.5">🧭</div>
+                      <div className="flex-1">
+                        <p className="text-sm font-semibold text-amber-900 mb-1">Hmm, not quite a travel photo</p>
+                        <p className="text-xs text-amber-700 leading-relaxed">{error}</p>
+                        <Button variant="outline" size="sm" className="mt-3 border-amber-300 text-amber-800 hover:bg-amber-100"
+                          onClick={() => { clearAll(); fileRef.current?.click(); }}>
+                          <Camera className="mr-1.5 h-3.5 w-3.5" /> Try another photo
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  {!error && (
+                    <Button onClick={handleAnalyzePhoto} disabled={analyzing} size="lg"
+                      className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
+                      <Sparkles className="mr-2 h-5 w-5" />Detect Location & Plan Trip
+                    </Button>
+                  )}
+                </div>
+              ) : null}
+              <input ref={fileRef} type="file" accept="image/*" className="hidden"
+                onChange={(e) => { const f = e.target.files?.[0]; if (f) handleFileSelect(f); }} />
+            </>
+          )}
+
+          {/* ── URL MODE ────────────────────────────────────────── */}
+          {inputMode === "url" && (
+            <div className="space-y-4">
+              <Card>
+                <CardContent className="p-5 space-y-4">
+                  <div className="space-y-1">
+                    <label className="text-sm font-semibold text-slate-700">Paste any travel link</label>
+                    <input
+                      type="url"
+                      value={urlInput}
+                      onChange={(e) => setUrlInput(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleAnalyzeUrl()}
+                      placeholder="https://maps.google.com/... or Instagram/TikTok/Pinterest URL"
+                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-500">
+                    {[
+                      { icon: "🗺️", label: "Google Maps links" },
+                      { icon: "📸", label: "Instagram posts" },
+                      { icon: "🎵", label: "TikTok travel videos" },
+                      { icon: "📌", label: "Pinterest pins" },
+                    ].map(({ icon, label }) => (
+                      <div key={label} className="flex items-center gap-1.5">
+                        <span>{icon}</span><span>{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+              {error && (
+                <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+                  <div className="text-2xl leading-none mt-0.5">🧭</div>
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-amber-900 mb-1">Couldn&apos;t detect a destination</p>
+                    <p className="text-xs text-amber-700 leading-relaxed">{error}</p>
+                  </div>
+                </div>
+              )}
+              <Button onClick={handleAnalyzeUrl} disabled={urlAnalyzing || !urlInput.trim()} size="lg"
+                className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
+                {urlAnalyzing ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />Analyzing link...</>
+                  : <><Sparkles className="mr-2 h-5 w-5" />Detect Location from Link</>}
+              </Button>
+            </div>
+          )}
+        </>
       )}
 
-      {/* Auth gate — shown when logged-out user clicks unlock */}
+      {/* Auth gate */}
       {showAuthPrompt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <Card className="w-full max-w-md">

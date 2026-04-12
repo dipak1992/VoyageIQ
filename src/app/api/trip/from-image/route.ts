@@ -61,7 +61,7 @@ async function reverseGeocode(lat: number, lng: number): Promise<GpsLocation | n
         "User-Agent": "SnapTrip/1.0 (snaptripai.com)",
         "Accept-Language": "en",
       },
-      signal: AbortSignal.timeout(4000), // 4s timeout, don't block if slow
+      signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return null;
     const data = await res.json();
@@ -90,15 +90,15 @@ async function reverseGeocode(lat: number, lng: number): Promise<GpsLocation | n
 export interface ImageAnalysis {
   imageType: "real_photo" | "screenshot" | "ai_generated" | "illustration" | "map";
   confidence: "high" | "medium" | "low";
-  detectedText: string[];          // text found in image — captions, geotags, hashtags, signs
+  detectedText: string[];
   location: {
     city: string;
     country: string;
     neighborhood?: string;
     landmark?: string;
-    region?: string;               // e.g. "Himalayan region", "Amalfi Coast"
+    region?: string;
   };
-  altLocations?: {                 // alternative possibilities when confidence < high
+  altLocations?: {
     city: string;
     country: string;
     reason: string;
@@ -112,8 +112,36 @@ export interface ImageAnalysis {
   suggestedPace: string;
   suggestedSeason: string;
   description: string;
-  visualClues: string[];          // what visual evidence was used for detection
+  visualClues: string[];
+  // Rejection fields — set when image is NOT a usable travel photo
+  rejected?: boolean;
+  rejectionReason?: "ai_generated" | "not_travel" | "too_blurry" | "no_destination";
+  detectedContent?: string;  // what the AI DID see (e.g. "a cat on a couch")
 }
+
+// ── Robust JSON extraction ─────────────────────────────────
+function extractJson(text: string): string {
+  const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fenceMatch?.[1]) return fenceMatch[1].trim();
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start !== -1 && end !== -1 && end > start) return text.slice(start, end + 1).trim();
+  return text.trim();
+}
+
+// ── Validate location isn't garbage ────────────────────────
+const REJECT_WORDS = /unknown|unidentified|unrecognized|generic|uncertain|not sure|cannot identify|unable to determine|n\/a|none/i;
+function isGarbageLocation(city: string, country: string): boolean {
+  return REJECT_WORDS.test(city) || REJECT_WORDS.test(country) || city.length < 2 || country.length < 2;
+}
+
+// ── Creative error messages ────────────────────────────────
+const REJECTION_MESSAGES: Record<string, string> = {
+  ai_generated: "Beautiful art! 🎨 But our AI needs real-world destinations to plan your trip. Try a photo from your camera roll, Instagram, or a TikTok travel video — screenshots with location tags work best!",
+  not_travel: "We couldn't spot a travel destination in this image. Try a photo with a recognizable landmark, city skyline, beach, or mountain — or a social media screenshot with a 📍 location tag.",
+  too_blurry: "This image is too blurry for our AI to read clearly. Try a sharper photo or a screenshot from Instagram, TikTok, or Pinterest.",
+  no_destination: "We see something interesting but couldn't pin it to a specific destination. Pro tip: screenshots with geotags (📍 Paris, France) work like magic! Try one of those.",
+};
 
 export async function POST(req: NextRequest) {
   try {
@@ -161,11 +189,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid image file. Please try a different photo." }, { status: 400 });
     }
 
-    // ── GPS extraction (parallel with base64 — no extra latency) ──────────
+    // ── GPS extraction ────────────────────────────────────────────
     const gpsCoords = await extractGps(buffer);
     const gpsLocation = gpsCoords ? await reverseGeocode(gpsCoords.lat, gpsCoords.lng) : null;
 
-    // GPS context injected into Claude prompt when available
     const gpsContext = gpsLocation
       ? `CONFIRMED GPS DATA: This photo was taken at coordinates ${gpsCoords!.lat.toFixed(5)}, ${gpsCoords!.lng.toFixed(5)}.
 Reverse geocoding confirms: ${gpsLocation.city}, ${gpsLocation.country}${gpsLocation.neighborhood ? ` (${gpsLocation.neighborhood})` : ""}${gpsLocation.region ? `, ${gpsLocation.region}` : ""}.
@@ -173,28 +200,34 @@ Use this as ground truth for location fields — do NOT override it with visual 
 Focus your analysis on: activities, vibe, interests, suggested days, season, pace, and a vivid description.`
       : `No GPS data available. Identify the location from visual content and any text in the image.`;
 
-    // ── Smart Vision Analysis ──────────────────────────────────────────────
+    // ── Smart Vision Analysis (hardened prompt) ───────────────────
     const analysisResponse = await anthropic.messages.create({
       model: AI_MODEL,
-      max_tokens: 1500,
-      system: `You are an expert travel destination analyst with deep knowledge of global geography, landmarks, architecture, cuisine, and travel culture. You analyze images to identify travel destinations with high accuracy.
+      max_tokens: 1800,
+      system: `You are an expert travel destination analyst with deep knowledge of global geography, landmarks, architecture, cuisine, and travel culture.
 
-Your analysis process:
-1. FIRST scan ALL visible text (geotags, captions, hashtags, location pins, signs, watermarks, UI overlays, subtitles) — text is always more reliable than visual inference
-2. THEN analyze visual content (architecture style, landscape, vegetation, climate, people, clothing, food, vehicles, signage language)
-3. CLASSIFY the image type — this changes your approach
-4. SYNTHESIZE all evidence to determine location with a confidence level
+DETECTION PROCESS (follow strictly):
+1. SCAN all visible text first — geotags, captions, hashtags, location pins, signs, watermarks, UI overlays, subtitles. Text is ALWAYS more reliable than visual guesses.
+2. ANALYZE visual content — architecture style, landscape, vegetation, climate, people, clothing, food, vehicles, signage language, terrain, water bodies, sky.
+3. CLASSIFY the image type — this changes your approach:
+   - real_photo: use both text and visual clues
+   - screenshot (TikTok/Instagram/Pinterest/Maps): PRIORITIZE visible text, geotags, UI elements
+   - ai_generated: if the image has an artificial, rendered, or painterly quality typical of Midjourney/DALL-E/Stable Diffusion
+   - illustration/map: extract labeled locations
+4. DECIDE: is this a usable travel image?
+   - If it shows a real-world destination (city, landscape, landmark, beach, mountain, etc.) → return full analysis
+   - If it's AI-generated art: still identify the closest real-world destination it resembles, BUT set "imageType" to "ai_generated"
+   - If it's NOT a travel image at all (selfie, pet, food without location context, meme, product, document) → set "rejected" to true
 
-Image type handling:
-- real_photo: use both text and visual clues
-- screenshot (TikTok/Instagram/Pinterest/Google Maps): PRIORITIZE any visible text, geotags, UI elements
-- ai_generated (Midjourney/DALL-E/Stable Diffusion style): identify the REAL-WORLD inspiration/aesthetic, note it's AI-generated
-- illustration/map: extract any labeled locations
-- If unsure of type, classify as real_photo
+CRITICAL RULES:
+- NEVER use words like "unknown", "unidentified", "uncertain", "generic", "N/A" in city or country fields
+- If you can identify the COUNTRY but not the exact city → use the most famous/likely city in that region as city, set confidence "low", and provide altLocations
+- If you see European architecture but aren't sure where → pick the MOST LIKELY specific city (e.g. "Prague" not "Unknown European City"), set confidence "low"
+- If you see tropical beach but can't tell which → pick the most likely destination (e.g. "Bali" or "Phuket"), set confidence "low"
+- ALWAYS commit to a specific city and country. Your best guess with low confidence is infinitely better than "unknown"
+- altLocations: provide 1-2 alternatives when confidence is medium or low
 
-For AI-generated images: still identify the destination aesthetic (e.g., "Japanese cherry blossom aesthetic → Kyoto, Japan") but note imageType as "ai_generated".
-
-Always return ONLY valid JSON, no markdown fences.`,
+Return ONLY valid JSON, no markdown.`,
 
       messages: [
         {
@@ -208,45 +241,57 @@ Always return ONLY valid JSON, no markdown fences.`,
               type: "text",
               text: `${gpsContext}
 
-Analyze this image for travel destination planning. Be specific and intelligent.
+Analyze this image for travel destination planning.
 
-Return this exact JSON structure:
+If this image is NOT a travel destination (selfie, pet, meme, food close-up, product, document, etc.), return:
+{
+  "rejected": true,
+  "rejectionReason": "not_travel" | "ai_generated" | "too_blurry" | "no_destination",
+  "detectedContent": "brief description of what you actually see in the image",
+  "imageType": "real_photo",
+  "confidence": "low",
+  "detectedText": [],
+  "location": { "city": "", "country": "" },
+  "activities": [],
+  "vibe": "",
+  "bestFor": "",
+  "suggestedDays": 0,
+  "suggestedBudgetPerDay": 0,
+  "suggestedInterests": [],
+  "suggestedPace": "moderate",
+  "suggestedSeason": "summer",
+  "description": "",
+  "visualClues": []
+}
+
+Otherwise, return the full analysis:
 {
   "imageType": "real_photo" | "screenshot" | "ai_generated" | "illustration" | "map",
   "confidence": "high" | "medium" | "low",
-  "detectedText": ["any text you can read in the image — captions, hashtags, location tags, signs, UI text"],
+  "detectedText": ["every visible text — geotags, hashtags, captions, signs"],
   "location": {
-    "city": "Most specific city or town name",
-    "country": "Country name",
-    "neighborhood": "Neighborhood, district, or area if identifiable",
-    "landmark": "Specific landmark, attraction, or place name if visible",
-    "region": "Broader region if relevant (e.g. 'Amalfi Coast', 'Himalayan region', 'French Riviera')"
+    "city": "Specific city name — NEVER 'unknown'",
+    "country": "Country name — NEVER 'unknown'",
+    "neighborhood": "District or area if identifiable",
+    "landmark": "Specific landmark if visible",
+    "region": "Broader region (e.g. 'Amalfi Coast', 'French Riviera')"
   },
   "altLocations": [
-    { "city": "Alternative city", "country": "Country", "reason": "Why this could also be a match" }
+    { "city": "Alt city", "country": "Country", "reason": "Why this could match" }
   ],
-  "activities": ["specific activity 1", "specific activity 2", "specific activity 3", "specific activity 4"],
-  "vibe": "one of: adventurous/relaxed/cultural/romantic/spiritual/family-friendly/nightlife/wellness/nature/urban",
-  "bestFor": "one of: solo/couple/family/friends/adventure-seekers/culture-lovers",
+  "activities": ["specific activity 1", "activity 2", "activity 3", "activity 4"],
+  "vibe": "adventurous|relaxed|cultural|romantic|spiritual|family-friendly|nightlife|wellness|nature|urban",
+  "bestFor": "solo|couple|family|friends|adventure-seekers|culture-lovers",
   "suggestedDays": 5,
   "suggestedBudgetPerDay": 120,
-  "suggestedInterests": ["specific interest derived from image", "another interest", "third interest"],
-  "suggestedPace": "relaxed" | "moderate" | "packed",
-  "suggestedSeason": "spring" | "summer" | "fall" | "winter",
-  "description": "2-3 vivid sentences describing what you see and why someone would want to go there",
-  "visualClues": ["clue that helped identify this location", "another clue"]
+  "suggestedInterests": ["interest from image", "another", "third"],
+  "suggestedPace": "relaxed|moderate|packed",
+  "suggestedSeason": "spring|summer|fall|winter",
+  "description": "2-3 vivid, enticing sentences about this destination",
+  "visualClues": ["evidence used to identify location"]
 }
 
-Rules:
-- detectedText: read EVERY word visible — geotags like '📍 Kathmandu, Nepal', hashtags like '#everestbasecamp', captions, any text
-- activities: be SPECIFIC to what's visible (e.g. 'Everest Base Camp trekking' not just 'hiking'; 'gondola ride' not just 'boat trip')
-- suggestedInterests: derive from image content (temple photo → 'temple hopping', 'buddhism', 'architecture'; ski photo → 'skiing', 'winter sports', 'mountain views')
-- suggestedBudgetPerDay: use real cost-of-living data (Nepal ~$45/day, Tokyo ~$160/day, Paris ~$200/day, Bali ~$60/day)
-- confidence high: you are 90%+ certain of city AND country
-- confidence medium: you are fairly sure of country, somewhat sure of city
-- confidence low: you can only identify region or country
-- altLocations: only include when confidence is medium or low, max 2 alternatives
-- For AI-generated images: still pick the closest real-world destination the aesthetic resembles`,
+REMEMBER: commit to a specific city. "Prague" with low confidence is useful. "Unknown European city" is not.`,
             },
           ],
         },
@@ -254,20 +299,6 @@ Rules:
     });
 
     const analysisText = analysisResponse.content[0].type === "text" ? analysisResponse.content[0].text : "";
-
-    // Robust JSON extraction — handles markdown fences, preamble text, trailing text
-    function extractJson(text: string): string {
-      // 1. Try markdown code fence first
-      const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-      if (fenceMatch?.[1]) return fenceMatch[1].trim();
-      // 2. Try to find the outermost { ... } object
-      const start = text.indexOf("{");
-      const end = text.lastIndexOf("}");
-      if (start !== -1 && end !== -1 && end > start) return text.slice(start, end + 1).trim();
-      // 3. Fallback — return as-is
-      return text.trim();
-    }
-
     const jsonStr = extractJson(analysisText);
 
     let analysis: ImageAnalysis;
@@ -276,27 +307,47 @@ Rules:
     } catch {
       console.error("JSON parse failed. Raw response:", analysisText.slice(0, 500));
       return NextResponse.json(
-        { error: "Could not identify a travel destination in this image. Try a clearer photo or a travel screenshot." },
+        {
+          error: REJECTION_MESSAGES.no_destination,
+          rejectionReason: "no_destination" as const,
+        },
         { status: 422 }
       );
     }
 
-    // Validate we got a location
-    if (!analysis.location?.country) {
+    // ── Handle rejected images ──────────────────────────────────
+    if (analysis.rejected) {
+      const reason = analysis.rejectionReason || "no_destination";
+      const message = REJECTION_MESSAGES[reason] || REJECTION_MESSAGES.no_destination;
       return NextResponse.json(
-        { error: "Could not identify a location in this image. Try a photo with a recognizable landmark, city, or a social media screenshot with a location tag." },
+        {
+          error: message,
+          rejectionReason: reason,
+          detectedContent: analysis.detectedContent,
+        },
         { status: 422 }
       );
     }
 
-    // GPS override — if we have confirmed GPS data, trust it over Claude's visual guess
+    // ── Validate location ───────────────────────────────────────
+    if (!analysis.location?.country || isGarbageLocation(analysis.location.city || "", analysis.location.country)) {
+      return NextResponse.json(
+        {
+          error: REJECTION_MESSAGES.no_destination,
+          rejectionReason: "no_destination" as const,
+        },
+        { status: 422 }
+      );
+    }
+
+    // GPS override — trust GPS over visual guess
     if (gpsLocation) {
       analysis.location.city = gpsLocation.city;
       analysis.location.country = gpsLocation.country;
       analysis.location.neighborhood = gpsLocation.neighborhood ?? analysis.location.neighborhood;
       analysis.location.region = gpsLocation.region ?? analysis.location.region;
-      analysis.confidence = "high"; // GPS = always high confidence
-      analysis.altLocations = [];   // no alternatives needed
+      analysis.confidence = "high";
+      analysis.altLocations = [];
     }
 
     // Fill in city if missing
@@ -304,12 +355,11 @@ Rules:
       analysis.location.city = analysis.location.country;
     }
 
-    // Use cost-of-living calibrated budget (override AI guess with real data)
+    // Use cost-of-living calibrated budget
     const calibratedDailyBudget = BUDGET_CALIBRATION[analysis.location.country.toLowerCase()] ?? analysis.suggestedBudgetPerDay ?? 150;
     const days = analysis.suggestedDays || 5;
     const totalBudget = getBaseBudget(analysis.location.country, days);
 
-    // Build the specific destination string — use most specific info available
     const specificDestination = [
       analysis.location.landmark,
       analysis.location.neighborhood,
@@ -327,7 +377,7 @@ Rules:
       gpsCoords: gpsLocation ? { lat: gpsCoords!.lat, lng: gpsCoords!.lng } : null,
       prefill: {
         destinationCountry: analysis.location.country,
-        specificDestination,                          // city + landmark, not just country
+        specificDestination,
         days,
         budget: totalBudget,
         dailyBudget: calibratedDailyBudget,
@@ -342,6 +392,6 @@ Rules:
     });
   } catch (err) {
     console.error("Image analysis error:", err);
-    return NextResponse.json({ error: "Failed to analyze image" }, { status: 500 });
+    return NextResponse.json({ error: "Something went wrong while analyzing your image. Please try again." }, { status: 500 });
   }
 }
