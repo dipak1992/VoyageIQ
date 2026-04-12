@@ -7,7 +7,6 @@ import {
   Heart,
   Lightbulb,
   Mountain,
-  Clock,
   Users,
   ArrowRight,
   Mail,
@@ -161,7 +160,14 @@ export default function AboutPage() {
       </section>
 
       {/* ── Founders Story ───────────────────────────────── */}
-      <section className="mx-auto max-w-5xl px-4 py-24">
+      <section className="relative overflow-hidden py-24 px-4">
+        {/* Soft warm gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-amber-50/80 via-white to-violet-50/60" />
+        {/* Decorative blobs */}
+        <div className="absolute top-20 -left-32 w-64 h-64 rounded-full bg-amber-200/20 blur-3xl" />
+        <div className="absolute bottom-10 -right-32 w-80 h-80 rounded-full bg-violet-200/20 blur-3xl" />
+
+        <div className="relative z-10 mx-auto max-w-5xl">
         <div className="grid md:grid-cols-2 gap-14 items-center">
           {/* Photo */}
           <div className="relative">
@@ -174,18 +180,6 @@ export default function AboutPage() {
                 sizes="(max-width: 768px) 100vw, 50vw"
               />
               <div className="absolute inset-0 bg-gradient-to-br from-violet-100 to-pink-50 -z-10" />
-            </div>
-            {/* Nepal accent badge */}
-            <div className="absolute -bottom-4 -right-4 flex items-center gap-2.5 rounded-2xl bg-white px-5 py-3 shadow-lg border border-slate-100">
-              <span className="text-2xl">🇳🇵</span>
-              <div>
-                <p className="text-sm font-bold text-slate-900 leading-none">
-                  Proudly Nepali
-                </p>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Kathmandu → World
-                </p>
-              </div>
             </div>
           </div>
 
@@ -230,6 +224,7 @@ export default function AboutPage() {
               </p>
             </div>
           </div>
+        </div>
         </div>
       </section>
 
@@ -289,8 +284,22 @@ export default function AboutPage() {
       </section>
 
       {/* ── The Solution — How It Works ──────────────────── */}
-      <section className="py-24 px-4">
-        <div className="mx-auto max-w-4xl">
+      <section className="relative overflow-hidden py-24 px-4">
+        {/* Subtle travel-themed background */}
+        <div className="absolute inset-0">
+          <Image
+            src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1400&h=600&fit=crop"
+            alt=""
+            fill
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-white/[0.92] backdrop-blur-sm" />
+        </div>
+        {/* Accent glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-violet-300/10 blur-3xl" />
+
+        <div className="relative z-10 mx-auto max-w-4xl">
           <div className="text-center mb-14">
             <span className="inline-block bg-violet-50 text-violet-600 text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-wider">
               The solution
@@ -336,8 +345,11 @@ export default function AboutPage() {
       </section>
 
       {/* ── What Makes Us Different ──────────────────────── */}
-      <section className="bg-slate-50 py-24 px-4">
-        <div className="mx-auto max-w-5xl">
+      <section className="relative overflow-hidden py-24 px-4">
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-blue-50/40 to-slate-50" />
+        <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-blue-100/30 blur-3xl" />
+        <div className="absolute bottom-0 right-1/4 w-72 h-72 rounded-full bg-violet-100/30 blur-3xl" />
+        <div className="relative z-10 mx-auto max-w-5xl">
           <div className="text-center mb-14">
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">
               Not another travel app.
@@ -430,21 +442,26 @@ export default function AboutPage() {
       </section>
 
       {/* ── Mission Statement ────────────────────────────── */}
-      <section className="py-20 px-4 bg-slate-50">
-        <div className="mx-auto max-w-3xl text-center">
-          <Lightbulb className="mx-auto mb-5 h-8 w-8 text-amber-500" />
-          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 mb-5 leading-snug tracking-tight">
+      <section className="relative overflow-hidden py-20 px-4">
+        <div className="absolute inset-0 bg-gradient-to-br from-violet-950 via-slate-900 to-emerald-950" />
+        {/* Ambient orbs */}
+        <div className="absolute top-10 left-1/4 w-72 h-72 rounded-full bg-violet-500/10 blur-3xl" />
+        <div className="absolute bottom-10 right-1/3 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl" />
+
+        <div className="relative z-10 mx-auto max-w-3xl text-center">
+          <Lightbulb className="mx-auto mb-5 h-8 w-8 text-amber-400" />
+          <h2 className="text-2xl md:text-3xl font-bold text-white mb-5 leading-snug tracking-tight">
             Our mission is simple: make the gap between{" "}
-            <span className="bg-gradient-to-r from-violet-600 to-pink-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-violet-300 to-pink-300 bg-clip-text text-transparent">
               &ldquo;I want to go there&rdquo;
             </span>{" "}
             and{" "}
-            <span className="bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-emerald-300 to-teal-300 bg-clip-text text-transparent">
               &ldquo;I&apos;m going there&rdquo;
             </span>{" "}
             exactly 60 seconds.
           </h2>
-          <p className="text-slate-500 max-w-xl mx-auto leading-relaxed">
+          <p className="text-white/60 max-w-xl mx-auto leading-relaxed">
             Every feature we build, every line of code we write, serves one
             goal: help people travel more with less friction. Because life is
             too short for 13-hour planning sessions.
