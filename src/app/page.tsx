@@ -33,6 +33,7 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
 
 // ── Plan My Trip Wizard ───────────────────────────────────────────
 
@@ -294,7 +295,7 @@ export default function LandingPage() {
     }
   }, [user, loading, router]);
 
-  const handleSnapFile = useCallback((f: File) => {
+  const handleSnapFile = useCallback(async (f: File) => {
     if (!f.type.startsWith("image/")) return;
     if (f.size > 10 * 1024 * 1024) return;
     setSnapPreview(URL.createObjectURL(f));
@@ -302,54 +303,46 @@ export default function LandingPage() {
     setSnapError(null);
     setSnapAnalyzing(true);
 
-    // Read file as dataURL so we can restore preview on snap-trip page
-    const previewPromise = new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => resolve("");
-      reader.readAsDataURL(f);
-    });
+    try {
+      // Compress image client-side (cuts upload size 60-70%)
+      const compressed = await resizeImage(f);
+      const previewDataUrl = await readAsDataUrl(f);
 
-    const formData = new FormData();
-    formData.append("image", f);
-    Promise.all([
-      fetch("/api/trip/from-image", { method: "POST", body: formData }).then(async (res) => {
-        if (!res.ok) throw new Error((await res.json()).error || "Failed");
-        return res.json();
-      }),
-      previewPromise,
-    ])
-      .then(([data, previewDataUrl]) => {
-        setSnapResult({
-          city: data.analysis.location.city,
-          country: data.analysis.location.country,
-          description: data.analysis.description,
-        });
-        // Save to sessionStorage so snap-trip page can resume — includes preview
-        try {
-          sessionStorage.setItem("snapTripHandoff", JSON.stringify({
-            analysis: data.analysis,
-            prefill: data.prefill,
-            previewDataUrl,
-            departureCity: "",
-            gpsConfirmed: !!data.gpsConfirmed,
-            timestamp: Date.now(),
-          }));
-        } catch {
-          // sessionStorage may fail if dataUrl is too big — fall back to no preview
-          sessionStorage.setItem("snapTripHandoff", JSON.stringify({
-            analysis: data.analysis,
-            prefill: data.prefill,
-            departureCity: "",
-            gpsConfirmed: !!data.gpsConfirmed,
-            timestamp: Date.now(),
-          }));
-        }
-      })
-      .catch((err) => {
-        setSnapError(err instanceof Error ? err.message : "Could not analyze image");
-      })
-      .finally(() => setSnapAnalyzing(false));
+      const formData = new FormData();
+      formData.append("image", compressed);
+      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData });
+      if (!res.ok) throw new Error((await res.json()).error || "Failed");
+      const data = await res.json();
+
+      setSnapResult({
+        city: data.analysis.location.city,
+        country: data.analysis.location.country,
+        description: data.analysis.description,
+      });
+      // Save to sessionStorage so snap-trip page can resume
+      try {
+        sessionStorage.setItem("snapTripHandoff", JSON.stringify({
+          analysis: data.analysis,
+          prefill: data.prefill,
+          previewDataUrl,
+          departureCity: "",
+          gpsConfirmed: !!data.gpsConfirmed,
+          timestamp: Date.now(),
+        }));
+      } catch {
+        sessionStorage.setItem("snapTripHandoff", JSON.stringify({
+          analysis: data.analysis,
+          prefill: data.prefill,
+          departureCity: "",
+          gpsConfirmed: !!data.gpsConfirmed,
+          timestamp: Date.now(),
+        }));
+      }
+    } catch (err) {
+      setSnapError(err instanceof Error ? err.message : "Could not analyze image");
+    } finally {
+      setSnapAnalyzing(false);
+    }
   }, []);
 
   const handleSnapDrop = useCallback((e: React.DragEvent) => {

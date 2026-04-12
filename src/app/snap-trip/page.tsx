@@ -19,6 +19,7 @@ import Link from "next/link";
 import type { TripInputData } from "@/types/trip";
 import { ShareExperiencePrompt } from "@/components/trip/share-experience-prompt";
 import type { ImageAnalysis } from "@/app/api/trip/from-image/route";
+import { resizeImage, extractClientGps } from "@/lib/snap/image-utils";
 
 interface Prefill {
   destinationCountry: string;
@@ -30,39 +31,6 @@ interface Prefill {
   interests: string[];
   travelPace: string;
   season: string;
-}
-
-// ── Resize image client-side (cuts API latency ~60%) ─────────
-async function resizeImage(file: File, maxDim = 1200): Promise<File> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      let { width: w, height: h } = img;
-      URL.revokeObjectURL(url);
-      if (w <= maxDim && h <= maxDim) { resolve(file); return; }
-      if (w > h) { h = Math.round((h / w) * maxDim); w = maxDim; }
-      else { w = Math.round((w / h) * maxDim); h = maxDim; }
-      const canvas = document.createElement("canvas");
-      canvas.width = w; canvas.height = h;
-      canvas.getContext("2d")!.drawImage(img, 0, 0, w, h);
-      canvas.toBlob(
-        (blob) => resolve(new File([blob!], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" })),
-        "image/jpeg", 0.85
-      );
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
-    img.src = url;
-  });
-}
-
-// ── Client-side GPS extraction ────────────────────────────────
-async function extractClientGps(file: File): Promise<{ lat: number; lng: number } | null> {
-  try {
-    const exifr = await import("exifr");
-    const gps = await exifr.gps(file);
-    return gps?.latitude && gps?.longitude ? { lat: gps.latitude, lng: gps.longitude } : null;
-  } catch { return null; }
 }
 
 // ── Build TripInputData ───────────────────────────────────────

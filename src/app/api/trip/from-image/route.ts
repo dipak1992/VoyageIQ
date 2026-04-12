@@ -58,7 +58,7 @@ async function reverseGeocode(lat: number, lng: number): Promise<GpsLocation | n
     const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1&zoom=14`;
     const res = await fetch(url, {
       headers: {
-        "User-Agent": "SnapTrip/1.0 (snaptripai.com)",
+        "User-Agent": "VoyageIQ/1.0 (voyageiq.com)",
         "Accept-Language": "en",
       },
       signal: AbortSignal.timeout(4000),
@@ -87,9 +87,11 @@ async function reverseGeocode(lat: number, lng: number): Promise<GpsLocation | n
   }
 }
 
+// ── Enhanced ImageAnalysis type ──────────────────────────────
 export interface ImageAnalysis {
   imageType: "real_photo" | "screenshot" | "ai_generated" | "illustration" | "map";
   confidence: "high" | "medium" | "low";
+  confidenceScore: number; // 0-100 numeric confidence
   detectedText: string[];
   location: {
     city: string;
@@ -102,6 +104,7 @@ export interface ImageAnalysis {
     city: string;
     country: string;
     reason: string;
+    confidenceScore: number; // how confident for this alternative
   }[];
   activities: string[];
   vibe: string;
@@ -113,10 +116,15 @@ export interface ImageAnalysis {
   suggestedSeason: string;
   description: string;
   visualClues: string[];
+  // Mood & context extraction from photo aesthetics
+  detectedMood: string;       // "golden-hour-warmth" | "misty-morning" | "vibrant-daytime" | "moody-overcast" | "night-city-lights" | "tropical-bright" | "snowy-cold"
+  detectedSeason: string;     // "spring" | "summer" | "fall" | "winter" | "dry-season" | "monsoon"
+  detectedTimeOfDay: string;  // "sunrise" | "morning" | "midday" | "afternoon" | "golden-hour" | "sunset" | "night"
+  activityFocus: string;      // "food-market" | "temple-spiritual" | "beach-relaxation" | "hiking-adventure" | "city-exploration" | "nightlife" | "shopping" | "nature-wildlife" | "historical-ruins" | "water-sports"
   // Rejection fields — set when image is NOT a usable travel photo
   rejected?: boolean;
   rejectionReason?: "ai_generated" | "not_travel" | "too_blurry" | "no_destination";
-  detectedContent?: string;  // what the AI DID see (e.g. "a cat on a couch")
+  detectedContent?: string;
 }
 
 // ── Robust JSON extraction ─────────────────────────────────
@@ -137,10 +145,10 @@ function isGarbageLocation(city: string, country: string): boolean {
 
 // ── Creative error messages ────────────────────────────────
 const REJECTION_MESSAGES: Record<string, string> = {
-  ai_generated: "Beautiful art! 🎨 But our AI needs real-world destinations to plan your trip. Try a photo from your camera roll, Instagram, or a TikTok travel video — screenshots with location tags work best!",
-  not_travel: "We couldn't spot a travel destination in this image. Try a photo with a recognizable landmark, city skyline, beach, or mountain — or a social media screenshot with a 📍 location tag.",
+  ai_generated: "Beautiful art! But our AI needs real-world destinations to plan your trip. Try a photo from your camera roll, Instagram, or a TikTok travel video — screenshots with location tags work best!",
+  not_travel: "We couldn't spot a travel destination in this image. Try a photo with a recognizable landmark, city skyline, beach, or mountain — or a social media screenshot with a location tag.",
   too_blurry: "This image is too blurry for our AI to read clearly. Try a sharper photo or a screenshot from Instagram, TikTok, or Pinterest.",
-  no_destination: "We see something interesting but couldn't pin it to a specific destination. Pro tip: screenshots with geotags (📍 Paris, France) work like magic! Try one of those.",
+  no_destination: "We see something interesting but couldn't pin it to a specific destination. Pro tip: screenshots with geotags work like magic! Try one of those.",
 };
 
 export async function POST(req: NextRequest) {
@@ -196,36 +204,61 @@ export async function POST(req: NextRequest) {
     const gpsContext = gpsLocation
       ? `CONFIRMED GPS DATA: This photo was taken at coordinates ${gpsCoords!.lat.toFixed(5)}, ${gpsCoords!.lng.toFixed(5)}.
 Reverse geocoding confirms: ${gpsLocation.city}, ${gpsLocation.country}${gpsLocation.neighborhood ? ` (${gpsLocation.neighborhood})` : ""}${gpsLocation.region ? `, ${gpsLocation.region}` : ""}.
-Use this as ground truth for location fields — do NOT override it with visual guesses.
-Focus your analysis on: activities, vibe, interests, suggested days, season, pace, and a vivid description.`
+Use this as ground truth for location fields — do NOT override it with visual guesses. Set confidenceScore to 95+.
+Focus your analysis on: activities, vibe, mood, season, time of day, interests, and a vivid description.`
       : `No GPS data available. Identify the location from visual content and any text in the image.`;
 
-    // ── Smart Vision Analysis (hardened prompt) ───────────────────
+    // ── Enhanced Vision Analysis (hardened prompt with confidence + mood) ──
     const analysisResponse = await anthropic.messages.create({
       model: AI_MODEL,
-      max_tokens: 1800,
-      system: `You are an expert travel destination analyst with deep knowledge of global geography, landmarks, architecture, cuisine, and travel culture.
+      max_tokens: 2000,
+      system: `You are an expert travel destination analyst with deep knowledge of global geography, landmarks, architecture, cuisine, photography, and travel culture.
 
 DETECTION PROCESS (follow strictly):
 1. SCAN all visible text first — geotags, captions, hashtags, location pins, signs, watermarks, UI overlays, subtitles. Text is ALWAYS more reliable than visual guesses.
 2. ANALYZE visual content — architecture style, landscape, vegetation, climate, people, clothing, food, vehicles, signage language, terrain, water bodies, sky.
-3. CLASSIFY the image type — this changes your approach:
+3. ANALYZE photo aesthetics — lighting quality, color temperature, weather conditions, time of day, season clues (snow, blossoms, autumn leaves, green lushness).
+4. CLASSIFY the image type — this changes your approach:
    - real_photo: use both text and visual clues
    - screenshot (TikTok/Instagram/Pinterest/Maps): PRIORITIZE visible text, geotags, UI elements
    - ai_generated: if the image has an artificial, rendered, or painterly quality typical of Midjourney/DALL-E/Stable Diffusion
    - illustration/map: extract labeled locations
-4. DECIDE: is this a usable travel image?
-   - If it shows a real-world destination (city, landscape, landmark, beach, mountain, etc.) → return full analysis
+5. DECIDE: is this a usable travel image?
+   - If it shows a real-world destination → return full analysis
    - If it's AI-generated art: still identify the closest real-world destination it resembles, BUT set "imageType" to "ai_generated"
    - If it's NOT a travel image at all (selfie, pet, food without location context, meme, product, document) → set "rejected" to true
 
+CONFIDENCE SCORING (0-100):
+- 95-100: GPS confirmed OR famous landmark clearly visible (Eiffel Tower, Taj Mahal, Colosseum)
+- 85-94: Strong visual + text evidence (architecture style + language on signs + vegetation all consistent)
+- 70-84: Good visual evidence (recognizable architecture or landscape pattern, some text clues)
+- 50-69: Moderate evidence (general region identifiable but specific city uncertain) — MUST provide altLocations
+- 30-49: Weak evidence (educated guess based on general aesthetics) — MUST provide 2-3 altLocations
+- Below 30: Very uncertain — provide 3 altLocations, pick the statistically most likely as primary
+
+MOOD DETECTION from photo aesthetics:
+- Analyze the lighting: golden hour warmth, harsh midday sun, blue hour, overcast grey, artificial night lights
+- Analyze the color palette: warm oranges/reds vs cool blues vs vibrant tropical vs muted/moody
+- Map to: "golden-hour-warmth" | "misty-morning" | "vibrant-daytime" | "moody-overcast" | "night-city-lights" | "tropical-bright" | "snowy-cold" | "dramatic-sunset" | "serene-blue"
+
+SEASON DETECTION:
+- Snow/bare trees → winter. Cherry blossoms/fresh green → spring. Lush/bright → summer. Fall colors → fall.
+- Dry brown landscape → dry-season. Heavy clouds/rain → monsoon.
+
+TIME OF DAY DETECTION:
+- Long shadows/warm light → golden-hour or sunrise/sunset. Harsh overhead light → midday.
+- Dark sky/artificial lights → night. Soft even light → morning or overcast.
+
+ACTIVITY FOCUS — what is the photo ABOUT (not just where):
+- Food stall/market → "food-market". Temple/monastery → "temple-spiritual". Beach/pool → "beach-relaxation".
+- Trail/mountain/hiking → "hiking-adventure". City street/skyline → "city-exploration". Bars/clubs → "nightlife".
+- Nature/animals → "nature-wildlife". Ruins/museum → "historical-ruins". Surfing/diving → "water-sports".
+
 CRITICAL RULES:
-- NEVER use words like "unknown", "unidentified", "uncertain", "generic", "N/A" in city or country fields
-- If you can identify the COUNTRY but not the exact city → use the most famous/likely city in that region as city, set confidence "low", and provide altLocations
-- If you see European architecture but aren't sure where → pick the MOST LIKELY specific city (e.g. "Prague" not "Unknown European City"), set confidence "low"
-- If you see tropical beach but can't tell which → pick the most likely destination (e.g. "Bali" or "Phuket"), set confidence "low"
-- ALWAYS commit to a specific city and country. Your best guess with low confidence is infinitely better than "unknown"
-- altLocations: provide 1-2 alternatives when confidence is medium or low
+- NEVER use "unknown", "unidentified", "uncertain", "generic", "N/A" in city or country fields
+- Always commit to a specific city and country. Low-confidence best guess > "unknown"
+- altLocations: ALWAYS provide when confidenceScore < 80. Include confidenceScore for each alt.
+- confidenceScore MUST be a number 0-100, not a string
 
 Return ONLY valid JSON, no markdown.`,
 
@@ -250,6 +283,7 @@ If this image is NOT a travel destination (selfie, pet, meme, food close-up, pro
   "detectedContent": "brief description of what you actually see in the image",
   "imageType": "real_photo",
   "confidence": "low",
+  "confidenceScore": 0,
   "detectedText": [],
   "location": { "city": "", "country": "" },
   "activities": [],
@@ -261,13 +295,18 @@ If this image is NOT a travel destination (selfie, pet, meme, food close-up, pro
   "suggestedPace": "moderate",
   "suggestedSeason": "summer",
   "description": "",
-  "visualClues": []
+  "visualClues": [],
+  "detectedMood": "",
+  "detectedSeason": "",
+  "detectedTimeOfDay": "",
+  "activityFocus": ""
 }
 
 Otherwise, return the full analysis:
 {
   "imageType": "real_photo" | "screenshot" | "ai_generated" | "illustration" | "map",
   "confidence": "high" | "medium" | "low",
+  "confidenceScore": 85,
   "detectedText": ["every visible text — geotags, hashtags, captions, signs"],
   "location": {
     "city": "Specific city name — NEVER 'unknown'",
@@ -277,7 +316,7 @@ Otherwise, return the full analysis:
     "region": "Broader region (e.g. 'Amalfi Coast', 'French Riviera')"
   },
   "altLocations": [
-    { "city": "Alt city", "country": "Country", "reason": "Why this could match" }
+    { "city": "Alt city", "country": "Country", "reason": "Why this could match", "confidenceScore": 60 }
   ],
   "activities": ["specific activity 1", "activity 2", "activity 3", "activity 4"],
   "vibe": "adventurous|relaxed|cultural|romantic|spiritual|family-friendly|nightlife|wellness|nature|urban",
@@ -287,11 +326,16 @@ Otherwise, return the full analysis:
   "suggestedInterests": ["interest from image", "another", "third"],
   "suggestedPace": "relaxed|moderate|packed",
   "suggestedSeason": "spring|summer|fall|winter",
-  "description": "2-3 vivid, enticing sentences about this destination",
-  "visualClues": ["evidence used to identify location"]
+  "description": "2-3 vivid, enticing sentences about this destination that capture the mood of the photo",
+  "visualClues": ["evidence used to identify location"],
+  "detectedMood": "golden-hour-warmth|misty-morning|vibrant-daytime|moody-overcast|night-city-lights|tropical-bright|snowy-cold|dramatic-sunset|serene-blue",
+  "detectedSeason": "spring|summer|fall|winter|dry-season|monsoon",
+  "detectedTimeOfDay": "sunrise|morning|midday|afternoon|golden-hour|sunset|night",
+  "activityFocus": "food-market|temple-spiritual|beach-relaxation|hiking-adventure|city-exploration|nightlife|shopping|nature-wildlife|historical-ruins|water-sports"
 }
 
-REMEMBER: commit to a specific city. "Prague" with low confidence is useful. "Unknown European city" is not.`,
+REMEMBER: commit to a specific city. "Prague" with confidenceScore 45 is useful. "Unknown European city" is not.
+altLocations MUST have their own confidenceScore numbers.`,
             },
           ],
         },
@@ -314,6 +358,19 @@ REMEMBER: commit to a specific city. "Prague" with low confidence is useful. "Un
         { status: 422 }
       );
     }
+
+    // ── Ensure confidenceScore is a number ─────────────────────
+    if (typeof analysis.confidenceScore !== "number") {
+      analysis.confidenceScore =
+        analysis.confidence === "high" ? 85 :
+        analysis.confidence === "medium" ? 60 : 35;
+    }
+
+    // ── Fill defaults for new fields if AI omitted them ─────────
+    analysis.detectedMood = analysis.detectedMood || "vibrant-daytime";
+    analysis.detectedSeason = analysis.detectedSeason || analysis.suggestedSeason || "summer";
+    analysis.detectedTimeOfDay = analysis.detectedTimeOfDay || "midday";
+    analysis.activityFocus = analysis.activityFocus || "city-exploration";
 
     // ── Handle rejected images ──────────────────────────────────
     if (analysis.rejected) {
@@ -347,6 +404,7 @@ REMEMBER: commit to a specific city. "Prague" with low confidence is useful. "Un
       analysis.location.neighborhood = gpsLocation.neighborhood ?? analysis.location.neighborhood;
       analysis.location.region = gpsLocation.region ?? analysis.location.region;
       analysis.confidence = "high";
+      analysis.confidenceScore = Math.max(analysis.confidenceScore, 95);
       analysis.altLocations = [];
     }
 
@@ -387,7 +445,7 @@ REMEMBER: commit to a specific city. "Prague" with low confidence is useful. "Un
           analysis.bestFor === "friends" ? "friends" : "solo",
         interests: analysis.suggestedInterests?.length ? analysis.suggestedInterests : ["culture", "food"],
         travelPace: analysis.suggestedPace || "moderate",
-        season: analysis.suggestedSeason || "summer",
+        season: analysis.detectedSeason || analysis.suggestedSeason || "summer",
       },
     });
   } catch (err) {

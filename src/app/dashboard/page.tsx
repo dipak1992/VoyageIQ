@@ -19,6 +19,7 @@ import {
   Upload, Gift, Copy, Check, Mountain, ChevronDown, ChevronRight,
 } from "lucide-react";
 import Link from "next/link";
+import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
 
 // ─── Detection steps & fun facts ────────────────────────────
 const DETECT_STEPS = [
@@ -129,8 +130,8 @@ export default function DashboardPage() {
     });
   };
 
-  // Snap file handler (inline on dashboard)
-  const handleSnapFile = useCallback((f: File) => {
+  // Snap file handler (inline on dashboard) with client-side compression
+  const handleSnapFile = useCallback(async (f: File) => {
     if (!f.type.startsWith("image/")) return;
     if (f.size > 10 * 1024 * 1024) return;
     setSnapPreview(URL.createObjectURL(f));
@@ -138,51 +139,44 @@ export default function DashboardPage() {
     setSnapError(null);
     setSnapAnalyzing(true);
 
-    const previewPromise = new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => resolve("");
-      reader.readAsDataURL(f);
-    });
+    try {
+      const compressed = await resizeImage(f);
+      const previewDataUrl = await readAsDataUrl(f);
 
-    const formData = new FormData();
-    formData.append("image", f);
-    Promise.all([
-      fetch("/api/trip/from-image", { method: "POST", body: formData }).then(async (res) => {
-        if (!res.ok) throw new Error((await res.json()).error || "Failed");
-        return res.json();
-      }),
-      previewPromise,
-    ])
-      .then(([data, previewDataUrl]) => {
-        setSnapResult({
-          city: data.analysis.location.city,
-          country: data.analysis.location.country,
-          description: data.analysis.description,
-        });
-        try {
-          sessionStorage.setItem("snapTripHandoff", JSON.stringify({
-            analysis: data.analysis,
-            prefill: data.prefill,
-            previewDataUrl,
-            departureCity: "",
-            gpsConfirmed: !!data.gpsConfirmed,
-            timestamp: Date.now(),
-          }));
-        } catch {
-          sessionStorage.setItem("snapTripHandoff", JSON.stringify({
-            analysis: data.analysis,
-            prefill: data.prefill,
-            departureCity: "",
-            gpsConfirmed: !!data.gpsConfirmed,
-            timestamp: Date.now(),
-          }));
-        }
-      })
-      .catch((err) => {
-        setSnapError(err instanceof Error ? err.message : "Could not analyze image");
-      })
-      .finally(() => setSnapAnalyzing(false));
+      const formData = new FormData();
+      formData.append("image", compressed);
+      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData });
+      if (!res.ok) throw new Error((await res.json()).error || "Failed");
+      const data = await res.json();
+
+      setSnapResult({
+        city: data.analysis.location.city,
+        country: data.analysis.location.country,
+        description: data.analysis.description,
+      });
+      try {
+        sessionStorage.setItem("snapTripHandoff", JSON.stringify({
+          analysis: data.analysis,
+          prefill: data.prefill,
+          previewDataUrl,
+          departureCity: "",
+          gpsConfirmed: !!data.gpsConfirmed,
+          timestamp: Date.now(),
+        }));
+      } catch {
+        sessionStorage.setItem("snapTripHandoff", JSON.stringify({
+          analysis: data.analysis,
+          prefill: data.prefill,
+          departureCity: "",
+          gpsConfirmed: !!data.gpsConfirmed,
+          timestamp: Date.now(),
+        }));
+      }
+    } catch (err) {
+      setSnapError(err instanceof Error ? err.message : "Could not analyze image");
+    } finally {
+      setSnapAnalyzing(false);
+    }
   }, []);
 
   const handleSnapDrop = useCallback((e: React.DragEvent) => {
