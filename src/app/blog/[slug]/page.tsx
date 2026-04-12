@@ -95,6 +95,17 @@ export default async function BlogPostPage({ params }: Props) {
     mainEntityOfPage: { "@type": "WebPage", "@id": `${baseUrl}/blog/${slug}` },
   };
 
+  // JSON-LD: Speakable schema — tells Google/AI assistants which content to read aloud / cite
+  const speakableSchema = post.quickAnswer ? {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": [".quick-answer-box"],
+    },
+    "url": `${baseUrl}/blog/${slug}`,
+  } : null;
+
   // JSON-LD: FAQ schema (only when FAQs exist)
   const faqSchema = faqs.length > 0 ? {
     "@context": "https://schema.org",
@@ -128,6 +139,12 @@ export default async function BlogPostPage({ params }: Props) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
+      {speakableSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(speakableSchema) }}
         />
       )}
 
@@ -178,6 +195,14 @@ export default async function BlogPostPage({ params }: Props) {
         <p className="text-lg text-slate-600 leading-relaxed mb-8 font-medium">
           {post.description}
         </p>
+
+        {/* Quick Answer box — structured for AI citation (Perplexity, Claude, ChatGPT) */}
+        {post.quickAnswer && (
+          <div className="quick-answer-box mb-8 rounded-xl border-l-4 border-blue-500 bg-blue-50 px-5 py-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-1.5">Quick Answer</p>
+            <p className="text-slate-800 leading-relaxed font-medium text-sm">{post.quickAnswer}</p>
+          </div>
+        )}
 
         <div className="space-y-8">
           {post.content.map((section, i) => (

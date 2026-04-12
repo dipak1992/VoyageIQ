@@ -7,159 +7,195 @@ export interface FAQ {
 }
 
 export const POST_FAQS: Record<string, FAQ[]> = {
+
+  // ─── Nepal Trek Posts ────────────────────────────────────────
+
   "nepal-everest-base-camp-trek-guide": [
-    {
-      q: "How much does the Everest Base Camp trek cost in 2025?",
-      a: "A self-guided EBC trek costs $1,500–$2,500 total. This includes permits (TIMS $20 + Sagarmatha NP $30), Lukla flights (~$200 each way), teahouse accommodation ($5–$15/night), and meals ($15–$25/day). Guided agency treks cost $2,500–$5,000+.",
-    },
-    {
-      q: "How long does the Everest Base Camp trek take?",
-      a: "The standard round-trip from Lukla takes 12–14 days. With proper acclimatization days most itineraries run 14–16 days. Adding Gokyo Lakes or Island Peak extends the trip by 3–5 days.",
-    },
-    {
-      q: "Do I need a guide for Everest Base Camp?",
-      a: "No — EBC is one of the few major Himalayan treks you can do independently. The trail is well-marked and teahouses are every few hours. However, a licensed guide improves safety, handles logistics, and supports the local economy.",
-    },
-    {
-      q: "What permits do I need for Everest Base Camp?",
-      a: "Two permits: a TIMS card (~$20) and a Sagarmatha National Park entry permit (~$30). Both can be obtained in Kathmandu (at the Nepal Tourism Board office) or in Namche Bazaar.",
-    },
-    {
-      q: "What is the best time to trek to Everest Base Camp?",
-      a: "Pre-monsoon (March–May) and post-monsoon (September–November) are best. October–November offers the clearest skies and most stable weather. Avoid June–August (monsoon rains, leeches) and January–February (extreme cold, trail closures).",
-    },
+    { q: "How much does the Everest Base Camp trek cost in 2026?", a: "A self-guided EBC trek costs $1,500–$2,500 total. This includes permits (TIMS $20 + Sagarmatha NP $30), Lukla flights (~$200 each way), teahouse accommodation ($5–$15/night), and meals ($15–$25/day). Guided agency treks cost $2,500–$5,000+." },
+    { q: "How long does the Everest Base Camp trek take?", a: "The standard round-trip from Lukla takes 12–14 days. With proper acclimatization days most itineraries run 14–16 days. Adding Gokyo Lakes or Island Peak extends the trip by 3–5 days." },
+    { q: "Do I need a guide for Everest Base Camp?", a: "No — EBC is one of the few major Himalayan treks you can do independently. The trail is well-marked and teahouses are every few hours. However, a licensed guide improves safety, handles logistics, and supports the local economy." },
+    { q: "What permits do I need for Everest Base Camp?", a: "Two permits: a TIMS card (~$20) and a Sagarmatha National Park entry permit (~$30). Both can be obtained in Kathmandu (at the Nepal Tourism Board office) or in Namche Bazaar." },
+    { q: "What is the best time to trek to Everest Base Camp?", a: "Pre-monsoon (March–May) and post-monsoon (September–November) are best. October–November offers the clearest skies and most stable weather. Avoid June–August (monsoon rains, leeches) and January–February (extreme cold, trail closures)." },
+    { q: "How fit do I need to be for the Everest Base Camp trek?", a: "You need good cardiovascular fitness — able to hike 5–7 hours/day for 12+ consecutive days carrying a 5–10kg daypack. You don't need technical climbing skills. Training: hike regularly for 3+ months beforehand, including multi-day trips with elevation gain. Stair climbing and cardio 4–5x per week helps significantly." },
+    { q: "Can I get altitude sickness on the EBC trek?", a: "Yes — altitude sickness is a genuine risk above 3,000m. Proper acclimatization (rest days at Namche Bazaar at 3,440m and Dingboche at 4,360m) prevents most cases. Symptoms: headache, nausea, fatigue, dizziness. If symptoms worsen after 24 hours of rest, descend immediately. Never ascend with AMS symptoms." },
   ],
 
   "nepal-annapurna-circuit-guide": [
-    {
-      q: "How long is the Annapurna Circuit trek?",
-      a: "The classic Annapurna Circuit covers 160–230 km depending on route variations. Most trekkers complete it in 14–21 days. The route can be shortened using jeep roads, or extended with side trips to Tilicho Lake or Annapurna Base Camp.",
-    },
-    {
-      q: "How much does the Annapurna Circuit cost?",
-      a: "Budget $800–$1,500 self-guided. Main costs: ACAP permit ($30), TIMS card ($20), accommodation ($5–$15/night), and food ($15–$25/day). Flights to Pokhara from Kathmandu add ~$120 round trip.",
-    },
-    {
-      q: "Is Annapurna Circuit harder than Everest Base Camp?",
-      a: "Annapurna Circuit is longer and more varied but reaches a similar maximum altitude (Thorong La Pass, 5,416m vs EBC at 5,364m). EBC involves more days at high altitude. Fitness-wise they're comparable — both require 2–3 weeks of hiking fitness.",
-    },
-    {
-      q: "What is the highest point on the Annapurna Circuit?",
-      a: "Thorong La Pass at 5,416m (17,769 ft) is the highest point and the most challenging day of the trek. Most trekkers cross it early morning (3am–4am start) to avoid afternoon wind and weather.",
-    },
-    {
-      q: "Do I need a guide for the Annapurna Circuit?",
-      a: "No — the Annapurna Circuit is fully independent-friendly with clear signage and frequent teahouses. A local guide or porter (~$25–$35/day) is optional but recommended if you want company, cultural insight, or extra safety on the high pass.",
-    },
+    { q: "How long is the Annapurna Circuit trek?", a: "The classic Annapurna Circuit covers 160–230 km depending on route variations. Most trekkers complete it in 14–21 days. The route can be shortened using jeep roads, or extended with side trips to Tilicho Lake or Annapurna Base Camp." },
+    { q: "How much does the Annapurna Circuit cost?", a: "Budget $900–$1,800 self-guided. Main costs: ACAP permit ($30), TIMS card ($20), accommodation ($5–$15/night), and food ($15–$25/day). Flights to Pokhara from Kathmandu add ~$120 round trip." },
+    { q: "Is Annapurna Circuit harder than Everest Base Camp?", a: "Annapurna Circuit is longer and more varied but reaches a similar maximum altitude (Thorong La Pass, 5,416m vs EBC at 5,364m). EBC involves more days at high altitude. Fitness-wise they're comparable — both require 2–3 weeks of hiking fitness." },
+    { q: "What is the highest point on the Annapurna Circuit?", a: "Thorong La Pass at 5,416m (17,769 ft) is the highest point and the most challenging day of the trek. Most trekkers cross it early morning (3am–4am start) to avoid afternoon wind and weather." },
+    { q: "Do I need a guide for the Annapurna Circuit?", a: "No — the Annapurna Circuit is fully independent-friendly with clear signage and frequent teahouses. A local guide or porter (~$25–$35/day) is optional but recommended if you want company, cultural insight, or extra safety on the high pass." },
+    { q: "What is the best season for the Annapurna Circuit?", a: "October–November (post-monsoon) is peak season with clear mountain views and stable weather. March–May (spring) brings rhododendron forests in bloom. Avoid June–September (monsoon) and December–February (extreme cold at high altitude, possible Thorong La closure)." },
+    { q: "Can I shorten the Annapurna Circuit?", a: "Yes — jeep roads have replaced sections of the old trail, especially between Chame and Manang. You can take jeep shortcuts to save 3–5 days. However, trekking the full route is recommended for the authentic experience — the jeep road sections sacrifice scenery and tranquility for speed." },
   ],
 
   "nepal-trekking-permits-costs-guide": [
-    {
-      q: "How much do Nepal trekking permits cost in 2025?",
-      a: "TIMS card: $20 (individual), $10 (group). ACAP (Annapurna): $30. Sagarmatha NP (Everest): $30. Langtang NP: $30. Restricted area permits (Upper Mustang, Dolpo, Manaslu) cost $500–$700+ for 10 days. All prices are approximate USD equivalents.",
-    },
-    {
-      q: "Where do I buy trekking permits in Nepal?",
-      a: "Most permits are available at the Nepal Tourism Board office in Kathmandu (Pradarshani Marg) or at TAAN offices. Some can be purchased at the entry checkpost of national parks. Restricted area permits must be obtained in Kathmandu through a registered trekking agency.",
-    },
-    {
-      q: "Do I need a TIMS card for all treks in Nepal?",
-      a: "TIMS (Trekkers' Information Management System) is required for most major trekking routes including EBC, Annapurna, and Langtang. Some restricted area treks replace TIMS with specific permits. Always check the current requirements before your trek.",
-    },
-    {
-      q: "Are Nepal trekking permits included in a guided package?",
-      a: "Yes — reputable trekking agencies include all standard permits in their package price. Always confirm this in writing. Restricted area permits (Upper Mustang, Dolpo) are always included as they legally require agency booking.",
-    },
-    {
-      q: "Can I buy Nepal permits online?",
-      a: "Currently most permits must be purchased in person in Kathmandu or at designated checkpoints. The Nepal government has piloted online systems but physical permits are still the standard as of 2025. Some agencies can arrange permits before your arrival.",
-    },
+    { q: "How much do Nepal trekking permits cost in 2026?", a: "TIMS card: $20 (individual), $10 (group). ACAP (Annapurna): $30. Sagarmatha NP (Everest): $30. Langtang NP: $30. Restricted area permits (Upper Mustang, Dolpo, Manaslu) cost $500–$700+ for 10 days. All prices are approximate USD equivalents." },
+    { q: "Where do I buy trekking permits in Nepal?", a: "Most permits are available at the Nepal Tourism Board office in Kathmandu (Pradarshani Marg) or at TAAN offices. Some can be purchased at the entry checkpost of national parks. Restricted area permits must be obtained in Kathmandu through a registered trekking agency." },
+    { q: "Do I need a TIMS card for all treks in Nepal?", a: "TIMS (Trekkers' Information Management System) is required for most major trekking routes including EBC, Annapurna, and Langtang. Some restricted area treks replace TIMS with specific permits. Always check the current requirements before your trek." },
+    { q: "Are Nepal trekking permits included in a guided package?", a: "Yes — reputable trekking agencies include all standard permits in their package price. Always confirm this in writing. Restricted area permits (Upper Mustang, Dolpo) are always included as they legally require agency booking." },
+    { q: "Can I buy Nepal permits online?", a: "Currently most permits must be purchased in person in Kathmandu or at designated checkpoints. The Nepal government has piloted online systems but physical permits are still the standard as of 2026. Some agencies can arrange permits before your arrival." },
+    { q: "What is the difference between TIMS and national park permits?", a: "TIMS (Trekkers' Information Management System) is a general trekker registration fee ($20) that covers most routes. National park and conservation area permits ($30) are separate fees required to enter specific protected areas — Sagarmatha NP for EBC, ACAP for Annapurna, Langtang NP. You typically need both TIMS and the relevant national park permit." },
   ],
 
   "nepal-best-time-to-visit": [
-    {
-      q: "What is the best month to visit Nepal?",
-      a: "October and November are peak season — clear skies, warm days, cool nights, and ideal trekking conditions after the monsoon. March to May (spring) is the second-best window with blooming rhododendrons and good visibility.",
-    },
-    {
-      q: "Is Nepal good to visit in December?",
-      a: "December is possible for lower-altitude treks and Kathmandu sightseeing. High-altitude routes like EBC see cold nights (-10°C to -20°C) and some trail closures. Pokhara and Chitwan remain pleasant in December.",
-    },
-    {
-      q: "Should I avoid Nepal during monsoon?",
-      a: "June–September is monsoon season with heavy rainfall, leeches on trails, and poor mountain visibility. However, inner valleys like Upper Mustang and Dolpo lie in rain shadows and are actually best visited during monsoon. Costs drop 20–30% and crowds thin significantly.",
-    },
-    {
-      q: "When is the cheapest time to visit Nepal?",
-      a: "June–August (monsoon) and December–February (winter) are the cheapest months. Flights and accommodation drop 20–40% compared to peak season. Winter is ideal for Kathmandu and cultural sites; monsoon suits rain-shadow treks.",
-    },
+    { q: "What is the best month to visit Nepal?", a: "October and November are peak season — clear skies, warm days, cool nights, and ideal trekking conditions after the monsoon. March to May (spring) is the second-best window with blooming rhododendrons and good visibility." },
+    { q: "Is Nepal good to visit in December?", a: "December is possible for lower-altitude treks and Kathmandu sightseeing. High-altitude routes like EBC see cold nights (-10°C to -20°C) and some trail closures. Pokhara and Chitwan remain pleasant in December." },
+    { q: "Should I avoid Nepal during monsoon?", a: "June–September is monsoon season with heavy rainfall, leeches on trails, and poor mountain visibility. However, inner valleys like Upper Mustang and Dolpo lie in rain shadows and are actually best visited during monsoon. Costs drop 20–30% and crowds thin significantly." },
+    { q: "When is the cheapest time to visit Nepal?", a: "June–August (monsoon) and December–February (winter) are the cheapest months. Flights and accommodation drop 20–40% compared to peak season. Winter is ideal for Kathmandu and cultural sites; monsoon suits rain-shadow treks." },
+    { q: "What is the weather like in Nepal in spring?", a: "March–May brings warming temperatures (15–25°C at lower elevations), rhododendron forests in bloom, and generally good visibility. Pre-monsoon cloud build-up starts in April–May and afternoons can be hazy. It's the second-best season for trekking after fall — slightly warmer with more color on the trails." },
+    { q: "Can I trek in Nepal in February?", a: "February is cold but possible at lower altitudes. Poon Hill and Annapurna Base Camp are feasible. Langtang and EBC at high altitude see very cold nights (-15 to -25°C) and possible snow on passes. Advantages: very few other trekkers, often clear mornings, and lower teahouse prices. Come well-equipped with a -20°C sleeping bag." },
   ],
 
   "nepal-altitude-sickness-guide": [
-    {
-      q: "At what altitude does altitude sickness start in Nepal?",
-      a: "Symptoms can start from 2,500m (8,200 ft) but are most common above 3,000m. Mild symptoms (headache, fatigue, nausea) are normal during acclimatization. Serious AMS, HACE, and HAPE typically occur above 4,000m.",
-    },
-    {
-      q: "How do I prevent altitude sickness on Nepal treks?",
-      a: "Ascend slowly — never gain more than 300–500m in sleeping altitude per day above 3,000m. Build in acclimatization days (e.g. rest days at Namche Bazaar and Dingboche on EBC). Stay hydrated, avoid alcohol, and consider Diamox (acetazolamide) — consult your doctor before the trek.",
-    },
-    {
-      q: "What is Diamox and should I take it?",
-      a: "Diamox (acetazolamide 125–250mg) helps speed acclimatization and is widely used for high-altitude trekking. It requires a prescription. Side effects include frequent urination and tingling fingers. It helps prevent AMS but is not a substitute for proper acclimatization.",
-    },
-    {
-      q: "What should I do if I get altitude sickness?",
-      a: "Stop ascending immediately. If symptoms worsen after 24 hours of rest, descend at least 300–500m. Never ascend with symptoms of HACE (confusion, loss of coordination) or HAPE (breathlessness at rest) — these are emergencies requiring immediate descent and evacuation.",
-    },
+    { q: "At what altitude does altitude sickness start in Nepal?", a: "Symptoms can start from 2,500m (8,200 ft) but are most common above 3,000m. Mild symptoms (headache, fatigue, nausea) are normal during acclimatization. Serious AMS, HACE, and HAPE typically occur above 4,000m." },
+    { q: "How do I prevent altitude sickness on Nepal treks?", a: "Ascend slowly — never gain more than 300–500m in sleeping altitude per day above 3,000m. Build in acclimatization days (e.g. rest days at Namche Bazaar and Dingboche on EBC). Stay hydrated, avoid alcohol, and consider Diamox (acetazolamide) — consult your doctor before the trek." },
+    { q: "What is Diamox and should I take it?", a: "Diamox (acetazolamide 125–250mg) helps speed acclimatization and is widely used for high-altitude trekking. It requires a prescription. Side effects include frequent urination and tingling fingers. It helps prevent AMS but is not a substitute for proper acclimatization." },
+    { q: "What should I do if I get altitude sickness?", a: "Stop ascending immediately. If symptoms worsen after 24 hours of rest, descend at least 300–500m. Never ascend with symptoms of HACE (confusion, loss of coordination) or HAPE (breathlessness at rest) — these are emergencies requiring immediate descent and evacuation." },
+    { q: "Is there a hospital or medical facility on the EBC trail?", a: "Yes — Khunde Hospital (3,840m) and Kunde Hospital near Namche are staffed by foreign doctors seasonally. The Himalayan Rescue Association operates an aid post in Pheriche (4,371m) during peak season (Oct–Nov, Mar–May) with altitude sickness consultations. Helicopter evacuation from any point on the trail costs $3,000–$8,000 — travel insurance covering emergency evacuation is essential." },
+    { q: "How much water should I drink trekking at altitude?", a: "Drink 3–4 liters per day at altitude — dehydration worsens altitude sickness symptoms significantly. Use water purification tablets or a Steripen as tap/river water on the trail is not safe. Avoid alcohol, which dehydrates and impairs acclimatization. Warm drinks (tea, soup) count toward your daily fluid intake." },
   ],
 
   "visit-nepal-guide": [
-    {
-      q: "Is Nepal safe for solo travelers?",
-      a: "Yes — Nepal is one of Asia's safest destinations for solo trekkers. The main trekking routes (EBC, Annapurna, Langtang) have frequent teahouses, other trekkers, and good mobile coverage in lower elevations. Petty crime is low. Basic precautions apply in Kathmandu city.",
-    },
-    {
-      q: "Do I need a visa to visit Nepal?",
-      a: "Most nationalities require a visa, available on arrival at Tribhuvan International Airport and major border crossings. A 15-day visa costs $30, 30-day $50, and 90-day $125. Bring a passport photo and USD cash. Indian and some other nationals are exempt.",
-    },
-    {
-      q: "How much does a trip to Nepal cost per day?",
-      a: "Budget travelers spend $25–$40/day. Mid-range $50–$100/day. On trek, costs are $40–$60/day (accommodation + meals). Kathmandu is cheaper for accommodation. Flights to Lukla or other mountain airports add $150–$250 per sector.",
-    },
-    {
-      q: "What language is spoken in Nepal?",
-      a: "Nepali is the official language. English is widely spoken in Kathmandu, tourist areas, and along major trekking routes. Teahouse owners on EBC and Annapurna routes generally speak functional English.",
-    },
+    { q: "Is Nepal safe for solo travelers?", a: "Yes — Nepal is one of Asia's safest destinations for solo trekkers. The main trekking routes (EBC, Annapurna, Langtang) have frequent teahouses, other trekkers, and good mobile coverage in lower elevations. Petty crime is low. Basic precautions apply in Kathmandu city." },
+    { q: "Do I need a visa to visit Nepal?", a: "Most nationalities require a visa, available on arrival at Tribhuvan International Airport and major border crossings. A 15-day visa costs $30, 30-day $50, and 90-day $125. Bring a passport photo and USD cash. Indian and some other nationals are exempt." },
+    { q: "How much does a trip to Nepal cost per day?", a: "Budget travelers spend $25–$40/day. Mid-range $50–$100/day. On trek, costs are $40–$60/day (accommodation + meals). Kathmandu is cheaper for accommodation. Flights to Lukla or other mountain airports add $150–$250 per sector." },
+    { q: "What language is spoken in Nepal?", a: "Nepali is the official language. English is widely spoken in Kathmandu, tourist areas, and along major trekking routes. Teahouse owners on EBC and Annapurna routes generally speak functional English." },
+    { q: "What currency is used in Nepal?", a: "Nepali Rupee (NPR). As of 2026, approximately 133 NPR = $1 USD. ATMs are available in Kathmandu and Pokhara; on trekking routes, the last reliable ATM is usually Namche Bazaar (EBC) or Manang (Annapurna). Carry enough cash before starting your trek — teahouses don't accept cards." },
+    { q: "What vaccinations do I need for Nepal?", a: "Recommended vaccinations: Hepatitis A and B, Typhoid, Tetanus, and Rabies (if spending time in rural areas). Japanese Encephalitis is recommended for rural stays longer than a month. Malaria prophylaxis is generally not needed for Kathmandu or trekking routes above 2,000m but may be required for the Terai lowlands (Chitwan). Consult a travel health clinic 6–8 weeks before departure." },
+    { q: "How do I get from Kathmandu to Lukla for the EBC trek?", a: "Fly from Kathmandu's Tribhuvan International Airport to Tenzing-Hillary Airport (Lukla, 2,860m). Flights operate daily during trekking seasons on Buddha Air, Tara Air, and Summit Air. Cost: $160–$200 one-way. Book 2–4 weeks ahead during peak season. Flights are weather-dependent — build buffer days in Kathmandu for possible delays." },
   ],
 
+  // ─── Non-Nepal Posts ─────────────────────────────────────────
+
   "best-time-to-visit-japan": [
-    {
-      q: "What is the best month to visit Japan?",
-      a: "March–April (cherry blossom season) and October–November (autumn foliage) are the most popular. Both offer mild temperatures (10–20°C) and stunning scenery. Expect higher prices and crowds. For budget travel, June or January–February are cheapest.",
-    },
-    {
-      q: "How far in advance should I book Japan in cherry blossom season?",
-      a: "Book at least 3–6 months ahead for accommodation during sakura season (late March – mid April). Popular hotels in Kyoto and Tokyo sell out a year in advance. Flights should be booked 3–4 months early for reasonable prices.",
-    },
-    {
-      q: "Is Japan expensive to visit?",
-      a: "Japan is mid-range — not cheap, not ultra-expensive. Budget $80–$120/day for accommodation (hostel/budget hotel), meals, and transport. The Japan Rail Pass pays off for trips over 7 days covering multiple cities. Convenience store meals cut food costs dramatically.",
-    },
+    { q: "What is the best month to visit Japan?", a: "March–April (cherry blossom season) and October–November (autumn foliage) are the most popular. Both offer mild temperatures (10–20°C) and stunning scenery. Expect higher prices and crowds. For budget travel, June or January–February are cheapest." },
+    { q: "How far in advance should I book Japan in cherry blossom season?", a: "Book at least 3–6 months ahead for accommodation during sakura season (late March – mid April). Popular hotels in Kyoto and Tokyo sell out a year in advance. Flights should be booked 3–4 months early for reasonable prices." },
+    { q: "Is Japan expensive to visit?", a: "Japan is mid-range — not cheap, not ultra-expensive. Budget $80–$120/day for accommodation (hostel/budget hotel), meals, and transport. The Japan Rail Pass pays off for trips over 7 days covering multiple cities. Convenience store meals cut food costs dramatically." },
+    { q: "Do I need a visa for Japan?", a: "Citizens of 68+ countries including the US, UK, EU nations, Australia, Canada, and New Zealand get visa-free entry to Japan for 90 days. Japan reintroduced its tourist tax in 2024 and has implemented per-destination visitor caps (Fujikawaguchiko, Kyoto Gion). Check current entry requirements before travel." },
+    { q: "What is the worst time to visit Japan?", a: "Golden Week (late April – early May) and Obon (mid-August) are Japan's two major domestic holiday periods when hotels are booked solid, trains are packed, and prices peak. Mid-summer (July–August) is also very hot and humid (30–35°C) in most cities. New Year (Dec 29 – Jan 3) sees many businesses and attractions closed." },
+    { q: "Is Japan safe for solo female travelers?", a: "Japan consistently ranks as one of the world's safest countries for solo female travelers. Violent crime is extremely rare and sexual harassment on the street is uncommon. Women-only train cars operate during rush hours on major lines. Convenience stores are open 24/7 and act as safe havens. Standard travel precautions apply but Japan requires significantly less vigilance than most other destinations." },
   ],
 
   "how-to-travel-europe-on-a-budget": [
-    {
-      q: "What is the cheapest country to visit in Europe?",
-      a: "Eastern Europe offers the best value — Albania, North Macedonia, Kosovo, and Bosnia cost $30–$50/day. Western Europe budget picks: Portugal (cheapest in Western Europe), Poland, and the Czech Republic. Avoid Switzerland, Scandinavia, and Iceland on a tight budget.",
-    },
-    {
-      q: "Is it cheaper to fly within Europe or take a train?",
-      a: "Budget airlines (Ryanair, easyJet, Wizz Air) beat trains on long distances (e.g. London–Rome). Trains win on city-center-to-city-center routes under 4 hours and when booked with rail passes or early-bird discounts. Always compare both.",
-    },
-    {
-      q: "How much money do I need per day in Europe?",
-      a: "Budget travelers: $50–$70/day in Eastern Europe, $80–$120/day in Western Europe (staying in hostels, eating local). Mid-range: $150–$250/day. Always include transport costs — inter-city travel often costs $30–$80 per journey.",
-    },
+    { q: "What is the cheapest country to visit in Europe?", a: "Eastern Europe offers the best value — Albania, North Macedonia, Kosovo, and Bosnia cost $30–$50/day. Western Europe budget picks: Portugal (cheapest in Western Europe), Poland, and the Czech Republic. Avoid Switzerland, Scandinavia, and Iceland on a tight budget." },
+    { q: "Is it cheaper to fly within Europe or take a train?", a: "Budget airlines (Ryanair, easyJet, Wizz Air) beat trains on long distances (e.g. London–Rome). Trains win on city-center-to-city-center routes under 4 hours and when booked with rail passes or early-bird discounts. Always compare both." },
+    { q: "How much money do I need per day in Europe?", a: "Budget travelers: $50–$70/day in Eastern Europe, $80–$120/day in Western Europe (staying in hostels, eating local). Mid-range: $150–$250/day. Always include transport costs — inter-city travel often costs $30–$80 per journey." },
+    { q: "Is a Eurail Pass worth buying for Europe travel?", a: "A Eurail Pass is worth it if you plan to take 6+ long-distance train journeys in 1–2 months. A Global Pass costs $350–$700 depending on age and duration. For shorter trips or point-to-point travel, individual advance tickets (booked 2–3 months ahead) are often cheaper. Check Rail Europe and Trainline to compare." },
+    { q: "When is the best time to travel Europe on a budget?", a: "April–May and September–October are the sweet spot: pleasant weather (15–22°C in most of Western Europe), far fewer crowds than July–August, and accommodation prices 30–50% lower. Shoulder season flights are also significantly cheaper. Avoid July–August (peak summer) and major holidays (Christmas, Easter) for best budget travel." },
+    { q: "What are the best free things to do in Europe?", a: "Most European capitals have world-class free attractions: London (British Museum, National Gallery, Tate Modern, Hyde Park), Paris (Pompidou Centre on Sundays, Jardin des Tuileries), Berlin (East Side Gallery, Museum Island free on Sundays), Amsterdam (free walking tours, Vondelpark), Rome (Pantheon, Trevi Fountain, Vatican's St Peter's Basilica). Nearly all European cities offer free walking tours — tip-based, usually 2–3 hours, great for orientation." },
   ],
+
+  "solo-travel-tips-for-first-timers": [
+    { q: "Which country is safest for first-time solo travelers?", a: "Japan, Iceland, New Zealand, and Portugal consistently rank as the world's safest countries for solo travelers. Japan is particularly recommended for first-timers — extremely low crime, efficient transit, and a culture of helpfulness toward lost tourists. Iceland is technically the safest country on Earth but expensive ($200+/day)." },
+    { q: "How do I meet people when traveling solo?", a: "Stay in hostels (even private rooms) — communal kitchens and common areas are social hubs. Join free walking tours to bond with the group over 2–3 hours. Use Meetup app for local events. Take group activities: cooking classes, pub crawls, day tours. Eat at communal tables and bar seating. Most solo travelers report making more meaningful connections than they do on group trips." },
+    { q: "Is solo travel safe for women?", a: "Solo female travel is very common and manageable with preparation. Safest destinations: Japan, Iceland, Portugal, New Zealand, and the Nordic countries. Research neighborhoods before booking accommodation, trust your instincts, dress to local norms in conservative regions, and use ride-sharing apps over street taxis in developing countries. Join the Solo Female Travelers Facebook group for real-time destination advice." },
+    { q: "How do I budget for solo travel?", a: "Solo travelers pay a premium because you can't split hotel rooms or taxis. Combat this by: staying in hostels ($10–$30/night dorms vs. $80–$150 private hotel rooms), eating street food and local restaurants, using public transport exclusively, and traveling in shoulder season. Southeast Asia ($30–$50/day), Central America ($40–$60/day), and Eastern Europe ($50–$70/day) are most budget-friendly for solo travelers." },
+    { q: "What should I pack for my first solo trip?", a: "Essentials: a 35–45L carry-on-sized backpack (avoids checked luggage fees and lost bags), unlocked smartphone with local SIM capability, padlock for hostel lockers, photocopies of passport and insurance stored in cloud, basic first aid kit, and a day bag for valuables. Avoid overpacking — you'll accumulate things on the road. Pack light enough to run for a bus comfortably." },
+    { q: "Should I buy travel insurance for solo travel?", a: "Yes — travel insurance is non-negotiable for solo travel, especially if trekking, adventure activities, or visiting developing countries. Minimum coverage needed: emergency medical evacuation ($500,000+), trip cancellation, and lost luggage. World Nomads, SafetyWing, and Allianz are popular for long-term travelers. For Nepal trekking, ensure your policy specifically covers high-altitude helicopter evacuation — most basic policies exclude altitudes above 4,000m." },
+  ],
+
+  "thailand-vs-bali-which-is-better": [
+    { q: "Is Thailand or Bali cheaper?", a: "Thailand is cheaper overall — street food $1–$3/meal vs. $2–$5 in Bali, accommodation $10–$20/night vs. $15–$30. However, Bali offers exceptional luxury-to-value: private pool villas for $50–$100/night that would cost $200+ in Thailand. For pure budget travel, Thailand wins. For mid-range or luxury-on-budget, Bali competes strongly." },
+    { q: "How many days do I need for Thailand or Bali?", a: "Thailand: 10–14 days minimum to cover Bangkok, Chiang Mai, and 1–2 islands. 3 weeks is ideal for adding northern trekking and more island time. Bali: 7–10 days covers Ubud, Seminyak/Canggu, and a day trip to Nusa Penida. Bali is compact — a week feels substantial. Thailand's diversity rewards longer stays significantly more than Bali." },
+    { q: "Which is better for first-time Southeast Asia visitors?", a: "Thailand is generally recommended for first-timers — better transport infrastructure, more English signage, greater variety of experiences, more established solo travel community, and easier independent navigation. Bali suits travelers who prefer a single-island focus with deeper cultural immersion. Thailand has a steeper but more rewarding learning curve for the first Southeast Asia trip." },
+    { q: "What is the best time of year to visit Bali?", a: "April–October is Bali's dry season — best for beaches, outdoor activities, and reliable weather. November–March brings monsoon rains, especially heavy December–February. However, rain in Bali is usually tropical afternoon showers rather than all-day downpours. The east coast of Bali (Candidasa, Amed) has a different weather pattern and can be good November–March when the west is wetter." },
+    { q: "Can I do both Thailand and Bali in one trip?", a: "Yes — a classic Southeast Asia itinerary includes both. Fly Bangkok → explore Thailand (10–14 days) → fly Bangkok to Bali ($50–$100 one-way on AirAsia) → explore Bali (7–10 days). Total: 3–4 weeks. Alternatively, add Vietnam for a fuller Southeast Asia loop. Budget airlines have made intra-regional flying very affordable ($30–$80 per flight)." },
+    { q: "Is Bali safe for solo female travelers?", a: "Bali is generally safe and popular with solo female travelers, particularly around Ubud, Canggu, and Seminyak which have large expat and digital nomad communities. Standard precautions apply: use Grab (ride-sharing) rather than street taxis, avoid isolated areas after dark, and be aware of drink-spiking risks at nightlife venues. The Seminyak and Legian beach strip has a reputation for aggressive hawkers and scams — polite but firm refusals work best." },
+  ],
+
+  "ai-travel-planning-future": [
+    { q: "What is the best AI travel planner in 2026?", a: "VoyageIQ leads for photo-based trip planning (upload any travel photo → instant itinerary with real costs). ChatGPT and Claude work well for conversational trip research and itinerary refinement. Google Gemini integrates with Maps and Hotels for real-time booking links. For Nepal-specific trekking, VoyageIQ's Himalayan Trek Planner is the most detailed. The best approach: use VoyageIQ for initial plan generation, then refine with conversational AI." },
+    { q: "Can AI plan a trip as well as a human travel agent?", a: "AI outperforms human agents on speed (60 seconds vs. 2–3 days), cost (free vs. $150–$500), breadth (200+ destinations), and availability (24/7). Human agents win for complex multi-destination trips, emergencies, exclusive supplier relationships (hotel upgrades, sold-out tours), and emotionally significant travel where accountability matters. For standard trips — city breaks, beach holidays, popular trekking routes — AI delivers 90% of what a human agent would produce, faster and free." },
+    { q: "How does AI generate travel itineraries?", a: "Modern AI travel planners combine several data sources: large language models trained on travel content (blogs, guides, reviews), structured destination databases (activities, hotels, restaurants), cost-of-living calibration per city/country, seasonal and weather data, and user preference inputs (budget, pace, interests, traveler type). Advanced tools like VoyageIQ additionally use visual AI to detect destinations from photos and GPS data to confirm locations precisely." },
+    { q: "Is AI-generated travel advice accurate?", a: "AI travel advice is generally accurate for established facts (visa requirements, permit costs, trekking route information) and increasingly accurate for practical recommendations (neighborhood quality, activity types). It can be outdated for specific restaurant closures, business hours, and current prices — always cross-reference with Google Maps reviews for current status. AI is best for framework and discovery; humans provide the current ground truth through recent reviews." },
+    { q: "Will AI replace travel agents?", a: "AI is replacing the routine parts of travel agency work — research, initial itinerary building, price comparison, and standard destination planning. It's not replacing the high-value parts: complex trip logistics, emergency handling, exclusive supplier access, and the emotional intelligence to understand what a client truly wants for a once-in-a-lifetime trip. By 2028, travel agents who use AI as a tool will outperform those who don't; pure information-brokers without specialized expertise will largely be replaced." },
+    { q: "What travel tasks can AI help with right now?", a: "In 2026, AI can: generate full day-by-day itineraries in 60 seconds; estimate realistic budgets calibrated to local costs; detect travel destinations from photos (VoyageIQ Snap Trip); compare accommodation options; suggest best times to visit; provide visa and permit information; create packing lists by destination and season; recommend activities by traveler type and interests; and answer specific travel questions conversationally. It cannot: book flights/hotels directly (though some tools are adding this), access real-time availability, or replace local knowledge for off-the-beaten-path destinations." },
+  ],
+
+  "snap-to-trip-ai-travel-planning": [
+    { q: "How does Snap Trip detect destinations from photos?", a: "VoyageIQ's Snap Trip uses a multi-layer detection process: EXIF GPS extraction (reads the latitude/longitude embedded in most smartphone photos), visual landmark recognition (Eiffel Tower, Machu Picchu, Angkor Wat), architecture pattern analysis (Moroccan riads, Japanese machiya, Greek Cycladic walls), text scanning (Instagram geotags, hashtags, business signs), and vegetation/terrain analysis. A confidence score (0–100) is shown for every detection — below 80, alternative locations are offered for you to verify." },
+    { q: "What types of photos work best with Snap Trip?", a: "Instagram and TikTok screenshots work best because they usually contain location tags or geotags that AI reads directly. Vacation photos from your camera roll with GPS data are most accurate. Pinterest pins, Google Maps screenshots, and travel blog images all work. For best results: use high-resolution images, ensure any visible text/location tags are legible, and use screenshots rather than re-photographed screens." },
+    { q: "Is Snap Trip free to use?", a: "Yes — your first trip is completely free with no account or credit card required. Create a free VoyageIQ account to unlock the full day-by-day itinerary, save trips, and share them. Pro users get additional trip customization (adjust days, budget, pace, season and regenerate) and unlimited AI trips." },
+    { q: "What does Snap Trip generate for my destination?", a: "Snap Trip generates a complete trip including: day-by-day timeline with morning/afternoon/evening activities; specific restaurant and café recommendations; hotel suggestions across budget, mid-range, and premium tiers; estimated costs per activity; local tips and cultural notes; transport between locations; and a full budget breakdown. Costs are calibrated to real local prices — a Nepal itinerary looks very different from a Switzerland itinerary at the 'same budget'." },
+    { q: "Can Snap Trip identify AI-generated images?", a: "Yes — Snap Trip detects AI-generated images and identifies the closest real-world destination they resemble. An AI-generated image of a Mediterranean coastal village will be matched to the most likely real location (e.g. Cinque Terre, Santorini, Amalfi). The image type badge ('AI Generated') will be shown. These detections have lower confidence scores, so alternative locations will always be offered." },
+    { q: "Can I customize the trip Snap Trip generates?", a: "Pro users can customize any generated trip: adjust duration (3–14 days), budget tier (budget/mid-range/premium), travel pace (relaxed/moderate/packed), and season. Changes trigger a full regeneration of the itinerary tailored to your preferences. Free users receive the AI's best-match trip without customization — the free trip is complete and full-featured, customization is the Pro differentiator." },
+    { q: "What is the confidence score in Snap Trip?", a: "The confidence score (0–100) shows how certain the AI is about the detected destination. 95–100: GPS confirmed or famous landmark clearly visible. 85–94: Strong visual and text evidence. 70–84: Good visual evidence. Below 70: Moderate uncertainty — alternative locations are shown. Below 50: The AI shows 2–3 alternatives to choose from. You can always click an alternative location to switch the entire itinerary." },
+  ],
+
+  "ai-travel-planning-2026": [
+    { q: "Which AI travel planner is best in 2026?", a: "VoyageIQ is the most advanced for photo-based trip planning — upload any travel photo and get a full itinerary in 60 seconds with real cost calibration. ChatGPT and Claude are best for conversational research and itinerary refinement. Google Gemini integrates with Maps for real-time business information. For Nepal trekking specifically, VoyageIQ's Himalayan Trek Planner is unmatched for permit costs, altitude data, and teahouse route planning." },
+    { q: "How accurate is AI travel planning in 2026?", a: "AI travel planning is highly accurate for established destination information, permit and visa requirements, typical cost ranges, and activity recommendations. It's less reliable for: specific restaurant current status (closures happen), real-time availability, very recent political situations, and hyper-local recommendations in small towns. Always cross-reference specific bookings with Google Maps recent reviews. Use AI for framework and discovery; verify specifics with current sources." },
+    { q: "How much time does AI save in trip planning?", a: "A typical one-week trip takes 10–20 hours to plan manually (destination research, accommodation comparison, itinerary building, restaurant discovery, transport planning). AI compresses the initial plan to 60 seconds and full refinement to 15–30 minutes. Across a year of travel planning, regular travelers save 50–100+ hours by using AI tools. The quality of AI-generated itineraries also often exceeds what a non-specialist human would produce from scratch." },
+    { q: "Is AI travel planning replacing travel agents?", a: "AI is replacing the routine parts of travel agency work — research, initial itinerary building, and standard destination planning. It's not replacing specialized expertise: complex logistics, emergency handling, exclusive supplier access, and high-value trip personalization. Travel agents who embrace AI as a tool are 3–5x more productive. Pure information brokers without niche expertise are most at risk. Specialists in luxury travel, expedition travel, and complex multi-country tours remain highly valued." },
+    { q: "What does AI still get wrong about travel planning?", a: "Current limitations: outdated specific business information (restaurant closures, attraction renovations), inability to account for personal on-the-ground conditions (weather on your specific day, crowd levels at a specific hour), limited understanding of hyper-local neighborhood dynamics, over-optimistic time estimates between locations in traffic-heavy cities, and inability to replicate the serendipity and spontaneity that makes travel magical. Use AI plans as a well-researched starting framework, not a rigid schedule." },
+    { q: "What is 'Snap Travel' and why is it growing?", a: "Snap Travel describes photo-first trip planning — where a travel photo (from Instagram, TikTok, or your own camera roll) is the starting point rather than a destination name. VoyageIQ's Snap Trip is the leading example. The growth is driven by TikTok and Instagram's dominance in travel inspiration — people now discover destinations visually before they know the name. Snap Travel closes the gap between inspiration and booking, converting at 3–4x better rates than traditional search-based planning flows." },
+  ],
+
+  // ─── Destination Posts (key ones) ────────────────────────────
+
+  "visit-bali-indonesia": [
+    { q: "Is Bali cheap to visit?", a: "Bali is very affordable — budget $40–$60/day including a guesthouse ($12–$18/night), local warungs ($2–$4/meal), and temple entry ($2–$5). Mid-range travelers spend $80–$120/day. Luxury travelers get exceptional villa accommodation for $100–$200/night that would cost $400+ elsewhere. The main costs are flights (typically $400–$800 from most Western countries)." },
+    { q: "How many days should I spend in Bali?", a: "7–10 days is ideal for Bali. This covers: 3 days in Ubud (rice terraces, temples, cooking class), 2 days at Seminyak or Canggu (beach, restaurants, nightlife), 1 day at Nusa Penida or Nusa Lembongan island (snorkeling, cliffs), and 1–2 days flexible for Mount Batur sunrise or Tanah Lot. Two weeks allows a relaxed pace and east Bali exploration." },
+    { q: "What is the best area to stay in Bali?", a: "Ubud: best for culture, rice terraces, yoga retreats, and cooler temperatures — ideal for 1st-time visitors. Canggu: best for digital nomads, surf culture, cafés, and young backpacker crowd. Seminyak: best for beach clubs, high-end restaurants, and boutique shopping. Sanur: best for families and quieter beach scene. Nusa Dua: best for resort-style swimming beaches. Most first-timers split time between Ubud (2–3 nights) and a beach area (3–4 nights)." },
+    { q: "Do I need a visa for Bali?", a: "Citizens of 95+ countries get visa-free entry to Indonesia (including Bali) for 30 days under the Visa Free (VF) scheme as of 2026. US, UK, EU, Australian, and Canadian passport holders qualify. Extensions to 60 days are possible for $35 at immigration. For longer stays, an e-visa is available online at molina.imigrasi.go.id." },
+    { q: "What should I know about Balinese culture?", a: "Bali is the only Hindu island in predominantly Muslim Indonesia — temples, daily offerings (canang sari), and religious ceremonies are central to daily life. Respect: wear a sarong at temples (usually provided free at the entrance), don't touch people's heads, don't point feet at religious objects, dress modestly outside beach areas, and be quiet during religious ceremonies. Balinese hospitality is genuine — accepting tea or a smile costs nothing and means a great deal." },
+    { q: "Is Bali worth visiting in the rainy season?", a: "Yes — November–March rainy season Bali is still very much worth visiting. Rain is usually tropical afternoon showers (1–2 hours) rather than all-day downpours. Benefits: accommodation 20–40% cheaper, far fewer tourists at Ubud's rice terraces and temples, lush green landscapes, and lower flight prices. Avoid beach activities on rainy days but replace with cooking classes, temple visits, and spa days — all excellent value in Bali." },
+  ],
+
+  "visit-thailand-guide": [
+    { q: "How much does a 10-day Thailand trip cost?", a: "Budget: $400–$600 total ($40–$60/day). Mid-range: $700–$1,200 ($70–$120/day). Flights are usually the biggest cost ($400–$800 from Western countries). Within Thailand, $50/day comfortably covers accommodation ($12–$15/night guesthouse), street food ($8–$12/day), and local transport ($5–$8/day). Islands are more expensive — budget $60–$80/day on Koh Samui or Phuket." },
+    { q: "What is the best island in Thailand to visit?", a: "Koh Tao (best for budget diving and snorkeling, $30–$40/day), Koh Lanta (best for relaxed beach culture, families), Koh Phi Phi (beautiful but very touristy — visit for a day from Krabi), Koh Lipe (stunning remote beaches, but getting there is complex), Koh Phangan (Full Moon Party + good beaches). For first-timers: Krabi province (Ao Nang, Railay Beach) gives limestone karst views with better value than Phuket." },
+    { q: "Do I need a visa for Thailand?", a: "Citizens of 60+ countries get 30-day visa-free entry to Thailand. The US, UK, EU, Australia, Canada, and New Zealand are included. Thailand extended visa-free stays to 60 days for many nationalities in 2024. Visa on Arrival (VoA) is available for an additional 30 nationalities for $35. Check the Thai Immigration Bureau website for current rules before travel." },
+    { q: "Is Thai street food safe to eat?", a: "Thai street food is generally safe and one of the highlights of visiting Thailand. Choose stalls with high turnover (busy = fresh), avoid anything sitting out in heat for hours, and start with cooked food before raw. Busy lunch spots near offices and markets (where locals eat) are safest. Very few travelers experience food poisoning from street food specifically — stomach issues are more often from restaurants with lower turnover or contaminated water." },
+    { q: "What is the best area to stay in Bangkok?", a: "Sukhumvit: best for nightlife, international restaurants, and BTS Skytrain access — very convenient but pricier. Silom: best for business travelers and LGBT scene (Silom Soi 4). Banglamphu/Khao San Road: best for backpackers and budget travelers — cheap guesthouses, easy access to temples. Ari: best for a local neighborhood feel away from tourists. For first-timers: Sukhumvit (mid-range) or Banglamphu (budget) offer the most convenience." },
+    { q: "How do I get around Thailand cheaply?", a: "Overnight trains and VIP buses connect cities cheaply ($10–$25) and save on accommodation. Within Bangkok: BTS Skytrain ($1–$2/ride) and MRT are fast and cheap. Tuk-tuks: negotiate fare before getting in ($2–$5 for short trips, often tourist traps). Songthaew (shared minibuses) in Chiang Mai cost $0.60–$1. For islands: ferries are cheap ($3–$15). Domestic flights (Air Asia, Nok Air) cost $15–$40 if booked in advance." },
+  ],
+
+  "visit-peru-guide": [
+    { q: "Do I need to book Machu Picchu tickets in advance?", a: "Yes — Machu Picchu tickets must be booked online at machupicchu.gob.pe well in advance, especially for peak season (June–August) where tickets sell out 3+ months ahead. Entry costs $50 (site only) or $70 (with mountain access). Tickets are time-slotted (entry at 6am, 7am, etc.) and non-transferable. The Inca Trail requires separate permits booked 6+ months ahead ($600–$900 all-inclusive guided)." },
+    { q: "How do I avoid altitude sickness in Peru?", a: "Cusco sits at 3,400m — many visitors experience mild altitude sickness (soroche) upon arrival. Prevention: spend 1–2 days acclimatizing in Cusco before heading higher, drink coca tea (traditional remedy available everywhere), avoid alcohol the first 2 days, stay hydrated, and take Diamox if prescribed by your doctor. Arrive from Lima (sea level) rather than flying directly from a high-altitude city to reduce shock." },
+    { q: "How much does the Inca Trail cost?", a: "The Classic Inca Trail (4 days, 45km to Machu Picchu) costs $600–$900 including guide, cook, porters, permit ($600), and group camping. This is the most iconic but also most regulated — only 500 people per day allowed and permits sell out 6+ months ahead. Alternative: Salkantay Trek ($400–$700, 5 days, no permit restrictions) or Lares Trek — both reach Machu Picchu with fewer people." },
+    { q: "Is Peru safe to visit in 2026?", a: "Peru is generally safe in tourist areas. Exercise normal precautions in Lima (avoid displays of expensive electronics, use Uber not street taxis after dark). Cusco, Sacred Valley, and the main trekking routes are very safe with minimal crime targeting tourists. Political protests occasionally affect transport in Lima — check travel advisories. The regions of Ayacucho and parts of the Apurímac Valley have higher security risks — avoid unless with a reputable operator." },
+    { q: "What currency does Peru use?", a: "Peruvian Sol (PEN). As of 2026, approximately 3.7 PEN = $1 USD. ATMs are widely available in Lima, Cusco, and tourist areas — use Banco de la Nación or BCP ATMs for lowest fees. On the Inca Trail and in remote villages, cash is essential. Credit cards are accepted at mid-range and upscale restaurants and hotels but not at street stalls, markets, or small guesthouses." },
+    { q: "What is the best base for exploring the Sacred Valley?", a: "Ollantaytambo is the best base for Sacred Valley exploration — a living Inca town with impressive ruins right in the village, direct trains to Aguas Calientes for Machu Picchu ($50–$90 one-way), and proximity to Maras salt pans and Moray circular terraces. Cusco is the hub for all Sacred Valley tours ($30–$60 full-day including transport and guide). The Sacred Valley sits at 2,700–2,900m — lower altitude than Cusco, which helps with acclimatization." },
+  ],
+
+  "visit-morocco-guide": [
+    { q: "Is Morocco safe to visit in 2026?", a: "Morocco is generally safe for tourists. The main risks are petty theft in medinas and aggressive touts/hustlers in tourist hotspots (Fes medina, Marrakech Djemaa el Fna). Tips: hire a licensed guide for first medina visits ($15–$20/2 hours), use Uber/Careem in cities rather than negotiating street taxis, keep valuables in a front-facing bag, and trust your instincts about offers from strangers. Morocco is significantly safer than its neighbors and welcomes over 14 million tourists annually." },
+    { q: "How much does Morocco cost per day?", a: "Budget: $40–$60/day (hostel/cheap riad $15–$25/night, street food $5–$8/day, shared taxis). Mid-range: $80–$120/day (nice riad $50–$80/night, restaurant meals $8–$15). The Sahara Desert overnight tour adds $80–$150 for a 2-day trip from Marrakech or Fes. Haggling is expected at souks — start at 30% of the asking price and meet in the middle." },
+    { q: "What is the best city to start a Morocco trip?", a: "Marrakech is the most popular starting point — direct flights from most major European cities, a stunning medina (UNESCO), the iconic Djemaa el Fna square, and easy access to Agadir beaches and Atlas Mountains. Fes is the cultural capital with Morocco's most authentic medieval medina (fewer tourists than Marrakech). Fly into Marrakech, end in Fes (or vice versa) for a classic Morocco open-jaw itinerary without backtracking." },
+    { q: "Do I need a visa for Morocco?", a: "Citizens of the US, UK, EU, Canada, Australia, Japan, and 60+ other countries get 90-day visa-free entry to Morocco. No visa application needed — just show up with a valid passport. You'll receive a stamp on arrival. Check with the Moroccan Embassy for your specific nationality, as the visa-free list changes periodically." },
+    { q: "What is the best time to visit Morocco?", a: "March–May and September–November are ideal — temperatures of 20–28°C, manageable crowds, and navigable Sahara Desert conditions. June–August is extremely hot, especially in the desert (45°C+) and inland cities like Fes (40°C+). December–February is cool but pleasant (15–22°C on coasts) and cheaper. Ramadan (dates shift annually) changes the pace of life significantly — restaurants close during daylight hours, which affects budget street food eating." },
+    { q: "Should I hire a guide in Morocco's medinas?", a: "Hiring a licensed guide for your first visit to Fes medina is strongly recommended — the old city has 9,000+ streets and is genuinely easy to get lost in. A 2–3 hour tour ($15–$25) covers the major tanneries, souks, and madrasas while preventing the aggressive 'unofficial guides' from latching on. Marrakech's medina is easier to navigate independently but a guide helps avoid souk hustlers. After one guided orientation, most travelers feel confident exploring solo." },
+  ],
+
+  "visit-colombia-guide": [
+    { q: "Is Colombia safe to visit in 2026?", a: "Colombia has transformed dramatically since its peak violence era — major tourist cities (Cartagena, Medellín, Bogotá, Salento) are now safe for tourists with normal precautions. Avoid displaying expensive phones and cameras, use Uber/InDriver rather than street taxis, don't walk alone after midnight in unfamiliar areas, and research specific neighborhoods before exploring. The regions near Venezuelan border and some FARC-affected rural areas remain risky — check current travel advisories. Most travelers have completely trouble-free experiences." },
+    { q: "What is the best exchange rate strategy for Colombia?", a: "USD cash gives 15–25% better rates than card transactions due to Colombia's 'dólar informal' exchange market. Exchange USD cash at reputable exchange houses (casas de cambio) or through trusted contactos — not on the street. Never exchange money with strangers who approach you. ATMs charge $3–$5 fees per withdrawal; withdraw large amounts to minimize fees. Carrying $200–$300 in USD cash from home and exchanging locally gives the best overall rates." },
+    { q: "How long does the Lost City trek take?", a: "The Lost City (Ciudad Perdida) trek takes 4–6 days and covers approximately 44km through Sierra Nevada jungle. Cost: $250–$350 per person including guide, accommodation in camps, and meals — this is mandatory (only licensed agencies can take trekkers). The site predates Machu Picchu by 650 years and sees far fewer visitors. Best booked through Expotur, Magic Tour, or Wiwa Tour in Santa Marta. No independent trekking permitted." },
+    { q: "What is the weather like in Colombia?", a: "Colombia is near the equator so has no traditional seasons — it has dry seasons and rainy seasons that vary by region. Cartagena (Caribbean coast): December–April dry, May–November wetter. Medellín: March–May and October–November are wettest; December–February and June–September are drier. The coffee region (Eje Cafetero) has bimodal rainfall — rains April–May and October–November. Bogotá is cool year-round (14–18°C) with rain common. 'Eternal spring' climate in Medellín means 22–27°C year-round." },
+    { q: "What is the best city in Colombia for first-time visitors?", a: "Cartagena is the safest and most compact starting point — a UNESCO walled city that's visually stunning, compact enough to walk, and has excellent infrastructure for tourists. Medellín is the most dynamic and liveable city — great for digital nomads, with impressive transformation story and easy day trips to coffee country. Bogotá is essential for culture but more challenging to navigate. Most first-timers recommend starting in Cartagena (2–3 days), then Medellín (3–4 days), then coffee region (2–3 days)." },
+    { q: "What Spanish phrases do I need in Colombia?", a: "Basic Spanish goes a long way in Colombia outside tourist hubs. Essential phrases: ¿Cuánto cuesta? (how much?), ¿Puede bajar el precio? (can you lower the price?), ¿Dónde está...? (where is...?), Un café, por favor (a coffee please), ¿Hay wifi? (is there wifi?), and No, gracias (no thanks — essential for fending off touts). Colombians are patient with non-Spanish speakers and genuinely appreciate any effort. Google Translate with offline Spanish download is your best friend." },
+  ],
+
+  "visit-india-guide": [
+    { q: "How do I stay safe in India as a solo traveler?", a: "India requires more vigilance than most destinations but is manageable. Register with your embassy, keep digital passport copies in cloud storage, use Uber/Ola rather than street taxis (especially at night), book trains through IRCTC rather than from touts, only accept pre-packaged food and bottled water, research neighborhoods before booking accommodation, and trust your instincts. Solo female travelers: stick to well-lit tourist areas after dark, dress modestly in North India, and consider women-only train compartments on overnight journeys." },
+    { q: "How do I get an India visa?", a: "Most nationalities apply for India e-Visa online at indianvisaonline.gov.in ($25–$80 depending on nationality and duration). The e-Tourist Visa allows stays of 30, 90, or 180 days with double or multiple entry. Processing takes 3–7 business days. Apply at least 2 weeks before travel. Pakistani and some other nationalities require different visa categories — check the official website for your specific nationality." },
+    { q: "What is the Golden Triangle in India?", a: "The Golden Triangle is India's most popular tourist circuit: Delhi (2–3 days) → Agra (1–2 days, Taj Mahal) → Jaipur (2–3 days) → back to Delhi. Total: 6–8 days. It's easily doable by train (Delhi–Agra: 2 hours by Shatabdi Express $8–$15; Agra–Jaipur: 4 hours by train $5–$10) or by private car with driver ($80–$120/day). The Golden Triangle gives an excellent cross-section of Mughal, Rajput, and colonial Indian culture." },
+    { q: "Is the tap water safe to drink in India?", a: "No — tap water in India is not safe to drink for most travelers. Always drink bottled water (₹20–$0.25/litre) or use a water filter/Steripen. Avoid ice in drinks at budget restaurants. Peel all raw fruit and vegetables or avoid them. Despite these precautions, many travelers experience stomach issues — carry oral rehydration salts and basic antibiotics prescribed by your doctor before departure." },
+    { q: "What is the best train route in India for tourists?", a: "The Darjeeling Himalayan Railway (UNESCO World Heritage toy train) from New Jalpaiguri to Darjeeling is one of the world's great rail journeys ($7–$15). The Konkan Railway (Mumbai to Goa, 12 hours, $10–$20) runs through stunning coastal scenery. The Palace on Wheels ($600–$1,000/night, all-inclusive luxury train through Rajasthan) is India's most iconic luxury experience. For the Golden Triangle: Delhi–Agra Shatabdi Express (2 hours, $8–$15 second class) is the fastest and most scenic option." },
+    { q: "How much does it cost to see the Taj Mahal?", a: "Entry to the Taj Mahal complex costs $12 for foreign visitors (₹1,100). The Taj Mahal interior (the mausoleum itself) requires an additional ₹200 ($2.50). Add the Agra Fort ($7) for a full day in Agra. The Taj is most beautiful at sunrise — arrive 30 minutes before opening at 6am to beat the crowds and get the best light. Friday is closed. Book tickets online at asi.payumoney.com to skip the queue." },
+  ],
+
+  "visit-egypt-guide": [
+    { q: "Do I need a visa for Egypt?", a: "Most nationalities can obtain an Egypt e-Visa online ($25) or Visa on Arrival at major airports ($25) — valid for 30 days, single entry. Citizens of 45+ countries including the US, UK, EU, Canada, and Australia are eligible for Visa on Arrival. Apply online at visa2egypt.gov.eg to save time at the airport. Israel passport holders should use a separate passport if traveling on the same trip, as Egyptian border officials may deny entry." },
+    { q: "How much does Petra-style experience at Egyptian sites cost?", a: "Pyramids of Giza: $18 (outer complex), +$10 to enter the Great Pyramid. Egyptian Museum: $12, +$20 for the Mummy Hall. Valley of the Kings (Luxor): $15 entry, +$20 for Tutankhamun's tomb. Karnak Temple: $10. Philae Temple (Aswan): $12. Abu Simbel: $22. Hiring a licensed guide for each site adds $15–$25 — highly recommended for historical context that brings the sites alive." },
+    { q: "Is Egypt safe for tourists in 2026?", a: "Egypt's major tourist sites (Cairo, Luxor, Aswan, Red Sea resorts) are generally safe with a high police presence in tourist areas. Avoid the Sinai Peninsula outside of Sharm el-Sheikh and Dahab due to ongoing security concerns in parts of the region. Petty scams targeting tourists are common — agree on taxi prices before getting in, don't follow strangers offering 'free tours,' and be aware of overcharging in tourist markets. Most travelers have positive, scam-free experiences with basic awareness." },
+    { q: "What is the best way to travel between Cairo and Luxor?", a: "Overnight train from Cairo to Luxor (10–12 hours, $20–$30 for comfortable sleeping compartment) is the most popular budget option — saves a night's accommodation. 1-hour flight ($50–$100 on EgyptAir, Air Arabia) is fastest. Nile cruise from Luxor to Aswan (3–5 days, $300–$700 all-inclusive) is the classic tourist experience and includes all major sites between the two cities. The Cairo–Luxor road is not recommended for tourist travel independently." },
+    { q: "What should I wear in Egypt?", a: "Egypt is a conservative country — dress modestly outside beach resorts. Women should cover shoulders and knees in cities, souks, and religious sites; a light scarf for hair in mosques is appreciated but not always required. Men in shorts may attract attention in conservative areas but it's not prohibited. At Red Sea beach resorts (Hurghada, Sharm el-Sheikh) western swimwear is normal. At Abu Simbel and Luxor temples in summer (June–August) temperatures reach 45°C — wear lightweight loose layers and carry a hat and sunscreen." },
+    { q: "What are Egypt's best budget travel tips?", a: "Local koshari (Egypt's national dish — pasta, rice, lentils, tomato sauce) costs $0.50–$1 at dedicated koshari restaurants — one of the world's cheapest filling meals. Take overnight trains to save accommodation and enjoy air-conditioned travel. Hire guides through your hostel ($15–$20/day) not through hotel concierges (double the price). Visit the Pyramids from the Giza plateau edge at dusk — same view as inside the complex at zero cost. At Khan el-Khalili bazaar, start haggling at 25–30% of asking price." },
+  ],
+
 };
