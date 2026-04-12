@@ -107,7 +107,7 @@ export default function AboutPage() {
               you&apos;ll never visit.
             </span>
           </h1>
-          <p className="text-lg md:text-xl text-white/65 max-w-2xl mx-auto leading-relaxed mb-10">
+          <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed mb-10">
             Hundreds of saved photos. Zero booked trips. We built SnapTrip
             because we were tired of dreaming about travel and never actually
             going.
@@ -123,7 +123,7 @@ export default function AboutPage() {
               </Button>
             </Link>
           </div>
-          <p className="text-xs text-white/40 mt-4">
+          <p className="text-sm text-white/60 mt-4">
             Upload any photo. Get a full itinerary in 60 seconds.
           </p>
         </div>
@@ -179,7 +179,7 @@ export default function AboutPage() {
               We spent 47 hours planning a trip we cancelled.
             </h2>
 
-            <div className="space-y-4 text-slate-600 leading-relaxed">
+            <div className="space-y-4 text-slate-700 leading-relaxed">
               <p>
                 We&apos;re Dipak and Suprabha — husband and wife, parents of
                 two, and the kind of people who screenshot 200 travel photos a
@@ -226,7 +226,7 @@ export default function AboutPage() {
               Travel planning wasn&apos;t designed for people with actual lives.
             </h2>
           </div>
-          <div className="space-y-5 text-slate-600 leading-relaxed text-base">
+          <div className="space-y-5 text-slate-700 leading-relaxed text-base">
             <p>
               The average person spends <strong>13 hours</strong> planning a
               one-week trip. Thirteen hours of comparing flights, reading hotel
@@ -248,19 +248,19 @@ export default function AboutPage() {
               <div className="grid grid-cols-3 gap-6 text-center">
                 <div>
                   <p className="text-3xl font-bold text-red-500">13h</p>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-sm text-slate-600 mt-1">
                     avg. planning time per trip
                   </p>
                 </div>
                 <div>
                   <p className="text-3xl font-bold text-red-500">73%</p>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-sm text-slate-600 mt-1">
                     abandon trips due to planning fatigue
                   </p>
                 </div>
                 <div>
                   <p className="text-3xl font-bold text-red-500">6+</p>
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-sm text-slate-600 mt-1">
                     browser tabs per trip plan
                   </p>
                 </div>
@@ -293,7 +293,7 @@ export default function AboutPage() {
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4 tracking-tight">
               Two ways to plan. Zero hours of research.
             </h2>
-            <p className="text-slate-500 max-w-2xl mx-auto">
+            <p className="text-slate-600 max-w-2xl mx-auto text-lg">
               Whether you already know where you want to go or you&apos;re
               starting from scratch — SnapTrip meets you where you are and
               builds the full plan.
@@ -320,7 +320,7 @@ export default function AboutPage() {
               <p className="text-slate-900 font-semibold mb-3 text-lg">
                 &ldquo;I saw a place — plan the trip for me.&rdquo;
               </p>
-              <p className="text-sm text-slate-500 leading-relaxed mb-6">
+              <p className="text-base text-slate-600 leading-relaxed mb-6">
                 Upload any travel photo — a screenshot, a postcard, a random
                 snap — and our AI identifies the location and builds a complete
                 itinerary in seconds.
@@ -337,7 +337,7 @@ export default function AboutPage() {
                     <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-violet-50">
                       <StepIcon className="h-4 w-4 text-violet-600" />
                     </div>
-                    <span className="text-sm text-slate-600">{text}</span>
+                    <span className="text-sm text-slate-700">{text}</span>
                   </div>
                 ))}
               </div>
@@ -369,7 +369,7 @@ export default function AboutPage() {
               <p className="text-slate-900 font-semibold mb-3 text-lg">
                 &ldquo;I want to travel — find the perfect trip for me.&rdquo;
               </p>
-              <p className="text-sm text-slate-500 leading-relaxed mb-6">
+              <p className="text-base text-slate-600 leading-relaxed mb-6">
                 Tell us your budget, dates, interests, and who&apos;s traveling
                 — our AI picks the ideal destination and builds a personalized
                 itinerary tailored to your life.
@@ -386,7 +386,7 @@ export default function AboutPage() {
                     <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50">
                       <StepIcon className="h-4 w-4 text-blue-600" />
                     </div>
-                    <span className="text-sm text-slate-600">{text}</span>
+                    <span className="text-sm text-slate-700">{text}</span>
                   </div>
                 ))}
               </div>
@@ -403,10 +403,10 @@ export default function AboutPage() {
 
           {/* ── Connector text ── */}
           <div className="text-center mb-6">
-            <p className="inline-flex items-center gap-2 text-slate-400 text-sm font-medium">
-              <span className="h-px w-8 bg-slate-200" />
+            <p className="inline-flex items-center gap-2 text-slate-500 text-sm font-medium">
+              <span className="h-px w-8 bg-slate-300" />
               Both modes generate the same detailed output
-              <span className="h-px w-8 bg-slate-200" />
+              <span className="h-px w-8 bg-slate-300" />
             </p>
           </div>
 
@@ -423,7 +423,7 @@ export default function AboutPage() {
                   <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 shadow-sm">
                     <ItemIcon className="h-5 w-5 text-slate-600" />
                   </div>
-                  <span className="text-xs font-medium text-slate-600">
+                  <span className="text-sm font-medium text-slate-700">
                     {label}
                   </span>
                 </div>
@@ -443,7 +443,7 @@ export default function AboutPage() {
             <h2 className="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">
               Not another travel app.
             </h2>
-            <p className="mt-3 text-slate-500 max-w-xl mx-auto">
+            <p className="mt-3 text-slate-600 text-lg max-w-xl mx-auto">
               Most travel tools help you search. SnapTrip eliminates the
               search entirely.
             </p>
@@ -461,7 +461,7 @@ export default function AboutPage() {
                   <h3 className="font-bold text-slate-900 mb-2 text-lg">
                     {title}
                   </h3>
-                  <p className="text-sm text-slate-500 leading-relaxed">
+                  <p className="text-base text-slate-600 leading-relaxed">
                     {description}
                   </p>
                 </div>
@@ -492,12 +492,12 @@ export default function AboutPage() {
                 The world only knows 1% of Nepal.{" "}
                 <span className="text-emerald-600">We&apos;re fixing that.</span>
               </h2>
-              <p className="text-slate-600 leading-relaxed mb-4">
+              <p className="text-slate-700 leading-relaxed mb-4">
                 Everyone knows Everest. Almost nobody knows Tsum Valley, Rara
                 Lake, or Upper Dolpo — places that would make your jaw drop.
                 Information asymmetry keeps incredible destinations invisible.
               </p>
-              <p className="text-slate-600 leading-relaxed mb-6">
+              <p className="text-slate-700 leading-relaxed mb-6">
                 As Nepalis, this is deeply personal. SnapTrip&apos;s Nepal
                 module surfaces 15 world-class treks with real permit costs,
                 altitude safety data, and detailed itineraries — so travelers
@@ -522,7 +522,7 @@ export default function AboutPage() {
                   className="rounded-2xl bg-white border border-emerald-100 shadow-sm p-6 text-center hover:shadow-md transition-shadow"
                 >
                   <p className="text-3xl font-bold text-emerald-600">{num}</p>
-                  <p className="text-sm text-slate-500 mt-1">{label}</p>
+                  <p className="text-sm text-slate-600 mt-1">{label}</p>
                 </div>
               ))}
             </div>
@@ -550,7 +550,7 @@ export default function AboutPage() {
             </span>{" "}
             exactly 60 seconds.
           </h2>
-          <p className="text-white/60 max-w-xl mx-auto leading-relaxed">
+          <p className="text-white/75 max-w-xl mx-auto leading-relaxed text-lg">
             Every feature we build, every line of code we write, serves one
             goal: help people travel more with less friction. Because life is
             too short for 13-hour planning sessions.
@@ -575,7 +575,7 @@ export default function AboutPage() {
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
             Your next trip starts here.
           </h2>
-          <p className="text-white/70 mb-8 text-lg">
+          <p className="text-white/80 mb-8 text-lg">
             Got a photo? Upload it. Don&apos;t know where to go? Tell us what
             you want. Either way — full itinerary in 60 seconds.
           </p>
@@ -601,7 +601,7 @@ export default function AboutPage() {
           </div>
           <a
             href="mailto:hello@snaptripai.com"
-            className="inline-flex items-center gap-1.5 text-white/50 hover:text-white/70 text-sm mt-6 transition-colors"
+            className="inline-flex items-center gap-1.5 text-white/60 hover:text-white/80 text-sm mt-6 transition-colors"
           >
             <Mail className="h-3.5 w-3.5" />
             Or just say hello
