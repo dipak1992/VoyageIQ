@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
+import { anthropic, AI_MODEL } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
 import Exifr from "exifr";
 
@@ -175,7 +175,7 @@ Focus your analysis on: activities, vibe, interests, suggested days, season, pac
 
     // ── Smart Vision Analysis ──────────────────────────────────────────────
     const analysisResponse = await anthropic.messages.create({
-      model: AI_MODEL_FAST,
+      model: AI_MODEL,
       max_tokens: 1500,
       system: `You are an expert travel destination analyst with deep knowledge of global geography, landmarks, architecture, cuisine, and travel culture. You analyze images to identify travel destinations with high accuracy.
 
@@ -254,14 +254,27 @@ Rules:
     });
 
     const analysisText = analysisResponse.content[0].type === "text" ? analysisResponse.content[0].text : "";
-    // Strip markdown fences if present
-    const jsonMatch = analysisText.match(/```(?:json)?\s*([\s\S]*?)```/) ?? [null, analysisText];
-    const jsonStr = jsonMatch[1]?.trim() ?? analysisText.trim();
+
+    // Robust JSON extraction — handles markdown fences, preamble text, trailing text
+    function extractJson(text: string): string {
+      // 1. Try markdown code fence first
+      const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+      if (fenceMatch?.[1]) return fenceMatch[1].trim();
+      // 2. Try to find the outermost { ... } object
+      const start = text.indexOf("{");
+      const end = text.lastIndexOf("}");
+      if (start !== -1 && end !== -1 && end > start) return text.slice(start, end + 1).trim();
+      // 3. Fallback — return as-is
+      return text.trim();
+    }
+
+    const jsonStr = extractJson(analysisText);
 
     let analysis: ImageAnalysis;
     try {
       analysis = JSON.parse(jsonStr);
     } catch {
+      console.error("JSON parse failed. Raw response:", analysisText.slice(0, 500));
       return NextResponse.json(
         { error: "Could not identify a travel destination in this image. Try a clearer photo or a travel screenshot." },
         { status: 422 }
