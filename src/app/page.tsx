@@ -256,6 +256,37 @@ export default function LandingPage() {
   const [snapAnalyzing, setSnapAnalyzing] = useState(false);
   const [snapResult, setSnapResult] = useState<{ city: string; country: string; description: string } | null>(null);
   const [snapError, setSnapError] = useState<string | null>(null);
+  const [detectStep, setDetectStep] = useState(0);
+  const [funFact, setFunFact] = useState(0);
+
+  const DETECT_STEPS = [
+    { icon: "🔍", text: "Reading the image..." },
+    { icon: "🏛️", text: "Identifying architecture & landmarks..." },
+    { icon: "🌍", text: "Matching to destinations..." },
+    { icon: "🗺️", text: "Cross-referencing location data..." },
+    { icon: "✨", text: "Preparing your trip details..." },
+  ];
+
+  const FUN_FACTS = [
+    "🇧🇹 Bhutan measures success by Gross National Happiness, not GDP.",
+    "🗼 The Eiffel Tower grows ~6 inches taller in summer due to heat expansion.",
+    "🏔️ Nepal has 8 of the world's 14 peaks above 8,000m.",
+    "🇯🇵 Japan has more than 6,800 islands but most people live on just 4.",
+    "🌊 Indonesia has 17,508 islands — the most of any country.",
+    "🇮🇸 Iceland has no mosquitoes. At all.",
+    "🏜️ The Sahara Desert is roughly the same size as the entire United States.",
+    "🇮🇹 Venice is built on 118 small islands connected by 400+ bridges.",
+    "🦘 There are more kangaroos in Australia than people.",
+    "🇬🇷 Greece has more archaeological museums than any other country.",
+  ];
+
+  // Rotate detection steps & fun facts during analysis
+  useEffect(() => {
+    if (!snapAnalyzing) { setDetectStep(0); setFunFact(0); return; }
+    const stepTimer = setInterval(() => setDetectStep((s) => (s + 1) % DETECT_STEPS.length), 2500);
+    const factTimer = setInterval(() => setFunFact((f) => (f + 1) % FUN_FACTS.length), 4000);
+    return () => { clearInterval(stepTimer); clearInterval(factTimer); };
+  }, [snapAnalyzing]);
 
   useEffect(() => {
     if (!loading && user) {
@@ -409,17 +440,33 @@ export default function LandingPage() {
             ) : (
               <Card className="overflow-hidden bg-white/10 backdrop-blur-md border-white/20 shadow-2xl">
                 <div className="relative">
-                  <img src={snapPreview} alt="Uploaded" className="w-full h-64 object-cover" />
+                  <img src={snapPreview} alt="Uploaded" className={`w-full h-64 object-cover transition-all duration-500 ${snapAnalyzing ? "scale-105 brightness-75" : ""}`} />
                   {snapAnalyzing && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-                      <div className="flex items-center gap-2 text-white">
-                        <Loader2 className="h-6 w-6 animate-spin" />
-                        <span className="font-medium text-lg">Detecting destination...</span>
+                    <div className="absolute inset-0 overflow-hidden">
+                      {/* Scan line */}
+                      <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent animate-[scanline_2.5s_ease-in-out_infinite] shadow-[0_0_15px_rgba(251,191,36,0.6)]" />
+                      {/* Center content */}
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <div className="flex items-center gap-2.5 bg-black/60 backdrop-blur-sm rounded-2xl px-5 py-3">
+                          <span className="text-2xl animate-pulse">{DETECT_STEPS[detectStep].icon}</span>
+                          <span className="font-medium text-white text-sm">{DETECT_STEPS[detectStep].text}</span>
+                        </div>
+                        {/* Progress dots */}
+                        <div className="flex gap-1.5 mt-3">
+                          {DETECT_STEPS.map((_, i) => (
+                            <div key={i} className={`h-1.5 rounded-full transition-all duration-500 ${i <= detectStep ? "w-6 bg-amber-400" : "w-1.5 bg-white/30"}`} />
+                          ))}
+                        </div>
                       </div>
                     </div>
                   )}
                 </div>
                 <CardContent className="p-5">
+                  {snapAnalyzing && (
+                    <p className="text-xs text-white/50 text-center animate-pulse transition-opacity duration-500">
+                      {FUN_FACTS[funFact]}
+                    </p>
+                  )}
                   {snapResult && (
                     <div className="text-left space-y-3">
                       <div className="flex items-center gap-2">
