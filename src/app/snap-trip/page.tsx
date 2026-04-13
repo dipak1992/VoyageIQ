@@ -1450,6 +1450,181 @@ export default function SnapTripPage() {
               </Button>
             </div>
           )}
+          {/* ═══════════════════════════════════════════════════════ */}
+          {/* HOW SNAP TRIP WORKS — 3-step visual                    */}
+          {/* ═══════════════════════════════════════════════════════ */}
+          <div className="mt-14 mb-10">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-4 py-1.5 text-sm text-violet-700 font-semibold mb-3">
+                <Sparkles className="h-3.5 w-3.5" />
+                How It Works
+              </div>
+              <h2 className="text-2xl font-bold text-slate-900">Photo to trip plan in 60 seconds</h2>
+              <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">No typing, no searching. Just upload and go.</p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              {[
+                {
+                  step: "01",
+                  icon: Camera,
+                  gradient: "from-pink-500 to-violet-500",
+                  title: "Upload Any Image",
+                  desc: "Drop a vacation photo, TikTok screenshot, Instagram post, or Pinterest pin. AI reads visual clues to detect the exact location.",
+                  accent: "text-pink-600",
+                  bg: "bg-pink-50",
+                },
+                {
+                  step: "02",
+                  icon: Globe,
+                  gradient: "from-violet-500 to-blue-500",
+                  title: "AI Detects Location",
+                  desc: "Our multi-layer AI analyzes architecture, landmarks, signage, GPS data and more to pinpoint the destination with high confidence.",
+                  accent: "text-violet-600",
+                  bg: "bg-violet-50",
+                },
+                {
+                  step: "03",
+                  icon: MapPin,
+                  gradient: "from-amber-500 to-orange-500",
+                  title: "Get a Full Trip Plan",
+                  desc: "Receive a complete day-by-day itinerary with budget estimates, hotel picks, local tips, and hidden gems — instantly.",
+                  accent: "text-amber-600",
+                  bg: "bg-amber-50",
+                },
+              ].map(({ step, icon: Icon, gradient, title, desc, accent, bg }) => (
+                <div key={step} className="relative group">
+                  <div className="rounded-2xl bg-white/80 backdrop-blur-sm border border-slate-100 p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all h-full">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} shadow-md`}>
+                        <Icon className="h-5 w-5 text-white" />
+                      </div>
+                      <span className={`text-xs font-bold ${accent} ${bg} px-2 py-0.5 rounded-full`}>Step {step}</span>
+                    </div>
+                    <h3 className="text-base font-bold text-slate-900 mb-2">{title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
+                  </div>
+                  {step !== "03" && (
+                    <div className="hidden sm:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10">
+                      <div className="h-6 w-6 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm">
+                        <ArrowRight className="h-3 w-3 text-slate-400" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ═══════════════════════════════════════════════════════ */}
+          {/* WHY SNAP TRIP — Benefits grid                          */}
+          {/* ═══════════════════════════════════════════════════════ */}
+          <div className="mb-10">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold text-slate-900">Why travelers love Snap Trip</h2>
+              <p className="text-sm text-slate-500 mt-1">The fastest way to go from inspiration to itinerary</p>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {[
+                {
+                  icon: Zap,
+                  color: "text-amber-600",
+                  bg: "bg-amber-50",
+                  stat: "60s",
+                  label: "Instant plan",
+                  desc: "Full itinerary from a single photo",
+                },
+                {
+                  icon: Camera,
+                  color: "text-pink-600",
+                  bg: "bg-pink-50",
+                  stat: "Any",
+                  label: "Image source",
+                  desc: "TikTok, Instagram, Pinterest, real photos",
+                },
+                {
+                  icon: Globe,
+                  color: "text-blue-600",
+                  bg: "bg-blue-50",
+                  stat: "77+",
+                  label: "Countries",
+                  desc: "AI plans trips worldwide instantly",
+                },
+                {
+                  icon: Star,
+                  color: "text-violet-600",
+                  bg: "bg-violet-50",
+                  stat: "Smart",
+                  label: "AI detection",
+                  desc: "GPS, landmarks, architecture analysis",
+                },
+              ].map(({ icon: Icon, color, bg, stat, label, desc }) => (
+                <div key={label} className="rounded-2xl bg-white/80 backdrop-blur-sm border border-slate-100 p-5 text-center hover:shadow-md transition-all">
+                  <div className={`mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl ${bg}`}>
+                    <Icon className={`h-5 w-5 ${color}`} />
+                  </div>
+                  <p className="text-2xl font-bold text-slate-900">{stat}</p>
+                  <p className="text-xs font-semibold text-slate-700 mt-0.5">{label}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* ═══════════════════════════════════════════════════════ */}
+          {/* WHAT YOU GET — Feature highlights                      */}
+          {/* ═══════════════════════════════════════════════════════ */}
+          <div className="mb-10">
+            <div className="rounded-2xl bg-white/80 backdrop-blur-sm border border-slate-100 shadow-sm overflow-hidden">
+              <div className="p-6 sm:p-8">
+                <div className="text-center mb-6">
+                  <h2 className="text-xl font-bold text-slate-900">What you get from every Snap Trip</h2>
+                  <p className="text-sm text-slate-500 mt-1">One photo unlocks everything you need to travel</p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {[
+                    { icon: <Calendar className="h-5 w-5 text-violet-600" />, bg: "bg-violet-50", title: "Day-by-day itinerary", desc: "Morning, afternoon, and evening plans for every day of your trip" },
+                    { icon: <DollarSign className="h-5 w-5 text-emerald-600" />, bg: "bg-emerald-50", title: "Full budget breakdown", desc: "Budget, mid-range, and premium cost estimates for flights, hotels, food & activities" },
+                    { icon: <Hotel className="h-5 w-5 text-blue-600" />, bg: "bg-blue-50", title: "Hotel recommendations", desc: "Curated stays at every price point — hostels to luxury resorts" },
+                    { icon: <Utensils className="h-5 w-5 text-orange-600" />, bg: "bg-orange-50", title: "Local food & restaurants", desc: "Must-try dishes, street food spots, and restaurant recommendations" },
+                    { icon: <Compass className="h-5 w-5 text-pink-600" />, bg: "bg-pink-50", title: "Hidden gems & local tips", desc: "Beyond-tourist spots that locals love — included in every plan" },
+                    { icon: <MapPin className="h-5 w-5 text-amber-600" />, bg: "bg-amber-50", title: "Practical travel info", desc: "Visa tips, best seasons, transport options, and cultural notes" },
+                  ].map(({ icon, bg, title, desc }) => (
+                    <div key={title} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-white p-4 hover:border-violet-200 hover:shadow-sm transition-all">
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${bg}`}>
+                        {icon}
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-slate-900">{title}</h4>
+                        <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ═══════════════════════════════════════════════════════ */}
+          {/* CTA — Back to top                                      */}
+          {/* ═══════════════════════════════════════════════════════ */}
+          <div className="mb-8 text-center">
+            <div className="rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 p-8 shadow-lg">
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">Ready to try it?</h2>
+              <p className="text-sm text-white/80 max-w-md mx-auto mb-5">
+                Upload any travel photo and get a complete AI-generated trip plan in under 60 seconds. No sign-up required to start.
+              </p>
+              <Button
+                size="lg"
+                className="bg-white text-violet-700 hover:bg-white/90 font-bold shadow-lg"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              >
+                <Camera className="mr-2 h-4 w-4" />
+                Upload Your Photo Now
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
           </div>
         </div>
       )}
