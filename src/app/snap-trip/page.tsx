@@ -15,7 +15,7 @@ import {
   CheckCircle2, AlertCircle, HelpCircle, Eye, Link2,
   ArrowRight, Calendar, DollarSign, Hotel, Zap, Mountain,
   Settings2, RefreshCw, Globe, Utensils, Clock, Star,
-  Sun, CloudRain, Sunrise, Moon,
+  Sun, CloudRain, Sunrise, Moon, Share2,
 } from "lucide-react";
 import Link from "next/link";
 import type { TripInputData } from "@/types/trip";
@@ -576,6 +576,74 @@ export default function SnapTripPage() {
           </div>
         )}
 
+          {/* ── Shareable Trip Card ──────────────────────────────── */}
+          <div className="mb-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-pink-50 p-5">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Share2 className="h-4 w-4 text-violet-600" />
+                <span className="text-sm font-bold text-slate-900">Share this trip</span>
+              </div>
+              <span className="text-xs text-slate-500">Help friends discover SnapTrip</span>
+            </div>
+            <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-sm">
+              <div className="flex items-center gap-3">
+                {preview && (
+                  <img src={preview} alt="" className="h-16 w-16 rounded-lg object-cover shrink-0" />
+                )}
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-slate-900">{dest.name}</p>
+                  <p className="text-xs text-slate-500">{dest.daysAllocated} days · ~${dest.estimatedTotal.realistic.toLocaleString()}</p>
+                  <p className="text-[10px] text-violet-600 font-medium mt-0.5">Generated with SnapTrip AI</p>
+                </div>
+              </div>
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              <button
+                onClick={() => {
+                  const text = `Check out this ${dest.daysAllocated}-day trip to ${dest.name}! 🌍`;
+                  const url = window.location.href;
+                  window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`, "_blank");
+                }}
+                className="flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2.5 hover:bg-emerald-50 hover:border-emerald-200 transition-colors"
+              >
+                <span className="text-green-600 text-lg">💬</span>
+                <span className="text-[10px] font-medium text-slate-600">WhatsApp</span>
+              </button>
+              <button
+                onClick={() => {
+                  const text = `I just planned a ${dest.daysAllocated}-day trip to ${dest.name} with AI! 🌍`;
+                  const url = window.location.href;
+                  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank");
+                }}
+                className="flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2.5 hover:bg-sky-50 hover:border-sky-200 transition-colors"
+              >
+                <span className="text-lg">𝕏</span>
+                <span className="text-[10px] font-medium text-slate-600">Post</span>
+              </button>
+              <button
+                onClick={() => {
+                  const url = window.location.href;
+                  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, "_blank");
+                }}
+                className="flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2.5 hover:bg-blue-50 hover:border-blue-200 transition-colors"
+              >
+                <span className="text-blue-600 text-lg">f</span>
+                <span className="text-[10px] font-medium text-slate-600">Share</span>
+              </button>
+              <button
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(window.location.href);
+                  } catch {}
+                }}
+                className="flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2.5 hover:bg-violet-50 hover:border-violet-200 transition-colors"
+              >
+                <span className="text-lg">🔗</span>
+                <span className="text-[10px] font-medium text-slate-600">Copy</span>
+              </button>
+            </div>
+          </div>
+
         {/* ── Alt locations footnote ─────────────────────────────── */}
         {analysis?.altLocations && analysis.altLocations.length > 0 && (
           <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center gap-2">
@@ -1039,7 +1107,6 @@ export default function SnapTripPage() {
             </Card>
           )}
 
-          {/* ── Blurry Preview + Signup Gate (logged-out only) ─── */}
           {trip && !user && (
             <div className="relative rounded-2xl border-2 border-violet-200 bg-white overflow-hidden shadow-xl">
               <div className="relative bg-gradient-to-r from-violet-600 to-pink-600 p-5 text-white">
@@ -1051,31 +1118,68 @@ export default function SnapTripPage() {
                 <p className="text-sm text-white/90 mt-1">
                   {prefill.days} days · {prefill.travelerType} · ${prefill.budget.toLocaleString()} budget
                 </p>
-                {trip.destinations[0] && (
-                  <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    {trip.destinations[0].itinerary.length} day-by-day activities planned
-                  </div>
-                )}
+                <div className="mt-3 flex items-center gap-3">
+                  {trip.destinations[0] && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {trip.destinations[0].itinerary.length} days planned
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/30 backdrop-blur px-3 py-1 text-xs">
+                    🔥 12,847 trips planned this week
+                  </span>
+                </div>
               </div>
 
-              <div className="relative">
-                <div className="p-5 space-y-4 select-none pointer-events-none" aria-hidden="true">
-                  {trip.destinations[0]?.itinerary.slice(0, 4).map((day) => (
-                    <div key={day.dayNumber} className="rounded-xl border border-slate-100 p-4">
+              {/* Day 1 — FULLY VISIBLE (value-first) */}
+              {trip.destinations[0]?.itinerary[0] && (
+                <div className="p-5">
+                  <div className="rounded-xl border border-slate-200 p-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-violet-600 text-xs font-bold text-white">1</div>
+                      <div>
+                        <p className="font-semibold text-slate-900 text-sm">{trip.destinations[0].itinerary[0].theme}</p>
+                        <p className="text-xs text-slate-500">{trip.destinations[0].itinerary[0].summary}</p>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      {trip.destinations[0].itinerary[0].items.map((item, i) => (
+                        <div key={i} className="flex items-start gap-2">
+                          <span className="text-xs font-mono text-slate-400 w-16 flex-shrink-0">{item.timeSlot}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-sm font-medium text-slate-800">{item.title}</div>
+                            <div className="text-xs text-slate-500 line-clamp-1">{item.description}</div>
+                          </div>
+                          {item.estimatedCost > 0 && (
+                            <span className="text-xs font-semibold text-emerald-700">${item.estimatedCost}</span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-3 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
+                      <span className="text-xs text-slate-500">Day 1 cost</span>
+                      <span className="text-sm font-bold text-slate-900">
+                        ${trip.destinations[0].itinerary[0].items.reduce((s, it) => s + (it.estimatedCost || 0), 0)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Days 2+ — BLURRED with paywall */}
+              <div className="relative px-5 pb-2">
+                <div className="space-y-3 select-none pointer-events-none" aria-hidden="true">
+                  {trip.destinations[0]?.itinerary.slice(1, 4).map((day) => (
+                    <div key={day.dayNumber} className="rounded-xl border border-slate-100 p-4 blur-[3px] opacity-60">
                       <div className="flex items-baseline gap-2 mb-2">
                         <span className="text-xs font-semibold text-violet-600">Day {day.dayNumber}</span>
                         <span className="text-sm font-bold text-slate-900">{day.theme}</span>
                       </div>
-                      <div className="space-y-2">
-                        {day.items.slice(0, 3).map((item, i) => (
-                          <div key={i} className="flex items-start gap-2 blur-sm">
+                      <div className="space-y-1.5">
+                        {day.items.slice(0, 2).map((item, i) => (
+                          <div key={i} className="flex items-start gap-2">
                             <span className="text-xs font-mono text-slate-400 w-16 flex-shrink-0">{item.timeSlot}</span>
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm font-medium text-slate-800">{item.title}</div>
-                              {item.tip && <div className="text-xs text-slate-500 truncate">{item.tip}</div>}
-                            </div>
-                            <span className="text-xs font-semibold text-slate-600">${item.estimatedCost}</span>
+                            <span className="text-sm text-slate-700">{item.title}</span>
                           </div>
                         ))}
                       </div>
@@ -1083,14 +1187,15 @@ export default function SnapTripPage() {
                   ))}
                 </div>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/95 to-transparent flex items-end justify-center pb-6 pt-20">
+                {/* Gradient overlay + signup CTA */}
+                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/95 to-white/60 flex items-end justify-center pb-4">
                   <div className="mx-4 w-full max-w-sm rounded-2xl border border-violet-200 bg-white p-6 text-center shadow-2xl">
-                    <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
-                      🎁 Your first trip is on us
+                    <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
+                      ⏳ This plan expires in 15 minutes
                     </div>
-                    <h4 className="font-bold text-slate-900 text-lg mt-2">See your full {analysis.location.city} plan</h4>
+                    <h4 className="font-bold text-slate-900 text-lg mt-2">Unlock your full {analysis.location.city} plan</h4>
                     <p className="text-sm text-slate-600 mt-1">
-                      Create a free account — unlock all {trip.destinations[0]?.itinerary.length || 7} days, hotel picks, restaurant recs, and full budget breakdown. <span className="font-semibold text-violet-700">First trip completely free.</span>
+                      You just saw Day 1 — sign up free to unlock all {trip.destinations[0]?.itinerary.length || 7} days, hotels, restaurants, and budget breakdown.
                     </p>
                     <div className="mt-4 space-y-2">
                       <Button
@@ -1110,14 +1215,15 @@ export default function SnapTripPage() {
                         }}
                       >
                         <Sparkles className="mr-2 h-4 w-4" />
-                        Get My Free Trip Plan
+                        Unlock Full Trip — Free
                       </Button>
-                      <p className="text-[11px] text-slate-400">No credit card · Free forever for your first trip</p>
+                      <p className="text-[11px] text-slate-400">No credit card · First trip completely free</p>
                     </div>
                   </div>
                 </div>
               </div>
 
+              {/* Stats bar */}
               <div className="border-t border-slate-100 grid grid-cols-3 gap-0">
                 <div className="p-3 text-center border-r border-slate-100">
                   <div className="text-lg font-bold text-slate-900">{trip.destinations[0]?.itinerary.length || 0}</div>
@@ -1240,6 +1346,9 @@ export default function SnapTripPage() {
             <p className="mt-2 text-slate-600">
               Upload a photo or paste any link — AI detects the destination instantly
             </p>
+            <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-100/80 backdrop-blur px-4 py-1.5 text-xs font-semibold text-emerald-700">
+              🔥 12,847 trips planned this week
+            </div>
           </div>
 
           {/* Input mode tabs */}

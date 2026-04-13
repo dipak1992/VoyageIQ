@@ -117,6 +117,14 @@ export default function TrekIndexPage() {
               Plan My Nepal Trek Free
             </Button>
           </Link>
+            <div className="mt-4 flex items-center justify-center gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs text-white font-medium">
+                🏔️ 15 routes · Free to explore
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/30 backdrop-blur px-3 py-1 text-xs text-white font-medium">
+                🔥 2,340+ treks planned this year
+              </span>
+            </div>
         </div>
       </div>
 

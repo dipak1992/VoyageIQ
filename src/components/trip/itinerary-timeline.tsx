@@ -403,11 +403,24 @@ export function ItineraryTimeline({ days, tripId, editable = false, isPro = fals
             {/* Locked day paywall */}
             {isLocked && (
               <div className="px-4 pb-4">
-                <div className="rounded-xl bg-gradient-to-r from-violet-50 to-pink-50 border border-violet-200 p-5 text-center">
-                  <Crown className="mx-auto mb-2 h-6 w-6 text-violet-500" />
-                  <p className="font-semibold text-slate-900 text-sm">Day {day.dayNumber}+ is locked</p>
-                  <p className="text-xs text-slate-500 mt-1">Unlock the full itinerary with hotels, restaurants, and budget breakdown</p>
-                  <div className="mt-3 flex flex-col sm:flex-row items-center justify-center gap-2">
+                <div className="rounded-xl bg-gradient-to-r from-violet-50 to-pink-50 border border-violet-200 p-5">
+                  <div className="text-center mb-3">
+                    <Crown className="mx-auto mb-2 h-6 w-6 text-violet-500" />
+                    <p className="font-semibold text-slate-900 text-sm">Day {day.dayNumber} — {day.theme}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{day.items.length} activities · ${day.items.reduce((s, it) => s + (it.estimatedCost || 0), 0)} estimated</p>
+                  </div>
+                  <div className="space-y-1.5 mb-4">
+                    {day.items.slice(0, 3).map((item, i) => (
+                      <div key={i} className="flex items-center gap-2 text-sm text-slate-400">
+                        <Lock className="h-3 w-3 shrink-0" />
+                        <span className="blur-[2px]">{item.title}</span>
+                      </div>
+                    ))}
+                    {day.items.length > 3 && (
+                      <p className="text-xs text-slate-400 pl-5">+{day.items.length - 3} more activities</p>
+                    )}
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
                     <Link href="/pricing?unlock=trip">
                       <Button size="sm" variant="outline" className="border-violet-300 text-violet-700 hover:bg-violet-50">
                         Unlock This Trip — $4.99
@@ -416,7 +429,7 @@ export function ItineraryTimeline({ days, tripId, editable = false, isPro = fals
                     <Link href="/pricing">
                       <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
                         <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-                        Go Pro — $9.99/mo
+                        Go Pro — Unlimited
                       </Button>
                     </Link>
                   </div>

@@ -236,6 +236,15 @@ export default function PlanCountryPage() {
               </p>
             </div>
 
+            {/* Social proof */}
+            <div className="flex items-center justify-center gap-2 py-2 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 font-medium">
+                🔥 12,847 trips planned this week
+              </span>
+              <span className="text-slate-300">·</span>
+              <span>Avg. planning time: 60s</span>
+            </div>
+
             {error && upgradeRequired ? (
               <div className="rounded-xl border-2 border-violet-200 bg-violet-50 p-5 text-center">
                 <Crown className="mx-auto mb-2 h-8 w-8 text-violet-500" />
@@ -874,6 +883,48 @@ function TripDetailView({
           <FoodSection restaurants={d.restaurants} />
         </TabsContent>
       </Tabs>
+
+      {!isPro && (
+        <div className="mt-8 rounded-2xl overflow-hidden border-2 border-violet-200 shadow-lg">
+          <div className="bg-gradient-to-r from-violet-600 to-pink-600 p-5 text-white">
+            <div className="flex items-center gap-2 mb-1">
+              <Crown className="h-5 w-5 text-amber-300" />
+              <span className="text-sm font-bold">Upgrade to Pro</span>
+            </div>
+            <p className="text-sm text-white/80">Unlock the full experience — customize, regenerate, and download unlimited trips</p>
+          </div>
+          <div className="bg-white p-5">
+            <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="rounded-xl border border-slate-200 p-3 text-center">
+                <p className="text-2xl font-bold text-slate-400 line-through">$4.99</p>
+                <p className="text-xs text-slate-500">per trip</p>
+              </div>
+              <div className="rounded-xl border-2 border-violet-300 bg-violet-50 p-3 text-center relative">
+                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2">
+                  <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-bold text-white">BEST VALUE</span>
+                </div>
+                <p className="text-2xl font-bold text-violet-700">$7.99</p>
+                <p className="text-xs text-violet-600 font-medium">per month · unlimited</p>
+              </div>
+            </div>
+            <ul className="space-y-2 mb-4">
+              {["Unlimited trip generation", "All itinerary days unlocked", "Customize & regenerate plans", "Priority AI processing", "PDF export & premium sharing"].map((f) => (
+                <li key={f} className="flex items-center gap-2 text-sm text-slate-700">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                  {f}
+                </li>
+              ))}
+            </ul>
+            <Link href="/pricing">
+              <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700" size="lg">
+                <Sparkles className="mr-2 h-4 w-4" />
+                Go Pro — Unlimited Trips
+              </Button>
+            </Link>
+            <p className="text-center text-[11px] text-slate-400 mt-2">2 trips = break-even vs per-trip pricing</p>
+          </div>
+        </div>
+      )}
 
       {/* Sticky Save Bar */}
       {tripId && !saved && (

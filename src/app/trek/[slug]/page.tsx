@@ -19,6 +19,7 @@ import {
   ChevronRight,
   FileText,
 } from "lucide-react";
+import { TrekShareBar } from "@/components/trek/share-bar";
 import type { Metadata } from "next";
 
 // ─── Static generation ────────────────────────────────
@@ -319,6 +320,14 @@ export default async function TrekPage({ params }: Props) {
           </div>
         </div>
 
+        {/* Share & Save Bar */}
+        <TrekShareBar
+          trekName={trek.name}
+          durationMin={trek.durationDays.min}
+          durationMax={trek.durationDays.max}
+          maxAltitude={trek.maxAltitudeM}
+        />
+
         <div className="grid md:grid-cols-3 gap-8">
           {/* ── Left column: main content ──────────── */}
           <div className="md:col-span-2 space-y-8">
@@ -537,6 +546,21 @@ export default async function TrekPage({ params }: Props) {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* ── Compare Suggestion ────────────────────── */}
+      <div className="mx-auto max-w-4xl px-4">
+          {/* Compare Suggestion */}
+          <div className="mb-8 rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-3">
+            <span className="text-xl">🤔</span>
+            <div>
+              <p className="text-sm font-semibold text-amber-900">Not sure if this is the right trek?</p>
+              <p className="text-xs text-amber-700 mt-0.5">Compare {trek.name} with similar treks based on your fitness level, budget, and available days.</p>
+              <a href="/trek" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-800 hover:text-amber-900">
+                View all 15 treks to compare →
+              </a>
+            </div>
+          </div>
       </div>
 
       {/* ── All Nepal Treks ──────────────────────── */}
