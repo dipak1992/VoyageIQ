@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { anthropic, AI_MODEL } from "@/lib/ai/client";
+import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
 import Exifr from "exifr";
 import { analyseWithGoogleVision } from "@/lib/ai/google-vision";
@@ -198,25 +198,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid image file. Please try a different photo." }, { status: 400 });
     }
 
-    // ── Phase 1: GPS extraction (parallel with Claude) ────────────
-    // Google Vision is NOT called here — it only fires if Claude scores < 70
+    // ── Phase 1: GPS extraction + Claude Vision (PARALLEL for speed) ──
+    // Both run simultaneously — GPS result applied as override after Claude responds
     const gpsPromise = (async () => {
       const coords = await extractGps(buffer);
       const location = coords ? await reverseGeocode(coords.lat, coords.lng) : null;
       return { coords, location };
     })();
-
-    // Build GPS context (resolve before Claude call)
-    const gpsResult = await gpsPromise;
-    const gpsCoords = gpsResult.coords;
-    const gpsLocation = gpsResult.location;
-
-    const gpsContext = gpsLocation
-      ? `CONFIRMED GPS DATA: This photo was taken at coordinates ${gpsCoords!.lat.toFixed(5)}, ${gpsCoords!.lng.toFixed(5)}.
-Reverse geocoding confirms: ${gpsLocation.city}, ${gpsLocation.country}${gpsLocation.neighborhood ? ` (${gpsLocation.neighborhood})` : ""}${gpsLocation.region ? `, ${gpsLocation.region}` : ""}.
-Use this as ground truth for location fields — do NOT override it with visual guesses. Set confidenceScore to 95+.
-Focus your analysis on: activities, vibe, mood, season, time of day, interests, and a vivid description.`
-      : `No GPS data available. Identify the location from visual content and any text in the image.`;
 
     // Enhanced detection tracking
     const enhancedDetection = {
@@ -226,10 +214,10 @@ Focus your analysis on: activities, vibe, mood, season, time of day, interests, 
       finalScore: 0,
     };
 
-    // ── Phase 1: Claude Vision Analysis (no Google Vision yet) ──
-    const analysisResponse = await anthropic.messages.create({
-      model: AI_MODEL,
-      max_tokens: 2000,
+    // Claude Vision — runs in parallel with GPS (uses Haiku for 3-5x speed)
+    const claudePromise = anthropic.messages.create({
+      model: AI_MODEL_FAST,
+      max_tokens: 1500,
       system: `You are an expert travel destination analyst with deep knowledge of global geography, landmarks, architecture, cuisine, photography, and travel culture.
 
 DETECTION PROCESS (follow strictly):
@@ -297,9 +285,7 @@ Return ONLY valid JSON, no markdown.`,
             },
             {
               type: "text",
-              text: `${gpsContext}
-
-Analyze this image for travel destination planning.
+              text: `Analyze this image for travel destination planning. Identify the location from visual content and any text in the image.
 
 If this image is NOT a travel destination (selfie, pet, meme, food close-up, product, document, etc.), return:
 {
@@ -366,6 +352,11 @@ altLocations MUST have their own confidenceScore numbers.`,
         },
       ],
     });
+
+    // Await both GPS + Claude in parallel
+    const [gpsResult, analysisResponse] = await Promise.all([gpsPromise, claudePromise]);
+    const gpsCoords = gpsResult.coords;
+    const gpsLocation = gpsResult.location;
 
     const analysisText = analysisResponse.content[0].type === "text" ? analysisResponse.content[0].text : "";
     const jsonStr = extractJson(analysisText);

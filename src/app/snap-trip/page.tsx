@@ -20,6 +20,7 @@ import {
 import Link from "next/link";
 import type { TripInputData } from "@/types/trip";
 import { ShareExperiencePrompt } from "@/components/trip/share-experience-prompt";
+import { ReelsView } from "@/components/trip/reels-view";
 import type { ImageAnalysis } from "@/app/api/trip/from-image/route";
 import { resizeImage, extractClientGps } from "@/lib/snap/image-utils";
 
@@ -206,6 +207,7 @@ export default function SnapTripPage() {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
+  const [showReels, setShowReels] = useState(false);
 
   // Fun fact rotation for loading states
   const [factIndex, setFactIndex] = useState(0);
@@ -242,7 +244,7 @@ export default function SnapTripPage() {
     }
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── File select ─────────────────────────────────────────────
+  // ── File select — auto-triggers analysis for instant feel ────
   const handleFileSelect = useCallback(async (f: File) => {
     if (!f.type.startsWith("image/")) { setError("Please upload an image file (JPG, PNG, WebP)"); return; }
     if (f.size > 10 * 1024 * 1024) { setError("Image must be under 10MB"); return; }
@@ -254,11 +256,39 @@ export default function SnapTripPage() {
     reset(); setSelectedSlug(null); setSaved(false);
     setTripReady(false); setViewingTrip(false); setShowVisualClues(false);
 
+    // Start GPS extraction (non-blocking) and auto-analyze in parallel
     setGpsDetecting(true);
-    const gps = await extractClientGps(f);
-    setClientGps(gps);
-    setGpsDetecting(false);
-  }, [reset]);
+    extractClientGps(f).then((gps) => {
+      setClientGps(gps);
+      setGpsDetecting(false);
+    });
+
+    // Auto-start image analysis immediately (no extra click needed)
+    setAnalyzing(true);
+    posthog.capture("snap_trip_upload", { file_size_mb: +(f.size / 1024 / 1024).toFixed(2) });
+    try {
+      const resized = await resizeImage(f);
+      const formData = new FormData();
+      formData.append("image", resized);
+      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData });
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || "Failed to analyze image");
+      }
+      const data = await res.json();
+      setAnalysis(data.analysis);
+      setPrefill(data.prefill);
+      setGpsConfirmed(!!data.gpsConfirmed);
+      setEnhancedDetection(data.enhancedDetection ?? null);
+      if (data.prefill) {
+        generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setAnalyzing(false);
+    }
+  }, [reset, departureCity, generateTrip]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -445,21 +475,43 @@ export default function SnapTripPage() {
   if (trip && viewingTrip) {
     const dest = trip.destinations[0]; // Single trip — always show the first destination
     if (dest) return (
+      <>
+      {showReels && (
+        <ReelsView
+          trip={trip}
+          preview={preview}
+          onClose={() => setShowReels(false)}
+          onShare={() => { /* TODO: share modal */ }}
+          onSave={handleSaveTrip}
+          saved={saved}
+        />
+      )}
       <div className="mx-auto max-w-4xl px-4 py-8">
         {/* ── Top bar ────────────────────────────────────────────── */}
         <div className="mb-6 flex items-center justify-between">
           <Button variant="ghost" onClick={() => { setViewingTrip(false); clearAll(); }} className="text-slate-600">
             <ArrowLeft className="mr-2 h-4 w-4" /> Snap another photo
           </Button>
-          <Button
-            variant={saved ? "default" : "outline"}
-            onClick={handleSaveTrip}
-            disabled={saving}
-            className={saved ? "bg-emerald-600 hover:bg-emerald-700" : ""}
-          >
-            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : saved ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
-            {saved ? "Saved!" : "Save Trip"}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowReels(true)}
+              className="text-violet-600 border-violet-200 hover:bg-violet-50"
+            >
+              <svg className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" /><line x1="2" y1="10" x2="22" y2="10" /><line x1="10" y1="2" x2="10" y2="10" /><polygon points="16 14 12 17 12 11" fill="currentColor" /></svg>
+              Reels View
+            </Button>
+            <Button
+              variant={saved ? "default" : "outline"}
+              onClick={handleSaveTrip}
+              disabled={saving}
+              className={saved ? "bg-emerald-600 hover:bg-emerald-700" : ""}
+            >
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : saved ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
+              {saved ? "Saved!" : "Save Trip"}
+            </Button>
+          </div>
         </div>
 
         {/* ── Hero section with photo backdrop ───────────────────── */}
@@ -892,6 +944,7 @@ export default function SnapTripPage() {
           </div>
         )}
       </div>
+      </>
     );
   }
 
@@ -1217,7 +1270,20 @@ export default function SnapTripPage() {
                         <Sparkles className="mr-2 h-4 w-4" />
                         Unlock Full Trip — Free
                       </Button>
-                      <p className="text-[11px] text-slate-400">No credit card · First trip completely free</p>
+                      <div className="relative my-2">
+                        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
+                        <div className="relative flex justify-center"><span className="bg-white px-2 text-[10px] text-slate-400">or</span></div>
+                      </div>
+                      <Link href="/pricing?offer=first_trip" className="block">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full border-amber-300 text-amber-700 hover:bg-amber-50 text-xs"
+                        >
+                          Unlock all trips — <span className="line-through mx-1">$4.99</span> <strong>$2.99</strong> first trip
+                        </Button>
+                      </Link>
+                      <p className="text-[11px] text-slate-400">No credit card needed for free plan</p>
                     </div>
                   </div>
                 </div>

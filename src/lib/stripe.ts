@@ -19,6 +19,7 @@ export const PRICES = {
   PRO_MONTHLY: process.env.STRIPE_PRICE_PRO_MONTHLY || "",
   PRO_YEARLY: process.env.STRIPE_PRICE_PRO_YEARLY || "",
   PER_TRIP: process.env.STRIPE_PRICE_PER_TRIP || "",
+  FIRST_TRIP: process.env.STRIPE_PRICE_FIRST_TRIP || "",
 };
 
 export const FREE_TRIPS_PER_MONTH = 3;

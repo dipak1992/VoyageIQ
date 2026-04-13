@@ -4,7 +4,7 @@
  */
 
 // ── Client-side image compression (cuts upload size 60-70%) ──────
-export async function resizeImage(file: File, maxDim = 1200): Promise<File> {
+export async function resizeImage(file: File, maxDim = 800): Promise<File> {
   return new Promise((resolve) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -19,7 +19,7 @@ export async function resizeImage(file: File, maxDim = 1200): Promise<File> {
       canvas.getContext("2d")!.drawImage(img, 0, 0, w, h);
       canvas.toBlob(
         (blob) => resolve(new File([blob!], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" })),
-        "image/jpeg", 0.85
+        "image/jpeg", 0.75
       );
     };
     img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };

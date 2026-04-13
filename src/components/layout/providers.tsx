@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Suspense } from "react";
+import { ViewTransition } from "react";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Header } from "./header";
 import { Footer } from "./footer";
 import { MayaFab } from "./maya-fab";
 import { VerifyBanner } from "./verify-banner";
 import { PostHogProvider, PostHogPageView } from "./posthog-provider";
+import { PushPrompt } from "@/components/push-prompt";
 import posthog from "posthog-js";
 
 function UserIdentifier() {
@@ -112,9 +114,12 @@ function AppShell({ children }: { children: React.ReactNode }) {
       <UserIdentifier />
       <Header />
       <VerifyBanner />
-      <main className="flex-1">{children}</main>
+      <ViewTransition>
+        <main className="flex-1">{children}</main>
+      </ViewTransition>
       <Footer />
       <MayaFab />
+      <PushPrompt />
       <PwaInstallBanner />
     </AuthProvider>
   );

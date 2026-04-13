@@ -1,4 +1,4 @@
-const CACHE_NAME = "snaptrip-v2";
+const CACHE_NAME = "snaptrip-v3";
 const STATIC_ASSETS = ["/", "/dashboard", "/explore", "/pricing", "/trek", "/snap-trip"];
 
 // Install — cache app shell
@@ -59,5 +59,50 @@ self.addEventListener("fetch", (event) => {
         return response;
       })
       .catch(() => caches.match(request))
+  );
+});
+
+// ─── Push Notifications ────────────────────────────────
+self.addEventListener("push", (event) => {
+  if (!event.data) return;
+
+  let data;
+  try {
+    data = event.data.json();
+  } catch {
+    data = { title: "SnapTrip", body: event.data.text() };
+  }
+
+  const options = {
+    body: data.body || "",
+    icon: "/icons/icon-192x192.png",
+    badge: "/icons/icon-72x72.png",
+    data: { url: data.url || "/dashboard" },
+    actions: data.actions || [],
+    vibrate: [100, 50, 100],
+    tag: data.tag || "snaptrip-notification",
+    renotify: true,
+  };
+
+  event.waitUntil(self.registration.showNotification(data.title || "SnapTrip", options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+
+  const url = event.notification.data?.url || "/dashboard";
+
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      // Focus existing tab if open
+      for (const client of windowClients) {
+        if (client.url.includes(self.location.origin) && "focus" in client) {
+          client.navigate(url);
+          return client.focus();
+        }
+      }
+      // Open new tab
+      return clients.openWindow(url);
+    })
   );
 });

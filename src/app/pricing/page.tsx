@@ -308,16 +308,36 @@ function PricingContent() {
         </Card>
 
         {/* Per Trip */}
-        <Card>
+        <Card className={`relative overflow-visible ${!isPro && tripsUsed === 0 && tripCredits === 0 ? "border-amber-400 border-2 shadow-lg" : ""}`}>
+          {!isPro && tripsUsed === 0 && tripCredits === 0 && (
+            <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 border-0 text-white animate-pulse">
+                Limited First-Trip Offer
+              </Badge>
+            </div>
+          )}
           <CardHeader className="text-center pb-2">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
               <CreditCard className="h-6 w-6 text-amber-600" />
             </div>
             <CardTitle>Per Trip</CardTitle>
             <div className="mt-2">
-              <span className="text-4xl font-bold">$4.99</span>
-              <span className="text-muted-foreground">/trip</span>
+              {!isPro && tripsUsed === 0 && tripCredits === 0 ? (
+                <>
+                  <span className="text-lg text-muted-foreground line-through mr-2">$4.99</span>
+                  <span className="text-4xl font-bold text-amber-600">$2.99</span>
+                  <span className="text-muted-foreground">/trip</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-4xl font-bold">$4.99</span>
+                  <span className="text-muted-foreground">/trip</span>
+                </>
+              )}
             </div>
+            {!isPro && tripsUsed === 0 && tripCredits === 0 && (
+              <p className="text-xs text-amber-600 font-medium mt-1">First trip only — 40% off</p>
+            )}
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-sm">
@@ -348,17 +368,17 @@ function PricingContent() {
               </p>
             )}
             <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => handleCheckout("per_trip")}
+              variant={!isPro && tripsUsed === 0 && tripCredits === 0 ? "default" : "outline"}
+              className={`w-full ${!isPro && tripsUsed === 0 && tripCredits === 0 ? "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white" : ""}`}
+              onClick={() => handleCheckout(!isPro && tripsUsed === 0 && tripCredits === 0 ? "first_trip" : "per_trip")}
               disabled={!!checkoutLoading}
             >
-              {checkoutLoading === "per_trip" ? (
+              {checkoutLoading === "per_trip" || checkoutLoading === "first_trip" ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <ArrowRight className="mr-2 h-4 w-4" />
               )}
-              Buy 1 Trip Credit
+              {!isPro && tripsUsed === 0 && tripCredits === 0 ? "Get First Trip — $2.99" : "Buy 1 Trip Credit"}
             </Button>
           </CardContent>
         </Card>

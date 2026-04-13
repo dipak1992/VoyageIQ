@@ -51,6 +51,10 @@ export async function POST(req: NextRequest) {
       priceId = PRICES.PER_TRIP;
       mode = "payment";
       break;
+    case "first_trip":
+      priceId = PRICES.FIRST_TRIP || PRICES.PER_TRIP;
+      mode = "payment";
+      break;
     default:
       return NextResponse.json({ error: "Invalid price type" }, { status: 400 });
   }

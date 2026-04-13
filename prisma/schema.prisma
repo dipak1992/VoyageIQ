@@ -35,11 +35,12 @@ model User {
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
-  profile        UserProfile?
-  trips          Trip[]
-  savedTrips     SavedTrip[]
-  collaborations TripCollaborator[]
-  tripNotes      TripNote[]
+  profile            UserProfile?
+  trips              Trip[]
+  savedTrips         SavedTrip[]
+  collaborations     TripCollaborator[]
+  tripNotes          TripNote[]
+  pushSubscriptions  PushSubscription[]
 
   @@index([email])
   @@index([referralCode])
@@ -377,4 +378,17 @@ model TrekInquiry {
   @@index([email])
   @@index([status])
   @@index([createdAt])
+}
+
+// ─── Push Notifications ─────────────────────────────────────
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  keys      Json
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

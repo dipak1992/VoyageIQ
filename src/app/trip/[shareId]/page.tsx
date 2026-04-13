@@ -182,6 +182,24 @@ export default function SharedTripPage({
     });
   };
 
+  const handleMakeYourOwn = () => {
+    if (!trip) return;
+    // Pre-fill parameters from this trip and redirect to planner
+    const params = new URLSearchParams({
+      country: trip.destinations[0]?.country || "",
+      days: String(trip.input.days),
+      budget: String(trip.input.budget),
+      travelerType: trip.input.travelerType || "",
+      from: "shared",
+      ref: shareId,
+    });
+    if (user) {
+      router.push(`/plan/${encodeURIComponent(trip.destinations[0]?.country || "Nepal")}?${params.toString()}`);
+    } else {
+      router.push(`/auth/signup?redirect=${encodeURIComponent(`/plan/${encodeURIComponent(trip.destinations[0]?.country || "Nepal")}?${params.toString()}`)}`);
+    }
+  };
+
   const handleShare = async () => {
     const url = window.location.href;
     try {
@@ -278,7 +296,15 @@ export default function SharedTripPage({
               activities
             </span>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-white"
+              onClick={handleMakeYourOwn}
+            >
+              <Sparkles className="mr-1.5 h-4 w-4" />
+              Make Your Own Version
+            </Button>
             <Button
               size="sm"
               variant="outline"
@@ -291,7 +317,7 @@ export default function SharedTripPage({
               ) : (
                 <Copy className="mr-1.5 h-4 w-4" />
               )}
-              Want to make changes? Create your own copy
+              Duplicate Exact Copy
             </Button>
           </div>
         </div>
@@ -511,12 +537,10 @@ export default function SharedTripPage({
             <Button
               size="lg"
               className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700"
-              onClick={() =>
-                requireAuth("create your own trip", () => router.push("/dashboard"))
-              }
+              onClick={handleMakeYourOwn}
             >
               <Sparkles className="mr-2 h-4 w-4" />
-              Create My Version
+              Make My Own Version
             </Button>
             <Button
               size="lg"
