@@ -94,9 +94,9 @@ export default function DestinationsPage() {
             Don&apos;t see your destination?
           </h2>
           <p className="mt-2 text-slate-500">
-            SnapTrip supports 60+ countries. Sign up and generate a personalized itinerary for anywhere.
+            SnapTrip supports 77+ countries. Generate a personalized itinerary for anywhere in 60 seconds.
           </p>
-          <Link href="/auth/signup" className="inline-block mt-5">
+          <Link href="/dashboard" className="inline-block mt-5">
             <Button size="lg">
               <Sparkles className="mr-2 h-4 w-4" />
               Plan My Trip Free

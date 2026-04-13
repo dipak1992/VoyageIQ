@@ -353,29 +353,7 @@ export default function DashboardPage() {
       {/* THREE PRODUCT CARDS — overlapping hero                    */}
       {/* ═══════════════════════════════════════════════════════════ */}
       <div className="mx-auto max-w-4xl px-4 -mt-6 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Snap Trip */}
-          <Link href="/snap-trip">
-            <div className="group relative overflow-hidden rounded-2xl bg-white p-5 shadow-md border border-slate-100 hover:shadow-xl hover:border-violet-200 hover:-translate-y-1 transition-all h-full">
-              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-violet-500 to-pink-500" />
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 shadow-md">
-                  <Camera className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900">Snap Trip</h3>
-                  <p className="text-xs text-violet-600 font-medium">Photo → Itinerary</p>
-                </div>
-              </div>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Upload any travel photo — AI identifies the location and builds your full trip plan in 60 seconds.
-              </p>
-              <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-violet-600 group-hover:gap-2.5 transition-all">
-                Try now <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </div>
-          </Link>
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Plan Your Way */}
           <button
             onClick={() => document.getElementById("plan-section")?.scrollIntoView({ behavior: "smooth" })}
