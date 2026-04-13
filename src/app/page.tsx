@@ -34,6 +34,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
+import { SocialProofBar, SocialProofTicker } from "@/components/social-proof-bar";
 
 // ── Plan My Trip Wizard ───────────────────────────────────────────
 
@@ -361,6 +362,15 @@ export default function LandingPage() {
 
   return (
     <div className="flex flex-col">
+      {/* ── Promo Banner ──────────────────────────────────── */}
+      <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white text-center py-2.5 px-4 text-xs sm:text-sm font-medium">
+        <Link href="/pricing?offer=first_trip" className="flex items-center justify-center gap-2 hover:underline">
+          <Sparkles className="h-3.5 w-3.5" />
+          <span>Limited offer: First AI trip just <strong>$2.99</strong> (40% off) — Plan your dream trip today</span>
+          <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+
       {/* ── Hero Section with Background Image ─────────────── */}
       <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden">
         {/* Background Image */}
@@ -496,20 +506,9 @@ export default function LandingPage() {
             )}
           </div>
 
-          {/* Trust signals */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-white/70 text-xs sm:text-sm">
-            <div className="flex items-center gap-1.5">
-              <Globe className="h-4 w-4 text-amber-300" />
-              <span className="font-medium">77+ Countries</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Sparkles className="h-4 w-4 text-amber-300" />
-              <span className="font-medium">Free to try</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Users className="h-4 w-4 text-amber-300" />
-              <span className="font-medium">No signup required</span>
-            </div>
+          {/* Live social proof */}
+          <div className="mt-8">
+            <SocialProofBar variant="dark" />
           </div>
         </div>
 
@@ -580,6 +579,11 @@ export default function LandingPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* ── Live Activity Ticker ─────────────────────────── */}
+      <section className="py-4 bg-gradient-to-r from-violet-50 to-pink-50 border-y border-violet-100">
+        <SocialProofTicker variant="light" />
       </section>
 
       {/* ── How It Works ───────────────────────────────────── */}

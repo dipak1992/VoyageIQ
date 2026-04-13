@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
 import OnboardingModal from "@/components/onboarding-modal";
+import { SocialProofBar, SocialProofTicker } from "@/components/social-proof-bar";
 
 // ─── Detection steps & fun facts ────────────────────────────
 const DETECT_STEPS = [
@@ -273,6 +274,10 @@ export default function DashboardPage() {
           <p className="mt-2 text-base text-white/70 max-w-lg mx-auto">
             Upload a photo, plan by your preferences, or explore Himalayan treks
           </p>
+          {/* Live social proof */}
+          <div className="mt-4">
+            <SocialProofBar variant="dark" />
+          </div>
 
           {/* ─── Inline Snap Upload ─── */}
           <div className="mt-8 max-w-lg mx-auto">
@@ -596,12 +601,40 @@ export default function DashboardPage() {
       {/* ═══════════════════════════════════════════════════════════ */}
       {/* FIRST-TRIP NUDGE — shown only to new free users           */}
       {/* ═══════════════════════════════════════════════════════════ */}
+      {/* Social proof ticker */}
+      <div className="mx-auto max-w-4xl px-4 mt-4">
+        <div className="rounded-xl bg-white border border-slate-100 shadow-sm py-2.5 px-4">
+          <SocialProofTicker variant="light" />
+        </div>
+      </div>
+
       {!isPremium && tripsCount === 0 && (
         <div className="mx-auto max-w-4xl px-4 mt-6">
-          <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-100 p-6 text-center">
-            <Sparkles className="h-6 w-6 text-emerald-500 mx-auto mb-2" />
-            <h3 className="text-base font-bold text-slate-900">Your first trip is free!</h3>
-            <p className="text-sm text-slate-600 mt-1">Upload a photo or pick a country to get your first AI-generated trip plan — completely free.</p>
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 p-6 text-center text-white shadow-lg">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.15),transparent_60%)]" />
+            <div className="relative">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs font-bold mb-3">
+                <Zap className="h-3.5 w-3.5" />
+                Limited time offer
+              </div>
+              <h3 className="text-xl font-extrabold">Your first AI trip — just $2.99</h3>
+              <p className="text-sm text-white/80 mt-1.5 max-w-md mx-auto">
+                That&apos;s 40% off. Get a complete day-by-day itinerary with budget, hotels, and restaurants. Or try your first trip free!
+              </p>
+              <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <Link href="/pricing?offer=first_trip">
+                  <Button size="lg" className="bg-white text-violet-700 hover:bg-white/90 font-bold shadow-md">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Get First Trip — $2.99
+                  </Button>
+                </Link>
+                <Link href="/snap-trip">
+                  <Button size="lg" variant="outline" className="border-white/40 text-white hover:bg-white/10">
+                    Or try free first
+                  </Button>
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       )}
