@@ -17,7 +17,7 @@ import {
 import type { Country } from "@/lib/countries";
 import {
   Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight, Compass,
-  Upload, Gift, Copy, Check, Mountain, ChevronDown, ChevronRight,
+  Upload, Gift, Copy, Check, Mountain, ChevronRight,
   Zap, Shield, Clock, Crown, SlidersHorizontal,
 } from "lucide-react";
 import Link from "next/link";
@@ -61,7 +61,6 @@ export default function DashboardPage() {
   } | null>(null);
   const [referral, setReferral] = useState<{ referralUrl: string; tripCredits: number; referralCount: number } | null>(null);
   const [copied, setCopied] = useState(false);
-  const [showAllPopular, setShowAllPopular] = useState(false);
 
   // Snap detection state
   const [snapPreview, setSnapPreview] = useState<string | null>(null);
@@ -215,7 +214,6 @@ export default function DashboardPage() {
       : [];
 
   const showAll = !search.trim() && !selectedContinent;
-  const visiblePopular = showAllPopular ? popularCountries : popularCountries.slice(0, 8);
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
@@ -499,35 +497,143 @@ export default function DashboardPage() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════ */}
-      {/* PRO UPGRADE CTA — only for free users                     */}
+      {/* HOW SNAPTRIP WORKS — 3-step visual                        */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <div className="mx-auto max-w-4xl px-4 mt-10">
+        <div className="text-center mb-8">
+          <h2 className="text-xl font-bold text-slate-900">How SnapTrip Works</h2>
+          <p className="text-sm text-slate-500 mt-1">Three ways to your perfect trip — all under 60 seconds</p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          {[
+            {
+              step: "01",
+              icon: Camera,
+              gradient: "from-pink-500 to-violet-500",
+              title: "Snap a Photo",
+              desc: "Upload any travel photo, screenshot, or social media post — AI detects the location instantly.",
+              accent: "text-pink-600",
+              bg: "bg-pink-50",
+            },
+            {
+              step: "02",
+              icon: SlidersHorizontal,
+              gradient: "from-blue-500 to-emerald-500",
+              title: "Set Preferences",
+              desc: "Pick your country, budget, dates, and travel style — or let AI surprise you with the best match.",
+              accent: "text-blue-600",
+              bg: "bg-blue-50",
+            },
+            {
+              step: "03",
+              icon: Sparkles,
+              gradient: "from-amber-500 to-orange-500",
+              title: "Get Your Plan",
+              desc: "Receive a day-by-day itinerary with costs, maps, local tips, and hidden gems — ready to go.",
+              accent: "text-amber-600",
+              bg: "bg-amber-50",
+            },
+          ].map(({ step, icon: Icon, gradient, title, desc, accent, bg }) => (
+            <div key={step} className="relative group">
+              <div className="rounded-2xl bg-white border border-slate-100 p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all h-full">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} shadow-md`}>
+                    <Icon className="h-5 w-5 text-white" />
+                  </div>
+                  <span className={`text-xs font-bold ${accent} ${bg} px-2 py-0.5 rounded-full`}>Step {step}</span>
+                </div>
+                <h3 className="text-base font-bold text-slate-900 mb-2">{title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
+              </div>
+              {/* Connector arrow (hidden on mobile / last item) */}
+              {step !== "03" && (
+                <div className="hidden sm:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10">
+                  <div className="h-6 w-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center">
+                    <ArrowRight className="h-3 w-3 text-slate-400" />
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* FREE vs PRO COMPARISON — conversion strip                 */}
       {/* ═══════════════════════════════════════════════════════════ */}
       {!isPremium && (
-        <div className="mx-auto max-w-4xl px-4 mt-6">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 p-6 sm:p-8">
-            {/* Ambient glow */}
-            <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-white/10 blur-3xl -translate-y-1/2 translate-x-1/2" />
-            <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-5">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 backdrop-blur border border-white/20">
-                <Crown className="h-7 w-7 text-amber-300" />
+        <div className="mx-auto max-w-4xl px-4 mt-10">
+          <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div className="p-6 sm:p-8">
+              <div className="text-center mb-6">
+                <h2 className="text-xl font-bold text-slate-900">Free vs Pro</h2>
+                <p className="text-sm text-slate-500 mt-1">See what you unlock with a Pro subscription</p>
               </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-lg font-bold text-white">Unlock Pro — plan without limits</h3>
-                <p className="text-sm text-white/75 mt-1 leading-relaxed">
-                  Unlimited trips, enhanced AI photo detection, trip customization, priority generation, and exclusive features.
-                </p>
-                <div className="flex flex-wrap gap-3 mt-3">
-                  {["Unlimited trips", "Enhanced AI", "Customize plans", "Priority speed"].map((f) => (
-                    <span key={f} className="inline-flex items-center gap-1 text-xs font-medium text-white/80">
-                      <Check className="h-3 w-3 text-emerald-300" /> {f}
-                    </span>
-                  ))}
+              <div className="grid grid-cols-2 gap-4 sm:gap-6">
+                {/* Free column */}
+                <div className="rounded-xl border border-slate-200 p-4 sm:p-5">
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100">
+                      <Globe className="h-4 w-4 text-slate-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">Free</p>
+                      <p className="text-xs text-slate-500">Current plan</p>
+                    </div>
+                  </div>
+                  <ul className="space-y-2.5">
+                    {[
+                      "3 trips per month",
+                      "Basic AI detection",
+                      "77+ countries",
+                      "Day-by-day itinerary",
+                      "Cost estimates",
+                    ].map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-slate-600">
+                        <Check className="h-4 w-4 text-slate-400 mt-0.5 shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Pro column */}
+                <div className="rounded-xl border-2 border-violet-300 bg-gradient-to-b from-violet-50/80 to-white p-4 sm:p-5 relative">
+                  <div className="absolute -top-3 right-4">
+                    <Badge className="bg-gradient-to-r from-violet-600 to-pink-600 text-white text-[10px] font-bold px-2.5">
+                      RECOMMENDED
+                    </Badge>
+                  </div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-pink-500">
+                      <Crown className="h-4 w-4 text-white" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">Pro</p>
+                      <p className="text-xs text-violet-600 font-medium">From $7/mo</p>
+                    </div>
+                  </div>
+                  <ul className="space-y-2.5">
+                    {[
+                      "Unlimited trips",
+                      "Enhanced AI detection",
+                      "Customize & edit plans",
+                      "Priority generation",
+                      "Exclusive destinations",
+                    ].map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-slate-700 font-medium">
+                        <Check className="h-4 w-4 text-violet-500 mt-0.5 shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/pricing" className="block mt-5">
+                    <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-sm font-bold">
+                      Upgrade to Pro <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
                 </div>
               </div>
-              <Link href="/pricing" className="shrink-0">
-                <Button size="lg" className="bg-white text-violet-700 hover:bg-white/90 font-bold shadow-lg">
-                  View Plans <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
             </div>
           </div>
         </div>
@@ -618,30 +724,39 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Popular Destinations — compact grid */}
+        {/* Popular Destinations — 4 + explore card */}
         {showAll && (
           <div className="mb-6">
             <div className="mb-5 flex items-center justify-center gap-2">
               <Sparkles className="h-5 w-5 text-amber-500" />
               <h2 className="text-xl font-bold text-slate-900">Popular Destinations</h2>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {visiblePopular.map((country) => (
+            <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+              {popularCountries.slice(0, 4).map((country) => (
                 <PopularCountryCard key={country.code} country={country} onSelect={handleCountrySelect} />
               ))}
+              {/* "+77 more" explore card */}
+              <button
+                onClick={() => {
+                  setSelectedContinent(null);
+                  setSearch("");
+                  document.getElementById("plan-section")?.scrollIntoView({ behavior: "smooth" });
+                }}
+                className="group relative overflow-hidden rounded-2xl aspect-[4/3] text-left shadow-sm hover:shadow-xl transition-all duration-300 col-span-2 sm:col-span-1 bg-gradient-to-br from-violet-600 via-purple-600 to-pink-600"
+              >
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.15),transparent_70%)]" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-4">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm border border-white/30 group-hover:scale-110 transition-transform">
+                    <Globe className="h-7 w-7 text-white" />
+                  </div>
+                  <p className="text-2xl font-extrabold text-white">+77</p>
+                  <p className="text-sm font-medium text-white/80">more countries</p>
+                  <div className="flex items-center gap-1 text-xs font-medium text-white/70 group-hover:text-white transition-colors">
+                    Explore all <ArrowRight className="h-3 w-3" />
+                  </div>
+                </div>
+              </button>
             </div>
-            {!showAllPopular && popularCountries.length > 8 && (
-              <div className="mt-6 text-center">
-                <Button
-                  variant="outline"
-                  onClick={() => setShowAllPopular(true)}
-                  className="rounded-full gap-2"
-                >
-                  <ChevronDown className="h-4 w-4" />
-                  Show All {popularCountries.length} Destinations
-                </Button>
-              </div>
-            )}
           </div>
         )}
       </div>
