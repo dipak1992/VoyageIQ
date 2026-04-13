@@ -1219,7 +1219,7 @@ export default function SnapTripPage() {
           {/* Travel background image */}
           <div className="absolute inset-0">
             <img
-              src="https://images.unsplash.com/photo-1500835556837-99ac94a94552?w=1600&q=80&fit=crop"
+              src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=1600&q=80&fit=crop"
               alt=""
               className="h-full w-full object-cover"
             />
