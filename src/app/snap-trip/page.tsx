@@ -830,8 +830,12 @@ export default function SnapTripPage() {
   // ══════════════════════════════════════════════════════════════
   // ── VIEW: Upload + Analysis Flow ─────────────────────────────
   // ══════════════════════════════════════════════════════════════
+
+  // Fresh state — no analysis yet: show immersive travel background
+  const isFreshState = !analysis || !prefill;
+
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className={isFreshState ? "" : "mx-auto max-w-3xl px-4 py-8"}>
 
       {/* ──────────────────────────────────────────────────────── */}
       {/* STATE: Analysis exists → Photo Hero + Results           */}
@@ -1211,14 +1215,29 @@ export default function SnapTripPage() {
         /* ──────────────────────────────────────────────────────── */
         /* STATE: Fresh — No analysis yet → Upload / URL           */
         /* ──────────────────────────────────────────────────────── */
-        <>
+        <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
+          {/* Travel background image */}
+          <div className="absolute inset-0">
+            <img
+              src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=80&fit=crop"
+              alt=""
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-white/[0.88] via-white/[0.92] to-white/[0.97]" />
+          </div>
+          {/* Decorative ambient blobs */}
+          <div className="absolute top-32 -left-32 w-80 h-80 rounded-full bg-violet-300/15 blur-3xl" />
+          <div className="absolute bottom-20 -right-32 w-96 h-96 rounded-full bg-amber-300/15 blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-pink-200/10 blur-3xl" />
+
+          <div className="relative z-10 mx-auto max-w-3xl px-4 py-12">
           {/* Header */}
           <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 text-white">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 text-white shadow-lg shadow-violet-500/25">
               <Camera className="h-8 w-8" />
             </div>
-            <h1 className="text-3xl font-bold">Snap Trip</h1>
-            <p className="mt-2 text-muted-foreground">
+            <h1 className="text-3xl font-bold text-slate-900">Snap Trip</h1>
+            <p className="mt-2 text-slate-600">
               Upload a photo or paste any link — AI detects the destination instantly
             </p>
           </div>
@@ -1431,7 +1450,8 @@ export default function SnapTripPage() {
               </Button>
             </div>
           )}
-        </>
+          </div>
+        </div>
       )}
 
       {/* Auth gate */}
