@@ -1219,11 +1219,11 @@ export default function SnapTripPage() {
           {/* Travel background image */}
           <div className="absolute inset-0">
             <img
-              src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600&q=80&fit=crop"
+              src="https://images.unsplash.com/photo-1500835556837-99ac94a94552?w=1600&q=80&fit=crop"
               alt=""
               className="h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-white/[0.88] via-white/[0.92] to-white/[0.97]" />
+            <div className="absolute inset-0 bg-gradient-to-b from-white/[0.90] via-white/[0.90] to-white/[0.95]" />
           </div>
           {/* Decorative ambient blobs */}
           <div className="absolute top-32 -left-32 w-80 h-80 rounded-full bg-violet-300/15 blur-3xl" />
