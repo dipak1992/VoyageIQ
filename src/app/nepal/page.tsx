@@ -184,9 +184,9 @@ function TrekQuiz() {
         <p className="text-emerald-400 text-sm font-semibold mb-2">Your perfect trek is</p>
         <h3 className="text-2xl font-bold text-white mb-3">{result.name}</h3>
         <p className="text-slate-300 text-sm mb-6 max-w-xs mx-auto">{result.desc}</p>
-        <Link href="/plan/Nepal">
+        <Link href="/trek">
           <Button className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold gap-2 w-full">
-            Plan This Trek Free <ArrowRight className="h-4 w-4" />
+            Explore Himalayan Treks <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
         <button onClick={reset} className="mt-3 text-xs text-slate-400 hover:text-white transition-colors underline">
@@ -285,9 +285,9 @@ function TrekCard({ trek }: { trek: Trek }) {
           ))}
         </div>
         <div className="flex gap-2">
-          <Link href="/plan/Nepal" className="flex-1">
+          <Link href="/trek" className="flex-1">
             <Button size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8">
-              Plan Trek
+              View Trek
             </Button>
           </Link>
           <BookGuideButton trek={trek} />
@@ -516,9 +516,9 @@ export default function NepalPage() {
             Home to 8 of the world&apos;s 14 highest peaks. 15 curated treks matched to your days, budget, and fitness — with altitude safety built in.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/plan/Nepal">
+            <Link href="/trek">
               <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold gap-2">
-                Plan My Nepal Trip Free <ArrowRight className="h-4 w-4" />
+                Explore Himalayan Treks Free <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
             <a href="#quiz">
@@ -670,9 +670,9 @@ export default function NepalPage() {
         <div className="mx-auto max-w-2xl px-4">
           <h2 className="text-3xl font-bold text-white mb-4">Ready to plan your Nepal adventure?</h2>
           <p className="text-slate-300 mb-8">SnapTrip matches your days, budget, and fitness to the right trek — real altitude data, permit costs, and teahouse itineraries included.</p>
-          <Link href="/plan/Nepal">
+          <Link href="/trek">
             <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold gap-2 text-base px-8">
-              Plan My Nepal Trek Free <ArrowRight className="h-5 w-5" />
+              Explore Himalayan Treks Free <ArrowRight className="h-5 w-5" />
             </Button>
           </Link>
           <p className="mt-4 text-slate-400 text-xs">No signup required · Takes 30 seconds</p>

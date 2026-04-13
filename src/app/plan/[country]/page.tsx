@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useTrip } from "@/hooks/use-trip";
-import { getCountryByCode } from "@/lib/countries";
+import { getCountryByCodeOrName } from "@/lib/countries";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -58,8 +58,8 @@ export default function PlanCountryPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const params = useParams();
-  const countryCode = (params.country as string)?.toUpperCase();
-  const country = getCountryByCode(countryCode);
+  const countryParam = params.country as string;
+  const country = getCountryByCodeOrName(countryParam);
 
   // Form state
   const [budget, setBudget] = useState(3000);

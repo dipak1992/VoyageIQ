@@ -90,6 +90,14 @@ export function getCountryByCode(code: string): Country | undefined {
   return countries.find((c) => c.code === code);
 }
 
+export function getCountryByCodeOrName(input: string): Country | undefined {
+  const upper = input.toUpperCase();
+  const byCode = countries.find((c) => c.code === upper);
+  if (byCode) return byCode;
+  const lower = input.toLowerCase();
+  return countries.find((c) => c.name.toLowerCase() === lower);
+}
+
 export function getPopularCountries(): Country[] {
   return countries.filter((c) => c.popular);
 }

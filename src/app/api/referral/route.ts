@@ -9,17 +9,25 @@ export async function GET(req: NextRequest) {
   const payload = await verifyToken(token);
   if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const user = await prisma.user.findUnique({
+  let user = await prisma.user.findUnique({
     where: { id: payload.id },
     select: { referralCode: true, tripCredits: true },
   });
 
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
+  // Auto-generate referral code if user doesn't have one
+  if (!user.referralCode) {
+    const code = `snap_${payload.id.slice(0, 8)}_${Date.now().toString(36)}`;
+    user = await prisma.user.update({
+      where: { id: payload.id },
+      data: { referralCode: code },
+      select: { referralCode: true, tripCredits: true },
+    });
+  }
+
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com";
-  const referralUrl = user.referralCode
-    ? `${baseUrl}/auth/signup?ref=${user.referralCode}`
-    : null;
+  const referralUrl = `${baseUrl}/auth/signup?ref=${user.referralCode}`;
 
   // Count how many users were referred
   const referralCount = await prisma.user.count({

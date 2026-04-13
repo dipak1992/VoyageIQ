@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import { useUserPlan } from "@/hooks/use-user-plan";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ import type { Country } from "@/lib/countries";
 import {
   Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight, Compass,
   Upload, Gift, Copy, Check, Mountain, ChevronDown, ChevronRight,
+  Zap, Shield, Clock, Crown, SlidersHorizontal,
 } from "lucide-react";
 import Link from "next/link";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
@@ -43,10 +45,9 @@ const FUN_FACTS = [
   "🇬🇷 Greece has more archaeological museums than any other country.",
 ];
 
-const INITIAL_POPULAR_COUNT = 8;
-
 export default function DashboardPage() {
   const { user, loading } = useAuth();
+  const { isPremium } = useUserPlan();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
@@ -214,7 +215,7 @@ export default function DashboardPage() {
       : [];
 
   const showAll = !search.trim() && !selectedContinent;
-  const visiblePopular = showAllPopular ? popularCountries : popularCountries.slice(0, INITIAL_POPULAR_COUNT);
+  const visiblePopular = showAllPopular ? popularCountries : popularCountries.slice(0, 8);
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
@@ -233,7 +234,9 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Hero Section with Inline Snap Upload */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* HERO — "Where to next?" with inline photo upload          */}
+      {/* ═══════════════════════════════════════════════════════════ */}
       <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900">
         <div className="absolute inset-0 opacity-20">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(120,80,255,0.4),transparent_50%)]" />
@@ -246,8 +249,8 @@ export default function DashboardPage() {
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
             Where to next?
           </h1>
-          <p className="mt-2 text-base text-white/60 max-w-lg mx-auto">
-            Drop a travel photo and AI builds your trip — or plan from scratch
+          <p className="mt-2 text-base text-white/70 max-w-lg mx-auto">
+            Upload a photo, plan by your preferences, or explore Himalayan treks
           </p>
 
           {/* ─── Inline Snap Upload ─── */}
@@ -273,7 +276,7 @@ export default function DashboardPage() {
                 <p className="text-lg font-bold text-white">
                   Drop your travel photo here
                 </p>
-                <p className="mt-1 text-sm text-white/50">
+                <p className="mt-1 text-sm text-white/60">
                   or click to upload · JPG, PNG, WebP · Max 10MB
                 </p>
                 <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-white/70">
@@ -346,63 +349,85 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ─── 4 Quick Action Cards ─── */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* THREE PRODUCT CARDS — overlapping hero                    */}
+      {/* ═══════════════════════════════════════════════════════════ */}
       <div className="mx-auto max-w-4xl px-4 -mt-6 relative z-10">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <button
-            onClick={() => document.getElementById("plan-section")?.scrollIntoView({ behavior: "smooth" })}
-            className="group flex flex-col items-center gap-2 rounded-2xl bg-white p-4 shadow-md border border-slate-100 hover:shadow-lg hover:border-blue-200 hover:-translate-y-0.5 transition-all"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 group-hover:bg-blue-200 transition-colors">
-              <Compass className="h-5 w-5 text-blue-600" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Snap Trip */}
+          <Link href="/snap-trip">
+            <div className="group relative overflow-hidden rounded-2xl bg-white p-5 shadow-md border border-slate-100 hover:shadow-xl hover:border-violet-200 hover:-translate-y-1 transition-all h-full">
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-violet-500 to-pink-500" />
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 shadow-md">
+                  <Camera className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900">Snap Trip</h3>
+                  <p className="text-xs text-violet-600 font-medium">Photo → Itinerary</p>
+                </div>
+              </div>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Upload any travel photo — AI identifies the location and builds your full trip plan in 60 seconds.
+              </p>
+              <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-violet-600 group-hover:gap-2.5 transition-all">
+                Try now <ArrowRight className="h-3.5 w-3.5" />
+              </div>
             </div>
-            <span className="text-xs font-semibold text-slate-700">Plan from Scratch</span>
-          </button>
-
-          <button
-            onClick={() => {
-              const params = new URLSearchParams({
-                budget: prefs?.defaultBudget?.toString() || "3000",
-                days: "7",
-                travelerType: prefs?.travelerType || "solo",
-                interests: prefs?.interests?.length ? prefs.interests.join(",") : "culture,food,adventure",
-                departureCity: "New York",
-                season: "summer",
-                surprise: "true",
-              });
-              router.push(`/plan/surprise?${params.toString()}`);
-            }}
-            className="group flex flex-col items-center gap-2 rounded-2xl bg-white p-4 shadow-md border border-slate-100 hover:shadow-lg hover:border-amber-200 hover:-translate-y-0.5 transition-all"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 group-hover:bg-amber-200 transition-colors">
-              <Sparkles className="h-5 w-5 text-amber-600" />
-            </div>
-            <span className="text-xs font-semibold text-slate-700">Surprise Me</span>
-          </button>
-
-          <Link
-            href="/nepal"
-            className="group flex flex-col items-center gap-2 rounded-2xl bg-white p-4 shadow-md border border-slate-100 hover:shadow-lg hover:border-emerald-200 hover:-translate-y-0.5 transition-all"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 group-hover:bg-emerald-200 transition-colors">
-              <Mountain className="h-5 w-5 text-emerald-600" />
-            </div>
-            <span className="text-xs font-semibold text-slate-700">Himalayan Treks</span>
           </Link>
 
-          <Link
-            href="/trips"
-            className="group flex flex-col items-center gap-2 rounded-2xl bg-white p-4 shadow-md border border-slate-100 hover:shadow-lg hover:border-violet-200 hover:-translate-y-0.5 transition-all"
+          {/* Plan Your Way */}
+          <button
+            onClick={() => document.getElementById("plan-section")?.scrollIntoView({ behavior: "smooth" })}
+            className="text-left"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 group-hover:bg-violet-200 transition-colors">
-              <MapPin className="h-5 w-5 text-violet-600" />
+            <div className="group relative overflow-hidden rounded-2xl bg-white p-5 shadow-md border border-slate-100 hover:shadow-xl hover:border-blue-200 hover:-translate-y-1 transition-all h-full">
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-500 to-emerald-500" />
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 shadow-md">
+                  <Compass className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900">Plan Your Way</h3>
+                  <p className="text-xs text-blue-600 font-medium">Preferences → Trip</p>
+                </div>
+              </div>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Set your budget, dates, interests & travel style — AI picks the perfect destination and builds your plan.
+              </p>
+              <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-blue-600 group-hover:gap-2.5 transition-all">
+                Start planning <ArrowRight className="h-3.5 w-3.5" />
+              </div>
             </div>
-            <span className="text-xs font-semibold text-slate-700">My Trips</span>
+          </button>
+
+          {/* Himalayan Treks */}
+          <Link href="/trek">
+            <div className="group relative overflow-hidden rounded-2xl bg-white p-5 shadow-md border border-slate-100 hover:shadow-xl hover:border-emerald-200 hover:-translate-y-1 transition-all h-full">
+              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500" />
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-md">
+                  <Mountain className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-900">Himalayan Treks</h3>
+                  <p className="text-xs text-emerald-600 font-medium">15 routes · Free</p>
+                </div>
+              </div>
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Everest, Annapurna, Manaslu & 12 more — with permit costs, altitude data, and detailed itineraries.
+              </p>
+              <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-600 group-hover:gap-2.5 transition-all">
+                Explore treks <ArrowRight className="h-3.5 w-3.5" />
+              </div>
+            </div>
           </Link>
         </div>
       </div>
 
-      {/* ─── Recent Trips Strip ─── */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* RECENT TRIPS                                              */}
+      {/* ═══════════════════════════════════════════════════════════ */}
       {recentTrips.length > 0 && (
         <div className="mx-auto max-w-4xl px-4 mt-8">
           <div className="flex items-center justify-between mb-3">
@@ -419,14 +444,14 @@ export default function DashboardPage() {
                     {trip.imageUrl ? (
                       <Image src={trip.imageUrl} alt={trip.name} fill className="object-cover" sizes="48px" />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <MapPin className="h-5 w-5 text-slate-300" />
+                      <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-violet-100 to-pink-100">
+                        <MapPin className="h-5 w-5 text-violet-400" />
                       </div>
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-800 truncate group-hover:text-violet-600 transition-colors">{trip.name}</p>
-                    <p className="text-xs text-slate-400">{trip.country} · {trip.daysAllocated}d · ~${trip.estimatedTotal.toLocaleString()}</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-slate-900 truncate">{trip.name}</p>
+                    <p className="text-xs text-slate-500">{trip.country} · {trip.daysAllocated}d · ~${trip.estimatedTotal.toLocaleString()}</p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-violet-500 transition-colors shrink-0" />
                 </div>
@@ -436,48 +461,111 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* ─── Himalayan Treks Featured Card ─── */}
-      <div className="mx-auto max-w-4xl px-4 mt-8">
-        <Link href="/nepal">
-          <div className="group relative overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-900 to-slate-900 p-6 sm:p-8 hover:shadow-xl transition-all">
-            <div className="absolute inset-0 opacity-30">
-              <Image
-                src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=60&fit=crop"
-                alt="Himalayas"
-                fill
-                className="object-cover"
-                sizes="(max-width: 896px) 100vw, 896px"
-              />
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* WHY SNAPTRIP — Value props for retention & conversion     */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <div className="mx-auto max-w-4xl px-4 mt-10">
+        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div className="p-6 sm:p-8">
+            <div className="text-center mb-8">
+              <h2 className="text-xl font-bold text-slate-900">Why travelers stay with SnapTrip</h2>
+              <p className="text-sm text-slate-500 mt-1">Every trip you plan gets smarter, faster, and more personalized</p>
             </div>
-            <div className="absolute inset-0 bg-gradient-to-r from-emerald-900/80 to-slate-900/60" />
-            <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/20 border border-emerald-400/30">
-                <Mountain className="h-7 w-7 text-emerald-300" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-lg font-bold text-white">Himalayan Treks</h3>
-                  <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-400/30 text-[10px]">15 treks</Badge>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
+              {[
+                {
+                  icon: Zap,
+                  color: "text-amber-600",
+                  bg: "bg-amber-50",
+                  stat: "60s",
+                  label: "Avg. plan time",
+                  desc: "Full itinerary in under a minute",
+                },
+                {
+                  icon: Globe,
+                  color: "text-blue-600",
+                  bg: "bg-blue-50",
+                  stat: "77+",
+                  label: "Countries covered",
+                  desc: "AI plans trips worldwide",
+                },
+                {
+                  icon: Shield,
+                  color: "text-emerald-600",
+                  bg: "bg-emerald-50",
+                  stat: "2x",
+                  label: "AI detection",
+                  desc: "Enhanced photo recognition",
+                },
+                {
+                  icon: Clock,
+                  color: "text-violet-600",
+                  bg: "bg-violet-50",
+                  stat: "13h",
+                  label: "Saved per trip",
+                  desc: "vs. manual planning",
+                },
+              ].map(({ icon: Icon, color, bg, stat, label, desc }) => (
+                <div key={label} className="text-center">
+                  <div className={`mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl ${bg}`}>
+                    <Icon className={`h-5 w-5 ${color}`} />
+                  </div>
+                  <p className="text-2xl font-bold text-slate-900">{stat}</p>
+                  <p className="text-xs font-semibold text-slate-700 mt-0.5">{label}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">{desc}</p>
                 </div>
-                <p className="text-sm text-white/60">
-                  Everest, Annapurna, Manaslu & 12 more — matched to your days, budget & fitness. Book a local guide directly.
-                </p>
-              </div>
-              <div className="sm:shrink-0">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 group-hover:bg-emerald-500/30 transition-colors">
-                  <ArrowRight className="h-5 w-5 text-white" />
-                </div>
-              </div>
+              ))}
             </div>
           </div>
-        </Link>
+        </div>
       </div>
 
-      {/* ─── Plan from Scratch Section ─── */}
-      <div id="plan-section" className="mx-auto max-w-6xl px-4 py-8 mt-4">
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* PRO UPGRADE CTA — only for free users                     */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {!isPremium && (
+        <div className="mx-auto max-w-4xl px-4 mt-6">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 p-6 sm:p-8">
+            {/* Ambient glow */}
+            <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-white/10 blur-3xl -translate-y-1/2 translate-x-1/2" />
+            <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-5">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 backdrop-blur border border-white/20">
+                <Crown className="h-7 w-7 text-amber-300" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-lg font-bold text-white">Unlock Pro — plan without limits</h3>
+                <p className="text-sm text-white/75 mt-1 leading-relaxed">
+                  Unlimited trips, enhanced AI photo detection, trip customization, priority generation, and exclusive features.
+                </p>
+                <div className="flex flex-wrap gap-3 mt-3">
+                  {["Unlimited trips", "Enhanced AI", "Customize plans", "Priority speed"].map((f) => (
+                    <span key={f} className="inline-flex items-center gap-1 text-xs font-medium text-white/80">
+                      <Check className="h-3 w-3 text-emerald-300" /> {f}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <Link href="/pricing" className="shrink-0">
+                <Button size="lg" className="bg-white text-violet-700 hover:bg-white/90 font-bold shadow-lg">
+                  View Plans <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* PLAN YOUR WAY — Country selection                         */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <div id="plan-section" className="mx-auto max-w-5xl px-4 py-10 mt-2">
         <div className="mb-6 text-center">
-          <h2 className="text-2xl font-bold text-slate-900">Plan from Scratch</h2>
-          <p className="text-sm text-slate-500 mt-1">Pick a country and customize every detail</p>
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-sm text-blue-700 font-medium mb-3">
+            <Compass className="h-3.5 w-3.5" />
+            Plan Your Way
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900">Pick a destination, customize every detail</h2>
+          <p className="text-sm text-slate-500 mt-1">Choose a country and tell us your preferences — AI handles the rest</p>
         </div>
 
         {/* Search */}
@@ -494,7 +582,7 @@ export default function DashboardPage() {
           />
         </div>
 
-        {/* Continent Filters — now above popular */}
+        {/* Continent Filters */}
         <div className="mb-8 flex flex-wrap justify-center gap-2">
           <Button
             variant={selectedContinent === null && !search ? "default" : "outline"}
@@ -552,9 +640,9 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Popular Destinations — limited to 8 with Show All */}
+        {/* Popular Destinations — compact grid */}
         {showAll && (
-          <div className="mb-10">
+          <div className="mb-6">
             <div className="mb-5 flex items-center justify-center gap-2">
               <Sparkles className="h-5 w-5 text-amber-500" />
               <h2 className="text-xl font-bold text-slate-900">Popular Destinations</h2>
@@ -564,7 +652,7 @@ export default function DashboardPage() {
                 <PopularCountryCard key={country.code} country={country} onSelect={handleCountrySelect} />
               ))}
             </div>
-            {!showAllPopular && popularCountries.length > INITIAL_POPULAR_COUNT && (
+            {!showAllPopular && popularCountries.length > 8 && (
               <div className="mt-6 text-center">
                 <Button
                   variant="outline"
@@ -580,9 +668,11 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* Referral Card */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {/* REFERRAL CARD                                             */}
+      {/* ═══════════════════════════════════════════════════════════ */}
       {referral && (
-        <div className="mx-auto max-w-6xl px-4 py-8">
+        <div className="mx-auto max-w-4xl px-4 pb-10">
           <Card className="overflow-hidden border-0 bg-gradient-to-br from-violet-50 to-pink-50">
             <CardContent className="p-6 sm:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center gap-6">
