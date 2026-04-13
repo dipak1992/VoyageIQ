@@ -28,6 +28,7 @@ import {
   Bed,
   X,
   NotebookPen,
+  ExternalLink,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -508,10 +509,16 @@ export function ItineraryTimeline({ days, tripId, editable = false, isPro = fals
                                   <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{item.description}</p>
 
                                   {item.location && (
-                                    <div className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
+                                    <a
+                                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.location)}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="mt-1.5 inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 hover:underline transition-colors"
+                                    >
                                       <MapPin className="h-3 w-3" />
                                       {item.location}
-                                    </div>
+                                      <ExternalLink className="h-2.5 w-2.5 ml-0.5 opacity-70" />
+                                    </a>
                                   )}
 
                                   {item.tip && (

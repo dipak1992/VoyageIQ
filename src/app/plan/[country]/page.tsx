@@ -16,6 +16,7 @@ import { InterestsPicker } from "@/components/planner/interests-picker";
 import { TravelPace } from "@/components/planner/travel-pace";
 import { SeasonPicker } from "@/components/planner/season-picker";
 import { DepartureInput } from "@/components/planner/departure-input";
+import { DepartureDate } from "@/components/planner/departure-date";
 import { DestinationCard } from "@/components/results/destination-card";
 import { ItineraryTimeline } from "@/components/trip/itinerary-timeline";
 import { BudgetBreakdown } from "@/components/trip/budget-breakdown";
@@ -53,6 +54,7 @@ import {
 import Link from "next/link";
 import { downloadTripPDF } from "@/lib/pdf";
 import { ShareExperiencePrompt } from "@/components/trip/share-experience-prompt";
+import { ShareModal } from "@/components/trip/share-modal";
 
 export default function PlanCountryPage() {
   const { user, loading: authLoading } = useAuth();
@@ -71,6 +73,7 @@ export default function PlanCountryPage() {
   const [season, setSeason] = useState<Season>("summer");
   const [departureCity, setDepartureCity] = useState("");
   const [specificDestination, setSpecificDestination] = useState("");
+  const [departureDate, setDepartureDate] = useState("");
   const [kids, setKids] = useState(0);
   const [kidAges, setKidAges] = useState<number[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
@@ -127,6 +130,7 @@ export default function PlanCountryPage() {
       interests,
       travelPace,
       season,
+      departureDate: departureDate || undefined,
       departureCity: departureCity.trim(),
       departureCountry: undefined,
       destinationCountry: country.name,
@@ -207,6 +211,7 @@ export default function PlanCountryPage() {
             <InterestsPicker value={interests} onChange={setInterests} />
             <TravelPace value={travelPace} onChange={setTravelPace} />
             <SeasonPicker value={season} onChange={setSeason} />
+            <DepartureDate value={departureDate} onChange={setDepartureDate} />
             <DepartureInput
               city={departureCity}
               onCityChange={setDepartureCity}
@@ -652,6 +657,7 @@ function TripDetailView({
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   // Check if this destination is saved
   useEffect(() => {
@@ -743,8 +749,8 @@ function TripDetailView({
             PDF
           </Button>
           {tripId && (
-            <Button variant="outline" onClick={handleShare} disabled={sharing} size="sm">
-              {sharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
+            <Button variant="outline" onClick={() => setShowShareModal(true)} size="sm">
+              <Share2 className="mr-2 h-4 w-4" />
               Share
             </Button>
           )}
@@ -911,6 +917,20 @@ function TripDetailView({
         shareUrl={shareUrl}
         sessionKey="share_prompt_detail"
       />
+
+      {/* Share Modal */}
+      {tripId && (
+        <ShareModal
+          isOpen={showShareModal}
+          onClose={() => setShowShareModal(false)}
+          tripId={tripId}
+          destinationName={d.name}
+          country={d.country}
+          days={d.daysAllocated}
+          budget={d.estimatedTotal.realistic}
+          trip={trip}
+        />
+      )}
     </div>
   );
 }

@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
+import OnboardingModal from "@/components/onboarding-modal";
 
 // ─── Detection steps & fun facts ────────────────────────────
 const DETECT_STEPS = [
@@ -61,6 +62,7 @@ export default function DashboardPage() {
   } | null>(null);
   const [referral, setReferral] = useState<{ referralUrl: string; tripCredits: number; referralCount: number } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   // Snap detection state
   const [snapPreview, setSnapPreview] = useState<string | null>(null);
@@ -113,6 +115,17 @@ export default function DashboardPage() {
         .catch(() => {});
     }
   }, [user]);
+
+  // Show onboarding for new users
+  useEffect(() => {
+    if (
+      tripsCount === 0 &&
+      typeof window !== "undefined" &&
+      !localStorage.getItem("snaptrip_onboarded")
+    ) {
+      setShowOnboarding(true);
+    }
+  }, [tripsCount]);
 
   // Rotate detection steps & fun facts during analysis
   useEffect(() => {
@@ -217,6 +230,16 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
+      {/* Onboarding modal for new users */}
+      {showOnboarding && (
+        <OnboardingModal
+          onComplete={() => {
+            setShowOnboarding(false);
+            localStorage.setItem("snaptrip_onboarded", "true");
+          }}
+        />
+      )}
+
       {/* Handoff restore banner */}
       {hasHandoff && !snapPreview && (
         <div className="bg-violet-600 text-white px-4 py-3 flex items-center justify-between gap-4">
@@ -398,6 +421,18 @@ export default function DashboardPage() {
               </div>
             </div>
           </Link>
+
+          {/* Inspire Me */}
+          <Link href="/inspire" className="block sm:col-span-2">
+            <div className="group rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-5 text-white hover:shadow-xl hover:-translate-y-1 transition-all">
+              <Compass className="h-7 w-7 mb-2 text-white/90" />
+              <h3 className="font-bold text-base">Not sure where to go?</h3>
+              <p className="text-sm text-white/80 mt-1">Set your budget & dates — AI suggests 3 perfect destinations</p>
+              <div className="mt-3 flex items-center gap-1 text-xs font-medium text-white/90 group-hover:gap-2 transition-all">
+                Try Inspire Me <ArrowRight className="h-3.5 w-3.5" />
+              </div>
+            </div>
+          </Link>
         </div>
       </div>
 
@@ -559,9 +594,22 @@ export default function DashboardPage() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════ */}
+      {/* FIRST-TRIP NUDGE — shown only to new free users           */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      {!isPremium && tripsCount === 0 && (
+        <div className="mx-auto max-w-4xl px-4 mt-6">
+          <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-blue-50 border border-emerald-100 p-6 text-center">
+            <Sparkles className="h-6 w-6 text-emerald-500 mx-auto mb-2" />
+            <h3 className="text-base font-bold text-slate-900">Your first trip is free!</h3>
+            <p className="text-sm text-slate-600 mt-1">Upload a photo or pick a country to get your first AI-generated trip plan — completely free.</p>
+          </div>
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════ */}
       {/* FREE vs PRO COMPARISON — conversion strip                 */}
       {/* ═══════════════════════════════════════════════════════════ */}
-      {!isPremium && (
+      {!isPremium && tripsCount !== null && tripsCount > 0 && (
         <div className="mx-auto max-w-4xl px-4 mt-10">
           <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
             <div className="p-6 sm:p-8">

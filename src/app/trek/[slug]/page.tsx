@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { NEPAL_TREKS, type Trek } from "@/lib/nepal/treks";
+import { getPermitsForTrek } from "@/lib/nepal/permits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +17,7 @@ import {
   Flame,
   CheckCircle2,
   ChevronRight,
+  FileText,
 } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -148,6 +150,7 @@ export default async function TrekPage({ params }: Props) {
   const imageUrl = TREK_IMAGES[slug] ?? TREK_IMAGES.ebc;
   const blogSlug = TREK_BLOG_SLUG[slug];
   const diff = DIFFICULTY_META[trek.difficulty];
+  const permits = getPermitsForTrek(slug);
 
   // JSON-LD: TouristAttraction
   const attractionSchema = {
@@ -332,6 +335,50 @@ export default async function TrekPage({ params }: Props) {
                   </li>
                 ))}
               </ul>
+            </section>
+
+            {/* Permits & Documents */}
+            <section>
+              <h2 className="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                <FileText className="h-5 w-5 text-amber-600" />
+                Permits &amp; Documents Required
+              </h2>
+              <div className="space-y-3">
+                {permits.map((permit, i) => (
+                  <div
+                    key={i}
+                    className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="font-semibold text-slate-900 text-sm">
+                        {permit.name}
+                      </h3>
+                      <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                        {permit.cost}
+                      </span>
+                    </div>
+                    <p className="text-sm text-slate-600">{permit.description}</p>
+                    <div className="flex flex-col gap-1 text-xs text-slate-500">
+                      <span className="flex items-center gap-1.5">
+                        <MapPin className="h-3 w-3 text-slate-400" />
+                        {permit.where}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Clock className="h-3 w-3 text-slate-400" />
+                        Processing: {permit.processing}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3">
+                <p className="text-xs text-amber-800 leading-relaxed">
+                  <span className="font-semibold">Tip:</span> Get your TIMS card
+                  and permits from the Nepal Tourism Board office in Kathmandu or
+                  Pokhara before starting your trek. Bring passport-sized photos
+                  and a copy of your passport.
+                </p>
+              </div>
             </section>
 
             {/* Equipment */}

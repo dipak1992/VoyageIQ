@@ -19,6 +19,7 @@ import {
   Share2,
   Sparkles,
   Star,
+  Users,
   Utensils,
   Bed,
   X,
@@ -232,18 +233,67 @@ export default function SharedTripPage({
         returnUrl={returnUrl}
       />
 
-      {/* Top Banner */}
-      <div className="bg-gradient-to-r from-blue-600 to-violet-600 text-white">
-        <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm">
+      {/* Branded Header */}
+      <div className="bg-gradient-to-r from-violet-600 to-pink-600 text-white px-4 py-3">
+        <div className="mx-auto max-w-5xl flex items-center justify-between">
+          <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4" />
-            <span className="font-medium">This trip was created with SnapTrip AI</span>
+            <span className="text-sm font-medium">Shared via SnapTrip AI</span>
           </div>
-          <Link href={user ? "/dashboard" : "/auth/signup"}>
-            <Button size="sm" variant="secondary" className="text-xs">
-              {user ? "Create Your Own" : "Try It Free"}
-            </Button>
+          <Link href="/" className="text-xs text-white/80 hover:text-white">
+            Plan your own trip free &rarr;
           </Link>
+        </div>
+      </div>
+
+      {/* Travel Buddy Section */}
+      <div className="mx-auto max-w-5xl px-4 pt-8 pb-2">
+        <div className="rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-pink-50 p-5">
+          <div className="flex items-center gap-2 mb-3">
+            <Users className="h-5 w-5 text-violet-600" />
+            <span className="text-sm font-semibold text-slate-800">Travel Buddy Invite</span>
+          </div>
+          <p className="text-sm text-slate-600">
+            A SnapTrip user shared this trip with you. Browse the full itinerary below!
+          </p>
+          <div className="mt-3 flex flex-wrap gap-4 text-sm text-slate-700">
+            <span className="flex items-center gap-1.5">
+              <Calendar className="h-4 w-4 text-violet-500" />
+              <strong>{trip.input.days}</strong> days
+            </span>
+            <span className="flex items-center gap-1.5">
+              <DollarSign className="h-4 w-4 text-violet-500" />
+              <strong>{trip.input.currency} {trip.input.budget.toLocaleString()}</strong> budget
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Star className="h-4 w-4 text-violet-500" />
+              <strong>
+                {trip.destinations.reduce(
+                  (sum, d) =>
+                    sum +
+                    d.itinerary.reduce((s, day) => s + day.items.length, 0),
+                  0
+                )}
+              </strong>{" "}
+              activities
+            </span>
+          </div>
+          <div className="mt-4">
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-violet-700 border-violet-300 hover:bg-violet-100"
+              onClick={handleDuplicate}
+              disabled={duplicating}
+            >
+              {duplicating ? (
+                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+              ) : (
+                <Copy className="mr-1.5 h-4 w-4" />
+              )}
+              Want to make changes? Create your own copy
+            </Button>
+          </div>
         </div>
       </div>
 

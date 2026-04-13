@@ -16,6 +16,7 @@ export interface TripInputData {
   interests: string[];
   travelPace: TravelPace;
   season: Season;
+  departureDate?: string;
   departureCity: string;
   departureCountry?: string;
   destinationCountry?: string;
