@@ -11,7 +11,7 @@ import { enrichDestinationsWithImages } from "@/lib/unsplash";
 // Vercel Pro: allow up to 60s for AI generation
 export const maxDuration = 60;
 import { prisma } from "@/lib/prisma";
-import { sendTripReadyEmail } from "@/lib/email";
+import { sendTripReadyEmail, sendFirstTripFollowupEmail } from "@/lib/email";
 import { isNepalTrip } from "@/lib/nepal";
 import type { TripResponse, DestinationResult } from "@/types/trip";
 
@@ -222,22 +222,42 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Send trip-ready email — fetch user email from DB, fire & forget
-      prisma.user.findUnique({ where: { id: userId }, select: { email: true, name: true } })
+      // Send trip-ready email + first-trip follow-up — fire & forget
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true, name: true, monthlyTripsUsed: true },
+      })
         .then((u) => {
           if (!u?.email) return;
           const topDest = destinations[0];
-          const isNepal = (input.destinationCountry ?? "").toLowerCase().includes("nepal");
+          const destName = topDest?.name ?? input.destinationCountry ?? "your destination";
+          const destCountry = input.destinationCountry ?? "Nepal";
+          const isNepal = destCountry.toLowerCase().includes("nepal");
+          const estBudget = topDest?.estimatedTotal?.realistic ?? input.budget;
+
           sendTripReadyEmail(
             u.email,
             u.name ?? "Traveler",
             tripId,
-            topDest?.name ?? input.destinationCountry ?? "your destination",
-            input.destinationCountry ?? "Nepal",
+            destName,
+            destCountry,
             input.days,
-            topDest?.estimatedTotal?.realistic ?? input.budget,
+            estBudget,
             isNepal
           );
+
+          // First trip ever → schedule a follow-up email in 2 days for retention
+          if (u.monthlyTripsUsed <= 1) {
+            sendFirstTripFollowupEmail(
+              u.email,
+              u.name ?? "Traveler",
+              tripId,
+              destName,
+              destCountry,
+              input.days,
+              estBudget
+            );
+          }
         })
         .catch(() => {});
     }

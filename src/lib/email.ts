@@ -244,6 +244,60 @@ export async function sendTripReadyEmail(
   }).catch(console.error);
 }
 
+// ─── First trip follow-up (retention) ──────────────────────────────────────
+
+export async function sendFirstTripFollowupEmail(
+  to: string,
+  name: string,
+  tripId: string,
+  destination: string,
+  country: string,
+  days: number,
+  budget: number
+): Promise<void> {
+  const firstName = name.split(" ")[0] || "there";
+  const tripUrl = `${BASE_URL}/plan/${encodeURIComponent(country)}?tripId=${tripId}`;
+  const snapUrl = `${BASE_URL}/snap-trip`;
+  const shareUrl = `${BASE_URL}/dashboard`;
+
+  // Schedule for 2 days later — brings user back when they'd otherwise forget
+  const scheduledAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
+
+  getResend().emails.send({
+    from: FROM_EMAIL,
+    to,
+    subject: `Your ${destination} itinerary is ready — ${days} days, $${budget.toLocaleString()} budget`,
+    scheduledAt,
+    html: emailWrapper(`
+      <h2 style="color:#0f172a;font-size:20px;margin:0 0 12px;">
+        ${firstName}, your ${destination} trip is waiting for you
+      </h2>
+      <div style="background:linear-gradient(135deg,#f5f3ff,#fdf2f8);border:1px solid #e9d5ff;border-radius:12px;padding:20px;margin:0 0 20px;">
+        <p style="color:#6d28d9;font-size:15px;font-weight:600;margin:0 0 8px;">
+          ${destination} · ${days} days · ~$${budget.toLocaleString()}
+        </p>
+        <p style="color:#475569;font-size:13px;line-height:1.6;margin:0;">
+          Full day-by-day itinerary with hotels, restaurants, and local tips — all saved to your dashboard.
+        </p>
+      </div>
+      ${ctaButton(`View My ${destination} Plan →`, tripUrl)}
+      <div style="background:#f8fafc;border-radius:10px;padding:16px;margin:20px 0 0;">
+        <p style="color:#475569;font-size:13px;line-height:1.6;margin:0 0 8px;">
+          <strong>What to do next:</strong>
+        </p>
+        <ul style="color:#475569;font-size:13px;line-height:2;margin:0;padding-left:18px;">
+          <li><a href="${tripUrl}" style="color:#7c3aed;text-decoration:none;">Review your itinerary</a> and tweak the details</li>
+          <li><a href="${shareUrl}" style="color:#7c3aed;text-decoration:none;">Share it with travel buddies</a> to plan together</li>
+          <li><a href="${snapUrl}" style="color:#7c3aed;text-decoration:none;">Snap another photo</a> to plan a second trip</li>
+        </ul>
+      </div>
+      <p style="color:#94a3b8;font-size:12px;margin:20px 0 0;">
+        This was your first AI trip plan — we'd love to hear how it went! Reply to this email anytime.
+      </p>
+    `),
+  } as Parameters<ReturnType<typeof getResend>["emails"]["send"]>[0]).catch(console.error);
+}
+
 // ─── Admin notifications (hello@snaptripai.com) ─────────────────────────────
 
 const ADMIN_EMAIL = "hello@snaptripai.com";
