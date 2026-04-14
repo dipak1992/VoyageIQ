@@ -76,11 +76,11 @@ const TRAVEL_FACTS = [
 ];
 
 const DETECTING_STEPS = [
-  "Reading visual clues from your image...",
+  "Detecting location from your photo...",
   "Scanning for text, signs & geotags...",
   "Matching architecture & landscape patterns...",
-  "Cross-referencing with global landmarks...",
-  "Identifying the destination...",
+  "Building your personalized itinerary...",
+  "Adding local tips & hidden gems...",
 ];
 
 // ── Badges ────────────────────────────────────────────────────

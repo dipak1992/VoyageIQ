@@ -124,18 +124,22 @@ export function ReelsView({ trip, preview, onClose, onShare, onSave, saved }: Re
         )}
       </div>
 
-      {/* Navigation indicators */}
-      <div className="absolute left-4 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-1">
+      {/* Navigation indicators — 24px minimum tap target */}
+      <div className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-50 flex flex-col items-center gap-0">
         {Array.from({ length: totalCards }).map((_, i) => (
           <button
             key={i}
             onClick={() => goTo(i)}
-            className={`rounded-full transition-all duration-300 ${
-              i === currentIndex
-                ? "h-6 w-1.5 bg-white"
-                : "h-1.5 w-1.5 bg-white/40 hover:bg-white/60"
-            }`}
-          />
+            className="flex items-center justify-center w-6 h-6"
+          >
+            <span
+              className={`block rounded-full transition-all duration-300 ${
+                i === currentIndex
+                  ? "h-5 w-1.5 bg-white"
+                  : "h-1.5 w-1.5 bg-white/40"
+              }`}
+            />
+          </button>
         ))}
       </div>
 

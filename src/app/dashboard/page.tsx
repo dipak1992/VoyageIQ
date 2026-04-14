@@ -27,11 +27,11 @@ import { SocialProofBar, SocialProofTicker } from "@/components/social-proof-bar
 
 // ─── Detection steps & fun facts ────────────────────────────
 const DETECT_STEPS = [
-  { icon: "🔍", text: "Reading the image..." },
-  { icon: "🏛️", text: "Identifying architecture & landmarks..." },
-  { icon: "🌍", text: "Matching to destinations..." },
-  { icon: "🗺️", text: "Cross-referencing location data..." },
-  { icon: "✨", text: "Preparing your trip details..." },
+  { icon: "📍", text: "Detecting location from your photo..." },
+  { icon: "🏛️", text: "Identifying landmarks & architecture..." },
+  { icon: "🗺️", text: "Building your personalized itinerary..." },
+  { icon: "🍜", text: "Adding local restaurants & hotels..." },
+  { icon: "✨", text: "Finishing with local tips & hidden gems..." },
 ];
 
 const FUN_FACTS = [
@@ -444,7 +444,7 @@ export default function DashboardPage() {
       {/* ═══════════════════════════════════════════════════════════ */}
       {/* RECENT TRIPS                                              */}
       {/* ═══════════════════════════════════════════════════════════ */}
-      {recentTrips.length > 0 && (
+      {recentTrips.length > 0 ? (
         <div className="mx-auto max-w-4xl px-4 mt-8">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-slate-700">Recent Trips</h3>
@@ -473,6 +473,57 @@ export default function DashboardPage() {
                 </div>
               </Link>
             ))}
+          </div>
+        </div>
+      ) : tripsCount === 0 && (
+        /* ── Empty state — animated upload zone for first-time users ── */
+        <div className="mx-auto max-w-4xl px-4 mt-8">
+          <div
+            className="group relative overflow-hidden rounded-2xl border-2 border-dashed border-violet-300 bg-gradient-to-br from-violet-50/80 via-white to-pink-50/80 p-10 text-center cursor-pointer hover:border-violet-400 hover:shadow-lg transition-all duration-300"
+            onClick={() => router.push("/snap-trip")}
+          >
+            {/* Animated background pulse */}
+            <div className="absolute inset-0 bg-gradient-to-r from-violet-100/0 via-violet-100/40 to-violet-100/0 animate-[shimmer_3s_infinite] pointer-events-none" />
+
+            {/* Upload icon with bounce */}
+            <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 shadow-lg shadow-violet-200 group-hover:scale-105 transition-transform duration-300">
+              <Camera className="h-9 w-9 text-white" />
+              <div className="absolute -top-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-amber-400 shadow">
+                <Sparkles className="h-3.5 w-3.5 text-white" />
+              </div>
+            </div>
+
+            <h3 className="relative text-xl font-bold text-slate-900">
+              Drop a photo to plan your first trip
+            </h3>
+            <p className="relative mt-2 text-sm text-slate-500 max-w-md mx-auto">
+              Upload any travel photo — Instagram save, TikTok screenshot, or a shot from your camera roll.
+              AI detects the destination and builds a full itinerary in seconds.
+            </p>
+
+            {/* Visual steps */}
+            <div className="relative mt-6 flex items-center justify-center gap-3 text-xs text-slate-400">
+              <span className="flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 shadow-sm">
+                <Camera className="h-3.5 w-3.5 text-violet-500" /> Upload photo
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" />
+              <span className="flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 shadow-sm">
+                <Sparkles className="h-3.5 w-3.5 text-pink-500" /> AI detects place
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" />
+              <span className="flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 shadow-sm">
+                <Compass className="h-3.5 w-3.5 text-emerald-500" /> Full trip plan
+              </span>
+            </div>
+
+            <Button
+              size="lg"
+              className="relative mt-6 bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 shadow-md"
+            >
+              <Upload className="mr-2 h-4 w-4" />
+              Try Snap Mode
+            </Button>
+            <p className="relative mt-3 text-xs text-slate-400">Free — no credit card required</p>
           </div>
         </div>
       )}
