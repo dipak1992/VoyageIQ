@@ -165,11 +165,7 @@ export default function SnapTripPage() {
   const { user, loading: authLoading } = useAuth();
   const { isPremium, loading: planLoading } = useUserPlan();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [_handoff] = useState(() => {
-    const h = readHandoff();
-    if (h) sessionStorage.removeItem("snapTripHandoff");
-    return h;
-  });
+  const handoffProcessed = useRef(false);
 
   // Input mode
   const [inputMode, setInputMode] = useState<"photo" | "url">("photo");
@@ -177,14 +173,14 @@ export default function SnapTripPage() {
   const [urlAnalyzing, setUrlAnalyzing] = useState(false);
 
   // Photo state
-  const [preview, setPreview] = useState<string | null>(_handoff?.previewDataUrl ?? null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
 
   // GPS
   const [clientGps, setClientGps] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsDetecting, setGpsDetecting] = useState(false);
-  const [gpsConfirmed, setGpsConfirmed] = useState(_handoff?.gpsConfirmed ?? false);
+  const [gpsConfirmed, setGpsConfirmed] = useState(false);
 
   // Enhanced detection (Google Vision fallback)
   const [enhancedDetection, setEnhancedDetection] = useState<{
@@ -192,11 +188,11 @@ export default function SnapTripPage() {
   } | null>(null);
 
   // Analysis result
-  const [analysis, setAnalysis] = useState<ImageAnalysis | null>(_handoff?.analysis ?? null);
-  const [prefill, setPrefill] = useState<Prefill | null>(_handoff?.prefill ?? null);
+  const [analysis, setAnalysis] = useState<ImageAnalysis | null>(null);
+  const [prefill, setPrefill] = useState<Prefill | null>(null);
   const [ogPreview, setOgPreview] = useState<{ title?: string; imageUrl?: string; siteName?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [departureCity, setDepartureCity] = useState(_handoff?.departureCity ?? "");
+  const [departureCity, setDepartureCity] = useState("");
   const [showVisualClues, setShowVisualClues] = useState(false);
 
   // Trip state
@@ -440,16 +436,28 @@ export default function SnapTripPage() {
     setTripReady(false); setViewingTrip(false); setShowVisualClues(false);
   };
 
-  // Auto-generate from handoff
+  // Read handoff from sessionStorage on client mount (useEffect guarantees client-side)
+  // This replaces the old useState initializer which failed during SSR hydration
   useEffect(() => {
-    if (_handoff?.prefill && _handoff?.analysis) {
-      generateTrip(buildTripInput(_handoff.prefill, _handoff.analysis, _handoff.departureCity || ""));
-    }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (handoffProcessed.current) return;
+    handoffProcessed.current = true;
 
-  // Legacy: post-login resume from localStorage
-  useEffect(() => {
-    if (user && !analysis) {
+    const h = readHandoff();
+    if (h) {
+      sessionStorage.removeItem("snapTripHandoff");
+      setAnalysis(h.analysis);
+      setPrefill(h.prefill);
+      if (h.previewDataUrl) setPreview(h.previewDataUrl);
+      if (h.gpsConfirmed) setGpsConfirmed(true);
+      if (h.departureCity) setDepartureCity(h.departureCity);
+      if (h.prefill && h.analysis) {
+        generateTrip(buildTripInput(h.prefill, h.analysis, h.departureCity || ""));
+      }
+      return;
+    }
+
+    // Legacy: post-login resume from localStorage
+    if (user) {
       const stored = localStorage.getItem("snapTripPrefill");
       if (stored) {
         try {
@@ -461,7 +469,7 @@ export default function SnapTripPage() {
         } catch { localStorage.removeItem("snapTripPrefill"); }
       }
     }
-  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user, generateTrip]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (authLoading) return (
     <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
