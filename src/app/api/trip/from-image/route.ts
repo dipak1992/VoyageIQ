@@ -564,8 +564,8 @@ altLocations MUST have their own confidenceScore numbers.`,
           analysis.bestFor === "family" ? "family" :
           analysis.bestFor === "friends" ? "friends" : "solo",
         interests: analysis.suggestedInterests?.length ? analysis.suggestedInterests : ["culture", "food"],
-        travelPace: analysis.suggestedPace || "moderate",
-        season: analysis.detectedSeason || analysis.suggestedSeason || "summer",
+        travelPace: (["relaxed", "moderate", "packed"].includes(analysis.suggestedPace) ? analysis.suggestedPace : "moderate"),
+        season: (["spring", "summer", "fall", "winter"].includes(analysis.detectedSeason || analysis.suggestedSeason || "") ? (analysis.detectedSeason || analysis.suggestedSeason) : "summer"),
       },
     });
   } catch (err) {

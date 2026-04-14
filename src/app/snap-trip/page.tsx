@@ -36,20 +36,56 @@ interface Prefill {
   season: string;
 }
 
-// ── Build TripInputData ───────────────────────────────────────
+// ── Build TripInputData with safe enum normalization ──────────
+const VALID_TRAVELER_TYPES = ["solo", "couple", "family", "friends"] as const;
+const VALID_PACES = ["relaxed", "moderate", "packed"] as const;
+const VALID_SEASONS = ["spring", "summer", "fall", "winter"] as const;
+
+function normalizeTravelerType(raw: string): TripInputData["travelerType"] {
+  const lower = (raw || "").toLowerCase();
+  if (VALID_TRAVELER_TYPES.includes(lower as typeof VALID_TRAVELER_TYPES[number])) {
+    return lower as TripInputData["travelerType"];
+  }
+  if (lower.includes("couple") || lower.includes("romantic")) return "couple";
+  if (lower.includes("family") || lower.includes("kid")) return "family";
+  if (lower.includes("friend") || lower.includes("group")) return "friends";
+  return "solo";
+}
+
+function normalizePace(raw: string): TripInputData["travelPace"] {
+  const lower = (raw || "").toLowerCase();
+  if (VALID_PACES.includes(lower as typeof VALID_PACES[number])) {
+    return lower as TripInputData["travelPace"];
+  }
+  if (lower.includes("relax") || lower.includes("slow") || lower.includes("easy")) return "relaxed";
+  if (lower.includes("pack") || lower.includes("fast") || lower.includes("intense")) return "packed";
+  return "moderate";
+}
+
+function normalizeSeason(raw: string): TripInputData["season"] {
+  const lower = (raw || "").toLowerCase();
+  if (VALID_SEASONS.includes(lower as typeof VALID_SEASONS[number])) {
+    return lower as TripInputData["season"];
+  }
+  if (lower.includes("spring")) return "spring";
+  if (lower.includes("fall") || lower.includes("autumn")) return "fall";
+  if (lower.includes("winter") || lower.includes("snow") || lower.includes("cold")) return "winter";
+  return "summer"; // dry-season, monsoon, and unknown all map to summer
+}
+
 function buildTripInput(prefill: Prefill, analysis: ImageAnalysis, departureCity: string): TripInputData {
   return {
-    budget: prefill.budget,
+    budget: Math.max(100, Math.min(100000, Math.round(prefill.budget || 500))),
     currency: "USD",
-    days: prefill.days,
-    travelerType: prefill.travelerType as TripInputData["travelerType"],
+    days: Math.max(1, Math.min(60, Math.round(prefill.days || 5))),
+    travelerType: normalizeTravelerType(prefill.travelerType),
     travelers: 1,
-    interests: prefill.interests,
-    travelPace: prefill.travelPace as TripInputData["travelPace"],
-    season: prefill.season as TripInputData["season"],
+    interests: prefill.interests?.length ? prefill.interests.slice(0, 10) : ["culture", "food"],
+    travelPace: normalizePace(prefill.travelPace),
+    season: normalizeSeason(prefill.season),
     departureCity: departureCity.trim() || "New York",
-    destinationCountry: prefill.destinationCountry,
-    specificDestination: prefill.specificDestination || analysis.location.city,
+    destinationCountry: prefill.destinationCountry || analysis.location.country || "",
+    specificDestination: prefill.specificDestination || analysis.location.city || "",
     flexibility: "moderate",
     dietaryNeeds: [],
     accessibility: [],
