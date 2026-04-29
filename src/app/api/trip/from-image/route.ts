@@ -3,7 +3,6 @@ import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
-import Exifr from "exifr";
 import { analyseWithGoogleVision } from "@/lib/ai/google-vision";
 
 export const maxDuration = 60;
@@ -44,12 +43,14 @@ interface GpsLocation {
 
 async function extractGps(buffer: Buffer): Promise<{ lat: number; lng: number } | null> {
   try {
-    const gps = await Exifr.gps(buffer);
+    const exifr = await import("exifr");
+    const gps = await exifr.gps(buffer);
     if (gps?.latitude && gps?.longitude) {
       return { lat: gps.latitude, lng: gps.longitude };
     }
     return null;
-  } catch {
+  } catch (err) {
+    console.warn("[SnapTrip] GPS extraction failed (non-critical):", err instanceof Error ? err.message : err);
     return null;
   }
 }
@@ -569,7 +570,9 @@ altLocations MUST have their own confidenceScore numbers.`,
       },
     });
   } catch (err) {
-    console.error("Image analysis error:", err);
+    const message = err instanceof Error ? err.message : String(err);
+    const stack = err instanceof Error ? err.stack : undefined;
+    console.error("Image analysis error:", { message, stack, name: err instanceof Error ? err.name : "unknown" });
     return NextResponse.json({ error: "Something went wrong while analyzing your image. Please try again." }, { status: 500 });
   }
 }
