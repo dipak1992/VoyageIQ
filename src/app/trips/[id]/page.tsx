@@ -74,10 +74,10 @@ export default function TripDetailPage({
         Back to My Trips
       </Link>
 
-      <h1 className="mb-2 text-2xl font-bold">
+      <h1 className="mb-3 text-3xl font-bold tracking-tight text-slate-950">
         {trip.destinations.map((d) => d.name).join(" → ")}
       </h1>
-      <p className="mb-8 text-sm text-slate-500">
+      <p className="mb-8 text-base text-slate-600">
         {trip.input.days} days · {trip.input.currency}{" "}
         {trip.input.budget.toLocaleString()} budget · {trip.input.season} ·{" "}
         {trip.input.travelerType}
@@ -87,45 +87,45 @@ export default function TripDetailPage({
         {trip.destinations.map((dest) => (
           <div
             key={dest.destinationSlug}
-            className="rounded-2xl border border-slate-200 bg-white p-6"
+            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
           >
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">
+                <h2 className="text-2xl font-bold text-slate-900">
                   #{dest.rank} {dest.name}, {dest.country}
                 </h2>
-                <p className="text-sm text-slate-500">
+                <p className="text-base text-slate-500">
                   {dest.daysAllocated} days · {dest.continent}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold text-blue-600">
+                <p className="text-base font-semibold text-blue-600">
                   Score: {(dest.scores.tripFitScore * 100).toFixed(0)}%
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-[13px] text-slate-500">
                   Est. ${dest.estimatedTotal.realistic.toLocaleString()}
                 </p>
               </div>
             </div>
 
-            <p className="mb-4 text-sm text-slate-600">
+            <p className="mb-5 text-base leading-relaxed text-slate-600">
               {dest.whyThisDestination}
             </p>
 
             {/* Itinerary summary */}
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold text-slate-700">
+              <h3 className="text-base font-semibold text-slate-700">
                 Itinerary
               </h3>
               {dest.itinerary.map((day) => (
                 <div
                   key={day.dayNumber}
-                  className="rounded-lg bg-slate-50 p-3"
+                  className="rounded-xl bg-slate-50 p-4"
                 >
-                  <p className="text-sm font-medium text-slate-800">
+                  <p className="text-base font-medium text-slate-800">
                     Day {day.dayNumber}: {day.theme}
                   </p>
-                  <p className="text-xs text-slate-500">{day.summary}</p>
+                  <p className="mt-1 text-[15px] leading-relaxed text-slate-500">{day.summary}</p>
                 </div>
               ))}
             </div>

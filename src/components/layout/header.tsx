@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Camera, LogOut, User } from "lucide-react";
+import { Camera, LogOut, Mountain, User } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 
 export function Header() {
@@ -22,8 +22,8 @@ export function Header() {
               <Link href="/explore" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">
                 Explore
               </Link>
-              <Link href="/nepal" className="inline-flex items-center justify-center sm:gap-1 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-300 transition-all h-8 w-8 sm:w-auto sm:px-3 sm:py-1 text-xs font-bold text-emerald-700 whitespace-nowrap">
-                <span className="text-base leading-none">🏔️</span>
+              <Link href="/nepal" className="inline-flex items-center justify-center sm:gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-300 transition-all h-8 w-8 sm:w-auto sm:px-3 sm:py-1 text-[13px] font-bold text-emerald-700 whitespace-nowrap">
+                <Mountain className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Himalayan Treks</span>
               </Link>
               <Link href="/trips" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-blue-600 transition-colors">
@@ -58,8 +58,8 @@ export function Header() {
               <Link href="/explore" className="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-600 transition-colors">
                 Explore
               </Link>
-              <Link href="/nepal" className="inline-flex items-center justify-center sm:gap-1 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-300 transition-all h-8 w-8 sm:w-auto sm:px-3 sm:py-1 text-xs font-bold text-emerald-700 whitespace-nowrap">
-                <span className="text-base leading-none">🏔️</span>
+              <Link href="/nepal" className="inline-flex items-center justify-center sm:gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-300 transition-all h-8 w-8 sm:w-auto sm:px-3 sm:py-1 text-[13px] font-bold text-emerald-700 whitespace-nowrap">
+                <Mountain className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Himalayan Treks</span>
               </Link>
               <div className="flex items-center gap-1.5 ml-1 border-l border-slate-200 pl-3">

@@ -23,6 +23,7 @@ import {
   Bookmark,
   Globe,
   Lock,
+  Mountain,
 } from "lucide-react";
 import { Suspense } from "react";
 
@@ -127,8 +128,9 @@ function PricingContent() {
 
       {/* Header */}
       <div className="text-center mb-10">
-        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-1.5 text-sm font-medium text-emerald-700 mb-4">
-          🎁 First trip always free — no credit card needed
+        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-1.5 text-[15px] font-medium text-emerald-700 mb-4">
+          <CheckCircle2 className="h-4 w-4" />
+          First trip always free — no credit card needed
         </div>
         <h1 className="text-4xl font-bold">Simple, transparent pricing</h1>
         <p className="mt-3 text-lg text-muted-foreground">
@@ -162,8 +164,33 @@ function PricingContent() {
           </button>
           <span className={`text-sm ${yearly ? "font-semibold" : "text-muted-foreground"}`}>
             Yearly
-            <Badge variant="secondary" className="ml-1.5 text-xs">Save 33%</Badge>
+            <Badge variant="secondary" className="ml-1.5 text-[13px]">Save 33%</Badge>
           </span>
+        </div>
+      </div>
+
+      {/* Checkout trust row */}
+      <div className="mb-8 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:grid-cols-3">
+        <div className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm">
+          <CreditCard className="h-5 w-5 text-blue-600" />
+          <div>
+            <p className="text-[15px] font-semibold text-slate-900">Secure Stripe checkout</p>
+            <p className="text-[13px] text-slate-500">Payments are handled by Stripe.</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm">
+          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+          <div>
+            <p className="text-[15px] font-semibold text-slate-900">Cancel anytime</p>
+            <p className="text-[13px] text-slate-500">Keep access through your billing period.</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm">
+          <Lock className="h-5 w-5 text-violet-600" />
+          <div>
+            <p className="text-[15px] font-semibold text-slate-900">Credits never expire</p>
+            <p className="text-[13px] text-slate-500">Use per-trip credits whenever you are ready.</p>
+          </div>
         </div>
       </div>
 
@@ -187,9 +214,9 @@ function PricingContent() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <ul className="space-y-3 text-sm">
+            <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
-                <span className="mt-0.5 shrink-0 text-base">🎁</span>
+                <CheckCircle2 className="mt-1 h-4 w-4 text-emerald-500 shrink-0" />
                 <span><strong>1 full AI trip, completely free</strong> — full itinerary, budget & hotels unlocked</span>
               </li>
               <li className="flex items-start gap-2">
@@ -205,7 +232,7 @@ function PricingContent() {
                 <span>77+ countries · day-by-day itinerary · budget breakdown</span>
               </li>
               <li className="flex items-start gap-2">
-                <span className="mt-0.5 shrink-0">🏔️</span>
+                <Mountain className="mt-1 h-4 w-4 text-emerald-500 shrink-0" />
                 <span><strong>Himalayan Treks always free</strong> — full trek itinerary, no credit used</span>
               </li>
               <li className="flex items-start gap-2">
@@ -226,7 +253,7 @@ function PricingContent() {
         {/* Pro */}
         <Card className={`relative overflow-visible border-2 ${isPro ? "border-primary" : "border-primary/50"} shadow-lg`}>
           <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-            <Badge className="bg-gradient-to-r from-violet-600 to-pink-600 border-0">
+            <Badge className="border-0 bg-blue-600">
               {isPro ? "Current Plan" : "Most Popular"}
             </Badge>
           </div>
@@ -239,10 +266,10 @@ function PricingContent() {
               <span className="text-4xl font-bold">{yearly ? "$79.99" : "$9.99"}</span>
               <span className="text-muted-foreground">/{yearly ? "year" : "month"}</span>
             </div>
-            {yearly && <p className="text-xs text-emerald-600 font-medium">$6.67/mo — Save 33%</p>}
+            {yearly && <p className="text-[13px] text-emerald-600 font-medium">$6.67/mo — Save 33%</p>}
           </CardHeader>
           <CardContent className="space-y-4">
-            <ul className="space-y-3 text-sm">
+            <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
                 <span><strong>Unlimited</strong> Snap Mode — photo-to-trip, no limits</span>
@@ -253,7 +280,7 @@ function PricingContent() {
                   <strong className="text-violet-700">Enhanced AI photo detection</strong>
                   <Badge className="ml-1.5 bg-violet-600 text-white text-[10px] px-1.5 py-0">NEW</Badge>
                   <br />
-                  <span className="text-xs text-violet-600">Google Vision landmark recognition for tricky photos</span>
+                  <span className="text-[13px] text-violet-600">Google Vision landmark recognition for tricky photos</span>
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -282,7 +309,7 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>🏔️ Himalayan Trek Planner</strong> — personalised itinerary for 5 iconic treks, real permit &amp; teahouse costs, Kathmandu gateway add-on</span>
+                <span><strong>Himalayan Trek Planner</strong> — personalised itinerary for 5 iconic treks, real permit &amp; teahouse costs, Kathmandu gateway add-on</span>
               </li>
             </ul>
             {isPro ? (
@@ -292,7 +319,7 @@ function PricingContent() {
               </Button>
             ) : (
               <Button
-                className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700"
+                className="w-full bg-blue-600 hover:bg-blue-700"
                 onClick={() => handleCheckout(yearly ? "pro_yearly" : "pro_monthly")}
                 disabled={!!checkoutLoading}
               >
@@ -311,7 +338,7 @@ function PricingContent() {
         <Card className={`relative overflow-visible ${!isPro && tripsUsed === 0 && tripCredits === 0 ? "border-amber-400 border-2 shadow-lg" : ""}`}>
           {!isPro && tripsUsed === 0 && tripCredits === 0 && (
             <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
-              <Badge className="bg-gradient-to-r from-amber-500 to-orange-500 border-0 text-white animate-pulse">
+              <Badge className="bg-amber-500 border-0 text-white">
                 Limited First-Trip Offer
               </Badge>
             </div>
@@ -336,11 +363,11 @@ function PricingContent() {
               )}
             </div>
             {!isPro && tripsUsed === 0 && tripCredits === 0 && (
-              <p className="text-xs text-amber-600 font-medium mt-1">First trip only — 40% off</p>
+              <p className="text-[13px] text-amber-600 font-medium mt-1">First trip only — 40% off</p>
             )}
           </CardHeader>
           <CardContent className="space-y-4">
-            <ul className="space-y-3 text-sm">
+            <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
                 <span>1 full AI trip plan — complete day-by-day itinerary</span>
@@ -355,7 +382,7 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Never expires — use whenever you're ready</span>
+                <span>Never expires — use whenever you&apos;re ready</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -363,13 +390,13 @@ function PricingContent() {
               </li>
             </ul>
             {tripCredits > 0 && (
-              <p className="text-center text-sm text-muted-foreground">
+              <p className="text-center text-[15px] text-muted-foreground">
                 You have <strong>{tripCredits}</strong> credit{tripCredits !== 1 ? "s" : ""} remaining
               </p>
             )}
             <Button
               variant={!isPro && tripsUsed === 0 && tripCredits === 0 ? "default" : "outline"}
-              className={`w-full ${!isPro && tripsUsed === 0 && tripCredits === 0 ? "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white" : ""}`}
+              className={`w-full ${!isPro && tripsUsed === 0 && tripCredits === 0 ? "bg-amber-500 hover:bg-amber-600 text-white" : ""}`}
               onClick={() => handleCheckout(!isPro && tripsUsed === 0 && tripCredits === 0 ? "first_trip" : "per_trip")}
               disabled={!!checkoutLoading}
             >
@@ -390,31 +417,31 @@ function PricingContent() {
         <div className="space-y-6">
           <div>
             <h3 className="font-semibold">Is Himalayan trekking planning really free?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Yes — Himalayan trek plans are always free and don&apos;t count against your trip limit. Free users get a curated itinerary matched to their days, fitness, and budget across 5 iconic routes (EBC, Annapurna, Langtang, and more). Pro unlocks the full multi-day breakdown, real permit &amp; teahouse costs, and the Kathmandu gateway add-on.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Yes — Himalayan trek plans are always free and don&apos;t count against your trip limit. Free users get a curated itinerary matched to their days, fitness, and budget across 5 iconic routes (EBC, Annapurna, Langtang, and more). Pro unlocks the full multi-day breakdown, real permit &amp; teahouse costs, and the Kathmandu gateway add-on.</p>
           </div>
           <div>
             <h3 className="font-semibold">What is Snap Mode?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Snap Mode lets you upload any travel photo — from Instagram, TikTok, Pinterest, or your camera roll — and our AI instantly detects the destination and builds a complete trip plan. Photo detection is always free. Generating the full itinerary uses a trip credit.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Snap Mode lets you upload any travel photo — from Instagram, TikTok, Pinterest, or your camera roll — and our AI instantly detects the destination and builds a complete trip plan. Photo detection is always free. Generating the full itinerary uses a trip credit.</p>
           </div>
           <div>
             <h3 className="font-semibold">What is Enhanced AI Detection?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">When our primary AI isn&apos;t confident about a location, we automatically activate Google Cloud Vision for landmark recognition and reverse image search. This identifies specific parks, temples, beaches, and landmarks that visual analysis alone might miss. Enhanced detection triggers automatically for all users — it&apos;s included free with Pro and activates as-needed for free users.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">When our primary AI isn&apos;t confident about a location, we automatically activate Google Cloud Vision for landmark recognition and reverse image search. This identifies specific parks, temples, beaches, and landmarks that visual analysis alone might miss. Enhanced detection triggers automatically for all users — it&apos;s included free with Pro and activates as-needed for free users.</p>
           </div>
           <div>
             <h3 className="font-semibold">What counts as a trip?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Each time you generate an AI trip plan (via Snap Mode or manual planner) that counts as one trip. Viewing saved trips or using Maya chat doesn&apos;t count.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Each time you generate an AI trip plan (via Snap Mode or manual planner) that counts as one trip. Viewing saved trips or using Maya chat doesn&apos;t count.</p>
           </div>
           <div>
             <h3 className="font-semibold">Can I cancel anytime?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Yes! Cancel your Pro subscription at any time from the billing portal. You&apos;ll keep access until the end of your billing period.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Yes! Cancel your Pro subscription at any time from the billing portal. You&apos;ll keep access until the end of your billing period.</p>
           </div>
           <div>
             <h3 className="font-semibold">What&apos;s Maya?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Maya is your AI travel assistant. Ask her about visa rules, best time to visit, local food, budget tips, and more. Free users get 5 messages per month — Pro unlocks unlimited conversations.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Maya is your AI travel assistant. Ask her about visa rules, best time to visit, local food, budget tips, and more. Free users get 5 messages per month — Pro unlocks unlimited conversations.</p>
           </div>
           <div>
             <h3 className="font-semibold">Do trip credits expire?</h3>
-            <p className="mt-1 text-sm text-muted-foreground">No! Per-trip credits never expire. Use them whenever you&apos;re ready to plan your next adventure.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">No! Per-trip credits never expire. Use them whenever you&apos;re ready to plan your next adventure.</p>
           </div>
         </div>
       </div>

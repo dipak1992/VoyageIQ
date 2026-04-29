@@ -363,7 +363,7 @@ export default function LandingPage() {
   return (
     <div className="flex flex-col">
       {/* ── Promo Banner ──────────────────────────────────── */}
-      <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white text-center py-2.5 px-4 text-xs sm:text-sm font-medium">
+      <div className="bg-blue-600 text-white text-center py-2.5 px-4 text-[13px] sm:text-[15px] font-medium">
         <Link href="/pricing?offer=first_trip" className="flex items-center justify-center gap-2 hover:underline">
           <Sparkles className="h-3.5 w-3.5" />
           <span>Limited offer: First AI trip just <strong>$2.99</strong> (40% off) — Plan your dream trip today</span>
@@ -480,7 +480,7 @@ export default function LandingPage() {
                       </div>
                       <p className="text-sm text-white/70 line-clamp-2">{snapResult.description}</p>
                       <Link href="/snap-trip">
-                        <Button size="lg" className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 mt-1 h-12 text-base">
+                        <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 mt-1 h-12 text-base">
                           <Sparkles className="mr-2 h-5 w-5" />
                           Generate Full Trip Plan
                           <ArrowRight className="ml-2 h-5 w-5" />
@@ -542,7 +542,7 @@ export default function LandingPage() {
               </span>
             </h2>
             <p className="mt-3 text-white/60 text-sm sm:text-base max-w-md mx-auto">
-              Answer 4 quick questions and we'll surprise you with a destination + full trip plan tailored to you.
+              Answer 4 quick questions and we&apos;ll surprise you with a destination + full trip plan tailored to you.
             </p>
           </div>
 
@@ -551,7 +551,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Photo Gallery Strip ────────────────────────────── */}
-      <section className="py-20 bg-white border-t border-slate-100">
+      <section className="order-20 py-20 bg-white border-t border-slate-100">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
             Every Type of Adventure
@@ -582,12 +582,12 @@ export default function LandingPage() {
       </section>
 
       {/* ── Live Activity Ticker ─────────────────────────── */}
-      <section className="py-4 bg-gradient-to-r from-violet-50 to-pink-50 border-y border-violet-100">
+      <section className="order-20 py-4 bg-slate-50 border-y border-slate-100">
         <SocialProofTicker variant="light" />
       </section>
 
       {/* ── How It Works ───────────────────────────────────── */}
-      <section className="py-20 bg-slate-50">
+      <section className="order-20 py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
             How It Works
@@ -693,7 +693,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Real Output Showcase ───────────────────────────── */}
-      <section className="relative py-20 bg-white overflow-hidden">
+      <section className="order-10 relative py-20 bg-white overflow-hidden">
         {/* Background decoration */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute top-20 -left-20 h-72 w-72 rounded-full bg-violet-200/30 blur-3xl" />
@@ -910,7 +910,7 @@ export default function LandingPage() {
           <div className="mt-12 text-center">
             <p className="text-sm text-slate-500 mb-4">Built in 12 seconds. Yours in 10.</p>
             <Link href="/snap-trip">
-              <Button size="lg" className="h-13 bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-white shadow-xl px-8">
+              <Button size="lg" className="h-13 bg-blue-600 hover:bg-blue-700 text-white shadow-xl px-8">
                 <Camera className="mr-2 h-5 w-5" />
                 Generate My Trip
                 <ArrowRight className="ml-2 h-5 w-5" />
@@ -922,7 +922,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Popular Destinations Showcase ──────────────────── */}
-      <section className="py-20 bg-slate-50">
+      <section className="order-30 py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
             Popular Destinations
@@ -971,12 +971,12 @@ export default function LandingPage() {
       </section>
 
       {/* ── Nepal Expert Banner ────────────────────────────── */}
-      <section className="py-20 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 relative overflow-hidden">
+      <section className="order-30 py-20 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 relative overflow-hidden">
         <div className="absolute inset-0 opacity-20" style={{backgroundImage:"url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=60&fit=crop')",backgroundSize:"cover",backgroundPosition:"center"}} />
         <div className="relative mx-auto max-w-5xl px-4 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1 text-center md:text-left">
             <span className="inline-block bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
-              🏔️ Himalayan Expert
+              Himalayan Expert
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
               SnapTrip knows the Himalayas<br className="hidden md:block" /> like a local guide
@@ -1012,7 +1012,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── Features Grid ──────────────────────────────────── */}
-      <section className="py-20 bg-white">
+      <section className="order-30 py-20 bg-white">
         <div className="mx-auto max-w-6xl px-4">
           <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
             Everything You Need
@@ -1067,7 +1067,7 @@ export default function LandingPage() {
       </section>
 
       {/* ── CTA Section with Background ────────────────────── */}
-      <section className="relative py-24 overflow-hidden">
+      <section className="order-30 relative py-24 overflow-hidden">
         <div className="absolute inset-0">
           <Image
             src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1920&q=80&auto=format&fit=crop"

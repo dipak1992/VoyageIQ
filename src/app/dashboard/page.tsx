@@ -249,7 +249,7 @@ export default function DashboardPage() {
             <span>Your trip plan is waiting — finish generating it in Snap Mode</span>
           </div>
           <Link href="/snap-trip" className="shrink-0">
-            <Button size="sm" className="bg-white text-violet-700 hover:bg-white/90 font-semibold text-xs">
+            <Button size="sm" className="bg-white text-blue-700 hover:bg-white/90 font-semibold text-[13px]">
               Continue <ArrowRight className="ml-1 h-3.5 w-3.5" />
             </Button>
           </Link>
@@ -266,7 +266,7 @@ export default function DashboardPage() {
         </div>
         <div className="relative mx-auto max-w-4xl px-4 py-10 text-center">
           <p className="mb-2 text-sm font-medium text-violet-300">
-            {tripsCount === 0 ? `Welcome, ${user.name.split(" ")[0]}! 👋` : `Welcome back, ${user.name.split(" ")[0]}`}
+            {tripsCount === 0 ? `Welcome, ${user.name.split(" ")[0]}!` : `Welcome back, ${user.name.split(" ")[0]}`}
           </p>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
             Where to next?
@@ -347,7 +347,7 @@ export default function DashboardPage() {
                       </div>
                       <p className="text-sm text-white/70 line-clamp-2">{snapResult.description}</p>
                       <Link href="/snap-trip">
-                        <Button size="lg" className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 h-11 text-sm">
+                        <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 h-11 text-[15px]">
                           <Sparkles className="mr-2 h-4 w-4" />
                           Generate Full Trip Plan
                           <ArrowRight className="ml-2 h-4 w-4" />
@@ -393,13 +393,13 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900">Plan Your Way</h3>
-                  <p className="text-xs text-blue-600 font-medium">Preferences → Trip</p>
+                  <p className="text-[13px] text-blue-600 font-medium">Preferences → Trip</p>
                 </div>
               </div>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-[15px] text-slate-600 leading-relaxed">
                 Set your budget, dates, interests & travel style — AI picks the perfect destination and builds your plan.
               </p>
-              <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-blue-600 group-hover:gap-2.5 transition-all">
+              <div className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-blue-600 group-hover:gap-2.5 transition-all">
                 Start planning <ArrowRight className="h-3.5 w-3.5" />
               </div>
             </div>
@@ -415,13 +415,13 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900">Himalayan Treks</h3>
-                  <p className="text-xs text-emerald-600 font-medium">15 routes · Free</p>
+                  <p className="text-[13px] text-emerald-600 font-medium">15 routes · Free</p>
                 </div>
               </div>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-[15px] text-slate-600 leading-relaxed">
                 Everest, Annapurna, Manaslu & 12 more — with permit costs, altitude data, and detailed itineraries.
               </p>
-              <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-600 group-hover:gap-2.5 transition-all">
+              <div className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-emerald-600 group-hover:gap-2.5 transition-all">
                 Explore treks <ArrowRight className="h-3.5 w-3.5" />
               </div>
             </div>
@@ -429,11 +429,11 @@ export default function DashboardPage() {
 
           {/* Inspire Me */}
           <Link href="/inspire" className="block sm:col-span-2">
-            <div className="group rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 p-5 text-white hover:shadow-xl hover:-translate-y-1 transition-all">
+            <div className="group rounded-2xl bg-blue-600 p-5 text-white hover:bg-blue-700 hover:shadow-xl hover:-translate-y-1 transition-all">
               <Compass className="h-7 w-7 mb-2 text-white/90" />
               <h3 className="font-bold text-base">Not sure where to go?</h3>
-              <p className="text-sm text-white/80 mt-1">Set your budget & dates — AI suggests 3 perfect destinations</p>
-              <div className="mt-3 flex items-center gap-1 text-xs font-medium text-white/90 group-hover:gap-2 transition-all">
+              <p className="text-[15px] text-white/85 mt-1">Set your budget & dates — AI suggests 3 perfect destinations</p>
+              <div className="mt-3 flex items-center gap-1 text-[13px] font-medium text-white/90 group-hover:gap-2 transition-all">
                 Try Inspire Me <ArrowRight className="h-3.5 w-3.5" />
               </div>
             </div>
@@ -447,8 +447,8 @@ export default function DashboardPage() {
       {recentTrips.length > 0 ? (
         <div className="mx-auto max-w-4xl px-4 mt-8">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-slate-700">Recent Trips</h3>
-            <Link href="/trips" className="text-xs text-violet-600 hover:text-violet-700 font-medium flex items-center gap-0.5">
+            <h3 className="text-base font-bold text-slate-700">Recent Trips</h3>
+            <Link href="/trips" className="text-[13px] text-blue-600 hover:text-blue-700 font-medium flex items-center gap-0.5">
               View all <ChevronRight className="h-3 w-3" />
             </Link>
           </div>
@@ -466,8 +466,8 @@ export default function DashboardPage() {
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-slate-900 truncate">{trip.name}</p>
-                    <p className="text-xs text-slate-500">{trip.country} · {trip.daysAllocated}d · ~${trip.estimatedTotal.toLocaleString()}</p>
+                    <p className="text-[15px] font-semibold text-slate-900 truncate">{trip.name}</p>
+                    <p className="text-[13px] text-slate-500">{trip.country} · {trip.daysAllocated}d · ~${trip.estimatedTotal.toLocaleString()}</p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-violet-500 transition-colors shrink-0" />
                 </div>
@@ -496,13 +496,13 @@ export default function DashboardPage() {
             <h3 className="relative text-xl font-bold text-slate-900">
               Drop a photo to plan your first trip
             </h3>
-            <p className="relative mt-2 text-sm text-slate-500 max-w-md mx-auto">
+            <p className="relative mt-2 text-[15px] text-slate-500 max-w-md mx-auto">
               Upload any travel photo — Instagram save, TikTok screenshot, or a shot from your camera roll.
               AI detects the destination and builds a full itinerary in seconds.
             </p>
 
             {/* Visual steps */}
-            <div className="relative mt-6 flex items-center justify-center gap-3 text-xs text-slate-400">
+            <div className="relative mt-6 flex items-center justify-center gap-3 text-[13px] text-slate-500">
               <span className="flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 shadow-sm">
                 <Camera className="h-3.5 w-3.5 text-violet-500" /> Upload photo
               </span>
@@ -518,12 +518,12 @@ export default function DashboardPage() {
 
             <Button
               size="lg"
-              className="relative mt-6 bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 shadow-md"
+              className="relative mt-6 bg-blue-600 hover:bg-blue-700 shadow-md"
             >
               <Upload className="mr-2 h-4 w-4" />
               Try Snap Mode
             </Button>
-            <p className="relative mt-3 text-xs text-slate-400">Free — no credit card required</p>
+            <p className="relative mt-3 text-[13px] text-slate-400">Free — no credit card required</p>
           </div>
         </div>
       )}
@@ -578,8 +578,8 @@ export default function DashboardPage() {
                     <Icon className={`h-5 w-5 ${color}`} />
                   </div>
                   <p className="text-2xl font-bold text-slate-900">{stat}</p>
-                  <p className="text-xs font-semibold text-slate-700 mt-0.5">{label}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{desc}</p>
+                  <p className="text-[13px] font-semibold text-slate-700 mt-0.5">{label}</p>
+                  <p className="text-[13px] text-slate-500 mt-0.5">{desc}</p>
                 </div>
               ))}
             </div>
@@ -631,10 +631,10 @@ export default function DashboardPage() {
                   <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} shadow-md`}>
                     <Icon className="h-5 w-5 text-white" />
                   </div>
-                  <span className={`text-xs font-bold ${accent} ${bg} px-2 py-0.5 rounded-full`}>Step {step}</span>
+                  <span className={`text-[13px] font-bold ${accent} ${bg} px-2 py-0.5 rounded-full`}>Step {step}</span>
                 </div>
                 <h3 className="text-base font-bold text-slate-900 mb-2">{title}</h3>
-                <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
+                <p className="text-[15px] text-slate-600 leading-relaxed">{desc}</p>
               </div>
               {/* Connector arrow (hidden on mobile / last item) */}
               {step !== "03" && (
@@ -661,20 +661,20 @@ export default function DashboardPage() {
 
       {!isPremium && tripsCount === 0 && (
         <div className="mx-auto max-w-4xl px-4 mt-6">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 p-6 text-center text-white shadow-lg">
+          <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-center text-white shadow-lg">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.15),transparent_60%)]" />
             <div className="relative">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs font-bold mb-3">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-[13px] font-bold mb-3">
                 <Zap className="h-3.5 w-3.5" />
                 Limited time offer
               </div>
               <h3 className="text-xl font-extrabold">Your first AI trip — just $2.99</h3>
-              <p className="text-sm text-white/80 mt-1.5 max-w-md mx-auto">
+              <p className="text-[15px] text-white/85 mt-1.5 max-w-md mx-auto">
                 That&apos;s 40% off. Get a complete day-by-day itinerary with budget, hotels, and restaurants. Or try your first trip free!
               </p>
               <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link href="/pricing?offer=first_trip">
-                  <Button size="lg" className="bg-white text-violet-700 hover:bg-white/90 font-bold shadow-md">
+                  <Button size="lg" className="bg-white text-blue-700 hover:bg-white/90 font-bold shadow-md">
                     <Sparkles className="mr-2 h-4 w-4" />
                     Get First Trip — $2.99
                   </Button>
@@ -699,7 +699,7 @@ export default function DashboardPage() {
             <div className="p-6 sm:p-8">
               <div className="text-center mb-6">
                 <h2 className="text-xl font-bold text-slate-900">Free vs Pro</h2>
-                <p className="text-sm text-slate-500 mt-1">See what you unlock with a Pro subscription</p>
+                <p className="text-[15px] text-slate-500 mt-1">See what you unlock with a Pro subscription</p>
               </div>
               <div className="grid grid-cols-2 gap-4 sm:gap-6">
                 {/* Free column */}
@@ -710,7 +710,7 @@ export default function DashboardPage() {
                     </div>
                     <div>
                       <p className="text-sm font-bold text-slate-900">Free</p>
-                      <p className="text-xs text-slate-500">Current plan</p>
+                      <p className="text-[13px] text-slate-500">Current plan</p>
                     </div>
                   </div>
                   <ul className="space-y-2.5">
@@ -721,7 +721,7 @@ export default function DashboardPage() {
                       "Day-by-day itinerary",
                       "Cost estimates",
                     ].map((f) => (
-                      <li key={f} className="flex items-start gap-2 text-sm text-slate-600">
+                      <li key={f} className="flex items-start gap-2 text-[15px] text-slate-600">
                         <Check className="h-4 w-4 text-slate-400 mt-0.5 shrink-0" />
                         {f}
                       </li>
@@ -732,7 +732,7 @@ export default function DashboardPage() {
                 {/* Pro column */}
                 <div className="rounded-xl border-2 border-violet-300 bg-gradient-to-b from-violet-50/80 to-white p-4 sm:p-5 relative">
                   <div className="absolute -top-3 right-4">
-                    <Badge className="bg-gradient-to-r from-violet-600 to-pink-600 text-white text-[10px] font-bold px-2.5">
+                    <Badge className="bg-blue-600 text-white text-[11px] font-bold px-2.5">
                       RECOMMENDED
                     </Badge>
                   </div>
@@ -742,7 +742,7 @@ export default function DashboardPage() {
                     </div>
                     <div>
                       <p className="text-sm font-bold text-slate-900">Pro</p>
-                      <p className="text-xs text-violet-600 font-medium">From $7/mo</p>
+                      <p className="text-[13px] text-blue-600 font-medium">From $7/mo</p>
                     </div>
                   </div>
                   <ul className="space-y-2.5">
@@ -753,14 +753,14 @@ export default function DashboardPage() {
                       "Priority generation",
                       "Exclusive destinations",
                     ].map((f) => (
-                      <li key={f} className="flex items-start gap-2 text-sm text-slate-700 font-medium">
-                        <Check className="h-4 w-4 text-violet-500 mt-0.5 shrink-0" />
+                      <li key={f} className="flex items-start gap-2 text-[15px] text-slate-700 font-medium">
+                        <Check className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
                         {f}
                       </li>
                     ))}
                   </ul>
                   <Link href="/pricing" className="block mt-5">
-                    <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-sm font-bold">
+                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-[15px] font-bold">
                       Upgrade to Pro <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                     </Button>
                   </Link>
@@ -1006,13 +1006,13 @@ function CountryCard({
         <p className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors truncate">
           {country.name}
         </p>
-        <div className="flex items-center gap-1 text-xs text-slate-500">
+        <div className="flex items-center gap-1 text-[13px] text-slate-500">
           <MapPin className="h-3 w-3" />
           {country.continent}
         </div>
       </div>
       {country.popular && (
-        <Badge variant="secondary" className="shrink-0 text-[10px] bg-amber-100 text-amber-700">
+        <Badge variant="secondary" className="shrink-0 text-[11px] bg-amber-100 text-amber-700">
           Popular
         </Badge>
       )}
