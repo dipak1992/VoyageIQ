@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { Compass, Loader2 } from "lucide-react";
 import posthog from "posthog-js";
+import { EDITORIAL_IMAGES } from "@/lib/editorial-images";
 
 function LoginContent() {
   const [email, setEmail] = useState("");
@@ -46,15 +47,18 @@ function LoginContent() {
       {/* Left: Image */}
       <div className="relative hidden w-1/2 lg:block">
         <Image
-          src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&q=80&auto=format&fit=crop"
-          alt="Road trip mountain highway"
+          src={EDITORIAL_IMAGES.authLogin}
+          alt="Editorial travel planning desk with maps and destination notes"
           fill
           className="object-cover"
           priority
           sizes="50vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-900/60 to-blue-900/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-900/45 to-blue-950/25" />
         <div className="absolute bottom-12 left-12 right-12 text-white">
+          <div className="mb-4 inline-flex rounded-full border border-white/20 bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur">
+            Saved trips, budgets, and day-by-day plans
+          </div>
           <h2 className="text-3xl font-bold drop-shadow-lg">
             Welcome back, traveler
           </h2>

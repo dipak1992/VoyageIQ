@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import {
   Camera,
   Compass,
@@ -25,7 +24,6 @@ import {
   Utensils,
   Moon,
   Hotel,
-  Plane,
   TrendingUp,
   Wallet,
   CheckCircle2,
@@ -35,6 +33,8 @@ import Image from "next/image";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
 import { SocialProofBar, SocialProofTicker } from "@/components/social-proof-bar";
+import { EDITORIAL_IMAGES } from "@/lib/editorial-images";
+import { motion } from "@/components/ui/motion";
 
 // ── Plan My Trip Wizard ───────────────────────────────────────────
 
@@ -93,7 +93,6 @@ function PlanWizard({ user }: { user: { id: string } | null }) {
 
   const current = WIZARD_STEPS[step];
   const isLast = step === WIZARD_STEPS.length - 1;
-  const isComplete = Object.keys(selections).length === WIZARD_STEPS.length;
 
   function select(value: string | number) {
     const next = { ...selections, [current.id]: value };
@@ -154,19 +153,40 @@ function PlanWizard({ user }: { user: { id: string } | null }) {
       </div>
 
       {/* Step label */}
-      <div className="text-center mb-6">
+      <motion.div
+        key={current.id}
+        initial={{ opacity: 0, y: animDir === "forward" ? 12 : -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.28, ease: "easeOut" }}
+        className="text-center mb-6"
+      >
         <span className="text-2xl">{current.emoji}</span>
         <h3 className="mt-1 text-xl font-bold text-white sm:text-2xl">{current.label}</h3>
         <p className="text-white/50 text-sm mt-1">Step {step + 1} of {WIZARD_STEPS.length}</p>
-      </div>
+      </motion.div>
 
       {/* Option cards */}
-      <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-4">
+      <motion.div
+        key={`${current.id}-options`}
+        initial="hidden"
+        animate="visible"
+        variants={{
+          hidden: {},
+          visible: { transition: { staggerChildren: 0.045 } },
+        }}
+        className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-4"
+      >
         {current.options.map((opt) => {
           const isSelected = selections[current.id] === opt.value;
           return (
-            <button
+            <motion.button
               key={String(opt.value)}
+              variants={{
+                hidden: { opacity: 0, y: 10 },
+                visible: { opacity: 1, y: 0 },
+              }}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.98 }}
               onClick={() => select(opt.value)}
               className={`group relative flex items-center gap-3 sm:flex-col sm:justify-center sm:gap-1.5 rounded-2xl border-2 p-4 sm:text-center text-left transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-violet-400 ${
                 isSelected
@@ -182,10 +202,10 @@ function PlanWizard({ user }: { user: { id: string } | null }) {
               <span className="text-2xl">{opt.icon}</span>
               <span className="font-semibold text-white text-sm leading-tight">{opt.label}</span>
               <span className="text-white/60 text-xs leading-tight">{opt.sub}</span>
-            </button>
+            </motion.button>
           );
         })}
-      </div>
+      </motion.div>
 
       {/* Back button */}
       {step > 0 && (
@@ -203,52 +223,11 @@ function PlanWizard({ user }: { user: { id: string } | null }) {
   );
 }
 
-const HERO_IMAGE =
-  "https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=1920&q=80&auto=format&fit=crop";
+const HERO_IMAGE = EDITORIAL_IMAGES.hero;
 
-const GALLERY = [
-  {
-    src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80&auto=format&fit=crop",
-    alt: "Mountains at golden hour",
-    label: "Mountains",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80&auto=format&fit=crop",
-    alt: "Tropical beach with crystal water",
-    label: "Beaches",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800&q=80&auto=format&fit=crop",
-    alt: "Japanese temple in Kyoto",
-    label: "Culture",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800&q=80&auto=format&fit=crop",
-    alt: "Camping by the river",
-    label: "Adventure",
-  },
-];
+const GALLERY = EDITORIAL_IMAGES.gallery;
 
-const DESTINATIONS_SHOWCASE = [
-  {
-    src: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80&auto=format&fit=crop",
-    name: "Tokyo, Japan",
-    badge: null,
-    link: null,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=600&q=80&auto=format&fit=crop",
-    name: "Venice, Italy",
-    badge: null,
-    link: null,
-  },
-  {
-    src: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80&auto=format&fit=crop",
-    name: "Bali, Indonesia",
-    badge: null,
-    link: null,
-  },
-];
+const DESTINATIONS_SHOWCASE = EDITORIAL_IMAGES.destinations;
 
 export default function LandingPage() {
   const { user, loading } = useAuth();
@@ -1109,6 +1088,23 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <div className="fixed inset-x-3 bottom-3 z-50 rounded-2xl border border-white/40 bg-white/95 p-2 shadow-2xl shadow-slate-900/20 backdrop-blur md:hidden">
+        <div className="grid grid-cols-2 gap-2">
+          <Link href="/snap-trip">
+            <Button className="h-11 w-full bg-blue-600 text-[15px] font-semibold hover:bg-blue-700">
+              <Camera className="mr-1.5 h-4 w-4" />
+              Snap Photo
+            </Button>
+          </Link>
+          <a href="#plan-wizard">
+            <Button variant="outline" className="h-11 w-full text-[15px] font-semibold">
+              <Compass className="mr-1.5 h-4 w-4" />
+              Plan Trip
+            </Button>
+          </a>
+        </div>
+      </div>
 
       {/* Footer is rendered app-wide via Providers */}
     </div>

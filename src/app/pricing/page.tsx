@@ -212,6 +212,9 @@ function PricingContent() {
               <span className="text-4xl font-bold">$0</span>
               <span className="text-muted-foreground">/month</span>
             </div>
+            <p className="mx-auto mt-2 max-w-[220px] text-[15px] leading-relaxed text-slate-500">
+              Best for trying SnapTrip with one complete AI itinerary.
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-[15px] leading-relaxed">
@@ -224,24 +227,12 @@ function PricingContent() {
                 <span><strong>Snap Mode included</strong> — photo, link, or preferences → trip in 12s</span>
               </li>
               <li className="flex items-start gap-2">
-                <Zap className="mt-0.5 h-4 w-4 text-violet-500 shrink-0" />
-                <span><strong>Smart AI detection</strong> — enhanced detection activates automatically when needed</span>
-              </li>
-              <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
                 <span>77+ countries · day-by-day itinerary · budget breakdown</span>
               </li>
               <li className="flex items-start gap-2">
                 <Mountain className="mt-1 h-4 w-4 text-emerald-500 shrink-0" />
                 <span><strong>Himalayan Treks always free</strong> — full trek itinerary, no credit used</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>5 Maya AI chat messages/month</span>
-              </li>
-              <li className="flex items-start gap-2 text-muted-foreground">
-                <Lock className="mt-0.5 h-4 w-4 text-slate-300 shrink-0" />
-                <span>After free trip: upgrade for more</span>
               </li>
             </ul>
             <Button variant="outline" className="w-full" disabled>
@@ -267,6 +258,9 @@ function PricingContent() {
               <span className="text-muted-foreground">/{yearly ? "year" : "month"}</span>
             </div>
             {yearly && <p className="text-[13px] text-emerald-600 font-medium">$6.67/mo — Save 33%</p>}
+            <p className="mx-auto mt-2 max-w-[240px] text-[15px] leading-relaxed text-slate-500">
+              Best for frequent travelers who want unlimited planning.
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-[15px] leading-relaxed">
@@ -279,8 +273,6 @@ function PricingContent() {
                 <span>
                   <strong className="text-violet-700">Enhanced AI photo detection</strong>
                   <Badge className="ml-1.5 bg-violet-600 text-white text-[10px] px-1.5 py-0">NEW</Badge>
-                  <br />
-                  <span className="text-[13px] text-violet-600">Google Vision landmark recognition for tricky photos</span>
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -302,14 +294,6 @@ function PricingContent() {
               <li className="flex items-start gap-2">
                 <Bookmark className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
                 <span><strong>Unlimited</strong> saves, notes & shareable trip links</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Priority AI generation</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Himalayan Trek Planner</strong> — personalised itinerary for 5 iconic treks, real permit &amp; teahouse costs, Kathmandu gateway add-on</span>
               </li>
             </ul>
             {isPro ? (
@@ -365,6 +349,9 @@ function PricingContent() {
             {!isPro && tripsUsed === 0 && tripCredits === 0 && (
               <p className="text-[13px] text-amber-600 font-medium mt-1">First trip only — 40% off</p>
             )}
+            <p className="mx-auto mt-2 max-w-[220px] text-[15px] leading-relaxed text-slate-500">
+              Best when you want one full plan without a subscription.
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-[15px] leading-relaxed">
@@ -383,10 +370,6 @@ function PricingContent() {
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
                 <span>Never expires — use whenever you&apos;re ready</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>No subscription needed</span>
               </li>
             </ul>
             {tripCredits > 0 && (
