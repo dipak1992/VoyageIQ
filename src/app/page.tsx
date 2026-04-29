@@ -351,7 +351,7 @@ export default function LandingPage() {
       </div>
 
       {/* ── Hero Section with Background Image ─────────────── */}
-      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[92vh] overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
           <Image
@@ -362,31 +362,35 @@ export default function LandingPage() {
             priority
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70" />
+          <div className="absolute inset-0 bg-gradient-to-br from-slate-950/82 via-slate-950/58 to-blue-950/72" />
+          <div className="absolute inset-0 snap-map-texture opacity-40" />
         </div>
 
         {/* Content */}
-        <div className="relative z-10 mx-auto max-w-3xl px-4 text-center text-white">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/15 px-5 py-2 text-sm backdrop-blur-md">
-            <Sparkles className="h-4 w-4 text-amber-300" />
-            <span className="font-semibold text-amber-200">World&apos;s first Snap-to-Trip AI</span>
-            <span className="text-white/50 hidden sm:inline">·</span>
-            <span className="text-white/80 hidden sm:inline">Free to try</span>
-          </div>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl drop-shadow-lg">
-            Snap a Photo.
-            <br />
-            <span className="bg-gradient-to-r from-amber-300 via-orange-300 to-rose-300 bg-clip-text text-transparent">
-              Get a Trip Plan.
-            </span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-white/85 sm:text-lg leading-relaxed">
-            Drop any travel photo — Instagram, TikTok, Pinterest — and our AI builds
-            your full itinerary with hotels, budget &amp; day-by-day plans in seconds.
-          </p>
+        <div className="snap-container relative z-10 grid min-h-[92vh] items-center gap-10 py-16 text-white lg:grid-cols-[1.02fr_0.98fr]">
+          <div className="text-left">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 px-5 py-2 text-sm backdrop-blur-md">
+              <Sparkles className="h-4 w-4 text-amber-300" />
+              <span className="font-semibold text-white">AI travel concierge from a photo</span>
+              <span className="text-white/50 hidden sm:inline">·</span>
+              <span className="text-white/80 hidden sm:inline">Free to try</span>
+            </div>
+            <h1 className="max-w-3xl text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
+              Turn a saved travel photo into a trip you can actually take.
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/82 sm:text-xl">
+              Upload any Instagram, TikTok, Pinterest, or camera-roll image. SnapTrip identifies the place, budgets the trip, and builds a polished day-by-day itinerary in seconds.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3 text-sm text-white/80">
+              {["Destination detection", "Budget planner", "Hotel + food picks", "Shareable itinerary"].map((item) => (
+                <span key={item} className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur">
+                  {item}
+                </span>
+              ))}
+            </div>
 
-          {/* Snap Upload Widget — PRIMARY CTA */}
-          <div className="mt-8 mx-auto max-w-2xl">
+            {/* Snap Upload Widget — PRIMARY CTA */}
+            <div className="mt-8 max-w-2xl">
             <input
               ref={fileRef}
               type="file"
@@ -403,10 +407,10 @@ export default function LandingPage() {
                 onClick={() => fileRef.current?.click()}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleSnapDrop}
-                className="group cursor-pointer rounded-3xl border-2 border-dashed border-white/40 bg-white/10 backdrop-blur-md p-12 transition-all hover:bg-white/20 hover:border-white/70 hover:scale-[1.02] shadow-2xl"
+                className="group cursor-pointer rounded-3xl border border-white/25 bg-white/14 p-8 shadow-2xl backdrop-blur-md transition-all hover:-translate-y-1 hover:bg-white/20 hover:border-white/45 sm:p-10"
               >
-                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-rose-400 shadow-xl group-hover:scale-110 transition-transform">
-                  <Upload className="h-10 w-10 text-white" />
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 shadow-xl shadow-blue-950/30 transition-transform group-hover:scale-105">
+                  <Upload className="h-8 w-8 text-white" />
                 </div>
                 <p className="text-xl font-bold text-white sm:text-2xl">
                   Drop your travel photo here
@@ -414,7 +418,7 @@ export default function LandingPage() {
                 <p className="mt-2 text-sm text-white/70 sm:text-base">
                   or click to upload · JPG, PNG, WebP · Max 10MB
                 </p>
-                <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-xs text-white backdrop-blur">
+                <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-[13px] text-white backdrop-blur">
                   <Sparkles className="h-3.5 w-3.5 text-amber-300" />
                   <span>Works with TikTok, Instagram, Pinterest screenshots</span>
                 </div>
@@ -483,18 +487,63 @@ export default function LandingPage() {
                 </CardContent>
               </Card>
             )}
+            </div>
+
+            {/* Live social proof */}
+            <div className="mt-8">
+              <SocialProofBar variant="dark" />
+            </div>
           </div>
 
-          {/* Live social proof */}
-          <div className="mt-8">
-            <SocialProofBar variant="dark" />
-          </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 animate-bounce">
-          <div className="h-8 w-5 rounded-full border-2 border-white/40 flex items-start justify-center pt-1.5">
-            <div className="h-2 w-1 rounded-full bg-white/60" />
+          <div className="hidden lg:block">
+            <div className="snap-card-premium overflow-hidden text-slate-900">
+              <div className="relative h-56">
+                <Image
+                  src={EDITORIAL_IMAGES.gallery[2].src}
+                  alt="AI generated Kyoto itinerary preview"
+                  fill
+                  className="object-cover"
+                  sizes="44vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5 text-white">
+                  <p className="text-sm font-medium text-white/75">Detected destination</p>
+                  <h2 className="text-3xl font-bold">Kyoto, Japan</h2>
+                  <p className="mt-1 text-sm text-white/80">7 days · Couple · $2,100 budget</p>
+                </div>
+              </div>
+              <div className="grid gap-5 p-6">
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    ["94", "Trip fit"],
+                    ["12s", "Generated"],
+                    ["$300", "Per day"],
+                  ].map(([value, label]) => (
+                    <div key={label} className="rounded-2xl bg-slate-50 p-4 text-center">
+                      <p className="text-2xl font-bold text-slate-950">{value}</p>
+                      <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="rounded-2xl border border-slate-200 p-4">
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="font-bold">Day 3 · Arashiyama</p>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Budget optimized</span>
+                  </div>
+                  {[
+                    ["8:00", "Coffee by Katsura River"],
+                    ["9:30", "Bamboo Grove before crowds"],
+                    ["12:30", "Riverside yudofu lunch"],
+                    ["19:00", "Dinner in Pontocho Alley"],
+                  ].map(([time, title]) => (
+                    <div key={title} className="flex gap-3 border-t border-slate-100 py-2.5 first:border-t-0 first:pt-0 last:pb-0">
+                      <span className="w-12 font-mono text-xs text-slate-400">{time}</span>
+                      <span className="text-sm font-medium text-slate-700">{title}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

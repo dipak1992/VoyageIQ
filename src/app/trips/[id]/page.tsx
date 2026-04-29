@@ -1,12 +1,44 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/hooks/use-auth";
-import { Loader2, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useMemo, useState, use, type ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import type { TripResponse } from "@/types/trip";
+import { useRouter } from "next/navigation";
+import {
+  ArrowLeft,
+  Bus,
+  Camera,
+  Clock,
+  DollarSign,
+  Hotel,
+  Loader2,
+  MapPin,
+  Star,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { getContinentImage } from "@/lib/unsplash";
+import type { DestinationResult, ItineraryItem, TripResponse } from "@/types/trip";
+
+const itemIcon: Record<ItineraryItem["type"], typeof Camera> = {
+  activity: Camera,
+  meal: Utensils,
+  transport: Bus,
+  rest: Clock,
+};
+
+const itemTone: Record<ItineraryItem["type"], string> = {
+  activity: "bg-blue-50 text-blue-700 ring-blue-100",
+  meal: "bg-amber-50 text-amber-700 ring-amber-100",
+  transport: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  rest: "bg-slate-100 text-slate-600 ring-slate-200",
+};
+
+function destinationImage(dest: DestinationResult) {
+  return dest.imageUrl || getContinentImage(dest.continent);
+}
 
 export default function TripDetailPage({
   params,
@@ -45,6 +77,12 @@ export default function TripDetailPage({
     fetchTrip();
   }, [id, user, authLoading, router]);
 
+  const primaryDestination = trip?.destinations[0];
+  const heroImage = useMemo(
+    () => (primaryDestination ? destinationImage(primaryDestination) : ""),
+    [primaryDestination]
+  );
+
   if (authLoading || loading) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
@@ -53,7 +91,7 @@ export default function TripDetailPage({
     );
   }
 
-  if (error || !trip) {
+  if (error || !trip || !primaryDestination) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-8 text-center">
         <p className="text-lg text-slate-600">{error || "Trip not found"}</p>
@@ -65,73 +103,238 @@ export default function TripDetailPage({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <Link
-        href="/trips"
-        className="mb-6 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-blue-600"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to My Trips
-      </Link>
+    <div className="min-h-screen bg-[#fbfaf7]">
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0">
+          <Image
+            src={heroImage}
+            alt={`${primaryDestination.name}, ${primaryDestination.country}`}
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/55 to-slate-950/20" />
+          <div className="absolute inset-0 snap-map-texture opacity-30" />
+        </div>
 
-      <h1 className="mb-3 text-3xl font-bold tracking-tight text-slate-950">
-        {trip.destinations.map((d) => d.name).join(" → ")}
-      </h1>
-      <p className="mb-8 text-base text-slate-600">
-        {trip.input.days} days · {trip.input.currency}{" "}
-        {trip.input.budget.toLocaleString()} budget · {trip.input.season} ·{" "}
-        {trip.input.travelerType}
-      </p>
-
-      <div className="space-y-8">
-        {trip.destinations.map((dest) => (
-          <div
-            key={dest.destinationSlug}
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        <div className="snap-container relative z-10 py-8 text-white sm:py-12">
+          <Link
+            href="/trips"
+            className="mb-12 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white/85 backdrop-blur hover:bg-white/15"
           >
-            <div className="mb-4 flex items-start justify-between">
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900">
-                  #{dest.rank} {dest.name}, {dest.country}
-                </h2>
-                <p className="text-base text-slate-500">
-                  {dest.daysAllocated} days · {dest.continent}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-base font-semibold text-blue-600">
-                  Score: {(dest.scores.tripFitScore * 100).toFixed(0)}%
-                </p>
-                <p className="text-[13px] text-slate-500">
-                  Est. ${dest.estimatedTotal.realistic.toLocaleString()}
-                </p>
-              </div>
-            </div>
+            <ArrowLeft className="h-4 w-4" />
+            Back to My Trips
+          </Link>
 
-            <p className="mb-5 text-base leading-relaxed text-slate-600">
-              {dest.whyThisDestination}
+          <div className="max-w-4xl pb-10 pt-16 sm:pt-24">
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-semibold backdrop-blur">
+              <MapPin className="h-4 w-4 text-amber-300" />
+              {primaryDestination.country} · {primaryDestination.continent}
+            </p>
+            <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
+              {trip.destinations.map((d) => d.name).join(" → ")}
+            </h1>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/82">
+              {primaryDestination.whyThisDestination}
             </p>
 
-            {/* Itinerary summary */}
-            <div className="space-y-3">
-              <h3 className="text-base font-semibold text-slate-700">
-                Itinerary
-              </h3>
-              {dest.itinerary.map((day) => (
-                <div
-                  key={day.dayNumber}
-                  className="rounded-xl bg-slate-50 p-4"
-                >
-                  <p className="text-base font-medium text-slate-800">
-                    Day {day.dayNumber}: {day.theme}
-                  </p>
-                  <p className="mt-1 text-[15px] leading-relaxed text-slate-500">{day.summary}</p>
+            <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-4">
+              {[
+                [`${trip.input.days}`, "Days"],
+                [`${Math.round(primaryDestination.scores.tripFitScore * 100)}%`, "Trip fit"],
+                [`$${primaryDestination.estimatedTotal.realistic.toLocaleString()}`, "Realistic cost"],
+                [trip.input.travelerType, "Traveler style"],
+              ].map(([value, label]) => (
+                <div key={label} className="rounded-2xl border border-white/15 bg-white/12 p-4 backdrop-blur">
+                  <p className="text-2xl font-bold capitalize">{value}</p>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-white/60">{label}</p>
                 </div>
               ))}
             </div>
           </div>
-        ))}
+        </div>
+      </section>
+
+      <div className="snap-container grid gap-8 py-8 lg:grid-cols-[1fr_340px] lg:items-start">
+        <main className="min-w-0 space-y-8">
+          <nav className="sticky top-16 z-30 -mx-4 overflow-x-auto border-y border-slate-200 bg-[#fbfaf7]/95 px-4 py-3 backdrop-blur lg:top-20">
+            <div className="flex min-w-max gap-2">
+              {primaryDestination.itinerary.map((day) => (
+                <a
+                  key={day.dayNumber}
+                  href={`#day-${day.dayNumber}`}
+                  className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 shadow-sm hover:border-blue-200 hover:text-blue-700"
+                >
+                  Day {day.dayNumber}
+                </a>
+              ))}
+            </div>
+          </nav>
+
+          <section className="snap-card-premium p-6 sm:p-8">
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="snap-eyebrow">Premium itinerary</p>
+                <h2 className="mt-3 text-3xl font-bold text-slate-950">Day-by-day plan</h2>
+              </div>
+              <p className="max-w-sm text-[15px] leading-relaxed text-slate-500">
+                Built around your budget, pace, season, departure city, and travel style.
+              </p>
+            </div>
+
+            <div className="space-y-5">
+              {primaryDestination.itinerary.map((day) => (
+                <article
+                  key={day.dayNumber}
+                  id={`day-${day.dayNumber}`}
+                  className="scroll-mt-36 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
+                >
+                  <div className="mb-5 flex gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-lg font-bold text-white shadow-lg shadow-blue-600/20">
+                      {day.dayNumber}
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-950">{day.theme}</h3>
+                      <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{day.summary}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {day.items.map((item, index) => {
+                      const Icon = itemIcon[item.type];
+                      return (
+                        <div key={item.id || `${day.dayNumber}-${index}`} className="grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-[96px_1fr_auto] sm:items-start">
+                          <div className="font-mono text-sm font-semibold text-slate-500">{item.timeSlot}</div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className={`inline-flex h-8 w-8 items-center justify-center rounded-xl ring-1 ${itemTone[item.type]}`}>
+                                <Icon className="h-4 w-4" />
+                              </span>
+                              <h4 className="font-bold text-slate-900">{item.title}</h4>
+                            </div>
+                            <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{item.description}</p>
+                            {item.location && (
+                              <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-slate-500">
+                                <MapPin className="h-3.5 w-3.5" />
+                                {item.location}
+                              </p>
+                            )}
+                            {item.tip && (
+                              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                                {item.tip}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-3 text-sm font-semibold text-slate-500 sm:justify-end">
+                            <span>{item.duration}m</span>
+                            {item.estimatedCost > 0 && <span>${item.estimatedCost}</span>}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </main>
+
+        <aside className="space-y-5 lg:sticky lg:top-24">
+          <SidePanel title="Budget" icon={DollarSign}>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              {[
+                ["Budget", primaryDestination.estimatedTotal.min, "text-emerald-700"],
+                ["Realistic", primaryDestination.estimatedTotal.realistic, "text-slate-950"],
+                ["Premium", primaryDestination.estimatedTotal.premium, "text-amber-700"],
+              ].map(([label, value, color]) => (
+                <div key={label as string} className="rounded-2xl bg-slate-50 p-3">
+                  <p className={`text-lg font-bold ${color}`}>${Number(value).toLocaleString()}</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 space-y-3">
+              {primaryDestination.budgetBreakdown.slice(0, 6).map((item) => {
+                const pct = Math.round((item.amount.realistic / primaryDestination.estimatedTotal.realistic) * 100);
+                return (
+                  <div key={item.label}>
+                    <div className="mb-1 flex justify-between text-sm">
+                      <span className="font-medium text-slate-600">{item.label}</span>
+                      <span className="font-bold text-slate-900">${item.amount.realistic.toLocaleString()}</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-blue-600" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </SidePanel>
+
+          <SidePanel title="Where to stay" icon={Hotel}>
+            <div className="space-y-3">
+              {primaryDestination.accommodations.slice(0, 3).map((stay) => (
+                <div key={stay.name} className="rounded-2xl border border-slate-200 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-bold text-slate-950">{stay.name}</h3>
+                      <p className="mt-1 text-sm capitalize text-slate-500">{stay.type}</p>
+                    </div>
+                    <p className="font-bold text-slate-950">${stay.pricePerNight}<span className="text-xs font-medium text-slate-400">/night</span></p>
+                  </div>
+                  {stay.rating && (
+                    <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-amber-600">
+                      <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      {stay.rating}
+                    </p>
+                  )}
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{stay.whyRecommended}</p>
+                </div>
+              ))}
+            </div>
+          </SidePanel>
+
+          <SidePanel title="Food picks" icon={Utensils}>
+            <div className="space-y-3">
+              {primaryDestination.restaurants.slice(0, 3).map((restaurant) => (
+                <div key={`${restaurant.name}-${restaurant.meal}`} className="rounded-2xl border border-slate-200 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-bold text-slate-950">{restaurant.name}</h3>
+                      <p className="mt-1 text-sm capitalize text-slate-500">{restaurant.meal} · {restaurant.cuisine}</p>
+                    </div>
+                    <p className="font-bold text-emerald-700">{"$".repeat(restaurant.priceLevel)}</p>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{restaurant.whyRecommended}</p>
+                </div>
+              ))}
+            </div>
+          </SidePanel>
+        </aside>
       </div>
     </div>
+  );
+}
+
+function SidePanel({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
+  return (
+    <section className="snap-card bg-white p-5">
+      <div className="mb-4 flex items-center gap-3">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-700">
+          <Icon className="h-5 w-5" />
+        </div>
+        <h2 className="text-lg font-bold text-slate-950">{title}</h2>
+      </div>
+      {children}
+    </section>
   );
 }
