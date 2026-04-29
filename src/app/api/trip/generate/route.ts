@@ -150,17 +150,27 @@ export async function POST(req: NextRequest) {
 
     const input = parsed.data;
 
-    // Get user from token (optional)
-    let userId: string | null = null;
+    // Auth required — anonymous users must sign up first
     const token = req.cookies.get("token")?.value;
-    if (token) {
-      const user = await verifyToken(token);
-      if (user) userId = user.id;
+    if (!token) {
+      return NextResponse.json(
+        { error: "Create a free account to generate your trip plan.", upgradeRequired: true, authRequired: true },
+        { status: 401 }
+      );
     }
 
+    const tokenUser = await verifyToken(token);
+    if (!tokenUser) {
+      return NextResponse.json(
+        { error: "Session expired. Please sign in again.", authRequired: true },
+        { status: 401 }
+      );
+    }
+
+    const userId: string = tokenUser.id;
+
     // Rate limit: 10 trips per hour
-    const rateLimitKey = userId || req.headers.get("x-forwarded-for") || "anon";
-    const rl = rateLimit(`generate:${rateLimitKey}`, 10, 60 * 60 * 1000);
+    const rl = rateLimit(`generate:${userId}`, 10, 60 * 60 * 1000);
     if (!rl.success) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
@@ -170,16 +180,14 @@ export async function POST(req: NextRequest) {
 
     // Check trip limits (skipped for Nepal)
     let isPro = false;
-    if (userId) {
-      const access = await checkTripAccess(userId);
-      if (!access.canGenerate && !isNepal) {
-        return NextResponse.json(
-          { error: access.reason || "Trip limit reached", upgradeRequired: true },
-          { status: 403 }
-        );
-      }
-      isPro = access.isPremium;
+    const access = await checkTripAccess(userId);
+    if (!access.canGenerate && !isNepal) {
+      return NextResponse.json(
+        { error: access.reason || "Trip limit reached. Upgrade to Pro for unlimited trips.", upgradeRequired: true },
+        { status: 403 }
+      );
     }
+    isPro = access.isPremium;
 
     const useMock = process.env.USE_MOCK === "true";
 

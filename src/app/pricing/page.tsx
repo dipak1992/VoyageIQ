@@ -220,11 +220,11 @@ function PricingContent() {
             <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-1 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>1 full AI trip, completely free</strong> — full itinerary, budget & hotels unlocked</span>
+                <span><strong>1 full AI trip per month</strong> — complete itinerary, budget & hotels</span>
               </li>
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Snap Mode included</strong> — photo, link, or preferences → trip in 12s</span>
+                <span><strong>Snap Mode detection</strong> — upload any photo to identify destinations</span>
               </li>
               <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -232,7 +232,11 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <Mountain className="mt-1 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Himalayan Treks always free</strong> — full trek itinerary, no credit used</span>
+                <span><strong>Himalayan Treks always free</strong> — unlimited trek plans, no credit used</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
+                <span>Maya AI chat — 5 messages/month for travel advice</span>
               </li>
             </ul>
             <Button variant="outline" className="w-full" disabled>
@@ -404,7 +408,7 @@ function PricingContent() {
           </div>
           <div>
             <h3 className="font-semibold">What is Snap Mode?</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Snap Mode lets you upload any travel photo — from Instagram, TikTok, Pinterest, or your camera roll — and our AI instantly detects the destination and builds a complete trip plan. Photo detection is always free. Generating the full itinerary uses a trip credit.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Snap Mode lets you upload any travel photo — from Instagram, TikTok, Pinterest, or your camera roll — and our AI instantly detects the destination. Photo detection is always free for everyone. Generating the full trip itinerary requires a free account (1 trip/month included) or Pro subscription.</p>
           </div>
           <div>
             <h3 className="font-semibold">What is Enhanced AI Detection?</h3>
@@ -412,7 +416,7 @@ function PricingContent() {
           </div>
           <div>
             <h3 className="font-semibold">What counts as a trip?</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Each time you generate an AI trip plan (via Snap Mode or manual planner) that counts as one trip. Viewing saved trips or using Maya chat doesn&apos;t count.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Each time you generate an AI trip plan (via Snap Mode or manual planner) that counts as one trip. Free accounts get 1 trip per month. Viewing saved trips, using Maya chat, or detecting locations from photos doesn&apos;t count. Nepal trek plans are always free and never count against your limit.</p>
           </div>
           <div>
             <h3 className="font-semibold">Can I cancel anytime?</h3>

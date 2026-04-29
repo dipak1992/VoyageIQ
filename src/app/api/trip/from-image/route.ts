@@ -163,11 +163,25 @@ export async function POST(req: NextRequest) {
       if (user) userId = user.id;
     }
 
-    // Rate limit by userId or IP
+    // Rate limit by userId or IP — anonymous gets 3/hour, logged-in gets 10/hour
     const rateLimitKey = userId || req.headers.get("x-forwarded-for") || "anon";
-    const rl = rateLimit(`snap:${rateLimitKey}`, 10, 60 * 60 * 1000);
+    const hourlyLimit = userId ? 10 : 3;
+    const rl = rateLimit(`snap:${rateLimitKey}`, hourlyLimit, 60 * 60 * 1000);
     if (!rl.success) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+    }
+
+    // Check if user is Pro (for Google Vision gating)
+    let isProUser = false;
+    if (userId) {
+      const dbUser = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { plan: true, isPremium: true, planExpiresAt: true },
+      });
+      if (dbUser) {
+        const now = new Date();
+        isProUser = (dbUser.plan === "pro" && (!dbUser.planExpiresAt || dbUser.planExpiresAt > now)) || dbUser.isPremium;
+      }
     }
 
     const formData = await req.formData();
@@ -437,7 +451,9 @@ altLocations MUST have their own confidenceScore numbers.`,
       landmarks: [], webEntities: [], bestGuessLabel: null, matchingPages: [], hasResults: false, error: null,
     };
 
+    // Google Vision enhanced detection — Pro only (saves ~$1.50/1000 images)
     const needsEnhancedDetection =
+      isProUser &&
       !gpsLocation &&
       analysis.confidenceScore < 70 &&
       !analysis.rejected;

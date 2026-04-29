@@ -312,7 +312,8 @@ export default function SnapTripPage() {
       setPrefill(data.prefill);
       setGpsConfirmed(!!data.gpsConfirmed);
       setEnhancedDetection(data.enhancedDetection ?? null);
-      if (data.prefill) {
+      // Only auto-generate trip if user is logged in (saves AI cost for anonymous)
+      if (data.prefill && user) {
         generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
       }
     } catch (err) {
@@ -351,7 +352,8 @@ export default function SnapTripPage() {
       setGpsConfirmed(!!data.gpsConfirmed);
       setEnhancedDetection(data.enhancedDetection ?? null);
 
-      if (data.prefill) {
+      // Only auto-generate trip if user is logged in
+      if (data.prefill && user) {
         generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
       }
     } catch (err) {
@@ -381,7 +383,8 @@ export default function SnapTripPage() {
       setGpsConfirmed(!!data.gpsConfirmed);
       if (data.ogData) setOgPreview(data.ogData);
 
-      if (data.prefill) {
+      // Only auto-generate trip if user is logged in
+      if (data.prefill && user) {
         generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
       }
     } catch (err) {
@@ -1116,6 +1119,68 @@ export default function SnapTripPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* ── Signup CTA for anonymous users (no trip generated yet) ── */}
+          {!user && !generating && !trip && analysis && prefill && (
+            <Card className="overflow-hidden border-2 border-violet-200 shadow-xl">
+              <div className="relative bg-gradient-to-r from-violet-600 to-pink-600 p-6 text-white">
+                <div className="flex items-center gap-2 mb-1">
+                  <Sparkles className="h-4 w-4" />
+                  <span className="text-xs font-semibold uppercase tracking-wider opacity-90">Your destination detected</span>
+                </div>
+                <h3 className="text-2xl font-bold">Ready to plan your {analysis.location.city} trip?</h3>
+                <p className="text-sm text-white/90 mt-1">
+                  {prefill.days} days · {prefill.travelerType} · ${prefill.budget.toLocaleString()} estimated budget
+                </p>
+                <div className="mt-3 flex items-center gap-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    AI-powered itinerary
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/30 backdrop-blur px-3 py-1 text-xs">
+                    🔥 12,847 trips planned this week
+                  </span>
+                </div>
+              </div>
+              <CardContent className="p-6 text-center space-y-4">
+                <div className="grid grid-cols-3 gap-4 mb-4">
+                  {[
+                    { icon: <Calendar className="h-5 w-5 text-violet-600" />, val: `${prefill.days} days`, sub: "Itinerary" },
+                    { icon: <Hotel className="h-5 w-5 text-blue-600" />, val: "Hotels", sub: "Curated picks" },
+                    { icon: <Utensils className="h-5 w-5 text-orange-600" />, val: "Food", sub: "Local spots" },
+                  ].map((item) => (
+                    <div key={item.sub} className="rounded-xl bg-slate-50 p-3 text-center">
+                      <div className="flex justify-center mb-1">{item.icon}</div>
+                      <p className="text-sm font-bold text-slate-900">{item.val}</p>
+                      <p className="text-[10px] text-slate-500">{item.sub}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="space-y-2">
+                  <Button
+                    size="lg"
+                    className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 shadow-lg"
+                    onClick={() => {
+                      try {
+                        sessionStorage.setItem("snapTripHandoff", JSON.stringify({
+                          analysis, prefill,
+                          previewDataUrl: preview,
+                          departureCity,
+                          gpsConfirmed,
+                          timestamp: Date.now(),
+                        }));
+                      } catch { /* ignore */ }
+                      setShowAuthPrompt(true);
+                    }}
+                  >
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Sign Up Free — Get Your Full Trip Plan
+                  </Button>
+                  <p className="text-[11px] text-slate-400">Free account · No credit card · 1 full trip included</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* ── Generating progress ─────────────────────────────── */}
           {generating && !trip && (() => {

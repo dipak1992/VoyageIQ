@@ -70,9 +70,14 @@ export function useTrip(): UseTripReturn {
 
       if (!res.ok) {
         const err = await res.json();
+        if (res.status === 401 && err.authRequired) {
+          setError(err.error || "Please sign in to generate your trip.");
+          setUpgradeRequired(true);
+          return;
+        }
         if (res.status === 403 && err.upgradeRequired) {
           setUpgradeRequired(true);
-          setError(err.error || "Trip limit reached");
+          setError(err.error || "Trip limit reached. Upgrade to Pro for unlimited trips.");
           return;
         }
         if (res.status === 429) {

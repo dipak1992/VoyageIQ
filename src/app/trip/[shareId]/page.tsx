@@ -74,7 +74,7 @@ function LoginModal({
             </Link>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            Free users get 3 AI trips per month
+            Free users get 1 AI trip per month
           </p>
         </CardContent>
       </Card>

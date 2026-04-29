@@ -22,4 +22,4 @@ export const PRICES = {
   FIRST_TRIP: process.env.STRIPE_PRICE_FIRST_TRIP || "",
 };
 
-export const FREE_TRIPS_PER_MONTH = 3;
+export const FREE_TRIPS_PER_MONTH = 1;

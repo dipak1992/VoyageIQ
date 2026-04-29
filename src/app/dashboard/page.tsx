@@ -715,7 +715,7 @@ export default function DashboardPage() {
                   </div>
                   <ul className="space-y-2.5">
                     {[
-                      "3 trips per month",
+                      "1 trip per month",
                       "Basic AI detection",
                       "77+ countries",
                       "Day-by-day itinerary",
