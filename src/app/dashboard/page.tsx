@@ -77,6 +77,7 @@ export default function DashboardPage() {
     defaultBudget: number | null;
     travelerType: string | null;
     interests: string[];
+    preferredPace?: string | null;
   } | null>(null);
   const [referral, setReferral] = useState<{ referralUrl: string; tripCredits: number; referralCount: number } | null>(null);
   const [planUsage, setPlanUsage] = useState<PlanUsage | null>(null);
@@ -292,10 +293,18 @@ export default function DashboardPage() {
   const departureCity = recentTrips[0]?.departureCity || "your city";
   const sharedTripsCount = recentTrips.filter((trip) => !!trip.shareId).length;
   const overBudgetTrip = recentTrips.find((trip) => trip.inputBudget && trip.estimatedTotal > trip.inputBudget * 1.1);
+  const recentCountryHref = recentTrips[0]?.country
+    ? `/plan/${encodeURIComponent(recentTrips[0].country.toLowerCase())}`
+    : suggestedCountry
+      ? `/plan/${suggestedCountry.code.toLowerCase()}`
+      : "/inspire";
+  const isNepalRelevant =
+    prefs?.interests?.some((interest) => /adventure|trek|hike|nature/i.test(interest)) ||
+    recentTrips.some((trip) => /nepal/i.test(`${trip.name} ${trip.country}`));
   const aiMemory = [
     { label: "Budget memory", value: `$${defaultBudget.toLocaleString()}` },
     { label: "Traveler type", value: formatTravelerType(prefs?.travelerType) },
-    { label: "Preferred pace", value: prefs?.interests?.length ? prefs.interests.slice(0, 2).join(", ") : "Add interests" },
+    { label: "Preferred pace", value: prefs?.preferredPace ? formatTravelerType(prefs.preferredPace) : "Add pace" },
     { label: "Departure city", value: departureCity === "your city" ? "Add home city" : departureCity },
   ];
   const boardCounts = {
@@ -378,6 +387,104 @@ export default function DashboardPage() {
       text: sharedTripsCount ? "Review collaborator-ready itineraries in one persistent place." : "Shared trips get their own area once you create or receive one.",
       href: "/shared",
       tone: "emerald",
+    },
+  ];
+  const powerFeatures = [
+    {
+      icon: Clock,
+      title: "Continue where you left off",
+      text: hasHandoff ? "Finish the photo-to-trip handoff waiting in Snap Mode." : recentTrips[0] ? `Resume ${recentTrips[0].name} from your latest save.` : "Start with a guided first trip.",
+      href: smartActionHref,
+      label: "Resume",
+      status: "Active",
+    },
+    {
+      icon: TrendingDown,
+      title: "Recreate this trip cheaper",
+      text: recentTrips[0] ? `Try a version near $${Math.max(700, Math.round(recentTrips[0].estimatedTotal * 0.82)).toLocaleString()}.` : "Save a trip to unlock cheaper recreations.",
+      href: recentTrips[0] ? `/pricing?feature=make_cheaper&trip=${recentTrips[0].id}` : "/budget",
+      label: "Make cheaper",
+      status: planUsage?.isPremium ? "Ready" : "Pro",
+    },
+    {
+      icon: Compass,
+      title: "Similar trips",
+      text: recentTrips[0] ? `Find trips with the same pace and vibe as ${recentTrips[0].name}.` : "Generate a trip to unlock lookalike ideas.",
+      href: recentCountryHref,
+      label: "Find similar",
+      status: "Smart",
+    },
+    {
+      icon: Globe,
+      title: "Weekend trips from my city",
+      text: `Short escapes from ${departureCity} around $${Math.min(defaultBudget, 900).toLocaleString()}.`,
+      href: `/inspire?from=${encodeURIComponent(departureCity)}&type=weekend`,
+      label: "Weekend ideas",
+      status: "Weekly",
+    },
+    {
+      icon: Brain,
+      title: "AI remembers my style",
+      text: `${formatTravelerType(prefs?.travelerType)} mode, ${prefs?.preferredPace || "balanced"} pace, and saved interests feed recommendations.`,
+      href: "/account#travel-preferences",
+      label: "Edit memory",
+      status: prefs ? "On" : "Setup",
+    },
+    {
+      icon: Archive,
+      title: "Bucket list planner",
+      text: "Turn dream destinations into a planning queue with fit, timing, and next actions.",
+      href: "/bucket-list",
+      label: "Open board",
+      status: "New",
+    },
+    {
+      icon: Umbrella,
+      title: "Upcoming season alerts",
+      text: isNepalRelevant ? "Nepal trekking season and weather windows are ready to track." : "Track seasonal windows for destinations you care about.",
+      href: "/notifications?type=season",
+      label: "View alerts",
+      status: "Alert",
+    },
+    {
+      icon: Users,
+      title: "Couples/family/solo mode memory",
+      text: "Planner fields prefill around your preferred traveler mode.",
+      href: "/account#travel-preferences",
+      label: "Set mode",
+      status: "Memory",
+    },
+    {
+      icon: MapPin,
+      title: "Nepal trekking mode",
+      text: "Shortcut to altitude-aware treks, permits, seasons, and local guide matching.",
+      href: "/nepal",
+      label: "Open Nepal",
+      status: isNepalRelevant ? "Recommended" : "Specialist",
+    },
+    {
+      icon: ClipboardCheck,
+      title: "Trip readiness checklist",
+      text: recentTrips[0] ? "Flights, stay, visa, packing, and bookings are tracked on your latest trip." : "Save a trip to create a readiness checklist.",
+      href: recentTrips[0] ? `/trips/${recentTrips[0].id}` : "/snap-trip",
+      label: "Check status",
+      status: "Utility",
+    },
+    {
+      icon: Share2,
+      title: "Shared planning workspace",
+      text: "Keep collaborator-ready trip links and shared planning spaces together.",
+      href: "/shared",
+      label: "Open shared",
+      status: sharedTripsCount ? `${sharedTripsCount} shared` : "Ready",
+    },
+    {
+      icon: WalletCards,
+      title: "Smart budget comparison",
+      text: overBudgetTrip ? `${overBudgetTrip.name} is the first trip to compare and optimize.` : "Compare total cost, daily pace, and target budget fit.",
+      href: "/budget",
+      label: "Compare budget",
+      status: overBudgetTrip ? "Action" : "Insight",
     },
   ];
 
@@ -600,6 +707,46 @@ export default function DashboardPage() {
                   <p className="font-extrabold text-slate-950">{title}</p>
                   <p className="mt-2 text-[14px] leading-relaxed text-slate-500">{text}</p>
                 </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Power features</p>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Your travel planning brain</h2>
+              <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
+                Fast paths for the repeat actions that make SnapTrip feel smarter every time you return.
+              </p>
+            </div>
+            <Link href="/notifications" className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:border-blue-200 hover:text-blue-700">
+              Configure alerts
+            </Link>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {powerFeatures.map(({ icon: Icon, title, text, href, label, status }) => (
+              <Link key={title} href={href}>
+                <article className="group flex h-full flex-col rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-white hover:shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700 ring-1 ring-slate-200 transition group-hover:ring-blue-200">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-500 ring-1 ring-slate-200">
+                      {status}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-base font-extrabold text-slate-950">{title}</h3>
+                  <p className="mt-2 flex-1 text-[14px] leading-relaxed text-slate-600">{text}</p>
+                  <p className="mt-3 inline-flex items-center text-sm font-bold text-blue-700">
+                    {label}
+                    <ArrowRight className="ml-1.5 h-4 w-4 transition group-hover:translate-x-0.5" />
+                  </p>
+                </article>
               </Link>
             ))}
           </div>
