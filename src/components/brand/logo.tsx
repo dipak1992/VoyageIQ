@@ -19,7 +19,7 @@ export function Logo({ size = "md", showText = true, className = "" }: LogoProps
     <div className={`flex items-center gap-2.5 ${className}`}>
       {/* ── Icon: circle · Himalayan sunrise over a camera lens ── */}
       <div
-        className={`${s.icon} relative flex items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-rose-500 to-violet-700 shadow-lg shadow-violet-500/30`}
+        className={`${s.icon} relative flex items-center justify-center rounded-full bg-gradient-to-br from-amber-400 via-rose-500 to-violet-700 shadow-lg shadow-violet-500/30 transition-transform duration-300 hover:rotate-[5deg] hover:scale-105`}
       >
         <svg
           viewBox="0 0 24 24"
@@ -56,7 +56,7 @@ export function Logo({ size = "md", showText = true, className = "" }: LogoProps
 
       {/* ── Wordmark ── */}
       {showText && (
-        <span className={`${s.text} font-extrabold tracking-tight`}>
+        <span className={`${s.text} font-bold tracking-[-0.02em]`}>
           <span className="text-slate-900">Snap</span>
           <span className="bg-gradient-to-r from-rose-500 to-violet-600 bg-clip-text text-transparent">
             Trip
