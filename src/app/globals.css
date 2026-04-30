@@ -97,7 +97,7 @@
   --secondary: #eef3f8;
   --secondary-foreground: #0e1726;
   --muted: #f3f5f7;
-  --muted-foreground: #667085;
+  --muted-foreground: #4b5563;
   --accent: #f5efe2;
   --accent-foreground: #0e1726;
   --destructive: #ef4444;
@@ -125,6 +125,15 @@
   --sidebar-accent-foreground: #0f172a;
   --sidebar-border: #e2e8f0;
   --sidebar-ring: #2563eb;
+
+  /* ── Typography tokens ── */
+  --text-primary: #0e1726;
+  --text-secondary: #374151;
+  --text-tertiary: #4b5563;
+  --text-muted: #6b7280;
+  --text-subtle: #9ca3af;
+  --text-on-dark: #f8fafc;
+  --text-on-dark-muted: rgba(248, 250, 252, 0.80);
 }
 
 .dark {
@@ -170,16 +179,39 @@
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-size: 16px;
+    line-height: 1.65;
   }
   html {
     @apply font-sans;
   }
-  h1, h2, h3, h4, h5, h6 {
-    letter-spacing: -0.015em;
+  h1 {
+    letter-spacing: -0.025em;
     font-weight: 700;
+    line-height: 1.1;
+  }
+  h2 {
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  h3 {
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  h4, h5, h6 {
+    letter-spacing: -0.01em;
+    font-weight: 600;
+    line-height: 1.3;
   }
   p {
     line-height: 1.7;
+  }
+  /* Tabular numbers for stats/metrics */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
   }
 }
 

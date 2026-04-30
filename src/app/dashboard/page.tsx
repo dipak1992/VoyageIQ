@@ -443,16 +443,16 @@ export default function DashboardPage() {
               </div>
               <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                 <div className="rounded-xl bg-white p-3">
-                  <p className="text-xl font-extrabold text-slate-950">{planUsage?.tripCredits ?? 0}</p>
-                  <p className="text-[12px] font-medium text-slate-500">Credits</p>
+                  <p className="text-xl font-bold tabular-nums text-slate-950">{planUsage?.tripCredits ?? 0}</p>
+                  <p className="text-[13px] font-semibold text-slate-500 uppercase tracking-wide">Credits</p>
                 </div>
                 <div className="rounded-xl bg-white p-3">
-                  <p className="text-xl font-extrabold text-slate-950">{tripsCount ?? 0}</p>
-                  <p className="text-[12px] font-medium text-slate-500">Plans</p>
+                  <p className="text-xl font-bold tabular-nums text-slate-950">{tripsCount ?? 0}</p>
+                  <p className="text-[13px] font-semibold text-slate-500 uppercase tracking-wide">Plans</p>
                 </div>
                 <div className="rounded-xl bg-white p-3">
-                  <p className="text-xl font-extrabold text-slate-950">{recentTrips.length}</p>
-                  <p className="text-[12px] font-medium text-slate-500">Active</p>
+                  <p className="text-xl font-bold tabular-nums text-slate-950">{recentTrips.length}</p>
+                  <p className="text-[13px] font-semibold text-slate-500 uppercase tracking-wide">Active</p>
                 </div>
               </div>
               {!planUsage?.isPremium && (

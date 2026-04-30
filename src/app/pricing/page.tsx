@@ -132,8 +132,8 @@ function PricingContent() {
           <CheckCircle2 className="h-4 w-4" />
           First trip always free — no credit card needed
         </div>
-        <h1 className="text-4xl font-bold">Simple, transparent pricing</h1>
-        <p className="mt-3 text-lg text-muted-foreground">
+        <h1 className="text-4xl font-bold sm:text-5xl tracking-[-0.025em]">Simple, transparent pricing</h1>
+        <p className="mt-3 text-lg text-slate-600">
           Try it free. Upgrade when you want unlimited trips.
         </p>
 
@@ -155,16 +155,16 @@ function PricingContent() {
 
         {/* Yearly toggle */}
         <div className="mt-6 flex items-center justify-center gap-3">
-          <span className={`text-sm ${!yearly ? "font-semibold" : "text-muted-foreground"}`}>Monthly</span>
+          <span className={`text-[15px] ${!yearly ? "font-semibold text-slate-900" : "text-slate-500"}`}>Monthly</span>
           <button
             onClick={() => setYearly(!yearly)}
             className={`relative h-7 w-12 rounded-full transition-colors ${yearly ? "bg-primary" : "bg-muted-foreground/30"}`}
           >
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${yearly ? "translate-x-5.5 left-0.5" : "left-0.5"}`} style={{ transform: yearly ? "translateX(22px)" : "translateX(0)" }} />
           </button>
-          <span className={`text-sm ${yearly ? "font-semibold" : "text-muted-foreground"}`}>
+          <span className={`text-[15px] ${yearly ? "font-semibold text-slate-900" : "text-slate-500"}`}>
             Yearly
-            <Badge variant="secondary" className="ml-1.5 text-[13px]">Save 33%</Badge>
+            <Badge variant="secondary" className="ml-1.5 text-[13px] font-semibold">Save 33%</Badge>
           </span>
         </div>
       </div>
@@ -175,7 +175,7 @@ function PricingContent() {
           <CreditCard className="h-5 w-5 text-blue-600" />
           <div>
             <p className="text-[15px] font-semibold text-slate-900">Secure Stripe checkout</p>
-            <p className="text-[13px] text-slate-500">Payments are handled by Stripe.</p>
+            <p className="text-[14px] text-slate-600">Payments are handled by Stripe.</p>
           </div>
         </div>
         <div className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm">

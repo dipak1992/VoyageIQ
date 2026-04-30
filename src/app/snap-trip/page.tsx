@@ -773,12 +773,12 @@ export default function SnapTripPage() {
                 <div className="flex items-center gap-2 p-4 border-b border-violet-100 bg-violet-50/50">
                   <Settings2 className="h-4 w-4 text-violet-600" />
                   <span className="font-semibold text-sm text-slate-900">Customize your trip</span>
-                  <span className="text-xs text-slate-500">· adjust & regenerate</span>
+                  <span className="text-[13px] text-slate-500">· adjust & regenerate</span>
                 </div>
                 <div className="p-4 space-y-4">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground font-medium">Days</label>
+                      <label className="text-[13px] text-muted-foreground font-medium">Days</label>
                       <select value={prefill.days}
                         onChange={(e) => { const d = Number(e.target.value); handleCustomize({ ...prefill, days: d, budget: d * (prefill.dailyBudget || 150) }); }}
                         className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
@@ -786,14 +786,14 @@ export default function SnapTripPage() {
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground font-medium">Budget (USD)</label>
+                      <label className="text-[13px] text-muted-foreground font-medium">Budget (USD)</label>
                       <input type="number" value={prefill.budget}
                         onBlur={(e) => handleCustomize({ ...prefill, budget: Number(e.target.value) })}
                         onChange={(e) => setPrefill({ ...prefill, budget: Number(e.target.value) })}
                         className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500" />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground font-medium">Traveler</label>
+                      <label className="text-[13px] text-muted-foreground font-medium">Traveler</label>
                       <select value={prefill.travelerType}
                         onChange={(e) => handleCustomize({ ...prefill, travelerType: e.target.value })}
                         className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
@@ -804,7 +804,7 @@ export default function SnapTripPage() {
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground font-medium">Pace</label>
+                      <label className="text-[13px] text-muted-foreground font-medium">Pace</label>
                       <select value={prefill.travelPace}
                         onChange={(e) => handleCustomize({ ...prefill, travelPace: e.target.value })}
                         className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
@@ -814,7 +814,7 @@ export default function SnapTripPage() {
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground font-medium">Season</label>
+                      <label className="text-[13px] text-muted-foreground font-medium">Season</label>
                       <select value={prefill.season}
                         onChange={(e) => handleCustomize({ ...prefill, season: e.target.value })}
                         className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
@@ -825,7 +825,7 @@ export default function SnapTripPage() {
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-xs text-muted-foreground font-medium">Departure City</label>
+                      <label className="text-[13px] text-muted-foreground font-medium">Departure City</label>
                       <input type="text" value={departureCity}
                         onBlur={() => { if (departureCity.trim()) handleCustomize({ ...prefill }); }}
                         onChange={(e) => setDepartureCity(e.target.value)}
@@ -856,13 +856,13 @@ export default function SnapTripPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-semibold text-sm text-slate-900">{acc.name}</p>
-                      <p className="text-xs text-slate-500 capitalize">{acc.type}{acc.neighborhood ? ` · ${acc.neighborhood}` : ""}</p>
+                      <p className="text-[13px] text-slate-500 capitalize">{acc.type}{acc.neighborhood ? ` · ${acc.neighborhood}` : ""}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">
+                    <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-[13px] font-bold text-blue-700">
                       ${acc.pricePerNight}/night
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">{acc.whyRecommended}</p>
+                  <p className="text-sm text-slate-600 mt-2 leading-relaxed">{acc.whyRecommended}</p>
                 </div>
               ))}
             </div>
@@ -880,10 +880,10 @@ export default function SnapTripPage() {
                 <div key={i} className="rounded-xl border border-slate-200 bg-white p-4">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-semibold text-sm text-slate-900">{rest.name}</p>
-                    <span className="shrink-0 text-xs text-amber-600 font-bold">{"$".repeat(rest.priceLevel)}</span>
+                    <span className="shrink-0 text-[13px] text-amber-600 font-bold">{"$".repeat(rest.priceLevel)}</span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5 capitalize">{rest.cuisine} · {rest.meal}</p>
-                  <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{rest.whyRecommended}</p>
+                  <p className="text-[13px] text-slate-500 mt-0.5 capitalize">{rest.cuisine} · {rest.meal}</p>
+                  <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{rest.whyRecommended}</p>
                 </div>
               ))}
             </div>
@@ -904,10 +904,10 @@ export default function SnapTripPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <h4 className="font-bold text-slate-900 text-sm">{day.theme}</h4>
-                    {day.summary && <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{day.summary}</p>}
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-xs text-slate-400 hidden sm:block">{day.items.length} activities</span>
+                      {day.summary && <p className="text-[13px] text-slate-500 mt-0.5 line-clamp-1">{day.summary}</p>}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[13px] text-slate-500 hidden sm:block">{day.items.length} activities</span>
                     <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-open/day:rotate-90" />
                   </div>
                 </summary>
@@ -916,17 +916,17 @@ export default function SnapTripPage() {
                     <div key={idx} className="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50/50 transition-colors">
                       {/* Timeline connector */}
                       <div className="flex flex-col items-center shrink-0 w-20">
-                        <span className="text-xs font-mono text-slate-400 text-center">{item.timeSlot}</span>
+                        <span className="text-[13px] font-mono text-slate-500 text-center">{item.timeSlot}</span>
                         {idx < day.items.length - 1 && <div className="w-px h-6 bg-slate-200 mt-1" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="font-semibold text-sm text-slate-900">{item.title}</span>
-                          <span className="shrink-0 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${item.estimatedCost}</span>
+                          <span className="shrink-0 text-[13px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${item.estimatedCost}</span>
                         </div>
-                        {item.description && <p className="text-xs text-slate-600 mt-0.5 leading-relaxed line-clamp-2">{item.description}</p>}
-                        {item.tip && <p className="text-xs text-slate-500 mt-1 flex items-start gap-1"><span>💡</span> {item.tip}</p>}
-                        {item.duration > 0 && <span className="inline-block mt-1 text-[10px] text-slate-400">{item.duration} min</span>}
+                        {item.description && <p className="text-sm text-slate-600 mt-0.5 leading-relaxed line-clamp-2">{item.description}</p>}
+                        {item.tip && <p className="text-[13px] text-slate-500 mt-1 flex items-start gap-1"><span>💡</span> {item.tip}</p>}
+                        {item.duration > 0 && <span className="inline-block mt-1 text-[11px] text-slate-400">{item.duration} min</span>}
                       </div>
                     </div>
                   ))}

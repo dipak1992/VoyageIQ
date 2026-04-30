@@ -424,7 +424,7 @@ export default function SharedTripPage({
                         <h3 className="font-semibold text-sm">
                           Day {day.dayNumber}: {day.theme}
                         </h3>
-                        <span className="text-xs text-muted-foreground">{day.summary.split("—")[1]?.trim()}</span>
+                        <span className="text-[13px] text-muted-foreground">{day.summary.split("—")[1]?.trim()}</span>
                       </div>
                       <div className="space-y-2">
                         {day.items.map((item, idx) => (
@@ -440,12 +440,12 @@ export default function SharedTripPage({
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs text-muted-foreground w-20 shrink-0">{item.timeSlot}</span>
+                                <span className="text-[13px] text-muted-foreground w-20 shrink-0">{item.timeSlot}</span>
                                 <span className="font-medium truncate">{item.title}</span>
-                                <span className="text-xs text-muted-foreground ml-auto shrink-0">${item.estimatedCost}</span>
+                                <span className="text-[13px] text-muted-foreground ml-auto shrink-0">${item.estimatedCost}</span>
                               </div>
                               {item.tip && (
-                                <p className="ml-20 text-xs text-muted-foreground mt-0.5">
+                                <p className="ml-20 text-[13px] text-muted-foreground mt-0.5">
                                   Tip: {item.tip}
                                 </p>
                               )}
@@ -479,9 +479,9 @@ export default function SharedTripPage({
                             <div key={i} className="rounded-lg border p-3 text-sm">
                               <div className="flex items-center justify-between">
                                 <span className="font-medium">{acc.name}</span>
-                                <Badge variant="outline" className="text-xs">${acc.pricePerNight}/night</Badge>
+                                <Badge variant="outline" className="text-[13px]">${acc.pricePerNight}/night</Badge>
                               </div>
-                              <p className="text-xs text-muted-foreground mt-1">{acc.whyRecommended}</p>
+                              <p className="text-[13px] text-muted-foreground mt-1">{acc.whyRecommended}</p>
                             </div>
                           ))}
                         </div>
@@ -500,9 +500,9 @@ export default function SharedTripPage({
                             <div key={i} className="rounded-lg border p-3 text-sm">
                               <div className="flex items-center justify-between">
                                 <span className="font-medium">{r.name}</span>
-                                <Badge variant="outline" className="text-xs capitalize">{r.meal}</Badge>
+                                <Badge variant="outline" className="text-[13px] capitalize">{r.meal}</Badge>
                               </div>
-                              <p className="text-xs text-muted-foreground mt-1">{r.cuisine} · {r.whyRecommended}</p>
+                              <p className="text-[13px] text-muted-foreground mt-1">{r.cuisine} · {r.whyRecommended}</p>
                             </div>
                           ))}
                         </div>

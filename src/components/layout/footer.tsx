@@ -138,7 +138,7 @@ export function Footer() {
 
           {/* Column 2: Product */}
           <div>
-            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">
+            <h4 className="mb-4 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500">
               Product
             </h4>
             <ul className="space-y-2.5">
@@ -172,7 +172,7 @@ export function Footer() {
 
           {/* Column 3: Explore */}
           <div>
-            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">
+            <h4 className="mb-4 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500">
               Explore
             </h4>
             <ul className="space-y-2.5">
@@ -206,7 +206,7 @@ export function Footer() {
 
           {/* Column 4: Company */}
           <div>
-            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">
+            <h4 className="mb-4 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500">
               Company
             </h4>
             <ul className="space-y-2.5">
@@ -240,7 +240,7 @@ export function Footer() {
 
           {/* Column 5: Newsletter */}
           <div>
-            <h4 className="mb-4 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">
+            <h4 className="mb-4 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500">
               Stay Inspired
             </h4>
             <p className="text-[13px] text-slate-500 mb-3 leading-relaxed">

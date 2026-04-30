@@ -162,7 +162,7 @@ function PlanWizard({ user }: { user: { id: string } | null }) {
       >
         <span className="text-2xl">{current.emoji}</span>
         <h3 className="mt-1 text-xl font-bold text-white sm:text-2xl">{current.label}</h3>
-        <p className="text-white/50 text-sm mt-1">Step {step + 1} of {WIZARD_STEPS.length}</p>
+        <p className="text-white/75 text-[13px] mt-1">Step {step + 1} of {WIZARD_STEPS.length}</p>
       </motion.div>
 
       {/* Option cards */}
@@ -200,8 +200,8 @@ function PlanWizard({ user }: { user: { id: string } | null }) {
                 </span>
               )}
               <span className="text-2xl">{opt.icon}</span>
-              <span className="font-semibold text-white text-sm leading-tight">{opt.label}</span>
-              <span className="text-white/60 text-xs leading-tight">{opt.sub}</span>
+              <span className="font-semibold text-white text-[15px] leading-tight">{opt.label}</span>
+              <span className="text-white/80 text-[13px] leading-tight">{opt.sub}</span>
             </motion.button>
           );
         })}
@@ -212,7 +212,7 @@ function PlanWizard({ user }: { user: { id: string } | null }) {
         <div className="mt-5 flex justify-center">
           <button
             onClick={back}
-            className="flex items-center gap-1.5 text-sm text-white/50 hover:text-white/80 transition-colors"
+            className="flex items-center gap-1.5 text-sm text-white/75 hover:text-white transition-colors"
           >
             <ChevronLeft className="h-4 w-4" />
             Back
@@ -372,7 +372,7 @@ export default function LandingPage() {
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 px-5 py-2 text-sm backdrop-blur-md">
               <Sparkles className="h-4 w-4 text-amber-300" />
               <span className="font-semibold text-white">AI travel concierge from a photo</span>
-              <span className="text-white/50 hidden sm:inline">·</span>
+              <span className="text-white/40 hidden sm:inline">·</span>
               <span className="text-white/80 hidden sm:inline">Free to try</span>
             </div>
             <h1 className="max-w-3xl text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
@@ -449,7 +449,7 @@ export default function LandingPage() {
                 </div>
                 <CardContent className="p-5">
                   {snapAnalyzing && (
-                    <p className="text-xs text-white/50 text-center animate-pulse transition-opacity duration-500">
+                    <p className="text-[13px] text-white/75 text-center animate-pulse transition-opacity duration-500">
                       {FUN_FACTS[funFact]}
                     </p>
                   )}
@@ -558,7 +558,7 @@ export default function LandingPage() {
         <div className="relative mx-auto max-w-3xl px-4">
           {/* Header */}
           <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs text-white/80 mb-4 backdrop-blur">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[13px] text-white/90 mb-4 backdrop-blur">
               <Sparkles className="h-3.5 w-3.5 text-violet-400" />
               No photo? No problem.
             </div>
@@ -569,7 +569,7 @@ export default function LandingPage() {
                 AI picks the perfect destination.
               </span>
             </h2>
-            <p className="mt-3 text-white/60 text-sm sm:text-base max-w-md mx-auto">
+            <p className="mt-3 text-white/80 text-sm sm:text-base max-w-md mx-auto">
               Answer 4 quick questions and we&apos;ll surprise you with a destination + full trip plan tailored to you.
             </p>
           </div>
