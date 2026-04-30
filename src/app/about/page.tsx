@@ -23,11 +23,11 @@ import {
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "About SnapTrip — Snap It. Plan It. Go. | AI Travel Planner",
+  title: "About SnapTrip — Travel Decision Confidence From Any Photo",
   description:
-    "SnapTrip was built by Dipak & Suprabha — a Nepal-born couple who spent 47 hours planning a trip they cancelled. Now their AI turns any travel photo into a complete itinerary in under 60 seconds.",
+    "SnapTrip was built by Dipak & Suprabha after they spent 47 hours planning a trip they cancelled. Now SnapTrip turns inspiration into a realistic trip check with cost, ease, season, and next steps.",
   openGraph: {
-    title: "About SnapTrip — Snap It. Plan It. Go.",
+    title: "About SnapTrip — Travel Decision Confidence",
     description:
       "Your camera roll is full of places you'll never visit. We built the fix. Meet the founders behind SnapTrip.",
     type: "website",
@@ -48,23 +48,23 @@ const DIFFERENTIATORS = [
     icon: Camera,
     title: "Photo-first planning",
     description:
-      "No other travel app starts from a photo. Upload any image — a screenshot, a postcard, a random snap from your camera roll — and get a real itinerary.",
+      "Upload any image — a screenshot, a postcard, a random snap from your camera roll — and see whether that trip is realistic before you plan it.",
     color: "text-violet-600",
     bg: "bg-violet-50",
   },
   {
     icon: Zap,
-    title: "60 seconds, not 6 hours",
+    title: "Confidence before itinerary",
     description:
-      "Flights, hotels, daily routes, budget breakdown — generated in under a minute. The same plan would take you an entire evening to research.",
+      "SnapTrip checks budget, season, travel ease, hidden-cost risk, and fit before asking you to commit to a day-by-day plan.",
     color: "text-amber-600",
     bg: "bg-amber-50",
   },
   {
     icon: Globe,
-    title: "AI that actually knows places",
+    title: "Structured, not chat-only",
     description:
-      "Enhanced AI detection identifies landmarks, hidden gems, and off-the-beaten-path spots that generic travel sites miss entirely.",
+      "ChatGPT gives ideas. SnapTrip gives scores, compare cards, saved trip memory, checklists, and shareable next steps.",
     color: "text-emerald-600",
     bg: "bg-emerald-50",
   },
@@ -125,7 +125,7 @@ export default function AboutPage() {
             </Link>
           </div>
           <p className="text-sm text-white/60 mt-4">
-            Upload any photo. Get a full itinerary in 60 seconds.
+            Upload any photo. See if the trip is realistic before you overplan.
           </p>
         </div>
       </div>
@@ -134,12 +134,12 @@ export default function AboutPage() {
       <section className="py-16 px-4 border-b border-slate-100">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-2xl md:text-3xl font-semibold text-slate-900 leading-snug">
-            SnapTrip is an AI travel planner that builds{" "}
+            SnapTrip is a travel decision hub that turns inspiration into{" "}
             <span className="bg-gradient-to-r from-violet-600 to-pink-600 bg-clip-text text-transparent">
-              complete trip itineraries
+              trip confidence
             </span>{" "}
-            — whether you start with a photo or your preferences — flights,
-            hotels, daily plans, and budget — in under 60 seconds.
+            — whether you start with a photo or your preferences — realistic
+            cost, travel ease, season risk, hidden costs, and the next best action.
           </p>
         </div>
         <div className="mx-auto mt-10 max-w-5xl">
@@ -210,8 +210,8 @@ export default function AboutPage() {
                 Those questions became SnapTrip — an AI that can either identify
                 any location from a photo <em>or</em> find your perfect
                 destination based on your budget, dates, and interests — and
-                build a complete, bookable itinerary in seconds. No browsing. No
-                tabs. No stress.
+                show whether the trip is realistic before building the plan. No
+                browsing. No tabs. No pretending every itinerary is equally doable.
               </p>
             </div>
           </div>
@@ -223,7 +223,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-5xl space-y-5">
           <PublicConversionStrip
             title="See the product behind the story"
-            description="Upload a travel photo or choose a destination. SnapTrip turns inspiration into a full itinerary with budget, stays, food, route timing, and shareable next steps."
+            description="Upload a travel photo or choose a destination. SnapTrip checks cost, ease, season, hidden-cost risk, and fit before building a shareable plan."
             primaryHref="/snap-trip"
             primaryLabel="Try Snap Trip Free"
             secondaryHref="/destinations"
@@ -332,7 +332,7 @@ export default function AboutPage() {
                 </div>
                 <div>
                   <h3 className="font-bold text-slate-900 text-xl">Snap Trip</h3>
-                  <p className="text-xs text-violet-600 font-medium">Photo → Itinerary</p>
+                  <p className="text-xs text-violet-600 font-medium">Photo → Confidence check</p>
                 </div>
               </div>
 
@@ -341,8 +341,8 @@ export default function AboutPage() {
               </p>
               <p className="text-base text-slate-600 leading-relaxed mb-6">
                 Upload any travel photo — a screenshot, a postcard, a random
-                snap — and our AI identifies the location and builds a complete
-                itinerary in seconds.
+                snap — and SnapTrip identifies the place, checks cost and ease,
+                then builds the plan.
               </p>
 
               {/* Steps */}
@@ -350,7 +350,7 @@ export default function AboutPage() {
                 {[
                   { icon: Camera, text: "Upload any travel photo" },
                   { icon: Sparkles, text: "AI identifies the exact location" },
-                  { icon: Map, text: "Get flights, hotels & daily plans instantly" },
+                  { icon: Map, text: "See budget, season risk & next steps" },
                 ].map(({ icon: StepIcon, text }) => (
                   <div key={text} className="flex items-center gap-3">
                     <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-violet-50">
@@ -380,18 +380,17 @@ export default function AboutPage() {
                   <Compass className="h-6 w-6 text-white" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-xl">AI Trip Planner</h3>
-                  <p className="text-xs text-blue-600 font-medium">Preferences → Perfect Trip</p>
+                  <h3 className="font-bold text-slate-900 text-xl">Realistic Trip Finder</h3>
+                  <p className="text-xs text-blue-600 font-medium">Preferences → Best fit</p>
                 </div>
               </div>
 
               <p className="text-slate-900 font-semibold mb-3 text-lg">
-                &ldquo;I want to travel — find the perfect trip for me.&rdquo;
+                &ldquo;I want to travel — find the trip I can actually take.&rdquo;
               </p>
               <p className="text-base text-slate-600 leading-relaxed mb-6">
                 Tell us your budget, dates, interests, and who&apos;s traveling
-                — our AI picks the ideal destination and builds a personalized
-                itinerary tailored to your life.
+                — SnapTrip compares realistic destinations and explains the best fit.
               </p>
 
               {/* Steps */}
@@ -399,7 +398,7 @@ export default function AboutPage() {
                 {[
                   { icon: SlidersHorizontal, text: "Set budget, dates & travel style" },
                   { icon: CalendarDays, text: "Add interests, pace & group size" },
-                  { icon: Plane, text: "Get a personalized trip — destination included" },
+                  { icon: Plane, text: "Get confidence, tradeoffs & a plan" },
                 ].map(({ icon: StepIcon, text }) => (
                   <div key={text} className="flex items-center gap-3">
                     <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-50">
@@ -424,7 +423,7 @@ export default function AboutPage() {
           <div className="text-center mb-6">
             <p className="inline-flex items-center gap-2 text-slate-500 text-sm font-medium">
               <span className="h-px w-8 bg-slate-300" />
-              Both modes generate the same detailed output
+              Both modes lead to the same decision hub
               <span className="h-px w-8 bg-slate-300" />
             </p>
           </div>
@@ -433,9 +432,9 @@ export default function AboutPage() {
           <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
               {[
-                { label: "Day-by-day itinerary", icon: CalendarDays },
-                { label: "Flight & hotel picks", icon: Plane },
-                { label: "Full budget breakdown", icon: SlidersHorizontal },
+                { label: "Confidence score", icon: CalendarDays },
+                { label: "Budget realism", icon: Plane },
+                { label: "Compare & rewrites", icon: SlidersHorizontal },
                 { label: "Visa & permit info", icon: Globe },
               ].map(({ label, icon: ItemIcon }) => (
                 <div key={label} className="flex flex-col items-center gap-2">
@@ -596,7 +595,7 @@ export default function AboutPage() {
           </h2>
           <p className="text-white/80 mb-8 text-lg">
             Got a photo? Upload it. Don&apos;t know where to go? Tell us what
-            you want. Either way — full itinerary in 60 seconds.
+            you want. Either way — see what is realistic before you commit.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/snap-trip">

@@ -890,7 +890,7 @@ function TripDetailView({
               <Crown className="h-5 w-5 text-amber-300" />
               <span className="text-sm font-bold">Upgrade to Pro</span>
             </div>
-            <p className="text-sm text-white/80">Unlock the full experience — customize, regenerate, and download unlimited trips</p>
+            <p className="text-sm text-white/80">Unlock confidence tools — compare, rewrite, export, and make this trip easier to take</p>
           </div>
           <div className="bg-white p-5">
             <div className="grid grid-cols-2 gap-4 mb-4">
@@ -903,11 +903,11 @@ function TripDetailView({
                   <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[10px] font-bold text-white">BEST VALUE</span>
                 </div>
                 <p className="text-2xl font-bold text-violet-700">$7.99</p>
-                <p className="text-xs text-violet-600 font-medium">per month · unlimited</p>
+                <p className="text-xs text-violet-600 font-medium">per month · Pro tools</p>
               </div>
             </div>
             <ul className="space-y-2 mb-4">
-              {["Unlimited trip generation", "All itinerary days unlocked", "Customize & regenerate plans", "Priority AI processing", "PDF export & premium sharing"].map((f) => (
+              {["Compare realistic options", "Make cheaper/easier/weather-safe", "Hidden-cost and readiness tools", "Contextual Maya trip help", "PDF export & premium sharing"].map((f) => (
                 <li key={f} className="flex items-center gap-2 text-sm text-slate-700">
                   <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
                   {f}
@@ -917,7 +917,7 @@ function TripDetailView({
             <Link href="/pricing?checkout=pro_monthly&feature=premium_version">
               <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700" size="lg">
                 <Sparkles className="mr-2 h-4 w-4" />
-                Go Pro — Unlimited Trips
+                Go Pro — Confidence Tools
               </Button>
             </Link>
             <p className="text-center text-[11px] text-slate-400 mt-2">2 trips = break-even vs per-trip pricing</p>

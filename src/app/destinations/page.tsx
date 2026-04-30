@@ -8,12 +8,12 @@ import { JourneySteps, PublicConversionStrip } from "@/components/public/public-
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Travel Destinations",
+  title: "Realistic Travel Destinations",
   description:
-    "Explore top travel destinations with AI-generated sample itineraries. Japan, France, Italy, Thailand, and more — browse free trip previews and plan your perfect vacation.",
+    "Explore top destinations through realistic trip checks. Compare budget fit, best time, travel ease, and confidence before planning.",
   openGraph: {
     title: "Travel Destinations | SnapTrip",
-    description: "Browse AI-generated itineraries for the world's top destinations.",
+    description: "Browse destination ideas and turn them into realistic trip checks.",
   },
 };
 
@@ -45,11 +45,11 @@ export default function DestinationsPage() {
       <div className="bg-gradient-to-br from-blue-600 via-violet-600 to-pink-600 text-white">
         <div className="mx-auto max-w-6xl px-4 py-14 text-center">
           <h1 className="text-3xl md:text-4xl font-bold">
-            Top Travel Destinations
+            Find Destinations You Can Actually Take
           </h1>
           <p className="mt-3 text-white/80 max-w-lg mx-auto">
-            Browse sample AI-generated itineraries for the world&apos;s most popular destinations.
-            Find inspiration, then create your own personalized trip.
+            Browse destination ideas, then check realistic cost, timing, travel ease,
+            and fit before you spend hours planning.
           </p>
         </div>
       </div>
@@ -58,7 +58,7 @@ export default function DestinationsPage() {
         <div className="mb-8">
           <PublicConversionStrip
             title="Find a destination that fits your budget and month"
-            description="Browse sample itineraries, then generate a personalized version with your traveler type, pace, budget, hotels, and restaurants."
+            description="Browse sample ideas, then generate a personalized confidence check with your traveler type, pace, budget, season, and departure city."
             primaryHref="/inspire"
             primaryLabel="Find my best match"
             secondaryHref="/snap-trip"
@@ -77,7 +77,7 @@ export default function DestinationsPage() {
             Don&apos;t see your destination?
           </h2>
           <p className="mt-2 text-slate-500">
-            SnapTrip supports 77+ countries. Generate a personalized itinerary for anywhere in 60 seconds.
+            Start with your budget, dates, departure city, and travel style. SnapTrip will find a realistic match.
           </p>
           <Link href="/dashboard" className="inline-block mt-5">
             <Button size="lg">

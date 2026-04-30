@@ -16,9 +16,9 @@ interface Row {
 
 const ROWS: Row[] = [
   {
-    feature: "Full day-by-day itinerary",
+    feature: "Travel Confidence Score",
     snaptrip: true,
-    chatgpt: "partial",
+    chatgpt: false,
     google: false,
     tripadvisor: false,
   },
@@ -30,46 +30,46 @@ const ROWS: Row[] = [
     tripadvisor: false,
   },
   {
-    feature: "Real budget breakdown",
+    feature: "Realistic budget + hidden-cost risk",
     snaptrip: true,
     chatgpt: "partial",
     google: false,
     tripadvisor: false,
   },
   {
-    feature: "Hotel & restaurant picks",
-    snaptrip: true,
-    chatgpt: "partial",
-    google: true,
-    tripadvisor: true,
-  },
-  {
-    feature: "No signup to try",
-    snaptrip: true,
-    chatgpt: false,
-    google: true,
-    tripadvisor: true,
-  },
-  {
-    feature: "Personalized to your vibe",
-    snaptrip: true,
-    chatgpt: "partial",
-    google: false,
-    tripadvisor: false,
-  },
-  {
-    feature: "Results in under 15 seconds",
-    snaptrip: true,
-    chatgpt: false,
-    google: true,
-    tripadvisor: true,
-  },
-  {
-    feature: "Shareable trip link",
+    feature: "Structured compare mode",
     snaptrip: true,
     chatgpt: false,
     google: false,
     tripadvisor: false,
+  },
+  {
+    feature: "Saved trip memory and checklist",
+    snaptrip: true,
+    chatgpt: false,
+    google: false,
+    tripadvisor: false,
+  },
+  {
+    feature: "Constraint rewrites: cheaper, easier, weather-safe",
+    snaptrip: true,
+    chatgpt: false,
+    google: false,
+    tripadvisor: false,
+  },
+  {
+    feature: "Shareable operational trip page",
+    snaptrip: true,
+    chatgpt: false,
+    google: false,
+    tripadvisor: false,
+  },
+  {
+    feature: "Nepal trek altitude/permit/readiness intelligence",
+    snaptrip: true,
+    chatgpt: false,
+    google: false,
+    tripadvisor: "partial",
   },
 ];
 
@@ -111,7 +111,7 @@ export function ComparisonTable() {
             Why travelers choose SnapTrip
           </h2>
           <p className="mt-3 text-base text-slate-500 max-w-xl mx-auto">
-            Other tools give you search results or generic advice. SnapTrip gives you a complete, personalized trip plan — in seconds.
+            ChatGPT gives ideas. SnapTrip tells you which trip you can actually take, what it will really cost, and what to do next.
           </p>
         </div>
 

@@ -172,10 +172,10 @@ export default async function DestinationPage({ params }: Props) {
 
         {/* Sample Itinerary */}
         <h2 className="mt-12 text-2xl font-bold text-slate-900">
-          Sample {content.sampleItinerary.length}-Day Itinerary
+          Sample {content.sampleItinerary.length}-Day Trip Preview
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          A preview of what SnapTrip AI can generate — personalized to your budget and interests.
+          A preview of the plan. Generate your version to see confidence, budget fit, hidden-cost risk, and best timing.
         </p>
 
         <div className="mt-6 space-y-4">
@@ -219,7 +219,7 @@ export default async function DestinationPage({ params }: Props) {
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <p>
             This is a sample itinerary preview. Sign up for SnapTrip to generate a fully personalized
-            itinerary with exact budgets, hotel recommendations, restaurant picks, and day-by-day timing.
+            trip check with realistic budget, decision signals, readiness steps, and day-by-day timing.
           </p>
         </div>
 
@@ -234,8 +234,7 @@ export default async function DestinationPage({ params }: Props) {
             Want a personalized {country.name} trip?
           </h2>
           <p className="mt-2 text-slate-500 max-w-md mx-auto">
-            Our AI generates a complete itinerary with budgets, hotels, restaurants,
-            and activities — tailored to your travel style and budget.
+            SnapTrip checks cost, ease, season, hidden costs, and fit before building the itinerary around your travel style and budget.
           </p>
           <div className="mt-5 flex justify-center gap-3 flex-wrap">
             <Link href={`/plan/${code.toLowerCase()}`}>

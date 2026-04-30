@@ -153,8 +153,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/chat" className="text-[13px] text-slate-600 hover:text-slate-900 transition-colors">
-                  Ask Maya (AI Chat)
+                <Link href="/chat?prompt=What%20should%20I%20check%20before%20I%20book%20this%20trip%3F" className="text-[13px] text-slate-600 hover:text-slate-900 transition-colors">
+                  Maya Trip Help
                 </Link>
               </li>
               <li>
@@ -283,7 +283,7 @@ export function Footer() {
             <span className="hidden sm:inline text-slate-200">·</span>
             <span className="flex items-center gap-1.5">
               <Globe className="h-3.5 w-3.5 text-blue-500" />
-              77+ Countries
+              Realistic Trip Checks
             </span>
             <span className="hidden sm:inline text-slate-200">·</span>
             <span className="flex items-center gap-1.5">

@@ -241,8 +241,8 @@ export default function ExplorePage() {
             <h1 className="text-3xl md:text-4xl font-bold">Explore Trips</h1>
           </div>
           <p className="text-white/80 max-w-lg mx-auto">
-            Browse real AI-generated itineraries from the SnapTrip community.
-            Find inspiration, save favorites, or duplicate and make them your own.
+            Browse realistic trip ideas with cost, timing, and fit in mind.
+            Find inspiration, then turn it into a private plan you can actually take.
           </p>
         </div>
       </div>

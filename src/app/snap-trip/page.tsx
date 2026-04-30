@@ -1357,7 +1357,7 @@ export default function SnapTripPage() {
                     </div>
                     <h4 className="font-bold text-slate-900 text-lg mt-2">Unlock your full {analysis.location.city} plan</h4>
                     <p className="text-sm text-slate-600 mt-1">
-                      You just saw Day 1 — sign up free to unlock all {trip.destinations[0]?.itinerary.length || 7} days, hotels, restaurants, and budget breakdown.
+                      You just saw Day 1 — sign up free to unlock all {trip.destinations[0]?.itinerary.length || 7} days, realistic budget, confidence signals, and next steps.
                     </p>
                     <div className="mt-4 space-y-2">
                       <Button
@@ -1770,8 +1770,8 @@ export default function SnapTripPage() {
                   step: "03",
                   icon: MapPin,
                   gradient: "from-amber-500 to-orange-500",
-                  title: "Get a Full Trip Plan",
-                  desc: "Receive a complete day-by-day itinerary with budget estimates, hotel picks, local tips, and hidden gems — instantly.",
+                  title: "Get a Reality Check",
+                  desc: "See realistic cost, travel ease, season risk, hidden-cost warnings, and the best next step before the itinerary.",
                   accent: "text-amber-600",
                   bg: "bg-amber-50",
                 },
@@ -1805,7 +1805,7 @@ export default function SnapTripPage() {
           <div className="mb-10">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-black text-slate-900 tracking-[-0.02em]">Why travelers love Snap Trip</h2>
-              <p className="text-[15px] text-slate-500 mt-1">The fastest way to go from inspiration to itinerary</p>
+              <p className="text-[15px] text-slate-500 mt-1">The fastest way to go from inspiration to a trip you can actually take</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[
@@ -1814,8 +1814,8 @@ export default function SnapTripPage() {
                   color: "text-amber-600",
                   bg: "bg-amber-50",
                   stat: "60s",
-                  label: "Instant plan",
-                  desc: "Full itinerary from a single photo",
+                  label: "Fast reality check",
+                  desc: "Confidence from a single photo",
                 },
                 {
                   icon: Camera,
@@ -1829,9 +1829,9 @@ export default function SnapTripPage() {
                   icon: Globe,
                   color: "text-blue-600",
                   bg: "bg-blue-50",
-                  stat: "77+",
-                  label: "Countries",
-                  desc: "AI plans trips worldwide instantly",
+                  stat: "Fit",
+                  label: "Reality check",
+                  desc: "Cost, ease, season, and hidden-cost risk",
                 },
                 {
                   icon: Star,
@@ -1862,16 +1862,16 @@ export default function SnapTripPage() {
               <div className="p-6 sm:p-8">
                 <div className="text-center mb-6">
                   <h2 className="text-xl font-bold text-slate-900">What you get from every Snap Trip</h2>
-                  <p className="text-sm text-slate-500 mt-1">One photo unlocks everything you need to travel</p>
+                  <p className="text-sm text-slate-500 mt-1">One photo starts a structured travel decision</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {[
-                    { icon: <Calendar className="h-5 w-5 text-violet-600" />, bg: "bg-violet-50", title: "Day-by-day itinerary", desc: "Morning, afternoon, and evening plans for every day of your trip" },
-                    { icon: <DollarSign className="h-5 w-5 text-emerald-600" />, bg: "bg-emerald-50", title: "Full budget breakdown", desc: "Budget, mid-range, and premium cost estimates for flights, hotels, food & activities" },
-                    { icon: <Hotel className="h-5 w-5 text-blue-600" />, bg: "bg-blue-50", title: "Hotel recommendations", desc: "Curated stays at every price point — hostels to luxury resorts" },
-                    { icon: <Utensils className="h-5 w-5 text-orange-600" />, bg: "bg-orange-50", title: "Local food & restaurants", desc: "Must-try dishes, street food spots, and restaurant recommendations" },
-                    { icon: <Compass className="h-5 w-5 text-pink-600" />, bg: "bg-pink-50", title: "Hidden gems & local tips", desc: "Beyond-tourist spots that locals love — included in every plan" },
-                    { icon: <MapPin className="h-5 w-5 text-amber-600" />, bg: "bg-amber-50", title: "Practical travel info", desc: "Visa tips, best seasons, transport options, and cultural notes" },
+                    { icon: <Calendar className="h-5 w-5 text-violet-600" />, bg: "bg-violet-50", title: "Travel Confidence Score", desc: "A clear answer to whether this trip is realistic for your budget, dates, and style" },
+                    { icon: <DollarSign className="h-5 w-5 text-emerald-600" />, bg: "bg-emerald-50", title: "Budget + hidden costs", desc: "Flights, stay, food, transport, fees, transfers, buffer, and cost warnings" },
+                    { icon: <Hotel className="h-5 w-5 text-blue-600" />, bg: "bg-blue-50", title: "Stay and logistics fit", desc: "Where to stay, how easy the route feels, and what could make it stressful" },
+                    { icon: <Utensils className="h-5 w-5 text-orange-600" />, bg: "bg-orange-50", title: "Food and activity context", desc: "Useful picks after the trip passes the cost, timing, and pace check" },
+                    { icon: <Compass className="h-5 w-5 text-pink-600" />, bg: "bg-pink-50", title: "Cheaper/easier rewrites", desc: "One-click improvements instead of random AI rerolls" },
+                    { icon: <MapPin className="h-5 w-5 text-amber-600" />, bg: "bg-amber-50", title: "Readiness checklist", desc: "Visa, permits, packing, bookings, sharing, and what to do next" },
                   ].map(({ icon, bg, title, desc }) => (
                     <div key={title} className="flex items-start gap-3 rounded-xl border border-slate-100 bg-white p-4 hover:border-violet-200 hover:shadow-sm transition-all">
                       <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${bg}`}>
