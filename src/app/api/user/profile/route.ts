@@ -3,6 +3,57 @@ import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
+function normalizeBudget(value: unknown) {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
+  if (typeof value !== "string") return null;
+
+  const budgetMap: Record<string, number> = {
+    low: 1000,
+    mid: 3000,
+    high: 5000,
+    premium: 7500,
+  };
+
+  return budgetMap[value] ?? null;
+}
+
+async function savePreferences(
+  userId: string,
+  preferences: {
+    defaultBudget?: unknown;
+    budget?: unknown;
+    travelerType?: unknown;
+    interests?: unknown;
+    preferredPace?: unknown;
+  }
+) {
+  const defaultBudget = normalizeBudget(preferences.defaultBudget ?? preferences.budget);
+  const travelerType =
+    typeof preferences.travelerType === "string" ? preferences.travelerType : null;
+  const preferredPace =
+    typeof preferences.preferredPace === "string" ? preferences.preferredPace : null;
+  const interests = Array.isArray(preferences.interests)
+    ? preferences.interests.filter((i): i is string => typeof i === "string").slice(0, 12)
+    : [];
+
+  await prisma.userProfile.upsert({
+    where: { userId },
+    update: {
+      ...(defaultBudget !== null && { defaultBudget }),
+      ...(travelerType !== null && { travelerType }),
+      ...(preferences.interests !== undefined && { interests }),
+      ...(preferredPace !== null && { preferredPace }),
+    },
+    create: {
+      userId,
+      defaultBudget,
+      travelerType,
+      interests,
+      preferredPace,
+    },
+  });
+}
+
 // GET — full profile data
 export async function GET(req: NextRequest) {
   const token = req.cookies.get("token")?.value;
@@ -40,6 +91,7 @@ export async function GET(req: NextRequest) {
       tripCount: user._count.trips,
       savedTripCount: user._count.savedTrips,
     },
+    tripsCount: user._count.trips,
     preferences: user.profile
       ? {
           defaultBudget: user.profile.defaultBudget,
@@ -99,27 +151,24 @@ export async function PATCH(req: NextRequest) {
 
   // Update preferences
   if (body.preferences) {
-    const p = body.preferences;
-    await prisma.userProfile.upsert({
-      where: { userId: payload.id },
-      update: {
-        ...(p.defaultBudget !== undefined && { defaultBudget: p.defaultBudget }),
-        ...(p.travelerType !== undefined && { travelerType: p.travelerType }),
-        ...(p.interests !== undefined && { interests: p.interests }),
-        ...(p.preferredPace !== undefined && { preferredPace: p.preferredPace }),
-      },
-      create: {
-        userId: payload.id,
-        defaultBudget: p.defaultBudget || null,
-        travelerType: p.travelerType || null,
-        interests: p.interests || [],
-        preferredPace: p.preferredPace || null,
-      },
-    });
+    await savePreferences(payload.id, body.preferences);
     return NextResponse.json({ success: true });
   }
 
   return NextResponse.json({ error: "No valid update provided" }, { status: 400 });
+}
+
+// POST — save onboarding preferences
+export async function POST(req: NextRequest) {
+  const token = req.cookies.get("token")?.value;
+  if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const payload = await verifyToken(token);
+  if (!payload) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const body = await req.json().catch(() => ({}));
+  await savePreferences(payload.id, body);
+  return NextResponse.json({ success: true });
 }
 
 // DELETE — delete account

@@ -19,6 +19,9 @@ import {
   Clock,
   ArrowRight,
   Mountain,
+  Search,
+  Filter,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -47,6 +50,7 @@ interface SavedDestination {
 }
 
 type ViewMode = "grid" | "timeline";
+type TripFilter = "all" | "budget" | "premium" | "weeklong" | "short";
 
 export default function TripsPage() {
   const { user, loading } = useAuth();
@@ -56,6 +60,30 @@ export default function TripsPage() {
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [sharingId, setSharingId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<TripFilter>("all");
+
+  const filteredDestinations = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return destinations.filter((dest) => {
+      const matchesQuery =
+        !q ||
+        dest.name.toLowerCase().includes(q) ||
+        dest.country.toLowerCase().includes(q) ||
+        dest.continent.toLowerCase().includes(q) ||
+        dest.input?.travelerType.toLowerCase().includes(q) ||
+        dest.input?.season.toLowerCase().includes(q);
+
+      const matchesFilter =
+        filter === "all" ||
+        (filter === "budget" && dest.estimatedTotal <= 1500) ||
+        (filter === "premium" && dest.estimatedTotal >= 4000) ||
+        (filter === "weeklong" && dest.daysAllocated >= 7) ||
+        (filter === "short" && dest.daysAllocated <= 4);
+
+      return matchesQuery && matchesFilter;
+    });
+  }, [destinations, filter, query]);
 
   const fetchTrips = useCallback(async () => {
     try {
@@ -82,7 +110,7 @@ export default function TripsPage() {
 
   // Group destinations by month/year for timeline view
   const groupedTrips = useMemo(() => {
-    const sorted = [...destinations].sort(
+    const sorted = [...filteredDestinations].sort(
       (a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime()
     );
     const groups: Record<string, SavedDestination[]> = {};
@@ -97,7 +125,7 @@ export default function TripsPage() {
       groups[monthYear].push(dest);
     }
     return groups;
-  }, [destinations]);
+  }, [filteredDestinations]);
 
   const handleRemove = async (dest: SavedDestination, e: React.MouseEvent) => {
     e.preventDefault();
@@ -206,6 +234,59 @@ export default function TripsPage() {
         </div>
       </div>
 
+      {destinations.length > 0 && (
+        <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search by destination, country, season, or traveler type"
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 text-[15px] outline-none transition focus:border-blue-300 focus:bg-white focus:ring-2 focus:ring-blue-100"
+              />
+              {query && (
+                <button
+                  onClick={() => setQuery("")}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  aria-label="Clear search"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-2 overflow-x-auto">
+              <span className="hidden items-center gap-1 text-[13px] font-semibold text-slate-500 sm:flex">
+                <Filter className="h-3.5 w-3.5" />
+                Filter
+              </span>
+              {[
+                ["all", "All"],
+                ["short", "Short trips"],
+                ["weeklong", "7+ days"],
+                ["budget", "Under $1.5k"],
+                ["premium", "$4k+"],
+              ].map(([value, label]) => (
+                <button
+                  key={value}
+                  onClick={() => setFilter(value as TripFilter)}
+                  className={`shrink-0 rounded-full border px-3 py-2 text-[13px] font-semibold transition ${
+                    filter === value
+                      ? "border-blue-600 bg-blue-600 text-white"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700"
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="mt-3 text-[13px] text-slate-500">
+            Showing {filteredDestinations.length} of {destinations.length}. Use this as your trip board: resume, share, remove, or compare ideas.
+          </p>
+        </div>
+      )}
+
       {fetching ? (
         <div className="flex items-center justify-center py-20">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -232,19 +313,39 @@ export default function TripsPage() {
                 Plan from Scratch
               </Button>
             </Link>
-            <Link href="/nepal">
+            <Link href="/inspire">
               <Button size="lg" variant="outline" className="gap-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50">
                 <Mountain className="h-4 w-4" />
-                Himalayan Treks
+                Inspire Me
               </Button>
             </Link>
           </div>
           <p className="mt-4 text-[13px] text-slate-400">Takes 10 seconds · Free to start</p>
         </div>
+      ) : filteredDestinations.length === 0 ? (
+        <div className="rounded-2xl border border-slate-200 bg-white px-4 py-16 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50">
+            <Search className="h-6 w-6 text-slate-400" />
+          </div>
+          <h3 className="text-lg font-bold text-slate-900">No trips match that view</h3>
+          <p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-slate-500">
+            Clear the search or try a broader filter. Your saved ideas are still here.
+          </p>
+          <Button
+            className="mt-5"
+            variant="outline"
+            onClick={() => {
+              setQuery("");
+              setFilter("all");
+            }}
+          >
+            Reset filters
+          </Button>
+        </div>
       ) : viewMode === "grid" ? (
         /* ===== GRID VIEW ===== */
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {destinations.map((dest) => (
+          {filteredDestinations.map((dest) => (
             <Link key={dest.savedId} href={`/trips/${dest.id}`}>
               <Card className="group h-full cursor-pointer overflow-hidden border-0 bg-white shadow-sm ring-1 ring-slate-200 transition-all hover:-translate-y-1 hover:shadow-xl hover:ring-blue-200">
                 {/* Image */}
@@ -267,6 +368,11 @@ export default function TripsPage() {
                   <div className="absolute top-2 left-2">
                     <span className="rounded-full bg-white/90 px-2.5 py-1 text-[13px] font-semibold text-slate-900 backdrop-blur-sm">
                       #{dest.rank} Pick
+                    </span>
+                  </div>
+                  <div className="absolute left-2 top-11">
+                    <span className="rounded-full bg-blue-600/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white backdrop-blur-sm">
+                      Planning
                     </span>
                   </div>
                   {/* Action buttons */}

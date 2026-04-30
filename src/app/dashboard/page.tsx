@@ -12,13 +12,15 @@ import Image from "next/image";
 import {
   getPopularCountries,
   getCountriesByContinent,
+  getCountryByCodeOrName,
   searchCountries,
 } from "@/lib/countries";
 import type { Country } from "@/lib/countries";
 import {
   Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight, Compass,
   Upload, Gift, Copy, Check, Mountain, ChevronRight,
-  Zap, Shield, Clock, Crown, SlidersHorizontal,
+  Zap, Shield, Clock, Crown, SlidersHorizontal, BellRing, BookmarkCheck,
+  PlaneTakeoff,
 } from "lucide-react";
 import Link from "next/link";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
@@ -47,6 +49,19 @@ const FUN_FACTS = [
   "🇬🇷 Greece has more archaeological museums than any other country.",
 ];
 
+type PlanUsage = {
+  plan: "free" | "pro" | "per_trip";
+  tripsUsed: number;
+  tripsLimit: number | null;
+  tripCredits: number;
+  isPremium: boolean;
+};
+
+function formatTravelerType(value: string | null | undefined) {
+  if (!value) return "your style";
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 export default function DashboardPage() {
   const { user, loading } = useAuth();
   const { isPremium } = useUserPlan();
@@ -62,6 +77,7 @@ export default function DashboardPage() {
     interests: string[];
   } | null>(null);
   const [referral, setReferral] = useState<{ referralUrl: string; tripCredits: number; referralCount: number } | null>(null);
+  const [planUsage, setPlanUsage] = useState<PlanUsage | null>(null);
   const [copied, setCopied] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
@@ -91,7 +107,14 @@ export default function DashboardPage() {
         .then((r) => r.json())
         .then((data) => {
           if (data.preferences) setPrefs(data.preferences);
-          if (typeof data.tripsCount === "number") setTripsCount(data.tripsCount);
+          if (typeof data.user?.tripCount === "number") setTripsCount(data.user.tripCount);
+          else if (typeof data.tripsCount === "number") setTripsCount(data.tripsCount);
+        })
+        .catch(() => {});
+      fetch("/api/user/plan")
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.plan) setPlanUsage(data);
         })
         .catch(() => {});
       fetch("/api/referral")
@@ -220,6 +243,32 @@ export default function DashboardPage() {
   const popularCountries = getPopularCountries();
   const continentGroups = getCountriesByContinent();
   const continents = Object.keys(continentGroups).sort();
+  const preferredInterest = prefs?.interests?.[0];
+  const suggestedCountry =
+    preferredInterest?.toLowerCase().includes("adventure")
+      ? getCountryByCodeOrName("Nepal")
+      : preferredInterest?.toLowerCase().includes("food")
+        ? getCountryByCodeOrName("Japan")
+        : popularCountries[0];
+  const smartActionHref = hasHandoff
+    ? "/snap-trip"
+    : recentTrips[0]
+      ? `/trips/${recentTrips[0].id}`
+      : suggestedCountry
+        ? `/plan/${suggestedCountry.code.toLowerCase()}`
+        : "/snap-trip";
+  const smartActionLabel = hasHandoff
+    ? "Continue Snap Trip"
+    : recentTrips[0]
+      ? "Resume Latest Trip"
+      : suggestedCountry
+        ? `Plan ${suggestedCountry.name}`
+        : "Plan a Trip";
+  const tripUsagePercent = planUsage?.tripsLimit
+    ? Math.min(100, Math.round((planUsage.tripsUsed / planUsage.tripsLimit) * 100))
+    : planUsage?.isPremium
+      ? 100
+      : 0;
 
   const filteredCountries = search.trim()
     ? searchCountries(search.trim())
@@ -376,9 +425,77 @@ export default function DashboardPage() {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════ */}
+      {/* SMART NEXT STEP + PLAN USAGE                              */}
+      {/* ═══════════════════════════════════════════════════════════ */}
+      <div className="mx-auto max-w-5xl px-4 -mt-8 relative z-20">
+        <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+          <div className="rounded-2xl border border-white/70 bg-white p-5 shadow-xl shadow-slate-200/70">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-[13px] font-semibold text-blue-700">
+                  <PlaneTakeoff className="h-3.5 w-3.5" />
+                  Recommended next step
+                </div>
+                <h2 className="text-2xl font-extrabold text-slate-950">
+                  {hasHandoff
+                    ? "Your photo trip is ready to finish"
+                    : recentTrips[0]
+                      ? `Keep shaping ${recentTrips[0].name}`
+                      : `Start with a ${formatTravelerType(prefs?.travelerType)} trip${suggestedCountry ? ` to ${suggestedCountry.name}` : ""}`}
+                </h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
+                  {prefs?.defaultBudget
+                    ? `Using your saved $${prefs.defaultBudget.toLocaleString()} budget${preferredInterest ? ` and ${preferredInterest.toLowerCase()} interest` : ""}.`
+                    : "Set your preferences once and SnapTrip will prefill future planners for faster trip creation."}
+                </p>
+              </div>
+              <Link href={smartActionHref} className="shrink-0">
+                <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 sm:w-auto">
+                  {smartActionLabel}
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/60">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-slate-900">Plan usage</p>
+                <p className="text-[13px] text-slate-500">
+                  {planUsage?.isPremium
+                    ? "Pro unlocks unlimited planning"
+                    : `${planUsage?.tripsUsed ?? 0}/${planUsage?.tripsLimit ?? 3} trips used this month`}
+                </p>
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                <Crown className="h-5 w-5" />
+              </div>
+            </div>
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className={`h-full rounded-full ${planUsage?.isPremium ? "bg-emerald-500" : "bg-blue-600"}`}
+                style={{ width: `${tripUsagePercent}%` }}
+              />
+            </div>
+            <div className="mt-3 flex items-center justify-between text-[13px]">
+              <span className="font-medium text-slate-600">
+                {planUsage?.tripCredits ? `${planUsage.tripCredits} credit${planUsage.tripCredits === 1 ? "" : "s"} available` : "Credits: 0"}
+              </span>
+              {!planUsage?.isPremium && (
+                <Link href="/pricing" className="font-semibold text-blue-600 hover:text-blue-700">
+                  Unlock Pro
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ═══════════════════════════════════════════════════════════ */}
       {/* THREE PRODUCT CARDS — overlapping hero                    */}
       {/* ═══════════════════════════════════════════════════════════ */}
-      <div className="mx-auto max-w-4xl px-4 -mt-6 relative z-10">
+      <div className="mx-auto max-w-4xl px-4 mt-5 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Plan Your Way */}
           <button
@@ -527,6 +644,41 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+
+      <div className="mx-auto max-w-4xl px-4 mt-8">
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            {
+              icon: BellRing,
+              title: "This week's idea",
+              text: suggestedCountry ? `${suggestedCountry.name} is a strong match for your saved style.` : "Try a weekend escape matched to your budget.",
+              href: suggestedCountry ? `/plan/${suggestedCountry.code.toLowerCase()}` : "/inspire",
+            },
+            {
+              icon: BookmarkCheck,
+              title: "Save rate booster",
+              text: "Save your best plan to unlock reminders, sharing, and return shortcuts.",
+              href: recentTrips[0] ? `/trips/${recentTrips[0].id}` : "/trips",
+            },
+            {
+              icon: Sparkles,
+              title: "Premium move",
+              text: "Regenerate, compare, export, and customize unlimited trips with Pro.",
+              href: "/pricing",
+            },
+          ].map(({ icon: Icon, title, text, href }) => (
+            <Link key={title} href={href}>
+              <div className="h-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-blue-700">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="font-bold text-slate-950">{title}</h3>
+                <p className="mt-1 text-[14px] leading-relaxed text-slate-500">{text}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
 
       {/* ═══════════════════════════════════════════════════════════ */}
       {/* WHY SNAPTRIP — Value props for retention & conversion     */}

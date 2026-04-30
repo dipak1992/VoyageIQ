@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useTrip } from "@/hooks/use-trip";
@@ -30,7 +30,6 @@ import type {
   TripInputData,
   TripResponse,
   DestinationResult,
-  ItineraryDay,
 } from "@/types/trip";
 import {
   AlertCircle,
@@ -55,6 +54,9 @@ import Link from "next/link";
 import { downloadTripPDF } from "@/lib/pdf";
 import { ShareExperiencePrompt } from "@/components/trip/share-experience-prompt";
 import { ShareModal } from "@/components/trip/share-modal";
+
+const VALID_TRAVELER_TYPES = ["solo", "couple", "family", "friends"];
+const VALID_TRAVEL_PACES = ["relaxed", "moderate", "packed"];
 
 export default function PlanCountryPage() {
   const { user, loading: authLoading } = useAuth();
@@ -90,6 +92,31 @@ export default function PlanCountryPage() {
     }
     if (user) {
       fetch("/api/user/plan").then(r => r.json()).then(d => setIsPro(!!d.isPremium)).catch(() => {});
+      fetch("/api/user/profile")
+        .then((r) => r.ok ? r.json() : null)
+        .then((data) => {
+          const preferences = data?.preferences;
+          if (!preferences) return;
+          if (typeof preferences.defaultBudget === "number") {
+            setBudget(preferences.defaultBudget);
+          }
+          if (
+            typeof preferences.travelerType === "string" &&
+            VALID_TRAVELER_TYPES.includes(preferences.travelerType)
+          ) {
+            setTravelerType(preferences.travelerType as TravelerTypeValue);
+          }
+          if (
+            typeof preferences.preferredPace === "string" &&
+            VALID_TRAVEL_PACES.includes(preferences.preferredPace)
+          ) {
+            setTravelPace(preferences.preferredPace as TravelPaceValue);
+          }
+          if (Array.isArray(preferences.interests) && preferences.interests.length > 0) {
+            setInterests(preferences.interests.slice(0, 8));
+          }
+        })
+        .catch(() => {});
     }
   }, [user, authLoading, router]);
 
@@ -237,12 +264,16 @@ export default function PlanCountryPage() {
             </div>
 
             {/* Social proof */}
-            <div className="flex items-center justify-center gap-2 py-2 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-emerald-700 font-medium">
-                🔥 12,847 trips planned this week
-              </span>
-              <span className="text-slate-300">·</span>
-              <span>Avg. planning time: 60s</span>
+            <div className="rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-sm text-blue-800">
+              <div className="flex items-start gap-2">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0" />
+                <div>
+                  <p className="font-semibold">Planner prefilled from your travel style</p>
+                  <p className="mt-0.5 text-[13px] text-blue-700">
+                    Adjust anything here, then generate a fresh itinerary in about 60 seconds.
+                  </p>
+                </div>
+              </div>
             </div>
 
             {error && upgradeRequired ? (
@@ -662,8 +693,7 @@ function TripDetailView({
   const [itineraryDays, setItineraryDays] = useState(d.itinerary);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [sharing, setSharing] = useState(false);
-  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const shareUrl: string | null = null;
   const [isPublic, setIsPublic] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
@@ -711,37 +741,6 @@ function TripDetailView({
       //
     } finally {
       setPublishing(false);
-    }
-  };
-
-  const handleShare = async () => {
-    if (!tripId || sharing) return;
-    setSharing(true);
-    try {
-      const res = await fetch("/api/trip/share", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tripId }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setShareUrl(data.shareUrl);
-        const shareText = `Check out this ${d.daysAllocated}-day trip to ${d.name}! 🌍`;
-        if (navigator.share) {
-          await navigator.share({
-            title: `SnapTrip: ${d.name}`,
-            text: shareText,
-            url: data.shareUrl,
-          });
-        } else {
-          await navigator.clipboard.writeText(data.shareUrl);
-        }
-      }
-    } catch (e: unknown) {
-      if (e instanceof Error && e.name === "AbortError") return;
-      if (shareUrl) await navigator.clipboard.writeText(shareUrl);
-    } finally {
-      setSharing(false);
     }
   };
 
@@ -957,7 +956,7 @@ function TripDetailView({
           </div>
           <p className="mt-1 text-sm text-emerald-600">
             You can find it anytime in{" "}
-            <a href="/trips" className="underline font-medium">My Trips</a>
+            <Link href="/trips" className="underline font-medium">My Trips</Link>
           </p>
         </div>
       )}
