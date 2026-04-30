@@ -49,7 +49,7 @@ export function UpgradeGate({
             {title || `Unlock ${feature}`}
           </h4>
           <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">
-            {description || `Upgrade to Pro to ${feature}. Adjust days, budget, pace & season to create your perfect trip.`}
+            {description || `Upgrade to Pro to ${feature}. Compare tradeoffs, improve the plan, and reduce budget or logistics surprises.`}
           </p>
           <Link href={`/pricing?checkout=pro_monthly&feature=${encodeURIComponent(feature)}`} className="block mt-4">
             <Button
@@ -61,7 +61,7 @@ export function UpgradeGate({
               <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
             </Button>
           </Link>
-          <p className="text-[11px] text-slate-400 mt-2">Unlimited trips + customization + PDF export</p>
+          <p className="text-[11px] text-slate-400 mt-2">Compare mode + smart rewrites + export</p>
         </div>
       </div>
     </div>

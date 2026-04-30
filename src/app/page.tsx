@@ -379,7 +379,7 @@ export default function LandingPage() {
       <div className="bg-blue-600 text-white text-center py-2.5 px-4 text-[13px] sm:text-[15px] font-medium">
         <Link href="/pricing?offer=first_trip" className="flex items-center justify-center gap-2 hover:underline flex-wrap">
           <Sparkles className="h-3.5 w-3.5 flex-shrink-0" />
-          <span>Limited offer: First AI trip just <strong>$2.99</strong> (40% off)</span>
+          <span>Unlock the confidence layer: compare cost, ease, season, and hidden trip risks</span>
           <span className="flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[12px] font-bold tabular-nums">
             <Timer className="h-3 w-3" />
             {String(countdown.h).padStart(2,"0")}:{String(countdown.m).padStart(2,"0")}:{String(countdown.s).padStart(2,"0")}
@@ -409,27 +409,27 @@ export default function LandingPage() {
           <div className="text-left">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 px-5 py-2 text-sm backdrop-blur-md">
               <Sparkles className="h-4 w-4 text-amber-300" />
-              <span className="font-semibold text-white">AI travel planner from a photo</span>
+              <span className="font-semibold text-white">Travel confidence planner from a photo</span>
             </div>
             <h1 className="max-w-3xl text-[2.75rem] font-black tracking-[-0.03em] leading-[1.05] sm:text-6xl lg:text-7xl xl:text-[5rem]">
-              Drop a photo.
+              Turn inspiration
               <br />
               <span className="bg-gradient-to-r from-amber-300 via-orange-300 to-pink-300 bg-clip-text text-transparent">
-                Get a full trip plan
+                into a trip you can take
               </span>
               <br />
-              in 12 seconds.
+              with confidence.
             </h1>
             <p className="mt-6 max-w-xl text-[1.125rem] font-medium leading-[1.75] text-white/85 sm:text-xl">
-              Destination detected. Budget broken down. Day-by-day itinerary built. Hotels and restaurants picked. All from one photo.
+              Upload a travel photo. SnapTrip identifies the place, checks cost, ease, season, and fit, then builds a realistic plan you can save.
             </p>
             {/* Prominent trust line */}
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] font-semibold text-white/90">
               <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" />Free to try</span>
               <span className="text-white/30">·</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" />No signup needed</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" />Realistic budget</span>
               <span className="text-white/30">·</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" />Results in ~12 seconds</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" />Travel ease score</span>
             </div>
 
             {/* Snap Upload Widget — PRIMARY CTA */}
@@ -520,7 +520,7 @@ export default function LandingPage() {
                       <Link href="/snap-trip">
                         <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 mt-1 h-12 text-base">
                           <Sparkles className="mr-2 h-5 w-5" />
-                          Generate Full Trip Plan
+                  Check If This Trip Works
                           <ArrowRight className="ml-2 h-5 w-5" />
                         </Button>
                       </Link>
@@ -570,9 +570,9 @@ export default function LandingPage() {
               <div className="grid gap-5 p-6">
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    ["94", "Trip fit"],
+                    ["94", "Confidence"],
                     ["12s", "Generated"],
-                    ["$300", "Per day"],
+                    ["$300", "Realistic/day"],
                   ].map(([value, label]) => (
                     <div key={label} className="rounded-2xl bg-slate-50 p-4 text-center">
                       <p className="text-2xl font-bold text-slate-950">{value}</p>
@@ -583,7 +583,7 @@ export default function LandingPage() {
                 <div className="rounded-2xl border border-slate-200 p-4">
                   <div className="mb-3 flex items-center justify-between">
                     <p className="font-bold">Day 3 · Arashiyama</p>
-                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Budget optimized</span>
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Low stress</span>
                   </div>
                   {[
                     ["8:00", "Coffee by Katsura River"],
@@ -599,6 +599,67 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Plan My Trip Wizard ────────────────────────────── */}
+      <section id="plan-wizard" className="relative py-20 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
+        {/* Background glow */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -top-40 left-1/3 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
+          <div className="absolute -bottom-40 right-1/3 h-96 w-96 rounded-full bg-pink-600/10 blur-3xl" />
+        </div>
+        <div className="relative mx-auto max-w-3xl px-4">
+          {/* Header */}
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs text-white/80 mb-4 backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5 text-violet-400" />
+              No photo? No problem.
+            </div>
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+              Tell us what you want.
+              <br />
+              <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
+                AI checks what is realistic.
+              </span>
+            </h2>
+            <p className="mt-3 text-white/60 text-sm sm:text-base max-w-md mx-auto">
+              Answer 4 quick questions and we&apos;ll find destinations that fit your budget, pace, season, and travel style.
+            </p>
+          </div>
+
+          <PlanWizard />
+        </div>
+      </section>
+
+      {/* ── Photo Gallery Strip ────────────────────────────── */}
+      <section className="order-20 py-20 bg-white border-t border-slate-100">
+        <div className="mx-auto max-w-6xl px-4">
+          <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
+            Inspiration becomes a decision
+          </h2>
+          <p className="mb-10 text-center text-slate-500">
+            Compare the dream against real cost, travel ease, weather, and fit before you commit.
+          </p>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {GALLERY.map((img) => (
+              <div key={img.label} className="group relative overflow-hidden rounded-2xl aspect-[3/4]">
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <div className="absolute bottom-4 left-4">
+                  <span className="text-lg font-bold text-white drop-shadow-lg">
+                    {img.label}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

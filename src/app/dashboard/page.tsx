@@ -506,13 +506,13 @@ export default function DashboardPage() {
             <div>
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[13px] font-semibold text-blue-700">
                 <PlaneTakeoff className="h-3.5 w-3.5" />
-                Smart dashboard
+                Trip command center
               </div>
               <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-[-0.025em] text-slate-950 sm:text-4xl lg:text-5xl">
-                Welcome back, {firstName}. Your next best trip is {bestTripName}.
+                Welcome back, {firstName}. Move {bestTripName} from idea to confident plan.
               </h1>
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
-                Based on your saved preferences, recent saves, budget range, and travel style. SnapTrip will keep the next action obvious.
+                Continue the last plan, make it cheaper or easier, check readiness, or find a fresh idea that fits your budget and style.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Link href={smartActionHref}>
@@ -566,7 +566,7 @@ export default function DashboardPage() {
                 <Link href="/pricing?checkout=pro_monthly&feature=dashboard_memory" className="mt-4 block">
                   <Button variant="outline" className="w-full bg-white">
                     <Lock className="mr-2 h-4 w-4" />
-                    AI remembers my style
+                    Unlock trip confidence tools
                   </Button>
                 </Link>
               )}
@@ -580,9 +580,9 @@ export default function DashboardPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-bold uppercase tracking-wide text-blue-700">Continue planning</p>
+                <p className="text-sm font-bold uppercase tracking-wide text-blue-700">Continue</p>
                 <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">
-                  {hasHandoff ? "Finish your Snap Trip" : recentTrips[0] ? `Resume ${recentTrips[0].name}` : "Start your first saved plan"}
+                  {hasHandoff ? "Finish your Snap Trip" : recentTrips[0] ? `Reality-check ${recentTrips[0].name}` : "Start your first realistic plan"}
                 </h2>
               </div>
               <Clock className="h-5 w-5 text-slate-400" />
@@ -603,7 +603,7 @@ export default function DashboardPage() {
                       {recentTrips[0].country} · {recentTrips[0].daysAllocated} days · ~${recentTrips[0].estimatedTotal.toLocaleString()}
                     </p>
                     <p className="mt-2 text-[14px] text-slate-500">
-                      Next step: review readiness checklist, notes, sharing, and smarter budget moves.
+                      Next step: review confidence, checklist, notes, sharing, and smarter budget moves.
                     </p>
                   </div>
                   <ArrowRight className="mt-2 h-5 w-5 text-slate-300 transition group-hover:text-blue-600" />
@@ -630,8 +630,8 @@ export default function DashboardPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <p className="text-sm font-bold uppercase tracking-wide text-emerald-700">Personalized</p>
-                <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">This Week&apos;s Smart Ideas</h2>
+                <p className="text-sm font-bold uppercase tracking-wide text-emerald-700">Improve</p>
+                <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">Cheaper, easier, or better timed</h2>
               </div>
               <BellRing className="h-5 w-5 text-slate-400" />
             </div>
@@ -757,8 +757,8 @@ export default function DashboardPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-slate-500">My Travel Board</p>
-              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">Trip planning status</h2>
+              <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Saved plans</p>
+              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">From inspiration to booked</h2>
             </div>
             <Link href="/trips" className="text-sm font-bold text-blue-700 hover:text-blue-800">
               Manage trips
@@ -788,13 +788,13 @@ export default function DashboardPage() {
               <Crown className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-lg font-extrabold text-slate-950">Create a premium version</h2>
+              <h2 className="text-lg font-extrabold text-slate-950">Unlock the confidence layer</h2>
               <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
-                Unlock unlimited revisions, export-ready itineraries, smart budget comparisons, and trip collaboration roles.
+                Compare options, make a trip cheaper or easier, export the plan, and turn readiness into a checklist.
               </p>
               <Link href="/pricing?checkout=pro_monthly&feature=premium_dashboard">
                 <Button className="mt-4 bg-violet-700 hover:bg-violet-800">
-                  Export share-ready itinerary
+                  Compare and improve trip
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
@@ -805,7 +805,7 @@ export default function DashboardPage() {
 
       <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-8 lg:grid-cols-[360px_1fr]">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="text-xl font-extrabold text-slate-950">Activity and alerts</h2>
+          <h2 className="text-xl font-extrabold text-slate-950">Readiness and alerts</h2>
           <div className="mt-4 space-y-3">
             {activityAlerts.map(({ icon: Icon, title, text, href }) => (
               <Link key={title} href={href}>
@@ -824,10 +824,10 @@ export default function DashboardPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Plan faster</p>
-              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">Photo-to-trip planner</h2>
+              <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Snap mode</p>
+              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">Photo-to-confidence check</h2>
               <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
-                Use Snap Mode when the idea starts from Instagram, TikTok, Pinterest, or your camera roll.
+                Use Snap Mode when the idea starts from Instagram, TikTok, Pinterest, or your camera roll. SnapTrip checks whether the trip works before you overplan.
               </p>
             </div>
             <input
@@ -848,7 +848,7 @@ export default function DashboardPage() {
             >
               <Upload className="mx-auto mb-3 h-8 w-8 text-blue-700" />
               <p className="text-lg font-extrabold text-slate-950">Drop a travel photo here</p>
-              <p className="mt-1 text-[15px] text-slate-500">AI detects the place and prepares a full itinerary handoff.</p>
+              <p className="mt-1 text-[15px] text-slate-500">AI detects the place and prepares a realistic trip handoff.</p>
             </div>
           ) : (
             <Card className="mt-5 overflow-hidden border-slate-200">
@@ -1116,11 +1116,11 @@ export default function DashboardPage() {
                   </div>
                   <ul className="space-y-2.5">
                     {[
-                      "Unlimited trips",
-                      "Enhanced AI detection",
-                      "Customize & edit plans",
-                      "Priority generation",
-                      "Exclusive destinations",
+                      "Compare destinations",
+                      "Make trips cheaper",
+                      "Make trips easier",
+                      "Export-ready plans",
+                      "Advanced readiness checklist",
                     ].map((f) => (
                       <li key={f} className="flex items-start gap-2 text-[15px] text-slate-700 font-medium">
                         <Check className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />

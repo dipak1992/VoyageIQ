@@ -35,10 +35,10 @@ interface MayaStatus {
 }
 
 const QUICK_PROMPTS = [
-  { icon: Globe, label: "Best time to visit Japan?" },
-  { icon: Shield, label: "Do I need a visa for Thailand?" },
-  { icon: Utensils, label: "Must-try food in Italy?" },
-  { icon: Wallet, label: "Budget tips for Europe" },
+  { icon: Globe, label: "Is Japan realistic in July?" },
+  { icon: Shield, label: "What could go wrong in Thailand?" },
+  { icon: Utensils, label: "Make my Italy plan less touristy" },
+  { icon: Wallet, label: "Make Europe cheaper" },
 ];
 
 function formatMessage(text: string) {
@@ -86,7 +86,7 @@ export default function ChatPage() {
     {
       role: "assistant",
       content:
-        "Hey! I'm Maya, your travel expert. Ask me anything — visa rules, best time to visit, local food, budget tips, packing lists, hidden gems, you name it. Where are you headed? \uD83C\uDF0D",
+        "Hey! I'm Maya, your trip reality-check assistant. Ask me whether a trip is realistic, what could go wrong, how to make it cheaper or easier, what to book first, or how to fix an itinerary. Where are you headed?",
     },
   ]);
   const [input, setInput] = useState("");
@@ -219,7 +219,7 @@ export default function ChatPage() {
           </div>
           <div>
             <h1 className="font-semibold">Maya</h1>
-            <p className="text-xs text-muted-foreground">AI Travel Expert</p>
+            <p className="text-xs text-muted-foreground">Trip reality-check assistant</p>
           </div>
           <div className="ml-auto flex items-center gap-2">
             {/* Usage indicator for free users */}
@@ -349,7 +349,7 @@ export default function ChatPage() {
                     You&apos;ve used all 5 free messages this month
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Upgrade to Pro for unlimited Maya conversations, unlimited trips, and more.
+                    Upgrade to Pro for unlimited contextual Maya help, trip rewrites, compare mode, and exports.
                   </p>
                 </div>
                 <Link href="/pricing?checkout=pro_monthly&feature=maya_chat">

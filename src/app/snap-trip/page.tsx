@@ -632,7 +632,7 @@ export default function SnapTripPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-slate-100">
             {[
               { icon: <Calendar className="h-4 w-4 text-violet-600" />, bg: "bg-violet-50", val: `${dest.daysAllocated} days`, sub: "Duration" },
-              { icon: <DollarSign className="h-4 w-4 text-emerald-600" />, bg: "bg-emerald-50", val: `$${dest.estimatedTotal.realistic.toLocaleString()}`, sub: "Est. budget" },
+              { icon: <DollarSign className="h-4 w-4 text-emerald-600" />, bg: "bg-emerald-50", val: `$${dest.estimatedTotal.realistic.toLocaleString()}`, sub: "Realistic cost" },
               { icon: <Zap className="h-4 w-4 text-amber-600" />, bg: "bg-amber-50", val: `${dest.itinerary.reduce((s, d) => s + d.items.length, 0)}`, sub: "Activities" },
               { icon: <Hotel className="h-4 w-4 text-blue-600" />, bg: "bg-blue-50", val: `${Math.max(0, dest.daysAllocated - 1)}`, sub: "Hotel nights" },
             ].map((s) => (
@@ -650,9 +650,9 @@ export default function SnapTripPage() {
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-500">Budget range:</span>
               <div className="flex items-center gap-4">
-                <span className="text-emerald-700 font-medium">💰 Budget ${dest.estimatedTotal.min.toLocaleString()}</span>
-                <span className="text-blue-700 font-medium">✨ Mid ${dest.estimatedTotal.realistic.toLocaleString()}</span>
-                <span className="text-violet-700 font-medium">👑 Premium ${dest.estimatedTotal.premium.toLocaleString()}</span>
+                <span className="text-emerald-700 font-medium">Budget ${dest.estimatedTotal.min.toLocaleString()}</span>
+                <span className="text-blue-700 font-medium">Realistic ${dest.estimatedTotal.realistic.toLocaleString()}</span>
+                <span className="text-violet-700 font-medium">Comfort ${dest.estimatedTotal.premium.toLocaleString()}</span>
               </div>
             </div>
           </div>
@@ -692,7 +692,7 @@ export default function SnapTripPage() {
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-slate-900">{dest.name}</p>
                   <p className="text-xs text-slate-500">{dest.daysAllocated} days · ~${dest.estimatedTotal.realistic.toLocaleString()}</p>
-                  <p className="text-[10px] text-violet-600 font-medium mt-0.5">Generated with SnapTrip AI</p>
+                  <p className="text-[10px] text-violet-600 font-medium mt-0.5">Reality-checked with SnapTrip</p>
                 </div>
               </div>
             </div>

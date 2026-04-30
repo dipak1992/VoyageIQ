@@ -654,7 +654,7 @@ export default function PlanCountryPage() {
                       {trip.destinations.map((d) => (
                         <td key={d.destinationSlug} className="px-4 py-3 text-center">
                           <Button size="sm" variant="outline" onClick={() => setSelectedSlug(d.destinationSlug)}>
-                            Full Itinerary
+                            Reality Check
                           </Button>
                         </td>
                       ))}

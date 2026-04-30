@@ -226,9 +226,9 @@ function PricingContent() {
           <CheckCircle2 className="h-4 w-4" />
           First trip always free — no credit card needed
         </div>
-        <h1 className="text-4xl font-black sm:text-5xl tracking-[-0.03em]">Simple, transparent pricing</h1>
+        <h1 className="text-4xl font-black sm:text-5xl tracking-[-0.03em]">Pay for trip confidence, not generic AI output</h1>
         <p className="mt-3 text-lg font-medium text-slate-600">
-          Try it free. Upgrade when you want unlimited trips.
+          Your first realistic plan is free. Upgrade when you need compare mode, smarter rewrites, exports, and readiness tools.
         </p>
 
         {/* Current plan status */}
@@ -352,14 +352,14 @@ function PricingContent() {
               <span className="text-muted-foreground">/month</span>
             </div>
             <p className="mx-auto mt-2 max-w-[220px] text-[15px] leading-relaxed text-slate-500">
-              Best for trying SnapTrip with one complete AI itinerary.
+              Best for checking whether one trip idea is realistic.
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-1 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>1 full AI trip per month</strong> — complete itinerary, budget & hotels</span>
+                <span><strong>1 realistic trip check per month</strong> — itinerary, budget, and confidence basics</span>
               </li>
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -367,7 +367,7 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>77+ countries · day-by-day itinerary · budget breakdown</span>
+                <span>Day-by-day plan · basic budget status · shareable saved trip</span>
               </li>
               <li className="flex items-start gap-2">
                 <Mountain className="mt-1 h-4 w-4 text-emerald-500 shrink-0" />
@@ -375,7 +375,7 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Maya AI chat — 5 messages/month for travel advice</span>
+                <span>Maya contextual help — 5 messages/month for trip questions</span>
               </li>
             </ul>
             <Button variant="outline" className="w-full" disabled>
@@ -402,7 +402,7 @@ function PricingContent() {
             </div>
             {yearly && <p className="text-[13px] text-emerald-600 font-medium">$6.67/mo — Save 33%</p>}
             <p className="mx-auto mt-2 max-w-[240px] text-[15px] leading-relaxed text-slate-500">
-              Best for frequent travelers who want unlimited planning.
+              Best for travelers who want to compare, improve, export, and actually move a trip forward.
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -420,23 +420,23 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Unlimited</strong> AI trip plans — full itinerary every day</span>
+                <span><strong>Unlimited</strong> realistic trip checks — full itinerary plus confidence layer</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Full itinerary unlocked — all days visible (no blur)</span>
+                <span>Compare mode — cost, ease, season, fit, and tradeoffs side by side</span>
               </li>
               <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>77+ countries + specific destination locking</span>
+                <span>Smart rewrites — make cheaper, easier, family-friendly, rain-safe, or less crowded</span>
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Unlimited</strong> Maya AI chat — visa, budget, tips</span>
+                <span><strong>Unlimited</strong> contextual Maya — visa, budget, checklist, and trip edits</span>
               </li>
               <li className="flex items-start gap-2">
                 <Bookmark className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Unlimited</strong> saves, notes & shareable trip links</span>
+                <span>Exports, advanced checklist, notes, and unbranded share-ready trip links</span>
               </li>
             </ul>
             {isPro ? (
@@ -493,22 +493,22 @@ function PricingContent() {
               <p className="text-[13px] text-amber-600 font-medium mt-1">First trip only — 40% off</p>
             )}
             <p className="mx-auto mt-2 max-w-[220px] text-[15px] leading-relaxed text-slate-500">
-              Best when you want one full plan without a subscription.
+              Best when you want one polished trip decision without a subscription.
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>1 full AI trip plan — complete day-by-day itinerary</span>
+                <span>1 premium trip check — itinerary plus confidence details</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>All days unlocked — no blur, no restrictions</span>
+                <span>Make cheaper/easier rewrites for this trip</span>
               </li>
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Works with Snap Mode — upload photo, get trip</span>
+                <span>Works with Snap Mode — upload photo, check if the trip works</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -565,7 +565,7 @@ function PricingContent() {
         <div className="space-y-6">
           <div>
             <h3 className="font-semibold">Is Himalayan trekking planning really free?</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Yes — Himalayan trek plans are always free and don&apos;t count against your trip limit. Free users get a curated itinerary matched to their days, fitness, and budget across 5 iconic routes (EBC, Annapurna, Langtang, and more). Pro unlocks the full multi-day breakdown, real permit &amp; teahouse costs, and the Kathmandu gateway add-on.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Yes — the Nepal trek matcher and basic trek planning stay free and don&apos;t count against your trip limit. Pro unlocks the deeper confidence layer: altitude pacing, permit details, teahouse budget, export, checklist, and Kathmandu/Pokhara add-ons.</p>
           </div>
           <div>
             <h3 className="font-semibold">What is Snap Mode?</h3>
@@ -577,7 +577,7 @@ function PricingContent() {
           </div>
           <div>
             <h3 className="font-semibold">What counts as a trip?</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Each time you generate an AI trip plan (via Snap Mode or manual planner) that counts as one trip. Free accounts get 1 trip per month. Viewing saved trips, using Maya chat, or detecting locations from photos doesn&apos;t count. Nepal trek plans are always free and never count against your limit.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Each time you generate a realistic trip check with a full plan, that counts as one trip. Free accounts get 1 trip per month. Viewing saved trips, using Maya chat, or detecting locations from photos doesn&apos;t count. The Nepal trek matcher stays free.</p>
           </div>
           <div>
             <h3 className="font-semibold">Can I cancel anytime?</h3>
@@ -585,7 +585,7 @@ function PricingContent() {
           </div>
           <div>
             <h3 className="font-semibold">What&apos;s Maya?</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Maya is your AI travel assistant. Ask her about visa rules, best time to visit, local food, budget tips, and more. Free users get 5 messages per month — Pro unlocks unlimited conversations.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Maya is most useful inside a trip. Ask why a plan is over budget, what to book first, whether the pace is too intense, or how to make a day easier. Free users get 5 messages per month — Pro unlocks unlimited contextual help.</p>
           </div>
           <div>
             <h3 className="font-semibold">Do trip credits expire?</h3>

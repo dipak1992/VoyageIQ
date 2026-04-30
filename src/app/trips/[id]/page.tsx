@@ -136,6 +136,11 @@ export default function TripDetailPage({
 
   const totalRealistic = trip.destinations.reduce((sum, d) => sum + d.estimatedTotal.realistic, 0);
   const budgetDelta = Math.round(((totalRealistic - trip.input.budget) / Math.max(trip.input.budget, 1)) * 100);
+  const confidenceScore = Math.round(primaryDestination.scores.confidenceScore * 100);
+  const budgetFitScore = Math.round(primaryDestination.scores.budgetFitScore * 100);
+  const easeScore = Math.round(primaryDestination.scores.travelEaseScore * 100);
+  const hiddenCostSpread = primaryDestination.estimatedTotal.premium - primaryDestination.estimatedTotal.min;
+  const hiddenCostRisk = hiddenCostSpread > primaryDestination.estimatedTotal.realistic * 0.45 ? "High" : hiddenCostSpread > primaryDestination.estimatedTotal.realistic * 0.25 ? "Medium" : "Low";
   const readinessItems = [
     { icon: Plane, label: "Flights", done: false },
     { icon: Hotel, label: "Stay", done: primaryDestination.accommodations.length > 0 },
@@ -246,7 +251,7 @@ export default function TripDetailPage({
             <div className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-4">
               {[
                 [`${trip.input.days}`, "Days"],
-                [`${Math.round(primaryDestination.scores.tripFitScore * 100)}%`, "Trip fit"],
+                [`${confidenceScore}/100`, "Confidence"],
                 [`$${primaryDestination.estimatedTotal.realistic.toLocaleString()}`, "Realistic cost"],
                 [trip.input.travelerType, "Traveler style"],
               ].map(([value, label]) => (
@@ -268,7 +273,15 @@ export default function TripDetailPage({
           </Link>
           <Link href="/pricing?checkout=pro_monthly&feature=regenerate_cheaper" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
             <RefreshCw className="h-3.5 w-3.5" />
-            Regenerate cheaper
+            Make cheaper
+          </Link>
+          <Link href="/pricing?feature=make_easier" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Make easier
+          </Link>
+          <Link href="/pricing?feature=compare" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+            <Route className="h-3.5 w-3.5" />
+            Compare
           </Link>
           <Button variant="outline" size="sm" onClick={handleDuplicate} disabled={duplicating}>
             {duplicating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CopyPlus className="mr-2 h-4 w-4" />}
@@ -308,11 +321,11 @@ export default function TripDetailPage({
           <section className="snap-card-premium p-6 sm:p-8">
             <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="snap-eyebrow">Premium itinerary</p>
+                <p className="snap-eyebrow">Saved plan</p>
                 <h2 className="mt-3 text-3xl font-bold text-slate-950">Day-by-day plan</h2>
               </div>
               <p className="max-w-sm text-[15px] leading-relaxed text-slate-500">
-                Built around your budget, pace, season, departure city, and travel style.
+                Built after checking budget, pace, season, departure city, and travel style. Use the confidence panel before booking.
               </p>
             </div>
 
@@ -374,11 +387,50 @@ export default function TripDetailPage({
         </main>
 
         <aside className="space-y-5 lg:sticky lg:top-24">
+          <SidePanel title="Trip confidence" icon={ShieldCheck}>
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Can you actually take it?</p>
+                  <p className="mt-1 text-3xl font-extrabold text-emerald-900">{confidenceScore}/100</p>
+                </div>
+                <ShieldCheck className="h-7 w-7 text-emerald-700" />
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-emerald-800">
+                {confidenceScore >= 80
+                  ? "Strong plan. Review the checklist, then compare only if you want a cheaper or easier version."
+                  : confidenceScore >= 62
+                    ? "Good idea with tradeoffs. Check budget, logistics, and hidden costs before you commit."
+                    : "This trip needs work. Start with make cheaper, make easier, or compare alternatives."}
+              </p>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+              {[
+                ["Budget", `${budgetFitScore}%`],
+                ["Ease", `${easeScore}%`],
+                ["Risk", hiddenCostRisk],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-xl bg-slate-50 p-3">
+                  <p className="font-extrabold text-slate-950">{value}</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Link href="/pricing?feature=make_cheaper">
+                <Button variant="outline" size="sm" className="w-full">Make cheaper</Button>
+              </Link>
+              <Link href="/pricing?feature=make_easier">
+                <Button variant="outline" size="sm" className="w-full">Make easier</Button>
+              </Link>
+            </div>
+          </SidePanel>
+
           <SidePanel title="Trip summary" icon={CalendarDays}>
             <div className="space-y-3">
               {[
                 [`${trip.input.days} days`, "Duration"],
-                [`${Math.round(primaryDestination.scores.tripFitScore * 100)}%`, "Fit score"],
+                [`${confidenceScore}/100`, "Confidence"],
                 [`$${totalRealistic.toLocaleString()}`, "Estimated cost"],
                 [trip.input.travelerType, "Travel style"],
               ].map(([value, label]) => (
@@ -389,13 +441,13 @@ export default function TripDetailPage({
               ))}
               <Link href={budgetDelta > 0 ? "/pricing?feature=make_cheaper" : "/pricing?feature=premium_version"}>
                 <Button className="w-full bg-blue-600 hover:bg-blue-700">
-                  {budgetDelta > 0 ? "Make this trip cheaper" : "Create a premium version"}
+                  {budgetDelta > 0 ? "Make this trip cheaper" : "Unlock confidence tools"}
                 </Button>
               </Link>
             </div>
           </SidePanel>
 
-          <SidePanel title="Readiness" icon={ClipboardCheck}>
+          <SidePanel title="Readiness checklist" icon={ClipboardCheck}>
             <div className="mb-4 rounded-xl bg-slate-50 p-3">
               <div className="mb-2 flex items-center justify-between text-sm">
                 <span className="font-semibold text-slate-600">Trip readiness</span>
@@ -418,7 +470,7 @@ export default function TripDetailPage({
             </div>
           </SidePanel>
 
-          <SidePanel title="Notes" icon={FileText}>
+          <SidePanel title="Trip notes" icon={FileText}>
             <div className="space-y-3">
               <textarea
                 value={note}
@@ -465,9 +517,9 @@ export default function TripDetailPage({
             <div className="flex items-start gap-3">
               <Crown className="mt-1 h-5 w-5 shrink-0 text-violet-700" />
               <div>
-                <h3 className="font-extrabold text-slate-950">Premium concierge</h3>
+                <h3 className="font-extrabold text-slate-950">Contextual Maya</h3>
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                  Complex itinerary? Unlock smarter budget versions, export-ready sharing, and collaboration roles.
+                  Ask why this trip is over budget, what to book first, or how to make a day easier. Pro unlocks unlimited trip-specific help.
                 </p>
                 <Link href="/pricing?checkout=pro_monthly&feature=concierge">
                   <Button size="sm" className="mt-3 bg-violet-700 hover:bg-violet-800">

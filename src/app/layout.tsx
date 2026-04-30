@@ -21,11 +21,11 @@ export const metadata: Metadata = {
     template: "%s | SnapTrip",
   },
   description:
-    "Free AI trip planner for Nepal, Japan, Bali and 77+ countries. Get a personalized day-by-day itinerary with budget breakdown in seconds — no signup needed.",
+    "Turn travel inspiration into realistic, budget-aware trip plans with confidence scores, cost checks, and Nepal trekking intelligence.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com"),
   openGraph: {
-    title: "SnapTrip — Snap a Photo. Get a Trip Plan.",
-    description: "Upload any travel photo — AI builds your full itinerary, budget & hotels in seconds. Free, no signup needed.",
+    title: "SnapTrip — Snap a Photo. Check If the Trip Works.",
+    description: "Upload any travel photo. SnapTrip checks cost, ease, season, and fit, then builds a realistic plan you can save.",
     siteName: "SnapTrip",
     locale: "en_US",
     type: "website",

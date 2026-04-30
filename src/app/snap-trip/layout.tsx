@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Snap Trip — Drop a Photo, Get a Full Itinerary",
+  title: "Snap Trip — Drop a Photo, Check If the Trip Works",
   description:
-    "Upload any travel photo — Instagram, TikTok, or Pinterest — and SnapTrip AI builds your full day-by-day itinerary with hotels and budget breakdown in seconds.",
+    "Upload any travel photo from Instagram, TikTok, or Pinterest. SnapTrip checks cost, ease, season, and fit before building a realistic plan.",
   openGraph: {
     title: "Snap Trip | SnapTrip AI",
     description:
-      "The world's first Snap-to-Trip AI. Drop a photo, get a personalized travel plan instantly.",
+      "Drop a travel photo, get a realistic trip check with budget, ease, season, and fit signals.",
   },
 };
 

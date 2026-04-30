@@ -278,19 +278,19 @@ export default function SurprisePlanPage() {
                   </div>
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900">
-                  Finding your perfect destination
+                  Checking which trip is actually realistic
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">
-                  AI is searching the world for the best match
+                  AI is weighing budget, ease, season, pace, and fit
                 </p>
               </div>
 
               <div className="space-y-3">
                 {[
                   { id: "analyzing", label: "Analyzing your preferences", icon: "🎯" },
-                  { id: "finding", label: "Searching destinations worldwide", icon: "🌍" },
-                  { id: "building", label: "Building day-by-day itinerary", icon: "📋" },
-                  { id: "enriching", label: "Adding photos & final touches", icon: "✨" },
+                  { id: "finding", label: "Finding realistic destination matches", icon: "🌍" },
+                  { id: "building", label: "Building the trip reality check", icon: "📋" },
+                  { id: "enriching", label: "Adding confidence signals & final touches", icon: "✨" },
                 ].map((s) => {
                   const stages = ["analyzing", "finding", "building", "enriching"];
                   const currentIdx = stage ? stages.indexOf(stage) : 0;
@@ -357,7 +357,7 @@ export default function SurprisePlanPage() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="h-5 w-5 text-blue-600" />
-                <h2 className="text-2xl font-bold">AI-Picked Destinations</h2>
+                <h2 className="text-2xl font-bold">Realistic Trip Matches</h2>
               </div>
               <p className="text-muted-foreground">
                 {trip.input.days} days · ${trip.input.budget.toLocaleString()} budget · {trip.input.travelerType}
@@ -379,14 +379,14 @@ export default function SurprisePlanPage() {
                   <MapPin className="h-5 w-5 text-emerald-600" />
                 </div>
                 <div>
-                  <p className="text-sm text-emerald-700">Estimated Total Trip Cost</p>
+                  <p className="text-sm text-emerald-700">Realistic cost across these options</p>
                   <p className="text-2xl font-bold text-emerald-800">
                     ${trip.destinations.reduce((s, d) => s + d.estimatedTotal.realistic, 0).toLocaleString()}
                   </p>
                 </div>
               </div>
               <div className="text-right text-xs text-emerald-600">
-                <p>{trip.destinations.length} destination{trip.destinations.length > 1 ? "s" : ""} · {trip.input.days} days</p>
+                <p>{trip.destinations.length} option{trip.destinations.length > 1 ? "s" : ""} · compare confidence before committing</p>
               </div>
             </CardContent>
           </Card>

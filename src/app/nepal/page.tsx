@@ -141,8 +141,8 @@ function getCurrentSeasonInfo() {
 const STATS = [
   { icon: Mountain, value: "8", label: "of 14 highest peaks on Earth" },
   { icon: MapPin, value: "8,849m", label: "Everest — world's highest summit" },
-  { icon: Calendar, value: "15 treks", label: "matched to your days & fitness" },
-  { icon: Shield, value: "Safety first", label: "altitude warnings built-in" },
+  { icon: Calendar, value: "15 treks", label: "matched to days, budget & fitness" },
+  { icon: Shield, value: "Readiness", label: "altitude, permits & season built in" },
 ];
 
 const MONTHS = [
@@ -508,17 +508,17 @@ export default function NepalPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
         <div className="relative z-10 mx-auto max-w-4xl px-4 pb-12 w-full">
-          <Badge className="mb-4 bg-emerald-500 text-white border-0">Himalayan Trek Planner</Badge>
+          <Badge className="mb-4 bg-emerald-500 text-white border-0">Nepal Trek Confidence Planner</Badge>
           <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight drop-shadow-lg">
-            Nepal: Roof of<br />the World
+            Nepal trips you can<br />actually take
           </h1>
           <p className="mt-4 text-white/80 text-lg max-w-xl">
-            Home to 8 of the world&apos;s 14 highest peaks. 15 curated treks matched to your days, budget, and fitness — with altitude safety built in.
+            Match your days, budget, fitness, season, and altitude comfort to the right trek before you commit.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#quiz">
               <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold gap-2">
-                Find My Trek Free <ArrowRight className="h-4 w-4" />
+                Check Trek Readiness Free <ArrowRight className="h-4 w-4" />
               </Button>
             </a>
             <Link href="/trek">
@@ -557,14 +557,14 @@ export default function NepalPage() {
           {/* Quiz */}
           <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-emerald-900 p-8">
             <p className="text-emerald-400 text-xs font-bold uppercase tracking-widest mb-1">Trek Matcher</p>
-            <h2 className="text-xl font-bold text-white mb-6">Which Nepal trek is right for you?</h2>
+            <h2 className="text-xl font-bold text-white mb-6">Which Nepal trek is realistic for you?</h2>
             <TrekQuiz />
           </div>
 
           {/* Best time */}
           <div>
             <p className="text-emerald-600 text-xs font-bold uppercase tracking-widest mb-1">Best Time to Visit</p>
-            <h2 className="text-xl font-bold text-slate-900 mb-6">When to plan your Nepal trek</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-6">Season confidence by month</h2>
             <div className="grid grid-cols-6 gap-2">
               {MONTHS.map(({ m, q }) => (
                 <div key={m} className="text-center">
@@ -606,8 +606,8 @@ export default function NepalPage() {
         <div className="mx-auto max-w-5xl px-4">
           <div className="text-center mb-10">
             <p className="text-emerald-600 text-xs font-bold uppercase tracking-widest mb-1">All Treks</p>
-            <h2 className="text-2xl font-bold text-slate-900 mb-2">Himalayan Trek Directory</h2>
-            <p className="text-slate-500 max-w-xl mx-auto">15 curated treks from beginner-friendly Poon Hill to the extreme Three Passes circuit. Filter by difficulty to find your match.</p>
+            <h2 className="text-2xl font-bold text-slate-900 mb-2">Himalayan Trek Reality Checks</h2>
+            <p className="text-slate-500 max-w-xl mx-auto">15 curated treks from beginner-friendly Poon Hill to the extreme Three Passes circuit. Compare difficulty, altitude, cost, and season before you choose.</p>
           </div>
           <TrekDirectory />
         </div>
@@ -668,11 +668,11 @@ export default function NepalPage() {
       {/* Final CTA */}
       <section className="py-16 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 text-center">
         <div className="mx-auto max-w-2xl px-4">
-          <h2 className="text-3xl font-bold text-white mb-4">Ready to plan your Nepal adventure?</h2>
-          <p className="text-slate-300 mb-8">SnapTrip matches your days, budget, and fitness to the right trek — real altitude data, permit costs, and teahouse itineraries included.</p>
+          <h2 className="text-3xl font-bold text-white mb-4">Ready to choose the right Nepal route?</h2>
+          <p className="text-slate-300 mb-8">SnapTrip matches your days, budget, fitness, season, altitude comfort, permit needs, and teahouse costs before building the itinerary.</p>
           <Link href="/trek">
             <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold gap-2 text-base px-8">
-              Explore Himalayan Treks Free <ArrowRight className="h-5 w-5" />
+              Check Trek Readiness Free <ArrowRight className="h-5 w-5" />
             </Button>
           </Link>
           <p className="mt-4 text-slate-400 text-xs">No signup required · Takes 30 seconds</p>
