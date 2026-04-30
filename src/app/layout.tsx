@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "SnapTrip — AI Travel Planner",
+    default: "SnapTrip — Travel Decision Hub",
     template: "%s | SnapTrip",
   },
   description:
@@ -32,8 +32,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SnapTrip — Snap a Photo. Get a Trip Plan.",
-    description: "Upload any travel photo — AI builds your full itinerary, budget & hotels in seconds. Free, no signup needed.",
+    title: "SnapTrip — Snap a Photo. Check If the Trip Works.",
+    description: "Upload any travel photo. SnapTrip checks cost, ease, season, and fit before you plan.",
   },
   appleWebApp: {
     capable: true,

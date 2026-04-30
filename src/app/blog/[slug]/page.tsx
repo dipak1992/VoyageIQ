@@ -259,7 +259,7 @@ export default async function BlogPostPage({ params }: Props) {
                 Plan your Nepal trek with SnapTrip
               </h3>
               <p className="mt-2 text-slate-300 max-w-md mx-auto text-sm">
-                SnapTrip knows Nepal like a local — 5 curated treks matched to your days, budget, and fitness. Real altitude data, permit costs, and teahouse itineraries.
+                SnapTrip knows Nepal like a local — 15 curated routes matched to your days, budget, and fitness. Real altitude data, permit costs, and teahouse itineraries.
               </p>
               <Link href="/plan/Nepal" className="inline-block mt-5">
                 <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold">

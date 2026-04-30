@@ -44,7 +44,7 @@ export default async function OGImage({
             SnapTrip
           </div>
           <div style={{ fontSize: 24, color: "#94a3b8", marginTop: 12 }}>
-            AI Travel Planner
+            Travel Decision Hub
           </div>
         </div>
       ),

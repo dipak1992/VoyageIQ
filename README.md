@@ -1,8 +1,10 @@
-# SnapTripAI — AI Travel Planner from a Photo
+# SnapTripAI — Travel Decision Hub from a Photo
 
-> **Drop a photo. Get a full trip plan in 12 seconds.**
+> **Turn travel inspiration into a trip you can actually take.**
 
-SnapTripAI is a production-ready AI travel planning SaaS. Upload any travel photo (from Instagram, TikTok, Pinterest, or your camera roll), paste a Google Maps link, or answer 4 quick questions — and get a complete, personalized trip plan in seconds. Full day-by-day itinerary, real budget breakdown, hotel picks, restaurant recommendations, and local tips. No generic AI guesses.
+SnapTripAI is a production-ready travel decision hub. Upload any travel photo, paste a Google Maps/travel link, or ask a plain-English question like `5 days under $900 from Dallas` — SnapTripAI checks cost, ease, season, visa friction, hidden costs, airport transfer simplicity, and traveler fit before building the itinerary.
+
+ChatGPT gives ideas. SnapTripAI tells you which trip you can actually take, what it will really cost, what can go wrong, and what to do next.
 
 **Live at:** [snaptripai.com](https://snaptripai.com)
 
@@ -34,16 +36,20 @@ SnapTripAI is a production-ready AI travel planning SaaS. Upload any travel phot
 
 ## What It Does
 
-SnapTripAI solves the biggest pain point in travel planning: **it takes hours to research a trip from scratch**. Users drop a single photo and get:
+SnapTripAI solves the biggest pain point in travel planning: **travelers do not know which trip is realistic enough to plan**. Users start from inspiration and get:
 
 - **Destination detection** — AI identifies the location from any travel photo using Claude + Google Vision
-- **Day-by-day itinerary** — timed activities, meals, and rest for every day of the trip
-- **Real budget breakdown** — flights, accommodation, food, activities, transit — with min/realistic/premium tiers
-- **Hotel & restaurant picks** — curated, not generic
-- **Trip fit score** — budget fit, vibe match, ease of travel scored 0–100
+- **Cheapest Realistic Trip Finder** — natural-language searches like `5 days under $900 from Dallas`
+- **Travel Confidence Score** — budget, visa, weather, transit, safety, crowd, pace, and hidden-cost realism
+- **Hidden Cost Detector** — permits, transfers, baggage-like buffers, tips, SIM/eSIM, taxis, visa fees, emergency cushion
+- **Airport Transfer Simplicity Score** — whether landing will be easy, tiring, confusing, or scam-prone
+- **Visa Complexity Score** — planning risk by destination, with explicit “verify before booking” guidance
+- **Decision cards** — cost, budget status, best month, hidden costs, stress level, family reality, watch-out, better-if
+- **Smart rewrites** — make cheaper, make easier, weather-safe, stress-free, reduce walking, avoid crowds, weekend escape
+- **Trip readiness checklist** — flights, stay, visa, packing, bookings, notes, sharing, export
+- **Day-by-day itinerary** — generated after the trip passes the decision layer
 - **Shareable trip link** — share `/trip/[shareId]` with anyone, no account needed to view
-- **PDF export** — download the full plan
-- **Trip customization** — change days, budget, traveler type, pace, season and regenerate
+- **PDF export and collaboration** — premium operational tools after the trip is worth keeping
 
 ---
 
@@ -69,44 +75,54 @@ SnapTripAI solves the biggest pain point in travel planning: **it takes hours to
 - No photo or link required — great for "surprise me" planning
 - Guest-friendly: no signup required to complete the wizard
 
+### 💸 Cheapest Realistic Trip Finder
+- Accepts plain-English requests such as `5 days under $900 from Dallas`
+- Parses budget, days, departure city, traveler type, passport country, and month
+- Returns 3–5 decision cards that answer “Can I realistically take this?”
+- Shows confidence, budget status, realistic cost, airport transfer simplicity, visa complexity, stress, weather, and hidden-cost risk
+
 ### 📋 Trip Output
 Every generated trip includes:
-- **Destination header** — city, country, region, trip fit score
-- **Score bars** — budget fit, vibe match, ease of travel
+- **Destination header** — city, country, region, travel confidence score
+- **Decision signals** — budget status, visa complexity, airport transfer simplicity, hidden-cost risk, stress level, weather risk
+- **Score bars** — budget fit, interest match, ease of travel, group compatibility
+- **Hidden-cost warnings** — costs travelers forget before booking
+- **Budget vs comfort slider** — shows tradeoffs between cheapest realistic and higher-comfort versions
+- **Logistics reality panel** — arrival, visa, family reality, stress-free summary
+- **Readiness checklist** — flights, stay, visa, packing, bookings
 - **Day-by-day itinerary** — timed activities with icons, descriptions, tips
-- **Budget breakdown** — flights, stay, food, activities, transit with visual bars
+- **Budget breakdown** — flights, stay, food, activities, transit, airport transfer, visa/permits, emergency buffer
 - **Accommodation picks** — hotel name, area, style, price/night, star rating
 - **Restaurant picks** — name, cuisine, price range, must-try dishes
-- **Local tips** — hidden gems, cultural notes, safety info
 - **Shareable link** — public `/trip/[shareId]` page
 
 ### 🗺️ Dashboard
 - Recent trips with quick access
 - AI memory — saved travel preferences (pace, budget style, interests)
-- Smart ideas — personalized destination suggestions
-- Activity alerts — seasonal timing, budget shifts
+- Smart ideas — make a saved trip cheaper, easier, or better timed
+- Activity alerts — readiness checklist, seasonal timing, budget shifts
 - Snap widget — upload a photo directly from dashboard
-- Country explorer — browse 77+ countries with AI trip planning
-- Power features — compare trips, budget tools, collaboration
+- Trips in motion — continue, improve, check readiness
+- Power features — compare trips, budget tools, collaboration, alerts
 
 ### 💬 Maya AI Chat
-- Conversational travel assistant
-- Answers questions about destinations, visas, packing, timing
+- Contextual trip assistant, not a generic travel chatbot
+- Answers why a trip is over budget, what to book first, whether kids can handle it, and what could go wrong
 - Free tier: 5 messages/month
-- Pro: unlimited messages
-- Context-aware: can reference your saved trips
+- Pro: expanded contextual trip help
+- Lives best inside trip detail, budget, checklist, and Nepal trek context
 
 ### 🏔️ Nepal / Himalayan Expert Module
 - Dedicated Nepal planning engine (separate from the main AI pipeline)
-- 5 curated treks: Everest Base Camp, Annapurna Circuit, Langtang Valley, Upper Mustang, Pokhara + Chitwan
+- 15 curated treks/routes from Poon Hill to Three Passes, Upper Dolpo, Kanchenjunga, and Pokhara + Chitwan
 - Real altitude data, permit costs (TIMS, national park fees), teahouse-by-teahouse itineraries
-- Fitness-based trek matching
-- Safety warnings built-in
+- Trek readiness score, altitude risk, guide requirement, permit/rule checker, fitness match, season fit
+- Altitude safety actions and gear checklist built in
 - **Always free** — Himalayan trek plans never consume a trip credit
 
 ### 🌍 Destination Explorer
-- Browse 77+ countries
-- Each country page has AI-generated trip planning entry point
+- Browse realistic destination ideas
+- Each country page has a confidence-check planning entry point
 - Filter by continent
 - Popular country cards with images
 
@@ -141,7 +157,7 @@ Every generated trip includes:
 ## How It Works
 
 ```
-User uploads photo / pastes URL / completes wizard
+User uploads photo / pastes URL / asks "5 days under $900 from Dallas"
          ↓
 [Client] Image compressed (resizeImage) + EXIF GPS extracted
          ↓
@@ -153,7 +169,7 @@ User uploads photo / pastes URL / completes wizard
 [AI] Destination identified with confidence score
      + Alternative locations suggested
          ↓
-[Client] User reviews detection, adjusts settings
+[Client] User reviews detection or cheapest-trip decision cards
          ↓
 [API] /api/trip/generate
          ↓
@@ -164,10 +180,11 @@ User uploads photo / pastes URL / completes wizard
   - buildAccommodations() → hotel picks with metadata
   - buildRestaurants() → food picks with metadata
   - scoring/engine.ts → trip fit score (budget fit, vibe match, ease of travel)
+  - trip-confidence.ts → confidence, visa, hidden costs, airport transfer, stress, family reality, smart actions
          ↓
 [DB] Trip saved to Postgres (Neon) via Prisma
          ↓
-[Client] Full trip displayed with share link
+[Client] Decision hub displayed: confidence, budget, logistics, itinerary, checklist, share/export
 ```
 
 ---
@@ -176,30 +193,27 @@ User uploads photo / pastes URL / completes wizard
 
 ### Plans
 
-| Feature | Free | Per-Trip Credit | Pro Monthly | Pro Yearly |
-|---------|------|-----------------|-------------|------------|
-| Price | $0 | $2.99 (first) / $4.99 | $9.99/mo | $7.99/mo (billed $95.88/yr) |
-| AI trips/month | 1 | 1 per credit | Unlimited | Unlimited |
-| Snap Mode (photo detection) | ✓ | ✓ | ✓ | ✓ |
-| Day-by-day itinerary | ✓ | ✓ | ✓ | ✓ |
-| Budget breakdown | ✓ | ✓ | ✓ | ✓ |
-| Hotel & restaurant picks | ✓ | ✓ | ✓ | ✓ |
-| Himalayan treks | ✓ Always free | ✓ | ✓ | ✓ |
-| Maya AI chat | 5 msg/mo | 5 msg/mo | Unlimited | Unlimited |
-| Trip customization | ✗ | ✓ | ✓ | ✓ |
-| Trip comparison | ✗ | ✗ | ✓ | ✓ |
-| Collaboration | ✗ | ✗ | ✓ | ✓ |
-| Smart alerts | ✗ | ✗ | ✓ | ✓ |
-| PDF export | ✗ | ✓ | ✓ | ✓ |
-| Shareable link | ✓ | ✓ | ✓ | ✓ |
-| Save trips | ✓ | ✓ | ✓ | ✓ |
-| Save 33% vs monthly | — | — | — | ✓ |
+| Feature | Free | Trip Pack | Premium Trip | Pro Monthly | Pro Yearly |
+|---------|------|-----------|--------------|-------------|------------|
+| Price | $0 | $9.99 / 3 credits | $14.99 one-time | $9.99/mo | $79/yr |
+| Realistic trip checks | 1/month | 3 credits | 1 polished trip | High-volume | High-volume |
+| Snap Mode detection | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Basic confidence score | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Budget breakdown | Basic | Full | Full | Full | Full |
+| Costs travelers forget | Basic | Full | Full | Full | Full |
+| Make cheaper/easier/weather-safe | 1 basic rewrite | ✓ | ✓ | ✓ | ✓ |
+| Compare mode | ✗ | Limited | Compare 3 options | ✓ | ✓ |
+| Readiness checklist | Basic | ✓ | ✓ | Advanced | Advanced |
+| Nepal trek matcher | ✓ Always free | ✓ | ✓ | ✓ | ✓ |
+| Contextual Maya | 5 msg/mo | 5 msg/mo | Trip-specific | Expanded | Expanded |
+| Collaboration/export | ✗ | Export | Export | ✓ | ✓ |
+| Save/share | Branded | ✓ | ✓ | Unbranded options | Unbranded options |
 
 ### Paywall Logic
 
 The paywall is enforced server-side in `src/lib/trip-limits.ts`:
 
-1. **Pro users** (`plan === "pro"` and `planExpiresAt > now`) → unlimited generation
+1. **Pro users** (`plan === "pro"` and `planExpiresAt > now`) → high-volume premium planning
 2. **Trip credits** (`tripCredits > 0`) → deduct 1 credit per generation
 3. **Free tier** → `monthlyTripsUsed < FREE_TRIPS_PER_MONTH` (currently 1)
 4. **Blocked** → redirect to `/pricing` with feature context
@@ -208,11 +222,13 @@ Monthly counters reset automatically at the start of each calendar month.
 
 ### Stripe Products
 
-Four Stripe price types are supported:
+Stripe price types supported:
 - `pro_monthly` — recurring monthly subscription
-- `pro_yearly` — recurring yearly subscription (33% discount)
+- `pro_yearly` — recurring yearly subscription
 - `per_trip` — one-time payment for 1 trip credit ($4.99)
 - `first_trip` — discounted first trip credit ($2.99, 40% off)
+- `trip_pack` — 3 premium trip credits
+- `premium_trip` — one polished premium trip
 
 Stripe webhooks handle:
 - `checkout.session.completed` → upgrade user plan or add trip credits
@@ -225,8 +241,8 @@ The pricing page accepts `?feature=` query params to show contextual upsell copy
 
 | Feature param | Upsell message |
 |--------------|----------------|
-| `make_cheaper` | "Pro unlocks cheaper regenerations, smart budget comparisons, and unlimited revisions." |
-| `compare` | "Pro gives you unlimited planning, compare mode, and smarter saved-trip decisions." |
+| `make_cheaper` | "Pro unlocks cheaper regenerations, smart budget comparisons, and constraint-based trip rewrites." |
+| `compare` | "Pro gives you compare mode, confidence explanations, and smarter saved-trip decisions." |
 | `collaboration` | "Pro adds collaboration roles, share-ready exports, notes, and planning boards." |
 | `smart_alerts` | "Pro tracks seasonal timing, budget shifts, saved-trip updates, and cheaper options." |
 | `dashboard_memory` | "Pro makes saved preferences work harder across trips, ideas, alerts, and budget tools." |
@@ -634,6 +650,16 @@ Key events tracked:
 - `destination_detected` — when AI identifies a destination
 - `trip_saved` — when user saves a trip
 - `trip_shared` — when user shares a trip
+- `cheapest_trip_search` — when a user runs the realistic trip finder
+- `cheapest_trip_selected` — when a user selects a decision card from the finder
+- `confidence_score_viewed` — when a saved trip detail page displays the confidence panel
+- `hidden_costs_viewed` — when hidden-cost warnings are exposed on a saved trip
+- `make_cheaper_clicked` — when a user requests a cheaper version
+- `make_easier_clicked` — when a user requests an easier version
+- `weather_safe_clicked` — when a user requests a weather-safe version
+- `stress_free_clicked` — when a user requests a lower-stress version
+- `nepal_readiness_viewed` — when Nepal trek readiness is shown
+- `pricing_from_confidence_action` — when a confidence-related paywall sends a user to pricing
 
 ---
 
@@ -662,10 +688,12 @@ GOOGLE_REDIRECT_URI=http://localhost:3000/api/auth/google/callback
 # Stripe
 STRIPE_SECRET_KEY=sk_test_...
 STRIPE_WEBHOOK_SECRET=whsec_...
-STRIPE_PRO_MONTHLY_PRICE_ID=price_...
-STRIPE_PRO_YEARLY_PRICE_ID=price_...
-STRIPE_PER_TRIP_PRICE_ID=price_...
-STRIPE_FIRST_TRIP_PRICE_ID=price_...
+STRIPE_PRICE_PRO_MONTHLY=price_...
+STRIPE_PRICE_PRO_YEARLY=price_...
+STRIPE_PRICE_PER_TRIP=price_...
+STRIPE_PRICE_FIRST_TRIP=price_...
+STRIPE_PRICE_TRIP_PACK=price_...
+STRIPE_PRICE_PREMIUM_TRIP=price_...
 
 # Email
 RESEND_API_KEY=re_...

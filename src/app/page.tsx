@@ -29,6 +29,9 @@ import {
   CheckCircle2,
   Timer,
   Mountain,
+  AlertTriangle,
+  Route,
+  ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -806,7 +809,7 @@ export default function LandingPage() {
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-            <p className="mt-3 text-sm text-slate-500">No signup · Results in 12 seconds</p>
+            <p className="mt-3 text-sm text-slate-500">No signup · Confidence check first</p>
           </div>
         </div>
       </section>
@@ -830,7 +833,7 @@ export default function LandingPage() {
               This is what you&apos;ll actually get.
             </h2>
             <p className="mt-4 text-base text-slate-600 sm:text-lg max-w-2xl mx-auto">
-              Here&apos;s a real 7-day Kyoto trip confidence check generated in <span className="font-semibold text-violet-600">12 seconds</span>. It shows what the trip will cost, what can go wrong, and how to make the same dream easier to take.
+              Here&apos;s a real 7-day Kyoto trip confidence check. It shows what the trip will cost, what can go wrong, and how to make the same dream easier to take.
             </p>
           </div>
 
@@ -1027,7 +1030,7 @@ export default function LandingPage() {
 
           {/* CTA below mockup */}
           <div className="mt-12 text-center">
-            <p className="text-sm text-slate-500 mb-4">Built in 12 seconds. Yours in 10.</p>
+            <p className="text-sm text-slate-500 mb-4">Check cost, friction, and fit before you plan.</p>
             <Link href="/snap-trip">
               <Button size="lg" className="h-13 bg-blue-600 hover:bg-blue-700 text-white shadow-xl px-8">
                 <Camera className="mr-2 h-5 w-5" />
@@ -1113,7 +1116,7 @@ export default function LandingPage() {
               </span>
             </h2>
             <p className="mt-3 text-white/80 text-sm sm:text-base max-w-md mx-auto">
-              Answer 4 quick questions and we&apos;ll surprise you with a destination + full trip plan tailored to you.
+              Answer 4 quick questions and we&apos;ll surprise you with realistic options, cost confidence, and a plan tailored to you.
             </p>
           </div>
 
@@ -1171,7 +1174,7 @@ export default function LandingPage() {
               SnapTrip knows the Himalayas<br className="hidden md:block" /> like a local guide
             </h2>
             <p className="text-slate-300 text-lg mb-6 max-w-lg">
-              8 of the world&apos;s 14 highest peaks. 5 curated treks matched to your days, budget, and fitness. Real altitude data, permit costs, and teahouse-by-teahouse itineraries — not generic AI guesses.
+              8 of the world&apos;s 14 highest peaks. 15 curated routes matched to your days, budget, and fitness. Real altitude data, permit costs, and teahouse-by-teahouse itineraries — not generic AI guesses.
             </p>
             <div className="flex flex-wrap gap-3 justify-center md:justify-start mb-8">
               {["Everest Base Camp","Annapurna Circuit","Langtang Valley","Upper Mustang","Pokhara + Chitwan"].map((t) => (
@@ -1186,7 +1189,7 @@ export default function LandingPage() {
           </div>
           <div className="hidden md:grid grid-cols-2 gap-3 flex-shrink-0">
             {[
-              { label: "Treks", value: "5 routes" },
+              { label: "Treks", value: "15 routes" },
               { label: "Max altitude", value: "8,849m" },
               { label: "Avg budget fit", value: "92%" },
               { label: "Safety warnings", value: "Built-in" },
@@ -1196,6 +1199,61 @@ export default function LandingPage() {
                 <div className="text-xs text-slate-300 mt-1">{s.label}</div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Not ChatGPT ────────────────────────────────────── */}
+      <section className="bg-slate-950 py-18 text-white">
+        <div className="snap-container">
+          <div className="mx-auto max-w-3xl text-center">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-sm font-semibold text-white/80">
+              <ShieldCheck className="h-4 w-4 text-emerald-300" />
+              Not another itinerary generator
+            </div>
+            <h2 className="text-3xl font-black tracking-tight sm:text-5xl">
+              ChatGPT gives ideas. SnapTrip tells you if the trip is worth planning.
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-white/70">
+              Travel decisions need structure: real cost, transfer friction, visa complexity, weather risk, hidden fees, and what to do next.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {[
+              {
+                icon: DollarSign,
+                title: "What will it really cost?",
+                text: "Flights, stay, local transport, airport transfer, permits, buffers, and the costs travelers forget.",
+              },
+              {
+                icon: AlertTriangle,
+                title: "What can go wrong?",
+                text: "Visa friction, crowd pressure, weather timing, family stress, walking load, and arrival confusion.",
+              },
+              {
+                icon: Route,
+                title: "What should I do next?",
+                text: "Compare options, make cheaper, make easier, save the plan, share it, and work through readiness.",
+              },
+            ].map(({ icon: Icon, title, text }) => (
+              <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.06] p-5">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-emerald-300">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-extrabold">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-white/65">{text}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex justify-center">
+            <Link href="/inspire">
+              <Button className="bg-white text-slate-950 hover:bg-white/90">
+                Find a realistic trip
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
@@ -1253,7 +1311,7 @@ export default function LandingPage() {
             Your next trip is one photo away.
           </h2>
           <p className="mt-4 text-lg text-white/80">
-            Drop a photo and get a full trip plan in 12 seconds — free, no signup needed.
+            Drop a photo and see whether the trip is realistic — free, no signup needed.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link href="/snap-trip">

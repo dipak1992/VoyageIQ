@@ -135,7 +135,7 @@ export function DestinationCard({ destination, onSelect }: DestinationCardProps)
             <p className="mt-1 text-slate-600">{signals.watchOutFor[0]}</p>
           </div>
           <div>
-            <p className="font-bold text-slate-900">Hidden cost detector</p>
+            <p className="font-bold text-slate-900">Costs travelers forget</p>
             <p className="mt-1 text-slate-600">{signals.hiddenCostWarnings[0]}</p>
           </div>
           <div>

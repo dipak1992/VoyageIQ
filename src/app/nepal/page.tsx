@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import posthog from "posthog-js";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -317,7 +318,18 @@ function TrekCard({ trek }: { trek: Trek }) {
         </div>
         <div className="flex gap-2">
           <Link href={`/trek/${trek.id}`} className="flex-1">
-            <Button size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8">
+            <Button
+              size="sm"
+              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8"
+              onClick={() => posthog.capture("nepal_readiness_viewed", {
+                trek_id: trek.id,
+                trek_name: trek.name,
+                readiness_score: Math.max(35, readiness),
+                max_altitude_m: trek.maxAltitudeM,
+                permits: trek.permitRequired.length,
+                guide,
+              })}
+            >
               View Trek
             </Button>
           </Link>

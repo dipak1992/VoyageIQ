@@ -614,7 +614,7 @@ export default function SharedTripPage({
           <Link href="/" className="font-medium text-primary hover:underline">
             SnapTrip
           </Link>{" "}
-          — AI Travel Planner
+          — Travel Decision Hub
         </p>
       </div>
     </div>

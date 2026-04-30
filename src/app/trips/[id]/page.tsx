@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, use, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, use, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import {
   ArrowLeft,
   AlertTriangle,
@@ -77,6 +78,7 @@ export default function TripDetailPage({
   const [notes, setNotes] = useState<Array<{ id: string; content: string; createdAt: string }>>([]);
   const [savingNote, setSavingNote] = useState(false);
   const [comfortLevel, setComfortLevel] = useState(50);
+  const trackedDecisionView = useRef(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -118,6 +120,27 @@ export default function TripDetailPage({
     () => (primaryDestination ? destinationImage(primaryDestination) : ""),
     [primaryDestination]
   );
+
+  useEffect(() => {
+    if (!trip || !primaryDestination || trackedDecisionView.current) return;
+    trackedDecisionView.current = true;
+    posthog.capture("confidence_score_viewed", {
+      trip_id: trip.id,
+      destination: primaryDestination.name,
+      country: primaryDestination.country,
+      confidence_score: primaryDestination.confidence.score,
+      budget_status: primaryDestination.decisionSignals.budgetStatus,
+      hidden_cost_risk: primaryDestination.decisionSignals.hiddenCostRisk,
+      airport_transfer_score: primaryDestination.decisionSignals.airportTransferScore,
+      stress_level: primaryDestination.decisionSignals.stressLevel,
+    });
+    posthog.capture("hidden_costs_viewed", {
+      trip_id: trip.id,
+      destination: primaryDestination.name,
+      hidden_cost_risk: primaryDestination.decisionSignals.hiddenCostRisk,
+      warnings_count: primaryDestination.decisionSignals.hiddenCostWarnings.length,
+    });
+  }, [trip, primaryDestination]);
 
   if (authLoading || loading) {
     return (
@@ -201,6 +224,19 @@ export default function TripDetailPage({
 
   const handleSmartRewrite = async (rewriteType: SmartRewriteType) => {
     if (rewriting) return;
+    const eventMap: Partial<Record<SmartRewriteType, string>> = {
+      make_cheaper: "make_cheaper_clicked",
+      make_easier: "make_easier_clicked",
+      rain_safe: "weather_safe_clicked",
+      stress_free: "stress_free_clicked",
+    };
+    posthog.capture(eventMap[rewriteType] || "smart_rewrite_clicked", {
+      trip_id: trip.id,
+      rewrite_type: rewriteType,
+      destination: primaryDestination.name,
+      confidence_score: primaryDestination.confidence.score,
+      hidden_cost_risk: primaryDestination.decisionSignals.hiddenCostRisk,
+    });
     setRewriting(rewriteType);
     try {
       const res = await fetch("/api/trip/regenerate", {
@@ -215,6 +251,11 @@ export default function TripDetailPage({
         }),
       });
       if (res.status === 403 || res.status === 401) {
+        posthog.capture("pricing_from_confidence_action", {
+          trip_id: trip.id,
+          feature: rewriteType,
+          source: "trip_detail_smart_rewrite",
+        });
         router.push(`/pricing?feature=${rewriteType}`);
         return;
       }
@@ -757,7 +798,7 @@ export default function TripDetailPage({
             <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
               <div className="flex items-center gap-2 text-sm font-extrabold text-amber-900">
                 <AlertTriangle className="h-4 w-4" />
-                Hidden cost detector
+                Costs travelers forget
               </div>
               <div className="mt-2 space-y-1.5">
                 {primaryDestination.decisionSignals.hiddenCostWarnings.slice(0, 4).map((warning) => (

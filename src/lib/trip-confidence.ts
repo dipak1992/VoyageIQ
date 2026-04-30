@@ -109,8 +109,8 @@ function hiddenCostWarnings(items: BudgetItem[]): string[] {
     .filter((item) => categories.has(item.category) && item.amount.realistic > 0)
     .sort((a, b) => b.amount.realistic - a.amount.realistic)
     .slice(0, 4)
-    .map((item) => `${item.label}: about $${item.amount.realistic.toLocaleString()}${item.notes ? ` (${item.notes})` : ""}`);
-  return warnings.length ? warnings : ["No major hidden-cost categories detected beyond the main budget."];
+    .map((item) => `${item.label}: plan for about $${item.amount.realistic.toLocaleString()}${item.notes ? ` - ${item.notes}` : ""}`);
+  return warnings.length ? warnings : ["No major forgotten-cost bucket detected. Still keep a small cash/card buffer for local surprises."];
 }
 
 function crowdRisk(input: TripInputData, peakMonths?: string[]): RiskLevel {
@@ -266,7 +266,7 @@ export function buildTripConfidence(params: {
     factor("pace", "Pace realism", pace, input.travelPace === "packed" ? "Packed trips need careful route discipline." : "Pace looks manageable for the trip length."),
     factor("group", "Traveler fit", scores.groupCompatScore, `Fit for ${input.travelerType} travel style.`),
     factor("familyReality", "Family reality", family.score, family.summary),
-    factor("hiddenCosts", "Hidden cost risk", scoreFromRisk(hidden), "Includes permits, transfers, buffers, tips, and miscellaneous costs."),
+    factor("hiddenCosts", "Costs travelers forget", scoreFromRisk(hidden), "Looks for airport transfers, permits/visas, buffers, tips, taxis, and miscellaneous costs that can break the budget."),
   ];
 
   const weighted =
@@ -283,10 +283,10 @@ export function buildTripConfidence(params: {
   const label = labelForConfidence(score);
   const summary =
     score >= 80
-      ? `Strong realistic match for ${input.travelerType} travel. Save it, then compare if you want a cheaper or easier version.`
+      ? `Strong trip. The cost, timing, and logistics look realistic for ${input.travelerType} travel. Save it, then compare only if you want a cheaper or easier version.`
       : score >= 62
-        ? `Good idea with tradeoffs. Review budget, timing, and logistics before booking.`
-        : `This trip needs work before booking. Start with make cheaper, make easier, or compare alternatives.`;
+        ? `Good idea, but not automatic. Check the budget gap, season risk, and arrival logistics before you book.`
+        : `Beautiful idea, but risky as-is. Use make cheaper, make easier, or compare alternatives before spending money.`;
 
   return { score, label, summary, factors };
 }
@@ -352,7 +352,7 @@ export function buildDecisionSignals(params: {
         : "Use stress-free mode to reduce transfers, later mornings, hotel changes, and crowd pressure.",
     familyRealityLabel: family.label,
     familyRealitySummary: family.summary,
-    visaSummary: `${destination.country} is ${visa} visa complexity from the current planning data. Non-U.S. passports should verify official entry rules before booking.`,
+    visaSummary: `${destination.country} looks ${visa} visa complexity from the current planning data. Treat this as a planning signal, then verify official rules for your passport before booking.`,
     hiddenCostWarnings: hiddenCostWarnings(budgetItems),
     bestFor: [
       ...knownFor,

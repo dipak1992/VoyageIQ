@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SnapTrip — AI Travel Planner",
+    name: "SnapTrip — Travel Decision Hub",
     short_name: "SnapTrip",
     description:
-      "Plan your perfect trip with AI. Get personalized destinations, itineraries, and budgets in seconds.",
+      "Turn travel inspiration into realistic trip confidence, cost checks, and next steps.",
     start_url: "/dashboard",
     display: "standalone",
     background_color: "#ffffff",

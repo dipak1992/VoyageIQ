@@ -139,6 +139,13 @@ function PricingContent() {
       router.push(`/auth/signup?redirect=${encodeURIComponent(pricingIntent)}`);
       return;
     }
+    if (feature) {
+      posthog.capture("pricing_from_confidence_action", {
+        feature,
+        price_type: priceType,
+        return_path: returnPath,
+      });
+    }
     posthog.capture("checkout_started", { price_type: priceType, feature, returnPath });
     setCheckoutLoading(priceType);
     try {
@@ -167,7 +174,9 @@ function PricingContent() {
       requestedCheckout === "pro_monthly" ||
       requestedCheckout === "pro_yearly" ||
       requestedCheckout === "per_trip" ||
-      requestedCheckout === "first_trip";
+      requestedCheckout === "first_trip" ||
+      requestedCheckout === "trip_pack" ||
+      requestedCheckout === "premium_trip";
     if (!validCheckout || autoCheckoutStarted.current || authLoading || loadingPlan) return;
     autoCheckoutStarted.current = true;
     handleCheckout(requestedCheckout);

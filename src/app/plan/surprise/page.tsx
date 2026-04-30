@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import posthog from "posthog-js";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useTrip } from "@/hooks/use-trip";
@@ -15,7 +16,7 @@ import { FoodSection } from "@/components/trip/food-section";
 import { ScoreBar } from "@/components/results/score-bar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { downloadTripPDF } from "@/lib/pdf";
-import type { TripInputData, DestinationResult, TripResponse, ItineraryDay } from "@/types/trip";
+import type { TripInputData, ItineraryDay } from "@/types/trip";
 import {
   AlertCircle,
   ArrowLeft,
@@ -181,10 +182,36 @@ export default function SurprisePlanPage() {
             Back to results
           </Button>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={() => regenerateTrip("Make this trip cheaper", {}, "make_cheaper")} disabled={loading}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                posthog.capture("make_cheaper_clicked", {
+                  trip_id: trip.id,
+                  source: "surprise_detail",
+                  destination: selectedDest.name,
+                  confidence_score: selectedDest.confidence.score,
+                });
+                regenerateTrip("Make this trip cheaper", {}, "make_cheaper");
+              }}
+              disabled={loading}
+            >
               <RefreshCw className="mr-2 h-4 w-4" />Make cheaper
             </Button>
-            <Button variant="outline" size="sm" onClick={() => regenerateTrip("Make this trip easier", {}, "make_easier")} disabled={loading}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                posthog.capture("make_easier_clicked", {
+                  trip_id: trip.id,
+                  source: "surprise_detail",
+                  destination: selectedDest.name,
+                  confidence_score: selectedDest.confidence.score,
+                });
+                regenerateTrip("Make this trip easier", {}, "make_easier");
+              }}
+              disabled={loading}
+            >
               <CheckCircle2 className="mr-2 h-4 w-4" />Make easier
             </Button>
             <Button variant="outline" size="sm" onClick={() => downloadTripPDF(trip)}>

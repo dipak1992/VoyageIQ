@@ -213,7 +213,7 @@ export function ComparisonTable() {
             </Button>
           </Link>
           <p className="mt-3 text-sm text-slate-500">
-            Free to try · No credit card · Results in 12 seconds
+            Free to try · No credit card · Confidence check first
           </p>
         </div>
       </div>

@@ -133,7 +133,7 @@ export default function OGImage() {
             lineHeight: 1.5,
           }}
         >
-          Upload any travel photo — AI builds your full itinerary, budget &amp; hotels in seconds.
+          Upload any travel photo. Check cost, ease, season, and fit before you plan.
         </p>
 
         {/* Flow visual */}

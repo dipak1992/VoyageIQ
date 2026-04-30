@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import posthog from "posthog-js";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -141,6 +142,16 @@ export default function InspirePage() {
   };
 
   const handleGenerate = async () => {
+    parseQuickRequest(quickRequest);
+    posthog.capture("cheapest_trip_search", {
+      quick_request: quickRequest,
+      budget,
+      days,
+      month: selectedMonth,
+      traveler_type: travelerType,
+      departure_city: departureCity,
+      passport_country: passportCountry,
+    });
     setIsLoading(true);
     setError(null);
     setSuggestions([]);
@@ -523,6 +534,16 @@ export default function InspirePage() {
                   {/* CTA */}
                   <Link
                     href={`/plan/surprise?surprise=true&budget=${budget}&days=${days}&travelerType=${travelerType}&season=${seasonFromMonth(selectedMonth)}&departureCity=${encodeURIComponent(departureCity || "")}&destinationCountry=${encodeURIComponent(s.country)}&specificDestination=${encodeURIComponent(s.city)}&interests=${encodeURIComponent("culture,food,easy logistics")}`}
+                    onClick={() => posthog.capture("cheapest_trip_selected", {
+                      city: s.city,
+                      country: s.country,
+                      estimated_cost: s.estimatedCost,
+                      confidence_score: s.confidenceScore,
+                      budget_status: s.budgetStatus,
+                      hidden_cost_risk: s.hiddenCostRisk,
+                      airport_transfer: s.airportTransferSimplicity,
+                      stress_level: s.stressLevel,
+                    })}
                   >
                     <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-sm font-semibold rounded-xl">
                       Build This Trip

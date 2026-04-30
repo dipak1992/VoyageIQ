@@ -18,7 +18,7 @@ function emailWrapper(body: string): string {
 <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:520px;margin:0 auto;padding:40px 20px;background:#ffffff;">
   <div style="text-align:center;margin-bottom:28px;">
     <h1 style="color:#7c3aed;font-size:24px;margin:0;letter-spacing:-0.5px;">SnapTrip</h1>
-    <p style="color:#94a3b8;margin:4px 0 0;font-size:13px;">AI Travel Planner</p>
+    <p style="color:#94a3b8;margin:4px 0 0;font-size:13px;">Travel Decision Hub</p>
   </div>
   ${body}
   <hr style="border:none;border-top:1px solid #e2e8f0;margin:32px 0;"/>
@@ -53,7 +53,7 @@ export async function sendWelcomeSequence(
       <h2 style="color:#0f172a;font-size:20px;margin:0 0 12px;">You're in, ${firstName}!</h2>
       <p style="color:#475569;line-height:1.7;margin:0 0 16px;">
         SnapTrip uses AI to plan your perfect trip — just snap a photo of anywhere you want to go
-        and we build you a full itinerary with budget, hotels, and day-by-day activities.
+        and we build a realistic trip check with budget truth, confidence signals, hotels, and day-by-day activities.
       </p>
       <p style="color:#475569;line-height:1.7;margin:0 0 24px;">
         <strong>Start with Snap Mode:</strong> upload a travel photo, Instagram save, or TikTok screenshot.
@@ -83,7 +83,7 @@ export async function sendWelcomeSequence(
       <ol style="color:#475569;line-height:2;margin:0 0 24px;padding-left:20px;">
         <li>Upload any travel photo (Instagram, TikTok, Pinterest — anything)</li>
         <li>Our AI detects the destination instantly</li>
-        <li>Get a full itinerary with budget, hotels, and activities</li>
+        <li>Get a realistic trip check with budget, hotels, and activities</li>
       </ol>
       ${ctaButton("Snap a Photo Now →", `${BASE_URL}/snap-trip`)}
       <p style="color:#94a3b8;font-size:13px;margin:16px 0 0;">No signup required to try — but since you're already in, you can save and share your trip too.</p>
@@ -152,7 +152,7 @@ export async function sendCheckoutConfirmationEmail(
       </ul>
       ` : `
       <p style="color:#475569;line-height:1.7;margin:0 0 24px;">
-        You have 1 trip credit ready to use. Generate any full trip plan — complete day-by-day itinerary with budget, hotels, and activities. Credits never expire.
+        You have 1 trip credit ready to use. Generate any realistic trip check — confidence signals, day-by-day itinerary, budget, hotels, and activities. Credits never expire.
       </p>
       `}
       ${ctaButton(isPro ? "Start Planning →" : "Use My Credit →", `${BASE_URL}/dashboard`)}
@@ -362,7 +362,7 @@ export async function sendPasswordResetEmail(
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
           <div style="text-align: center; margin-bottom: 32px;">
             <h1 style="color: #2563eb; font-size: 28px; margin: 0;">SnapTrip</h1>
-            <p style="color: #64748b; margin-top: 4px;">AI Travel Planner</p>
+            <p style="color: #64748b; margin-top: 4px;">Travel Decision Hub</p>
           </div>
 
           <h2 style="color: #0f172a; font-size: 20px; margin-bottom: 12px;">Reset your password</h2>
@@ -416,7 +416,7 @@ export async function sendVerificationEmail(
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 480px; margin: 0 auto; padding: 40px 20px;">
           <div style="text-align: center; margin-bottom: 32px;">
             <h1 style="color: #2563eb; font-size: 28px; margin: 0;">SnapTrip</h1>
-            <p style="color: #64748b; margin-top: 4px;">AI Travel Planner</p>
+            <p style="color: #64748b; margin-top: 4px;">Travel Decision Hub</p>
           </div>
           <h2 style="color: #0f172a; font-size: 20px; margin-bottom: 12px;">Verify your email</h2>
           <p style="color: #475569; line-height: 1.6; margin-bottom: 24px;">
