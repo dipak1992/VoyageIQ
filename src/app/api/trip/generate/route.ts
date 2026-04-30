@@ -189,7 +189,7 @@ export async function POST(req: NextRequest) {
     }
     isPro = access.isPremium;
 
-    const useMock = process.env.USE_MOCK === "true";
+    const useMock = !process.env.OPENAI_API_KEY || process.env.USE_MOCK === "true";
 
     let destinations: DestinationResult[];
     if (useMock) {

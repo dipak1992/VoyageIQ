@@ -2,7 +2,7 @@
  * Google Cloud Vision API — Landmark + Web Detection
  *
  * Uses the REST API with an API key (no service account needed).
- * Provides two critical capabilities Claude alone can't match:
+ * Provides two critical capabilities general-purpose LLM vision alone can't match:
  *
  *   1. LANDMARK_DETECTION — identifies natural & man-made landmarks from
  *      Google's index of billions of images. Returns GPS coordinates.
@@ -43,6 +43,8 @@ export interface GoogleVisionResult {
   bestGuessLabel: string | null;
   /** Pages across the web that contain visually similar images */
   matchingPages: WebPage[];
+  /** Text detected in the image, useful for signs, maps, and social screenshots */
+  detectedText: string[];
   /** Whether Google found anything useful */
   hasResults: boolean;
   /** Raw error if the API call failed (null on success) */
@@ -69,6 +71,7 @@ export async function analyseWithGoogleVision(
       webEntities: [],
       bestGuessLabel: null,
       matchingPages: [],
+      detectedText: [],
       hasResults: false,
       error: "GOOGLE_CLOUD_VISION_KEY not configured",
     };
@@ -81,6 +84,7 @@ export async function analyseWithGoogleVision(
           image: { content: base64Image },
           features: [
             { type: "LANDMARK_DETECTION", maxResults: 5 },
+            { type: "TEXT_DETECTION",     maxResults: 10 },
             { type: "WEB_DETECTION",      maxResults: 10 },
           ],
         },
@@ -102,6 +106,7 @@ export async function analyseWithGoogleVision(
         webEntities: [],
         bestGuessLabel: null,
         matchingPages: [],
+        detectedText: [],
         hasResults: false,
         error: `Vision API ${response.status}`,
       };
@@ -116,6 +121,7 @@ export async function analyseWithGoogleVision(
         webEntities: [],
         bestGuessLabel: null,
         matchingPages: [],
+        detectedText: [],
         hasResults: false,
         error: null,
       };
@@ -160,13 +166,21 @@ export async function analyseWithGoogleVision(
         score: (p.score as number) || 0,
       }));
 
-    const hasResults = landmarks.length > 0 || webEntities.length > 0 || !!bestGuessLabel;
+    const detectedText = (
+      annotations.textAnnotations ?? []
+    )
+      .slice(0, 8)
+      .map((t: Record<string, unknown>) => String(t.description || "").trim())
+      .filter(Boolean);
+
+    const hasResults = landmarks.length > 0 || webEntities.length > 0 || !!bestGuessLabel || detectedText.length > 0;
 
     return {
       landmarks,
       webEntities,
       bestGuessLabel,
       matchingPages,
+      detectedText,
       hasResults,
       error: null,
     };
@@ -178,17 +192,18 @@ export async function analyseWithGoogleVision(
       webEntities: [],
       bestGuessLabel: null,
       matchingPages: [],
+      detectedText: [],
       hasResults: false,
       error: message,
     };
   }
 }
 
-// ── Helper: build context string for Claude ──────────────────
+// ── Helper: build context string for OpenAI ──────────────────
 
 /**
  * Converts Google Vision results into a concise context block
- * that gets injected into Claude's prompt to dramatically improve
+ * that gets injected into the OpenAI prompt to dramatically improve
  * location identification accuracy.
  */
 export function buildGoogleVisionContext(result: GoogleVisionResult): string {
@@ -230,6 +245,11 @@ export function buildGoogleVisionContext(result: GoogleVisionResult): string {
     .map((p) => `"${p.pageTitle}"`);
   if (pageTitles.length > 0) {
     parts.push(`MATCHING WEB PAGES: ${pageTitles.join(", ")}`);
+  }
+
+  const textLines = result.detectedText.slice(0, 5);
+  if (textLines.length > 0) {
+    parts.push(`GOOGLE OCR TEXT: ${textLines.map((t) => `"${t.replace(/\s+/g, " ").slice(0, 180)}"`).join(", ")}`);
   }
 
   if (parts.length === 0) return "";

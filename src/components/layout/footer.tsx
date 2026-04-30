@@ -307,7 +307,7 @@ export function Footer() {
               &copy; {new Date().getFullYear()} SnapTrip AI. All rights reserved.
             </p>
             <p className="text-[12px] text-slate-400">
-              Powered by Claude AI · Payments secured by Stripe
+              Powered by OpenAI · Payments secured by Stripe
             </p>
           </div>
         </div>

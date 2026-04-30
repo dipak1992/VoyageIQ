@@ -39,9 +39,7 @@ const GRADIENT_PALETTES = [
 
 export function ReelsView({ trip, preview, onClose, onShare, onSave, saved }: ReelsViewProps) {
   const dest = trip.destinations[0];
-  if (!dest) return null;
-
-  const days = dest.itinerary;
+  const days = dest?.itinerary ?? [];
   const totalCards = days.length + 1; // +1 for intro card
   const [currentIndex, setCurrentIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -87,6 +85,8 @@ export function ReelsView({ trip, preview, onClose, onShare, onSave, saved }: Re
       wheelTimeout.current = setTimeout(() => { wheelTimeout.current = null; }, 600);
     }
   };
+
+  if (!dest) return null;
 
   return (
     <div

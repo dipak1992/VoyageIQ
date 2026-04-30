@@ -556,9 +556,9 @@ export default async function TrekPage({ params }: Props) {
             <div>
               <p className="text-sm font-semibold text-amber-900">Not sure if this is the right trek?</p>
               <p className="text-xs text-amber-700 mt-0.5">Compare {trek.name} with similar treks based on your fitness level, budget, and available days.</p>
-              <a href="/trek" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-800 hover:text-amber-900">
+              <Link href="/trek" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-800 hover:text-amber-900">
                 View all 15 treks to compare →
-              </a>
+              </Link>
             </div>
           </div>
       </div>

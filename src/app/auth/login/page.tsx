@@ -13,6 +13,11 @@ import { Compass, Loader2 } from "lucide-react";
 import posthog from "posthog-js";
 import { EDITORIAL_IMAGES } from "@/lib/editorial-images";
 
+function safeRedirect(value: string | null): string | null {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return null;
+  return value;
+}
+
 function LoginContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +26,8 @@ function LoginContent() {
   const { user, loading: authLoading, login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect");
+  const redirect = safeRedirect(searchParams.get("redirect"));
+  const redirectParam = redirect ? `?redirect=${encodeURIComponent(redirect)}` : "";
   const redirectReason = redirect?.includes("/trip/")
     ? "Log in to save, duplicate, or customize the shared trip"
     : redirect?.includes("/plan/")
@@ -168,7 +174,7 @@ function LoginContent() {
               </div>
             </div>
 
-            <a href="/api/auth/google">
+            <a href={`/api/auth/google${redirectParam}`}>
               <Button type="button" variant="outline" className="w-full h-12 rounded-xl text-base font-medium">
                 <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
                   <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
@@ -183,7 +189,7 @@ function LoginContent() {
 
           <p className="mt-6 text-center text-sm text-slate-500">
             Don&apos;t have an account?{" "}
-            <Link href="/auth/signup" className="font-semibold text-blue-600 hover:text-blue-700">
+            <Link href={`/auth/signup${redirectParam}`} className="font-semibold text-blue-600 hover:text-blue-700">
               Sign up
             </Link>
           </p>

@@ -301,7 +301,7 @@ export default function SnapTripPage() {
       const resized = await resizeImage(f);
       const formData = new FormData();
       formData.append("image", resized);
-      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData });
+      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData, signal: AbortSignal.timeout(65_000) });
       if (!res.ok) {
         const errData = await res.json();
         throw new Error(errData.error || "Failed to analyze image");
@@ -316,7 +316,9 @@ export default function SnapTripPage() {
         generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof DOMException && err.name === "TimeoutError"
+        ? "Image analysis timed out. Please try again with a smaller or clearer image."
+        : err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setAnalyzing(false);
     }
@@ -339,7 +341,7 @@ export default function SnapTripPage() {
       const formData = new FormData();
       formData.append("image", resized);
 
-      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData });
+      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData, signal: AbortSignal.timeout(65_000) });
       if (!res.ok) {
         const errData = await res.json();
         throw new Error(errData.error || "Failed to analyze image");
@@ -356,7 +358,9 @@ export default function SnapTripPage() {
         generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof DOMException && err.name === "TimeoutError"
+        ? "Image analysis timed out. Please try again with a smaller or clearer image."
+        : err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setAnalyzing(false);
     }

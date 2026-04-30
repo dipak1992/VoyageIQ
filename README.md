@@ -38,7 +38,7 @@ ChatGPT gives ideas. SnapTripAI tells you which trip you can actually take, what
 
 SnapTripAI solves the biggest pain point in travel planning: **travelers do not know which trip is realistic enough to plan**. Users start from inspiration and get:
 
-- **Destination detection** — AI identifies the location from any travel photo using Claude + Google Vision
+- **Destination detection** — AI identifies the location from any travel photo using OpenAI + Google Vision
 - **Cheapest Realistic Trip Finder** — natural-language searches like `5 days under $900 from Dallas`
 - **Travel Confidence Score** — budget, visa, weather, transit, safety, crowd, pace, and hidden-cost realism
 - **Hidden Cost Detector** — permits, transfers, baggage-like buffers, tips, SIM/eSIM, taxis, visa fees, emergency cushion
@@ -59,7 +59,7 @@ SnapTripAI solves the biggest pain point in travel planning: **travelers do not 
 - Upload any photo (JPG, PNG, WebP, up to 10MB)
 - Client-side image compression before upload (cuts upload size 60–70%)
 - EXIF GPS extraction — if the photo has GPS metadata, location is confirmed automatically
-- Claude AI + Google Vision API for destination identification
+- OpenAI + Google Vision API for destination identification
 - Confidence scoring: `high` / `medium` / `low` with fallback to Google Vision
 - Alternative location suggestions when confidence is low
 - Animated scan-line UI during analysis with fun travel facts
@@ -163,7 +163,7 @@ User uploads photo / pastes URL / asks "5 days under $900 from Dallas"
          ↓
 [API] /api/trip/from-image or /api/trip/from-url
          ↓
-[AI] Claude claude-3-5-sonnet analyzes image/URL
+[AI] Google Vision extracts visual evidence, then OpenAI analyzes image/URL
      + Google Vision API for landmark detection
          ↓
 [AI] Destination identified with confidence score
@@ -175,7 +175,7 @@ User uploads photo / pastes URL / asks "5 days under $900 from Dallas"
          ↓
 [AI Pipeline] runTripPipeline()
   - buildUserPrompt() → structured prompt with destination, days, budget, traveler type, interests, season
-  - Claude generates: itinerary, budget, accommodations, restaurants, tips
+  - OpenAI generates: itinerary, budget, accommodations, restaurants, tips
   - buildItinerary() → day-by-day with timed activities
   - buildAccommodations() → hotel picks with metadata
   - buildRestaurants() → food picks with metadata
@@ -259,7 +259,7 @@ The pricing page accepts `?feature=` query params to show contextual upsell copy
 | Styling | Tailwind CSS v4 |
 | UI Components | shadcn/ui + Base UI |
 | Animation | Framer Motion 12 |
-| AI | Anthropic Claude claude-3-5-sonnet-20241022 |
+| AI | OpenAI Responses API (default: gpt-5.5) |
 | Vision | Google Cloud Vision API |
 | Database | PostgreSQL via Neon (serverless) |
 | ORM | Prisma 7 with `@prisma/adapter-neon` |
@@ -329,7 +329,7 @@ TripAI/
     └── lib/
         ├── ai/                # AI pipeline
         │   ├── pipeline.ts    # Main trip generation pipeline
-        │   ├── client.ts      # Anthropic API client
+        │   ├── client.ts      # OpenAI API client
         │   ├── google-vision.ts # Google Vision integration
         │   ├── prompts.ts     # AI prompt templates
         │   └── cache.ts       # Response caching
@@ -488,7 +488,7 @@ runTripPipeline(input: TripInputData): Promise<TripResult>
 
 **Pipeline steps:**
 1. `buildUserPrompt()` — constructs a detailed structured prompt
-2. `aiJsonRequest()` — calls Claude claude-3-5-sonnet-20241022 with JSON mode
+2. `aiJsonRequest()` — calls OpenAI Responses API with JSON output
 3. `buildItinerary()` — converts AI output to typed day-by-day structure
 4. `buildAccommodations()` — hotel picks with metadata
 5. `buildRestaurants()` — food picks with metadata
@@ -499,7 +499,7 @@ runTripPipeline(input: TripInputData): Promise<TripResult>
 1. Receive multipart form data
 2. Detect MIME type + validate
 3. Extract GPS from EXIF (if available)
-4. Call Claude with base64 image for destination detection
+4. Call Google Vision for OCR/landmark/web evidence, then OpenAI vision with that structured context
 5. Call Google Vision API in parallel for landmark/entity detection
 6. Merge results with confidence scoring
 7. Reverse geocode GPS coordinates if available
@@ -676,8 +676,10 @@ JWT_SECRET=your-jwt-secret-min-32-chars
 NEXTAUTH_URL=http://localhost:3000
 
 # AI
-ANTHROPIC_API_KEY=sk-ant-...
-GOOGLE_VISION_API_KEY=...
+OPENAI_API_KEY=sk-...
+OPENAI_MODEL=gpt-5.5
+OPENAI_FAST_MODEL=gpt-5.5
+GOOGLE_CLOUD_VISION_KEY=...
 GOOGLE_MAPS_API_KEY=...
 
 # Google OAuth

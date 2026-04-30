@@ -54,6 +54,8 @@ export function useTrip(): UseTripReturn {
   }, []);
 
   const generateTrip = useCallback(async (input: TripInputData) => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 65_000);
     setLoading(true);
     setError(null);
     setUpgradeRequired(false);
@@ -66,6 +68,7 @@ export function useTrip(): UseTripReturn {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ input }),
+        signal: controller.signal,
       });
 
       if (!res.ok) {
@@ -91,8 +94,11 @@ export function useTrip(): UseTripReturn {
       setStage("done");
       setTrip(data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      setError(err instanceof DOMException && err.name === "AbortError"
+        ? "Trip generation timed out. Please try again."
+        : err instanceof Error ? err.message : "Something went wrong. Please try again.");
     } finally {
+      clearTimeout(timeout);
       stopStages();
       setLoading(false);
     }

@@ -279,7 +279,7 @@ export default function TermsOfServicePage() {
           </p>
           <ul className="list-disc pl-6 space-y-1 mt-2">
             <li>
-              <strong>Anthropic (Claude AI):</strong> Powers trip generation and
+              <strong>OpenAI:</strong> Powers trip generation and
               Maya assistant.
             </li>
             <li>

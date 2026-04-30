@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
-import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
+import { aiJsonRequest, AI_MODEL_FAST } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 
@@ -97,6 +97,30 @@ interface OgData {
   url?: string;
 }
 
+interface UrlAnalysis {
+  location: {
+    city: string;
+    country: string;
+    neighborhood?: string;
+    landmark?: string;
+    region?: string;
+  };
+  confidence: "high" | "medium" | "low";
+  activities: string[];
+  vibe: string;
+  bestFor: string;
+  suggestedDays: number;
+  suggestedBudgetPerDay: number;
+  suggestedInterests: string[];
+  suggestedPace: string;
+  suggestedSeason: string;
+  description: string;
+  detectedText: string[];
+  visualClues: string[];
+  altLocations: Array<{ city: string; country: string; reason?: string; confidenceScore?: number }>;
+  imageType?: "real_photo" | "screenshot" | "ai_generated" | "illustration" | "map";
+}
+
 async function fetchOgMetadata(url: string): Promise<OgData> {
   try {
     const res = await fetch(url, {
@@ -158,7 +182,7 @@ export async function POST(req: NextRequest) {
     const urlType = detectUrlType(url);
 
     let confirmedLocation: { city: string; country: string; neighborhood?: string; region?: string } | null = null;
-    let locationSource: "coordinates" | "place_name" | "og_metadata" | "claude" = "claude";
+    let locationSource: "coordinates" | "place_name" | "og_metadata" | "openai" = "openai";
     let ogData: OgData = {};
 
     // ── Google Maps: extract coords or place name ─────────────
@@ -184,7 +208,7 @@ export async function POST(req: NextRequest) {
       if (!confirmedLocation) {
         const place = extractGoogleMapsPlace(resolvedUrl);
         if (place) {
-          // Use Claude to normalize the place name into structured location
+          // Use OpenAI to normalize the place name into structured location
           locationSource = "place_name";
           ogData = { title: place, description: `Google Maps location: ${place}` };
         }
@@ -194,12 +218,12 @@ export async function POST(req: NextRequest) {
       ogData = await fetchOgMetadata(url);
     }
 
-    // ── Build Claude context ──────────────────────────────────
+    // ── Build OpenAI context ──────────────────────────────────
     const locationContext = confirmedLocation
       ? `CONFIRMED LOCATION (from URL coordinates): ${confirmedLocation.city}, ${confirmedLocation.country}${confirmedLocation.neighborhood ? ` (${confirmedLocation.neighborhood})` : ""}. Use this as ground truth.`
       : `Determine location from these signals:\n- URL: ${url}\n- Type: ${urlType}\n- Title: "${ogData.title ?? ""}"\n- Description: "${ogData.description ?? ""}"\n- Site: ${ogData.siteName ?? urlType}`;
 
-    const claudePrompt = `You are a travel destination analyst. Extract travel destination details from a URL's metadata.
+    const aiPrompt = `You are a travel destination analyst. Extract travel destination details from a URL's metadata.
 
 ${locationContext}
 
@@ -227,19 +251,13 @@ Return ONLY valid JSON (no markdown):
   "altLocations": []
 }`;
 
-    const response = await anthropic.messages.create({
-      model: AI_MODEL_FAST,
-      max_tokens: 1000,
-      messages: [{ role: "user", content: claudePrompt }],
-    });
-
-    const text = response.content[0].type === "text" ? response.content[0].text : "";
-    const jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/) ?? [null, text];
-    const jsonStr = jsonMatch[1]?.trim() ?? text.trim();
-
-    let analysis;
+    let analysis: UrlAnalysis;
     try {
-      analysis = JSON.parse(jsonStr);
+      analysis = await aiJsonRequest<UrlAnalysis>(
+        "You extract structured travel destination JSON from URL metadata. Return only JSON.",
+        aiPrompt,
+        { model: AI_MODEL_FAST, maxTokens: 1000 }
+      );
     } catch {
       return NextResponse.json(
         { error: "Could not extract a travel destination from this URL. Try a different link or upload a photo instead." },

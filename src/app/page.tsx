@@ -326,7 +326,7 @@ export default function LandingPage() {
 
       const formData = new FormData();
       formData.append("image", compressed);
-      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData });
+      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData, signal: AbortSignal.timeout(65_000) });
       if (!res.ok) throw new Error((await res.json()).error || "Failed");
       const data = await res.json();
 
@@ -355,7 +355,9 @@ export default function LandingPage() {
         }));
       }
     } catch (err) {
-      setSnapError(err instanceof Error ? err.message : "Could not analyze image");
+      setSnapError(err instanceof DOMException && err.name === "TimeoutError"
+        ? "Image analysis timed out. Try a smaller or clearer photo."
+        : err instanceof Error ? err.message : "Could not analyze image");
     } finally {
       setSnapAnalyzing(false);
     }

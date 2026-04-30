@@ -10,7 +10,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.82.0",
     "@base-ui/react": "^1.3.0",
     "@prisma/adapter-neon": "^7.6.0",
     "@prisma/client": "^7.6.0",
@@ -26,6 +25,7 @@
     "jspdf": "^4.2.1",
     "lucide-react": "^1.7.0",
     "next": "16.2.2",
+    "openai": "^6.9.1",
     "posthog-js": "^1.366.0",
     "posthog-node": "^5.29.2",
     "prisma": "^7.6.0",

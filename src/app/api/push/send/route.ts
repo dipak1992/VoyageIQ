@@ -3,14 +3,25 @@ import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import webpush from "web-push";
 
-webpush.setVapidDetails(
-  process.env.VAPID_SUBJECT || "mailto:hello@snaptripai.com",
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || "",
-  process.env.VAPID_PRIVATE_KEY || ""
-);
+function configureWebPush(): boolean {
+  const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  const privateKey = process.env.VAPID_PRIVATE_KEY;
+  if (!publicKey || !privateKey) return false;
+
+  webpush.setVapidDetails(
+    process.env.VAPID_SUBJECT || "mailto:hello@snaptripai.com",
+    publicKey,
+    privateKey
+  );
+  return true;
+}
 
 // Internal only — called server-side to send a push to a specific user
 export async function POST(req: NextRequest) {
+  if (!configureWebPush()) {
+    return NextResponse.json({ error: "Push notifications are not configured." }, { status: 503 });
+  }
+
   const token = req.cookies.get("token")?.value;
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 

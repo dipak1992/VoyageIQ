@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
+import { aiVisionJsonRequest, AI_MODEL_FAST } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
-import { analyseWithGoogleVision } from "@/lib/ai/google-vision";
+import { analyseWithGoogleVision, buildGoogleVisionContext } from "@/lib/ai/google-vision";
 
 export const maxDuration = 60;
 
@@ -129,16 +129,6 @@ export interface ImageAnalysis {
   detectedContent?: string;
 }
 
-// ── Robust JSON extraction ─────────────────────────────────
-function extractJson(text: string): string {
-  const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
-  if (fenceMatch?.[1]) return fenceMatch[1].trim();
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start !== -1 && end !== -1 && end > start) return text.slice(start, end + 1).trim();
-  return text.trim();
-}
-
 // ── Validate location isn't garbage ────────────────────────
 const REJECT_WORDS = /unknown|unidentified|unrecognized|generic|uncertain|not sure|cannot identify|unable to determine|n\/a|none/i;
 function isGarbageLocation(city: string, country: string): boolean {
@@ -171,19 +161,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
-    // Check if user is Pro (for Google Vision gating)
-    let isProUser = false;
-    if (userId) {
-      const dbUser = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { plan: true, isPremium: true, planExpiresAt: true },
-      });
-      if (dbUser) {
-        const now = new Date();
-        isProUser = (dbUser.plan === "pro" && (!dbUser.planExpiresAt || dbUser.planExpiresAt > now)) || dbUser.isPremium;
-      }
-    }
-
     const formData = await req.formData();
     const file = formData.get("image") as File | null;
 
@@ -213,13 +190,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid image file. Please try a different photo." }, { status: 400 });
     }
 
-    // ── Phase 1: GPS extraction + Claude Vision (PARALLEL for speed) ──
-    // Both run simultaneously — GPS result applied as override after Claude responds
+    // Phase 1: GPS + Google Vision run first, then OpenAI receives all evidence.
     const gpsPromise = (async () => {
       const coords = await extractGps(buffer);
       const location = coords ? await reverseGeocode(coords.lat, coords.lng) : null;
       return { coords, location };
     })();
+    const googleVisionPromise = analyseWithGoogleVision(base64);
 
     // Enhanced detection tracking
     const enhancedDetection = {
@@ -229,11 +206,12 @@ export async function POST(req: NextRequest) {
       finalScore: 0,
     };
 
-    // Claude Vision — runs in parallel with GPS (uses Haiku for 3-5x speed)
-    const claudePromise = anthropic.messages.create({
-      model: AI_MODEL_FAST,
-      max_tokens: 1500,
-      system: `You are an expert travel destination analyst with deep knowledge of global geography, landmarks, architecture, cuisine, photography, and travel culture.
+    const [gpsResult, googleVisionResult] = await Promise.all([gpsPromise, googleVisionPromise]);
+    const gpsCoords = gpsResult.coords;
+    const gpsLocation = gpsResult.location;
+    const googleVisionContext = buildGoogleVisionContext(googleVisionResult);
+
+    const systemPrompt = `You are an expert travel destination analyst with deep knowledge of global geography, landmarks, architecture, cuisine, photography, and travel culture.
 
 DETECTION PROCESS (follow strictly):
 1. SCAN all visible text first — geotags, captions, hashtags, location pins, signs, watermarks, UI overlays, subtitles. Text is ALWAYS more reliable than visual guesses.
@@ -288,19 +266,12 @@ CRITICAL RULES:
 - confidenceScore MUST be a number 0-100, not a string
 - When Google Vision provides landmark data, give it priority over your visual-only guesses
 
-Return ONLY valid JSON, no markdown.`,
+Return ONLY valid JSON, no markdown.`;
 
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "image",
-              source: { type: "base64", media_type: mediaType, data: base64 },
-            },
-            {
-              type: "text",
-              text: `Analyze this image for travel destination planning. Identify the location from visual content and any text in the image.
+    const userPrompt = `Analyze this image for travel destination planning. Identify the location from visual content, text in the image, and the structured Google Vision evidence below.
+
+${gpsLocation ? `GPS LOCATION (highest priority): ${gpsLocation.city}, ${gpsLocation.country}` : ""}
+${googleVisionContext || "GOOGLE VISION API RESULTS: No landmark/web/OCR-quality result was available; use visual and text clues."}
 
 If this image is NOT a travel destination (selfie, pet, meme, food close-up, product, document, etc.), return:
 {
@@ -361,32 +332,25 @@ Otherwise, return the full analysis:
 }
 
 REMEMBER: commit to a specific city. "Prague" with confidenceScore 45 is useful. "Unknown European city" is not.
-altLocations MUST have their own confidenceScore numbers.`,
-            },
-          ],
-        },
-      ],
-    });
-
-    // Await both GPS + Claude in parallel
-    const [gpsResult, analysisResponse] = await Promise.all([gpsPromise, claudePromise]);
-    const gpsCoords = gpsResult.coords;
-    const gpsLocation = gpsResult.location;
-
-    const analysisText = analysisResponse.content[0].type === "text" ? analysisResponse.content[0].text : "";
-    const jsonStr = extractJson(analysisText);
+altLocations MUST have their own confidenceScore numbers.`;
 
     let analysis: ImageAnalysis;
     try {
-      analysis = JSON.parse(jsonStr);
-    } catch {
-      console.error("JSON parse failed. Raw response:", analysisText.slice(0, 500));
+      analysis = await aiVisionJsonRequest<ImageAnalysis>(
+        systemPrompt,
+        [
+          { type: "input_text", text: userPrompt },
+          { type: "input_image", image_url: `data:${mediaType};base64,${base64}`, detail: "auto" },
+        ],
+        { model: AI_MODEL_FAST, maxTokens: 1800 }
+      );
+    } catch (err) {
+      console.error("OpenAI image analysis failed:", err instanceof Error ? err.message : err);
       return NextResponse.json(
         {
-          error: REJECTION_MESSAGES.no_destination,
-          rejectionReason: "no_destination" as const,
+          error: "We could not analyze this image right now. Please try again, or upload a clearer travel photo with a landmark, sign, or location tag.",
         },
-        { status: 422 }
+        { status: 503 }
       );
     }
 
@@ -444,31 +408,16 @@ altLocations MUST have their own confidenceScore numbers.`,
       analysis.location.city = analysis.location.country;
     }
 
-    // ── Phase 2: Google Vision — only when Claude confidence < 70 ──
-    // Saves ~70% of Google Vision API calls (screenshots / GPS photos skip this)
-    let googleLandmark: { description: string; score: number; locations: { latitude: number; longitude: number }[] } | undefined;
-    let googleVisionResult: Awaited<ReturnType<typeof analyseWithGoogleVision>> = {
-      landmarks: [], webEntities: [], bestGuessLabel: null, matchingPages: [], hasResults: false, error: null,
-    };
+    // Google Vision override — available to every Snap Mode analysis when configured.
+    const googleLandmark = googleVisionResult.landmarks.find(
+      (lm) => lm.score > 0.7 && lm.locations.length > 0
+    );
 
-    // Google Vision enhanced detection — Pro only (saves ~$1.50/1000 images)
-    const needsEnhancedDetection =
-      isProUser &&
-      !gpsLocation &&
-      analysis.confidenceScore < 70 &&
-      !analysis.rejected;
+    const needsEnhancedDetection = !gpsLocation && googleVisionResult.hasResults;
 
     if (needsEnhancedDetection) {
       enhancedDetection.used = true;
       enhancedDetection.previousScore = analysis.confidenceScore;
-
-      // Call Google Vision API
-      googleVisionResult = await analyseWithGoogleVision(base64);
-
-      // Find high-confidence landmark with coordinates
-      googleLandmark = googleVisionResult.landmarks.find(
-        (lm) => lm.score > 0.7 && lm.locations.length > 0
-      );
 
       // ── Apply Google Vision overrides ────────────────────────
       // Landmark with coordinates → reverse geocode and override
@@ -489,7 +438,7 @@ altLocations MUST have their own confidenceScore numbers.`,
         }
       }
 
-      // Best-guess label match → boost confidence if Claude agrees
+      // Best-guess label match → boost confidence if OpenAI agrees
       if (
         !googleLandmark &&
         googleVisionResult.bestGuessLabel &&
@@ -508,7 +457,7 @@ altLocations MUST have their own confidenceScore numbers.`,
         }
       }
 
-      // Fallback: use Google web entities when Claude produced garbage
+      // Fallback: use Google web entities when the model produced garbage
       if (
         isGarbageLocation(analysis.location.city, analysis.location.country) &&
         googleVisionResult.hasResults
@@ -568,6 +517,7 @@ altLocations MUST have their own confidenceScore numbers.`,
         landmarkConfidence: googleLandmark ? Math.round(googleLandmark.score * 100) : null,
         bestGuessLabel: googleVisionResult.bestGuessLabel,
         webEntities: googleVisionResult.webEntities.slice(0, 5).map((e) => e.description),
+        detectedText: googleVisionResult.detectedText.slice(0, 5),
         hasResults: googleVisionResult.hasResults,
       },
       prefill: {

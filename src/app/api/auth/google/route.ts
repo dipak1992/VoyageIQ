@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
+function safeRedirect(value: string | null): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/dashboard";
+  return value;
+}
+
 export async function GET(req: NextRequest) {
-  const redirect = req.nextUrl.searchParams.get("redirect") || "/dashboard";
+  const redirect = safeRedirect(req.nextUrl.searchParams.get("redirect"));
 
   const params = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID || "",

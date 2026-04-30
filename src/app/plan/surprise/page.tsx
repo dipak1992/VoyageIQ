@@ -56,9 +56,11 @@ export default function SurprisePlanPage() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push("/auth/login");
+      const qs = searchParams.toString();
+      const continuation = `/plan/surprise${qs ? `?${qs}` : ""}`;
+      router.push(`/auth/login?redirect=${encodeURIComponent(continuation)}`);
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, router, searchParams]);
 
   // Auto-trigger generation on mount from search params
   useEffect(() => {

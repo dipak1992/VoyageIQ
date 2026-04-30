@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { anthropic, AI_MODEL_FAST } from "@/lib/ai/client";
+import { aiTextRequest, AI_MODEL_FAST } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
@@ -121,17 +121,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Messages required" }, { status: 400 });
     }
 
-    const response = await anthropic.messages.create({
-      model: AI_MODEL_FAST,
-      max_tokens: 1024,
-      system: MAYA_SYSTEM,
-      messages,
-    });
+    const userPrompt = messages
+      .map((m: { role?: string; content?: unknown }) => {
+        const content = Array.isArray(m.content)
+          ? m.content
+              .map((part) => typeof part === "string" ? part : (part as { text?: string }).text || "")
+              .join("\n")
+          : String(m.content ?? "");
+        return `${m.role === "assistant" ? "Maya" : "Traveler"}: ${content}`;
+      })
+      .join("\n\n");
 
-    const textContent = response.content
-      .filter((b) => b.type === "text")
-      .map((b) => (b.type === "text" ? b.text : ""))
-      .join("");
+    const textContent = await aiTextRequest(MAYA_SYSTEM, userPrompt, {
+      model: AI_MODEL_FAST,
+      maxTokens: 1024,
+    });
 
     // Increment Maya usage
     await prisma.user.update({

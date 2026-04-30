@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
     };
 
     // ── Generate trip ──────────────────────────────────────────
-    const useMock = !process.env.ANTHROPIC_API_KEY || process.env.USE_MOCK === "true";
+    const useMock = !process.env.OPENAI_API_KEY || process.env.USE_MOCK === "true";
 
     let destinations;
     try {

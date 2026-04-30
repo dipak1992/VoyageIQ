@@ -124,12 +124,12 @@ export default function PrivacyPolicyPage() {
             4. AI & Data Processing
           </h2>
           <p>
-            SnapTrip uses Anthropic&apos;s Claude AI to generate trip plans and power
+            SnapTrip uses OpenAI to generate trip plans and power
             the Maya assistant. When you use these features:
           </p>
           <ul className="list-disc pl-6 space-y-1 mt-2">
             <li>
-              Your trip preferences and chat messages are sent to Anthropic&apos;s API
+              Your trip preferences and chat messages are sent to OpenAI&apos;s API
               for processing.
             </li>
             <li>
@@ -142,14 +142,14 @@ export default function PrivacyPolicyPage() {
               personal identifiers.
             </li>
             <li>
-              Anthropic&apos;s data handling is governed by their own privacy policy at{" "}
+              OpenAI&apos;s data handling is governed by their own privacy policy at{" "}
               <a
-                href="https://www.anthropic.com/privacy"
+                href="https://openai.com/policies/privacy-policy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-blue-600 hover:underline"
               >
-                anthropic.com/privacy
+                openai.com/policies/privacy-policy
               </a>
               .
             </li>
@@ -164,7 +164,7 @@ export default function PrivacyPolicyPage() {
           <p>We share data only with the following service providers:</p>
           <ul className="list-disc pl-6 space-y-1 mt-2">
             <li>
-              <strong>Anthropic:</strong> AI trip generation and chat processing.
+              <strong>OpenAI:</strong> AI trip generation and chat processing.
             </li>
             <li>
               <strong>Stripe:</strong> Payment processing and subscription

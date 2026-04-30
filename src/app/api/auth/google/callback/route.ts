@@ -3,9 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { createToken } from "@/lib/auth";
 import { getPostHogClient } from "@/lib/posthog-server";
 
+function safeRedirect(value: string | null): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/dashboard";
+  return value;
+}
+
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get("code");
-  const state = req.nextUrl.searchParams.get("state") || "/dashboard";
+  const state = safeRedirect(req.nextUrl.searchParams.get("state"));
 
   if (!code) {
     return NextResponse.redirect(new URL("/auth/login?error=oauth-failed", req.url));
