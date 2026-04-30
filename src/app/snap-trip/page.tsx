@@ -593,7 +593,7 @@ export default function SnapTripPage() {
             <p className="text-white/70 leading-relaxed max-w-xl text-sm sm:text-base">{dest.explanation}</p>
             {/* Conversion nudge for non-Pro users when enhanced detection was used */}
             {enhancedDetection?.upgraded && !isPremium && (
-              <Link href="/pricing" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur px-3 py-1.5 text-xs font-medium text-white/90 hover:bg-white/25 transition-colors">
+              <Link href="/pricing?checkout=pro_monthly&feature=enhanced_detection" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur px-3 py-1.5 text-xs font-medium text-white/90 hover:bg-white/25 transition-colors">
                 <Sparkles className="h-3 w-3 text-amber-300" />
                 Enhanced AI identified this location — included free with Pro
                 <ArrowRight className="h-3 w-3" />
@@ -950,7 +950,7 @@ export default function SnapTripPage() {
               <p className="font-semibold text-emerald-900 text-sm">🏔️ Unlock the full Himalayan Treks experience</p>
               <p className="text-emerald-700 text-xs mt-1">Pro includes personalised itinerary, full budget breakdown, Kathmandu add-on, and 4 alternative treks.</p>
             </div>
-            <Link href="/pricing" className="shrink-0"><Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Upgrade to Pro</Button></Link>
+            <Link href="/pricing?checkout=pro_monthly&feature=nepal_trek" className="shrink-0"><Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Upgrade to Pro</Button></Link>
           </div>
         )}
 
@@ -958,7 +958,7 @@ export default function SnapTripPage() {
         {saved ? (
           <div className="mb-6 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-center">
             <div className="flex items-center justify-center gap-2 text-emerald-700"><BookmarkCheck className="h-5 w-5" /><span className="font-semibold">Trip saved!</span></div>
-            <p className="mt-1 text-sm text-emerald-600">Find it in <a href="/trips" className="underline font-medium">My Trips</a></p>
+            <p className="mt-1 text-sm text-emerald-600">Find it in <Link href="/trips" className="underline font-medium">My Trips</Link></p>
           </div>
         ) : (
           <div className="mb-6 sticky bottom-0 -mx-4 border-t bg-background/95 backdrop-blur px-4 py-4 rounded-b-2xl">
@@ -983,7 +983,7 @@ export default function SnapTripPage() {
               <p className="font-semibold text-slate-900 text-sm">Want to customize this trip?</p>
               <p className="text-xs text-slate-500 mt-0.5">Upgrade to Pro for trip customization, unlimited AI trips, PDF exports, and priority generation.</p>
             </div>
-            <Link href="/pricing" className="shrink-0">
+            <Link href="/pricing?checkout=pro_monthly&feature=trip_customization" className="shrink-0">
               <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-white text-xs font-semibold px-5">
                 Upgrade to Pro <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
               </Button>
@@ -1383,7 +1383,7 @@ export default function SnapTripPage() {
                         <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
                         <div className="relative flex justify-center"><span className="bg-white px-2 text-[10px] text-slate-400">or</span></div>
                       </div>
-                      <Link href="/pricing?offer=first_trip" className="block">
+                      <Link href="/pricing?checkout=first_trip&offer=first_trip" className="block">
                         <Button
                           size="sm"
                           variant="outline"

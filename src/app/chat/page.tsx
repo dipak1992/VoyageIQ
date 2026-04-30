@@ -174,12 +174,12 @@ export default function ChatPage() {
 
       // Update usage status from response
       if (data.maya) {
-        setStatus((prev) => ({
+        setStatus({
           isPro: data.maya.isPro,
           used: data.maya.used,
           limit: data.maya.limit,
           remaining: data.maya.limit ? data.maya.limit - data.maya.used : null,
-        }));
+        });
       }
     } catch (err) {
       setMessages((prev) => [
@@ -346,13 +346,13 @@ export default function ChatPage() {
                 </div>
                 <div className="flex-1 text-center sm:text-left">
                   <p className="font-semibold text-slate-900">
-                    You've used all 5 free messages this month
+                    You&apos;ve used all 5 free messages this month
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Upgrade to Pro for unlimited Maya conversations, unlimited trips, and more.
                   </p>
                 </div>
-                <Link href="/pricing">
+                <Link href="/pricing?checkout=pro_monthly&feature=maya_chat">
                   <Button className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 shrink-0">
                     <Sparkles className="mr-2 h-4 w-4" />
                     Upgrade to Pro
@@ -393,7 +393,7 @@ export default function ChatPage() {
           {!isPro && status && status.remaining !== null && status.remaining > 0 && status.remaining <= 3 && (
             <p className="mx-auto max-w-3xl mt-1.5 text-center text-xs text-muted-foreground">
               {status.remaining} free {status.remaining === 1 ? "message" : "messages"} remaining this month ·{" "}
-              <Link href="/pricing" className="text-violet-600 hover:underline">
+              <Link href="/pricing?checkout=pro_monthly&feature=maya_chat" className="text-violet-600 hover:underline">
                 Upgrade for unlimited
               </Link>
             </p>

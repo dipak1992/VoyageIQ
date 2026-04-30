@@ -51,7 +51,7 @@ export function UpgradeGate({
           <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">
             {description || `Upgrade to Pro to ${feature}. Adjust days, budget, pace & season to create your perfect trip.`}
           </p>
-          <Link href="/pricing" className="block mt-4">
+          <Link href={`/pricing?checkout=pro_monthly&feature=${encodeURIComponent(feature)}`} className="block mt-4">
             <Button
               size="sm"
               className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-white font-semibold"

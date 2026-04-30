@@ -159,7 +159,7 @@ export default function NotificationsPage() {
             <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
               Get cheaper-trip alerts, advanced budget shifts, and collaborator updates across saved plans.
             </p>
-            <Link href="/pricing?feature=smart_alerts">
+            <Link href="/pricing?checkout=pro_monthly&feature=smart_alerts">
               <Button variant="outline" className="mt-4 w-full border-violet-200 bg-white text-violet-700">
                 Make this trip cheaper
               </Button>

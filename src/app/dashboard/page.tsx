@@ -321,7 +321,7 @@ export default function DashboardPage() {
       text: recentTrips[0]
         ? `Try a leaner version near $${Math.max(700, Math.round(recentTrips[0].estimatedTotal * 0.82)).toLocaleString()} with the same travel style.`
         : `Find short escapes around $${Math.min(defaultBudget, 900).toLocaleString()} based on your saved preferences.`,
-      href: recentTrips[0] ? "/pricing?feature=make_cheaper" : "/inspire",
+      href: recentTrips[0] ? "/pricing?checkout=pro_monthly&feature=make_cheaper" : "/inspire",
       cta: recentTrips[0] ? "Make this trip cheaper" : "Find weekend ideas",
       locked: !!recentTrips[0] && !planUsage?.isPremium,
     },
@@ -339,7 +339,7 @@ export default function DashboardPage() {
       text: recentTrips.length > 1
         ? "Compare cost, fit, pace, and travel ease before you commit."
         : `Explore destinations that fit around $${defaultBudget.toLocaleString()} with your saved travel memory.`,
-      href: recentTrips.length > 1 ? "/pricing?feature=compare" : "#plan-section",
+      href: recentTrips.length > 1 ? "/pricing?checkout=pro_monthly&feature=compare" : "#plan-section",
       cta: recentTrips.length > 1 ? "Compare side by side" : "Explore matches",
       locked: recentTrips.length > 1 && !planUsage?.isPremium,
     },
@@ -402,7 +402,7 @@ export default function DashboardPage() {
       icon: TrendingDown,
       title: "Recreate this trip cheaper",
       text: recentTrips[0] ? `Try a version near $${Math.max(700, Math.round(recentTrips[0].estimatedTotal * 0.82)).toLocaleString()}.` : "Save a trip to unlock cheaper recreations.",
-      href: recentTrips[0] ? `/pricing?feature=make_cheaper&trip=${recentTrips[0].id}` : "/budget",
+      href: recentTrips[0] ? `/pricing?checkout=pro_monthly&feature=make_cheaper&trip=${recentTrips[0].id}` : "/budget",
       label: "Make cheaper",
       status: planUsage?.isPremium ? "Ready" : "Pro",
     },
@@ -563,7 +563,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               {!planUsage?.isPremium && (
-                <Link href="/pricing?feature=dashboard_memory" className="mt-4 block">
+                <Link href="/pricing?checkout=pro_monthly&feature=dashboard_memory" className="mt-4 block">
                   <Button variant="outline" className="w-full bg-white">
                     <Lock className="mr-2 h-4 w-4" />
                     AI remembers my style
@@ -792,7 +792,7 @@ export default function DashboardPage() {
               <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
                 Unlock unlimited revisions, export-ready itineraries, smart budget comparisons, and trip collaboration roles.
               </p>
-              <Link href="/pricing?feature=premium_dashboard">
+              <Link href="/pricing?checkout=pro_monthly&feature=premium_dashboard">
                 <Button className="mt-4 bg-violet-700 hover:bg-violet-800">
                   Export share-ready itinerary
                   <ArrowRight className="ml-2 h-4 w-4" />
@@ -1042,7 +1042,7 @@ export default function DashboardPage() {
                 That&apos;s 40% off. Get a complete day-by-day itinerary with budget, hotels, and restaurants. Or try your first trip free!
               </p>
               <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link href="/pricing?offer=first_trip">
+                <Link href="/pricing?checkout=first_trip&offer=first_trip">
                   <Button size="lg" className="bg-white text-blue-700 hover:bg-white/90 font-bold shadow-md">
                     <Sparkles className="mr-2 h-4 w-4" />
                     Get First Trip — $2.99
@@ -1128,7 +1128,7 @@ export default function DashboardPage() {
                       </li>
                     ))}
                   </ul>
-                  <Link href="/pricing" className="block mt-5">
+                  <Link href="/pricing?checkout=pro_monthly&feature=dashboard_compare" className="block mt-5">
                     <Button className="w-full bg-blue-600 hover:bg-blue-700 text-[15px] font-bold">
                       Upgrade to Pro <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
                     </Button>

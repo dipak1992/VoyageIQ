@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import posthog from "posthog-js";
@@ -28,6 +28,63 @@ import {
 import { Suspense } from "react";
 import { JourneySteps, PublicTrustBar } from "@/components/public/public-conversion";
 
+type PriceType = "pro_monthly" | "pro_yearly" | "per_trip" | "first_trip";
+
+const PRICE_LABELS: Record<PriceType, string> = {
+  pro_monthly: "Pro monthly",
+  pro_yearly: "Pro yearly",
+  per_trip: "1 trip credit",
+  first_trip: "First trip credit",
+};
+
+const FEATURE_CONTEXT: Record<string, { title: string; text: string; recommended: PriceType }> = {
+  make_cheaper: {
+    title: "Make this trip cheaper",
+    text: "Pro unlocks cheaper regenerations, smart budget comparisons, and unlimited revisions.",
+    recommended: "pro_monthly",
+  },
+  compare: {
+    title: "Compare trips side by side",
+    text: "Pro gives you unlimited planning, compare mode, and smarter saved-trip decisions.",
+    recommended: "pro_monthly",
+  },
+  compare_trips: {
+    title: "Compare trips side by side",
+    text: "Pro unlocks multi-trip comparison for cost, fit, pace, and travel ease.",
+    recommended: "pro_monthly",
+  },
+  budget_insights: {
+    title: "Unlock advanced budget insights",
+    text: "Pro adds deeper budget breakdowns and cheaper/luxury versions of your plans.",
+    recommended: "pro_monthly",
+  },
+  collaboration: {
+    title: "Plan with your travel partner",
+    text: "Pro adds collaboration roles, share-ready exports, notes, and planning boards.",
+    recommended: "pro_monthly",
+  },
+  smart_alerts: {
+    title: "Turn on smart travel alerts",
+    text: "Pro tracks seasonal timing, budget shifts, saved-trip updates, and cheaper options.",
+    recommended: "pro_monthly",
+  },
+  dashboard_memory: {
+    title: "Let AI remember your style",
+    text: "Pro makes saved preferences work harder across trips, ideas, alerts, and budget tools.",
+    recommended: "pro_monthly",
+  },
+  regenerate_cheaper: {
+    title: "Regenerate this trip cheaper",
+    text: "Pro gives you cheaper, luxury, family-friendly, and relaxed versions in seconds.",
+    recommended: "pro_monthly",
+  },
+  concierge: {
+    title: "Upgrade complex trip planning",
+    text: "Pro is best for bigger trips that need revisions, exports, and deeper planning support.",
+    recommended: "pro_monthly",
+  },
+};
+
 function PricingContent() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -40,9 +97,22 @@ function PricingContent() {
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
   const [billingLoading, setBillingLoading] = useState(false);
   const [yearly, setYearly] = useState(false);
+  const autoCheckoutStarted = useRef(false);
 
   const success = searchParams.get("success") === "true";
   const canceled = searchParams.get("canceled") === "true";
+  const feature = searchParams.get("feature") || searchParams.get("unlock") || searchParams.get("offer") || "";
+  const requestedCheckout = searchParams.get("checkout") as PriceType | null;
+  const returnPath = searchParams.get("return") || "/dashboard";
+  const featureContext = FEATURE_CONTEXT[feature] ?? (
+    feature === "first_trip"
+      ? {
+          title: "Buy one complete trip",
+          text: "Get one full itinerary without starting a subscription. Credits never expire.",
+          recommended: "first_trip" as PriceType,
+        }
+      : null
+  );
 
   useEffect(() => {
     if (user) {
@@ -61,29 +131,45 @@ function PricingContent() {
     }
   }, [user]);
 
-  const handleCheckout = async (priceType: string) => {
+  const handleCheckout = useCallback(async (priceType: PriceType) => {
+    const pricingIntent = `/pricing?checkout=${priceType}${feature ? `&feature=${encodeURIComponent(feature)}` : ""}&return=${encodeURIComponent(returnPath)}`;
     if (!user) {
-      router.push("/auth/login");
+      router.push(`/auth/signup?redirect=${encodeURIComponent(pricingIntent)}`);
       return;
     }
-    posthog.capture("checkout_started", { price_type: priceType });
+    posthog.capture("checkout_started", { price_type: priceType, feature, returnPath });
     setCheckoutLoading(priceType);
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priceType }),
+        body: JSON.stringify({
+          priceType,
+          successPath: returnPath,
+          cancelPath: `/pricing?checkout=${priceType}${feature ? `&feature=${encodeURIComponent(feature)}` : ""}&return=${encodeURIComponent(returnPath)}`,
+        }),
       });
       const data = await res.json();
       if (data.url) {
         window.location.href = data.url;
+        return;
       }
+      setCheckoutLoading(null);
     } catch {
-      // handle error
-    } finally {
       setCheckoutLoading(null);
     }
-  };
+  }, [feature, returnPath, router, user]);
+
+  useEffect(() => {
+    const validCheckout =
+      requestedCheckout === "pro_monthly" ||
+      requestedCheckout === "pro_yearly" ||
+      requestedCheckout === "per_trip" ||
+      requestedCheckout === "first_trip";
+    if (!validCheckout || autoCheckoutStarted.current || authLoading || loadingPlan) return;
+    autoCheckoutStarted.current = true;
+    handleCheckout(requestedCheckout);
+  }, [requestedCheckout, authLoading, loadingPlan, handleCheckout]);
 
   const handleBillingPortal = async () => {
     setBillingLoading(true);
@@ -124,6 +210,13 @@ function PricingContent() {
         <div className="mb-6 flex items-center gap-3 rounded-lg bg-amber-50 border border-amber-200 p-4">
           <XCircle className="h-5 w-5 text-amber-600" />
           <p className="text-sm text-amber-700">Payment was canceled. No charges were made.</p>
+        </div>
+      )}
+      {checkoutLoading && (
+        <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 text-center">
+          <Loader2 className="mx-auto mb-3 h-7 w-7 animate-spin text-blue-700" />
+          <p className="text-lg font-extrabold text-slate-950">Opening secure Stripe checkout...</p>
+          <p className="mt-1 text-sm text-slate-600">You selected {PRICE_LABELS[checkoutLoading as PriceType]}. This usually takes a second.</p>
         </div>
       )}
 
@@ -167,6 +260,48 @@ function PricingContent() {
             Yearly
             <Badge variant="secondary" className="ml-1.5 text-[13px] font-semibold">Save 33%</Badge>
           </span>
+        </div>
+      </div>
+
+      <div className="mb-8 rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-violet-50 p-5 shadow-sm">
+        <div className="grid gap-5 lg:grid-cols-[1fr_360px] lg:items-center">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-wide text-blue-700">Fast checkout</p>
+            <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
+              {featureContext?.title || "Choose once. Checkout in seconds."}
+            </h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
+              {featureContext?.text || "Pick unlimited Pro or a one-time trip credit. If you are not logged in, we will create your account first and continue checkout automatically."}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-slate-500">
+              <span className="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">Secure Stripe checkout</span>
+              <span className="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">No lost upgrade intent</span>
+              <span className="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">Credits never expire</span>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-3 text-sm font-extrabold text-slate-950">Recommended next step</p>
+            <div className="grid gap-2">
+              <Button
+                className="h-11 w-full bg-blue-600 font-bold hover:bg-blue-700"
+                onClick={() => handleCheckout(featureContext?.recommended || (yearly ? "pro_yearly" : "pro_monthly"))}
+                disabled={!!checkoutLoading}
+              >
+                {checkoutLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Crown className="mr-2 h-4 w-4" />}
+                {featureContext?.recommended === "first_trip" ? "Buy first trip now" : yearly ? "Start Pro yearly" : "Start Pro monthly"}
+              </Button>
+              <Button
+                variant="outline"
+                className="h-11 w-full bg-white font-bold"
+                onClick={() => handleCheckout(!isPro && tripsUsed === 0 && tripCredits === 0 ? "first_trip" : "per_trip")}
+                disabled={!!checkoutLoading}
+              >
+                <CreditCard className="mr-2 h-4 w-4" />
+                Buy one trip instead
+              </Button>
+            </div>
+            <p className="mt-3 text-center text-xs text-slate-500">Subscription or one-time credit. No confusion, no second path.</p>
+          </div>
         </div>
       </div>
 

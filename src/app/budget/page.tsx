@@ -162,7 +162,7 @@ export default function BudgetInsightsPage() {
                   <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
                     Pro unlocks accommodation, food, transport, activities, and cheaper/luxury regenerations.
                   </p>
-                  <Link href="/pricing?feature=budget_insights">
+                  <Link href="/pricing?checkout=pro_monthly&feature=budget_insights">
                     <Button className="mt-4 w-full bg-violet-700 hover:bg-violet-800">
                       Make this trip cheaper
                       <ArrowRight className="ml-2 h-4 w-4" />

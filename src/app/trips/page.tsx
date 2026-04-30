@@ -549,7 +549,7 @@ export default function TripsPage() {
                       {duplicatingId === dest.savedId ? <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" /> : <CopyPlus className="mr-1 inline h-3.5 w-3.5" />}
                       Duplicate
                     </button>
-                    <Link href="/pricing?feature=make_cheaper" onClick={(e) => e.stopPropagation()} className="rounded-lg border border-violet-200 px-2 py-2 text-center text-[12px] font-bold text-violet-700 transition hover:bg-violet-50">
+                    <Link href="/pricing?checkout=pro_monthly&feature=make_cheaper" onClick={(e) => e.stopPropagation()} className="rounded-lg border border-violet-200 px-2 py-2 text-center text-[12px] font-bold text-violet-700 transition hover:bg-violet-50">
                       <TrendingDown className="mr-1 inline h-3.5 w-3.5" />
                       Make cheaper
                     </Link>
@@ -719,7 +719,7 @@ export default function TripsPage() {
                 <p className="font-bold text-slate-950">Compare trips</p>
                 <p className="text-[14px] text-slate-500">Pick 2 saved trips to compare cost, fit, pace, and travel ease.</p>
               </div>
-              <Link href="/pricing?feature=compare_trips">
+              <Link href="/pricing?checkout=pro_monthly&feature=compare_trips">
                 <Button variant="outline" className="w-full sm:w-auto">
                   <Crown className="mr-2 h-4 w-4" />
                   Compare side by side
@@ -738,7 +738,7 @@ export default function TripsPage() {
                 <Button variant="outline" onClick={() => setCompareIds([])}>
                   Clear
                 </Button>
-                <Link href="/pricing?feature=compare_trips">
+                <Link href="/pricing?checkout=pro_monthly&feature=compare_trips">
                   <Button className="bg-blue-600 hover:bg-blue-700">
                     Compare these trips
                   </Button>

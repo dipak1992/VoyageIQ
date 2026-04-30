@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   const user = await verifyToken(token);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { priceType } = await req.json(); // "pro_monthly" | "pro_yearly" | "per_trip"
+  const { priceType, successPath, cancelPath } = await req.json(); // "pro_monthly" | "pro_yearly" | "per_trip" | "first_trip"
   const stripe = getStripe();
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
@@ -63,12 +63,22 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Price not configured" }, { status: 500 });
   }
 
+  const normalizePath = (value: unknown, fallback: string) => {
+    if (typeof value !== "string") return fallback;
+    if (!value.startsWith("/") || value.startsWith("//")) return fallback;
+    return value;
+  };
+  const successReturnPath = normalizePath(successPath, "/dashboard");
+  const cancelReturnPath = normalizePath(cancelPath, `/pricing?canceled=true&checkout=${priceType}`);
+  const successSeparator = successReturnPath.includes("?") ? "&" : "?";
+  const cancelSeparator = cancelReturnPath.includes("?") ? "&" : "?";
+
   const session = await stripe.checkout.sessions.create({
     customer: customerId,
     mode,
     line_items: [{ price: priceId, quantity: 1 }],
-    success_url: `${appUrl}/pricing?success=true`,
-    cancel_url: `${appUrl}/pricing?canceled=true`,
+    success_url: `${appUrl}${successReturnPath}${successSeparator}success=true&purchase=${priceType}`,
+    cancel_url: `${appUrl}${cancelReturnPath}${cancelSeparator}canceled=true`,
     metadata: { userId: user.id, priceType },
   });
 

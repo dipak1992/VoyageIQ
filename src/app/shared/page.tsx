@@ -130,7 +130,7 @@ export default function SharedTripsPage() {
                   Add editor/viewer roles, share-ready exports, and collaborator-specific notes.
                 </p>
               </div>
-              <Link href="/pricing?feature=collaboration">
+              <Link href="/pricing?checkout=pro_monthly&feature=collaboration">
                 <Button variant="outline" className="border-violet-200 bg-white text-violet-700">
                   <Copy className="mr-2 h-4 w-4" />
                   Export share-ready itinerary

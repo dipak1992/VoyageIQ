@@ -21,7 +21,6 @@ import {
   LogOut,
   Menu,
   Sparkles,
-  User,
   Map,
   CreditCard,
   Settings,
@@ -29,7 +28,7 @@ import {
   Mountain,
   Bookmark,
 } from "lucide-react";
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef } from "react";
 
 // ─── Nav items ────────────────────────────────────────────────────
 const NAV_ITEMS = [
@@ -251,13 +250,9 @@ function MobileNav({
 
 // ─── Announcement Bar ─────────────────────────────────────────────
 function AnnouncementBar() {
-  const [dismissed, setDismissed] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && sessionStorage.getItem("promo_dismissed")) {
-      setDismissed(true);
-    }
-  }, []);
+  const [dismissed, setDismissed] = useState(() =>
+    typeof window !== "undefined" && !!sessionStorage.getItem("promo_dismissed")
+  );
 
   if (dismissed) return null;
 
@@ -266,7 +261,7 @@ function AnnouncementBar() {
       <span className="inline-flex items-center gap-1.5">
         <Sparkles className="h-3.5 w-3.5" />
         <span className="hidden sm:inline">Limited time:</span> Get <strong className="font-bold">40% off Pro</strong> — plan unlimited trips this summer
-        <Link href="/pricing?offer=summer" className="ml-2 underline underline-offset-2 hover:no-underline font-semibold">
+        <Link href="/pricing?checkout=pro_monthly&offer=summer" className="ml-2 underline underline-offset-2 hover:no-underline font-semibold">
           Claim offer →
         </Link>
       </span>
@@ -320,7 +315,7 @@ export function Header() {
 
         {/* ── Center: Desktop Nav ── */}
         <nav className="hidden lg:flex items-center gap-1">
-          {navItems.map(({ label, href, icon: Icon }) => {
+          {navItems.map(({ label, href }) => {
             const isActive = pathname === href || pathname.startsWith(href + "/");
             return (
               <Link

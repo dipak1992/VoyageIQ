@@ -266,7 +266,7 @@ export default function TripDetailPage({
             <Edit3 className="h-3.5 w-3.5" />
             Edit trip
           </Link>
-          <Link href="/pricing?feature=regenerate_cheaper" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+          <Link href="/pricing?checkout=pro_monthly&feature=regenerate_cheaper" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
             <RefreshCw className="h-3.5 w-3.5" />
             Regenerate cheaper
           </Link>
@@ -282,7 +282,7 @@ export default function TripDetailPage({
             <Download className="mr-2 h-4 w-4" />
             Export
           </Button>
-          <Link href="/pricing?feature=collaboration" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+          <Link href="/pricing?checkout=pro_monthly&feature=collaboration" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
             <Users className="h-3.5 w-3.5" />
             Invite
           </Link>
@@ -469,7 +469,7 @@ export default function TripDetailPage({
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">
                   Complex itinerary? Unlock smarter budget versions, export-ready sharing, and collaboration roles.
                 </p>
-                <Link href="/pricing?feature=concierge">
+                <Link href="/pricing?checkout=pro_monthly&feature=concierge">
                   <Button size="sm" className="mt-3 bg-violet-700 hover:bg-violet-800">
                     Upgrade this trip
                   </Button>

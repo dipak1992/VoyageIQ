@@ -421,12 +421,12 @@ export function ItineraryTimeline({ days, tripId, editable = false, isPro = fals
                     )}
                   </div>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
-                    <Link href="/pricing?unlock=trip">
+                    <Link href="/pricing?checkout=per_trip&unlock=trip">
                       <Button size="sm" variant="outline" className="border-violet-300 text-violet-700 hover:bg-violet-50">
                         Unlock This Trip — $4.99
                       </Button>
                     </Link>
-                    <Link href="/pricing">
+                    <Link href="/pricing?checkout=pro_monthly&unlock=trip">
                       <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
                         <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                         Go Pro — Unlimited

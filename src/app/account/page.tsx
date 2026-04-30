@@ -287,7 +287,7 @@ export default function AccountPage() {
             </div>
 
             {!profile?.isPremium && (
-              <Link href="/pricing">
+              <Link href="/pricing?checkout=pro_monthly&feature=account_upgrade">
                 <Button className="mt-4 w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700" size="sm">
                   <Crown className="mr-2 h-4 w-4" />
                   Upgrade to Pro

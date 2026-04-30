@@ -39,15 +39,15 @@ export async function POST(req: NextRequest) {
         select: { email: true, name: true },
       });
 
-      if (priceType === "per_trip") {
+      if (priceType === "per_trip" || priceType === "first_trip") {
         await prisma.user.update({
           where: { id: userId },
           data: { tripCredits: { increment: 1 } },
         });
-        posthog.capture({ distinctId: userId, event: "trip_credit_purchased", properties: { amount: amountPaid, currency: session.currency } });
+        posthog.capture({ distinctId: userId, event: "trip_credit_purchased", properties: { amount: amountPaid, currency: session.currency, priceType } });
         if (user) {
           sendCheckoutConfirmationEmail(user.email, user.name || "Traveler", "per_trip", amountPaid);
-          notifyAdminCheckout(user.email, user.name || "Traveler", "Per Trip Credit", amountPaid);
+          notifyAdminCheckout(user.email, user.name || "Traveler", priceType === "first_trip" ? "First Trip Credit" : "Per Trip Credit", amountPaid);
         }
       } else if (priceType === "pro_monthly" || priceType === "pro_yearly") {
         const subId = session.subscription as string;
@@ -74,9 +74,9 @@ export async function POST(req: NextRequest) {
       if (!user) break;
 
       if (sub.status === "active") {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const periodEnd = (sub as any).current_period_end
-          ? new Date((sub as any).current_period_end * 1000)
+        const subscriptionWithPeriod = sub as Stripe.Subscription & { current_period_end?: number };
+        const periodEnd = subscriptionWithPeriod.current_period_end
+          ? new Date(subscriptionWithPeriod.current_period_end * 1000)
           : null;
         await prisma.user.update({
           where: { id: user.id },

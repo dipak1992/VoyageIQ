@@ -281,13 +281,13 @@ export default function PlanCountryPage() {
                 <Crown className="mx-auto mb-2 h-8 w-8 text-violet-500" />
                 <p className="font-semibold text-violet-900">{error}</p>
                 <div className="mt-3 flex justify-center gap-2">
-                  <Link href="/pricing">
+                  <Link href="/pricing?checkout=pro_monthly&feature=trip_limit">
                     <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
                       <Sparkles className="mr-1.5 h-4 w-4" />
                       Upgrade to Pro
                     </Button>
                   </Link>
-                  <Link href="/pricing">
+                  <Link href="/pricing?checkout=per_trip&feature=trip_limit">
                     <Button size="sm" variant="outline">
                       Buy 1 Trip — $4.99
                     </Button>
@@ -818,7 +818,7 @@ function TripDetailView({
                 Pro includes AI-personalized day-by-day itinerary, full budget breakdown, Kathmandu add-on, and 4 alternative trek routes.
               </p>
             </div>
-            <Link href="/pricing" className="shrink-0">
+            <Link href="/pricing?checkout=pro_monthly&feature=nepal_trek" className="shrink-0">
               <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold whitespace-nowrap">
                 Upgrade to Pro
               </Button>
@@ -914,7 +914,7 @@ function TripDetailView({
                 </li>
               ))}
             </ul>
-            <Link href="/pricing">
+            <Link href="/pricing?checkout=pro_monthly&feature=premium_version">
               <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700" size="lg">
                 <Sparkles className="mr-2 h-4 w-4" />
                 Go Pro — Unlimited Trips
