@@ -249,6 +249,43 @@ function MobileNav({
   );
 }
 
+// ─── Announcement Bar ─────────────────────────────────────────────
+function AnnouncementBar() {
+  const [dismissed, setDismissed] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && sessionStorage.getItem("promo_dismissed")) {
+      setDismissed(true);
+    }
+  }, []);
+
+  if (dismissed) return null;
+
+  return (
+    <div className="relative bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 text-white text-center text-[13px] font-medium py-2 px-4">
+      <span className="inline-flex items-center gap-1.5">
+        <Sparkles className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">Limited time:</span> Get <strong className="font-bold">40% off Pro</strong> — plan unlimited trips this summer
+        <Link href="/pricing?offer=summer" className="ml-2 underline underline-offset-2 hover:no-underline font-semibold">
+          Claim offer →
+        </Link>
+      </span>
+      <button
+        onClick={() => {
+          setDismissed(true);
+          sessionStorage.setItem("promo_dismissed", "1");
+        }}
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors"
+        aria-label="Dismiss"
+      >
+        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
 // ─── Main Header ──────────────────────────────────────────────────
 export function Header() {
   const { user, logout } = useAuth();
@@ -265,14 +302,17 @@ export function Header() {
   const navItems = user ? LOGGED_IN_NAV : NAV_ITEMS;
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/92 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.02)] backdrop-blur-xl"
-          : "bg-white/60 backdrop-blur-md"
-      }`}
-    >
-      <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between px-4 sm:px-6">
+    <>
+      {/* Promotional announcement bar */}
+      {!scrolled && <AnnouncementBar />}
+      <header
+        className={`sticky top-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-white/92 shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.02)] backdrop-blur-xl"
+            : "bg-white/60 backdrop-blur-md"
+        }`}
+      >
+        <div className={`mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 transition-all duration-300 ${scrolled ? "h-[60px]" : "h-[72px]"}`}>
         {/* ── Left: Logo ── */}
         <Link href={user ? "/dashboard" : "/"} className="shrink-0 group">
           <Logo size="md" className="transition-transform duration-300 group-hover:scale-[1.02]" />
@@ -286,20 +326,22 @@ export function Header() {
               <Link
                 key={href}
                 href={href}
-                className={`relative flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[14px] font-medium transition-colors duration-200 ${
+                className={`group/nav relative flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[14px] font-medium transition-colors duration-200 ${
                   isActive
                     ? "text-slate-900"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 {label === "Snap Trip" && (
                   <Camera className="h-3.5 w-3.5" />
                 )}
                 {label}
-                {/* Active indicator dot */}
-                {isActive && (
-                  <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 h-[3px] w-[3px] rounded-full bg-violet-500" />
-                )}
+                {/* Hover underline animation (slides in from left) */}
+                <span
+                  className={`absolute bottom-1 left-3.5 right-3.5 h-[2px] rounded-full bg-violet-500 transition-transform duration-250 origin-left ${
+                    isActive ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"
+                  }`}
+                />
               </Link>
             );
           })}
@@ -353,6 +395,7 @@ export function Header() {
           <MobileNav user={user} onLogout={logout} />
         </div>
       </div>
-    </header>
+      </header>
+    </>
   );
 }
