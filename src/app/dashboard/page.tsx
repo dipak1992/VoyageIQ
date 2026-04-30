@@ -508,7 +508,7 @@ export default function DashboardPage() {
                 <PlaneTakeoff className="h-3.5 w-3.5" />
                 Smart dashboard
               </div>
-              <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">
+              <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-[-0.025em] text-slate-950 sm:text-4xl lg:text-5xl">
                 Welcome back, {firstName}. Your next best trip is {bestTripName}.
               </h1>
               <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
@@ -581,7 +581,7 @@ export default function DashboardPage() {
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-bold uppercase tracking-wide text-blue-700">Continue planning</p>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-950">
+                <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">
                   {hasHandoff ? "Finish your Snap Trip" : recentTrips[0] ? `Resume ${recentTrips[0].name}` : "Start your first saved plan"}
                 </h2>
               </div>
@@ -631,7 +631,7 @@ export default function DashboardPage() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <p className="text-sm font-bold uppercase tracking-wide text-emerald-700">Personalized</p>
-                <h2 className="mt-1 text-2xl font-extrabold text-slate-950">This Week&apos;s Smart Ideas</h2>
+                <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">This Week&apos;s Smart Ideas</h2>
               </div>
               <BellRing className="h-5 w-5 text-slate-400" />
             </div>
@@ -663,7 +663,7 @@ export default function DashboardPage() {
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold uppercase tracking-wide text-violet-700">AI memory</p>
-              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">What SnapTrip remembers</h2>
+              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">What SnapTrip remembers</h2>
             </div>
             <Brain className="h-5 w-5 text-violet-600" />
           </div>
@@ -688,7 +688,7 @@ export default function DashboardPage() {
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-bold uppercase tracking-wide text-blue-700">Dashboard inbox</p>
-              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Alerts worth checking</h2>
+              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">Alerts worth checking</h2>
             </div>
             <Link href="/notifications" className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-bold text-slate-700 transition hover:border-blue-200 hover:text-blue-700">
               <Inbox className="mr-2 h-4 w-4" />
@@ -718,7 +718,7 @@ export default function DashboardPage() {
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Power features</p>
-              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Your travel planning brain</h2>
+              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">Your travel planning brain</h2>
               <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
                 Fast paths for the repeat actions that make SnapTrip feel smarter every time you return.
               </p>
@@ -758,7 +758,7 @@ export default function DashboardPage() {
           <div className="mb-4 flex items-center justify-between">
             <div>
               <p className="text-sm font-bold uppercase tracking-wide text-slate-500">My Travel Board</p>
-              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Trip planning status</h2>
+              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">Trip planning status</h2>
             </div>
             <Link href="/trips" className="text-sm font-bold text-blue-700 hover:text-blue-800">
               Manage trips
@@ -825,7 +825,7 @@ export default function DashboardPage() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Plan faster</p>
-              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Photo-to-trip planner</h2>
+              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">Photo-to-trip planner</h2>
               <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
                 Use Snap Mode when the idea starts from Instagram, TikTok, Pinterest, or your camera roll.
               </p>

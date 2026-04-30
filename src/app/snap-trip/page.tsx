@@ -1517,8 +1517,8 @@ export default function SnapTripPage() {
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 text-white shadow-lg shadow-violet-500/25">
               <Camera className="h-8 w-8" />
             </div>
-            <h1 className="text-3xl font-bold text-slate-900">Snap Trip</h1>
-            <p className="mt-2 text-slate-600">
+            <h1 className="text-3xl font-black text-slate-900 tracking-[-0.025em]">Snap Trip</h1>
+            <p className="mt-2 text-[17px] text-slate-600 leading-relaxed">
               Upload a photo or paste any link — AI detects the destination instantly
             </p>
             <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-100/80 backdrop-blur px-4 py-1.5 text-xs font-semibold text-emerald-700">
@@ -1743,8 +1743,8 @@ export default function SnapTripPage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 How It Works
               </div>
-              <h2 className="text-2xl font-bold text-slate-900">Photo to trip plan in 60 seconds</h2>
-              <p className="text-sm text-slate-500 mt-1 max-w-md mx-auto">No typing, no searching. Just upload and go.</p>
+              <h2 className="text-2xl font-black text-slate-900 tracking-[-0.02em]">Photo to trip plan in 60 seconds</h2>
+              <p className="text-[15px] text-slate-500 mt-1 max-w-md mx-auto">No typing, no searching. Just upload and go.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               {[
@@ -1804,8 +1804,8 @@ export default function SnapTripPage() {
           {/* ═══════════════════════════════════════════════════════ */}
           <div className="mb-10">
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-slate-900">Why travelers love Snap Trip</h2>
-              <p className="text-sm text-slate-500 mt-1">The fastest way to go from inspiration to itinerary</p>
+              <h2 className="text-2xl font-black text-slate-900 tracking-[-0.02em]">Why travelers love Snap Trip</h2>
+              <p className="text-[15px] text-slate-500 mt-1">The fastest way to go from inspiration to itinerary</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[

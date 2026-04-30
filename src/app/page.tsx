@@ -375,10 +375,10 @@ export default function LandingPage() {
               <span className="text-white/40 hidden sm:inline">·</span>
               <span className="text-white/80 hidden sm:inline">Free to try</span>
             </div>
-            <h1 className="max-w-3xl text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
+            <h1 className="max-w-3xl text-[2.75rem] font-black tracking-[-0.03em] leading-[1.05] sm:text-6xl lg:text-7xl xl:text-[5rem]">
               Turn a saved travel photo into a trip you can actually take.
             </h1>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/82 sm:text-xl">
+            <p className="mt-6 max-w-2xl text-[1.125rem] font-medium leading-[1.75] text-white/85 sm:text-xl">
               Upload any Instagram, TikTok, Pinterest, or camera-roll image. SnapTrip identifies the place, budgets the trip, and builds a polished day-by-day itinerary in seconds.
             </p>
             <div className="mt-6 flex flex-wrap gap-3 text-sm text-white/80">
@@ -562,7 +562,7 @@ export default function LandingPage() {
               <Sparkles className="h-3.5 w-3.5 text-violet-400" />
               No photo? No problem.
             </div>
-            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+            <h2 className="text-3xl font-black text-white sm:text-4xl lg:text-5xl tracking-[-0.025em]">
               Tell us what you want.
               <br />
               <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
@@ -581,7 +581,7 @@ export default function LandingPage() {
       {/* ── Photo Gallery Strip ────────────────────────────── */}
       <section className="order-20 py-20 bg-white border-t border-slate-100">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
+          <h2 className="mb-2 text-center text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-[-0.02em]">
             Every Type of Adventure
           </h2>
           <p className="mb-10 text-center text-slate-500">
@@ -617,7 +617,7 @@ export default function LandingPage() {
       {/* ── How It Works ───────────────────────────────────── */}
       <section className="order-20 py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
+          <h2 className="mb-2 text-center text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-[-0.02em]">
             How It Works
           </h2>
           <p className="mb-14 text-center text-slate-500">
@@ -735,7 +735,7 @@ export default function LandingPage() {
               <Sparkles className="h-3.5 w-3.5" />
               Real AI output · Not a demo
             </div>
-            <h2 className="text-3xl font-extrabold text-slate-900 sm:text-4xl lg:text-5xl">
+            <h2 className="text-3xl font-black text-slate-900 sm:text-4xl lg:text-5xl tracking-[-0.03em]">
               This is what you&apos;ll actually get.
             </h2>
             <p className="mt-4 text-base text-slate-600 sm:text-lg max-w-2xl mx-auto">
@@ -952,7 +952,7 @@ export default function LandingPage() {
       {/* ── Popular Destinations Showcase ──────────────────── */}
       <section className="order-30 py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
+          <h2 className="mb-2 text-center text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-[-0.02em]">
             Popular Destinations
           </h2>
           <p className="mb-12 text-center text-slate-500">
@@ -1042,7 +1042,7 @@ export default function LandingPage() {
       {/* ── Features Grid ──────────────────────────────────── */}
       <section className="order-30 py-20 bg-white">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
+          <h2 className="mb-2 text-center text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-[-0.02em]">
             Everything You Need
           </h2>
           <p className="mb-12 text-center text-slate-500">
@@ -1108,7 +1108,7 @@ export default function LandingPage() {
         </div>
         <div className="relative z-10 mx-auto max-w-2xl px-4 text-center text-white">
           <Camera className="mx-auto mb-5 h-12 w-12 text-amber-300" />
-          <h2 className="text-3xl font-bold sm:text-4xl">
+          <h2 className="text-3xl font-black sm:text-4xl lg:text-5xl tracking-[-0.025em]">
             Ready to plan your next adventure?
           </h2>
           <p className="mt-4 text-lg text-white/80">

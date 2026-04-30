@@ -132,8 +132,8 @@ function PricingContent() {
           <CheckCircle2 className="h-4 w-4" />
           First trip always free — no credit card needed
         </div>
-        <h1 className="text-4xl font-bold sm:text-5xl tracking-[-0.025em]">Simple, transparent pricing</h1>
-        <p className="mt-3 text-lg text-slate-600">
+        <h1 className="text-4xl font-black sm:text-5xl tracking-[-0.03em]">Simple, transparent pricing</h1>
+        <p className="mt-3 text-lg font-medium text-slate-600">
           Try it free. Upgrade when you want unlimited trips.
         </p>
 
@@ -400,7 +400,7 @@ function PricingContent() {
 
       {/* FAQ */}
       <div className="mt-16 max-w-2xl mx-auto">
-        <h2 className="text-2xl font-bold text-center mb-8">Frequently Asked Questions</h2>
+        <h2 className="text-2xl font-black text-center mb-8 tracking-[-0.02em]">Frequently Asked Questions</h2>
         <div className="space-y-6">
           <div>
             <h3 className="font-semibold">Is Himalayan trekking planning really free?</h3>
