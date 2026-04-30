@@ -18,10 +18,15 @@ import {
   LayoutGrid,
   Clock,
   ArrowRight,
-  Mountain,
   Search,
   Filter,
   X,
+  Archive,
+  GitCompare,
+  CopyPlus,
+  TrendingDown,
+  Crown,
+  Globe,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -50,7 +55,17 @@ interface SavedDestination {
 }
 
 type ViewMode = "grid" | "timeline";
-type TripFilter = "all" | "budget" | "premium" | "weeklong" | "short";
+type TripFilter = "all" | "saved" | "shared" | "published" | "upcoming" | "archived";
+type SortMode = "recent" | "cheapest" | "highestFit" | "longest" | "shortest";
+type TripStatus = "Idea" | "Planning" | "Ready" | "Booked" | "Past";
+
+function getTripStatus(dest: SavedDestination): TripStatus {
+  if (dest.daysAllocated <= 3) return "Idea";
+  if (dest.shareId) return "Ready";
+  if (dest.input?.season === "winter") return "Booked";
+  if (new Date(dest.savedAt).getTime() < Date.now() - 90 * 86400000) return "Past";
+  return "Planning";
+}
 
 export default function TripsPage() {
   const { user, loading } = useAuth();
@@ -62,10 +77,15 @@ export default function TripsPage() {
   const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<TripFilter>("all");
+  const [sortMode, setSortMode] = useState<SortMode>("recent");
+  const [archivedIds, setArchivedIds] = useState<string[]>([]);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
 
   const filteredDestinations = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return destinations.filter((dest) => {
+    const filtered = destinations.filter((dest) => {
+      const archived = archivedIds.includes(dest.savedId);
       const matchesQuery =
         !q ||
         dest.name.toLowerCase().includes(q) ||
@@ -76,14 +96,23 @@ export default function TripsPage() {
 
       const matchesFilter =
         filter === "all" ||
-        (filter === "budget" && dest.estimatedTotal <= 1500) ||
-        (filter === "premium" && dest.estimatedTotal >= 4000) ||
-        (filter === "weeklong" && dest.daysAllocated >= 7) ||
-        (filter === "short" && dest.daysAllocated <= 4);
+        (filter === "saved" && !archived) ||
+        (filter === "shared" && !!dest.shareId) ||
+        (filter === "published" && !!dest.shareId) ||
+        (filter === "upcoming" && getTripStatus(dest) !== "Past" && !archived) ||
+        (filter === "archived" && archived);
 
-      return matchesQuery && matchesFilter;
+      return matchesQuery && matchesFilter && (filter === "archived" || !archived);
     });
-  }, [destinations, filter, query]);
+
+    return filtered.sort((a, b) => {
+      if (sortMode === "cheapest") return a.estimatedTotal - b.estimatedTotal;
+      if (sortMode === "longest") return b.daysAllocated - a.daysAllocated;
+      if (sortMode === "shortest") return a.daysAllocated - b.daysAllocated;
+      if (sortMode === "highestFit") return a.rank - b.rank;
+      return new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime();
+    });
+  }, [archivedIds, destinations, filter, query, sortMode]);
 
   const fetchTrips = useCallback(async () => {
     try {
@@ -180,6 +209,47 @@ export default function TripsPage() {
     }
   };
 
+  const handleArchive = (dest: SavedDestination, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setArchivedIds((prev) =>
+      prev.includes(dest.savedId)
+        ? prev.filter((id) => id !== dest.savedId)
+        : [...prev, dest.savedId]
+    );
+    setCompareIds((prev) => prev.filter((id) => id !== dest.savedId));
+  };
+
+  const handleCompareToggle = (dest: SavedDestination, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setCompareIds((prev) => {
+      if (prev.includes(dest.savedId)) return prev.filter((id) => id !== dest.savedId);
+      return [...prev, dest.savedId].slice(-3);
+    });
+  };
+
+  const handleDuplicate = async (dest: SavedDestination, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (duplicatingId) return;
+    setDuplicatingId(dest.savedId);
+    try {
+      const res = await fetch("/api/trip/duplicate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId: dest.id }),
+      });
+      if (res.ok) fetchTrips();
+    } finally {
+      setDuplicatingId(null);
+    }
+  };
+
+  const comparedTrips = compareIds
+    .map((id) => destinations.find((dest) => dest.savedId === id))
+    .filter((dest): dest is SavedDestination => !!dest);
+
   if (loading || !user) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
@@ -189,7 +259,7 @@ export default function TripsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 pb-32">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">My Saved Trips</h1>
@@ -262,10 +332,11 @@ export default function TripsPage() {
               </span>
               {[
                 ["all", "All"],
-                ["short", "Short trips"],
-                ["weeklong", "7+ days"],
-                ["budget", "Under $1.5k"],
-                ["premium", "$4k+"],
+                ["saved", "Saved"],
+                ["shared", "Shared"],
+                ["published", "Published"],
+                ["upcoming", "Upcoming"],
+                ["archived", "Archived"],
               ].map(([value, label]) => (
                 <button
                   key={value}
@@ -281,9 +352,25 @@ export default function TripsPage() {
               ))}
             </div>
           </div>
-          <p className="mt-3 text-[13px] text-slate-500">
-            Showing {filteredDestinations.length} of {destinations.length}. Use this as your trip board: resume, share, remove, or compare ideas.
-          </p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[13px] text-slate-500">
+              Showing {filteredDestinations.length} of {destinations.length}. Use this as your trip board: resume, compare, share, duplicate, or archive ideas.
+            </p>
+            <label className="flex items-center gap-2 text-[13px] font-semibold text-slate-600">
+              Sort
+              <select
+                value={sortMode}
+                onChange={(e) => setSortMode(e.target.value as SortMode)}
+                className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[13px] outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
+              >
+                <option value="recent">Recently saved</option>
+                <option value="cheapest">Cheapest</option>
+                <option value="highestFit">Highest fit</option>
+                <option value="longest">Longest</option>
+                <option value="shortest">Shortest</option>
+              </select>
+            </label>
+          </div>
         </div>
       )}
 
@@ -292,35 +379,26 @@ export default function TripsPage() {
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : destinations.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-center px-4">
-          <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-50 to-emerald-50 shadow-sm">
-            <MapPin className="h-9 w-9 text-blue-600" />
-          </div>
-          <h3 className="text-xl font-bold text-slate-800">No saved trips yet</h3>
-          <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-slate-500">
-            Generate a trip plan and tap <strong>Save</strong> on any destination you love — find them all here.
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+          <h3 className="text-2xl font-extrabold text-slate-900">Start your travel board</h3>
+          <p className="mx-auto mt-2 max-w-lg text-[15px] leading-relaxed text-slate-500">
+            Save one trip to unlock reminders, comparison, readiness checklists, and budget insights.
           </p>
-          <div className="mt-6 flex flex-col sm:flex-row items-center gap-3">
-            <Link href="/snap-trip">
-              <Button size="lg" className="gap-2 bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
-                <Camera className="h-4 w-4" />
-                Snap a Trip
-              </Button>
-            </Link>
-            <Link href="/dashboard">
-              <Button size="lg" variant="outline" className="gap-2">
-                <Sparkles className="h-4 w-4" />
-                Plan from Scratch
-              </Button>
-            </Link>
-            <Link href="/inspire">
-              <Button size="lg" variant="outline" className="gap-2 border-emerald-300 text-emerald-700 hover:bg-emerald-50">
-                <Mountain className="h-4 w-4" />
-                Inspire Me
-              </Button>
-            </Link>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+            {[
+              { icon: Camera, title: "Snap from photo", desc: "Turn a screenshot or camera-roll image into a plan.", href: "/snap-trip" },
+              { icon: Globe, title: "Plan by country", desc: "Pick a destination and use your saved preferences.", href: "/dashboard#plan-section" },
+              { icon: Sparkles, title: "Surprise me", desc: "Let AI suggest three ideas based on budget and dates.", href: "/inspire" },
+            ].map(({ icon: Icon, title, desc, href }) => (
+              <Link key={title} href={href}>
+                <div className="h-full rounded-2xl border border-slate-200 p-5 text-left transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
+                  <Icon className="mb-4 h-6 w-6 text-blue-700" />
+                  <h4 className="font-bold text-slate-950">{title}</h4>
+                  <p className="mt-2 text-[14px] leading-relaxed text-slate-500">{desc}</p>
+                </div>
+              </Link>
+            ))}
           </div>
-          <p className="mt-4 text-[13px] text-slate-400">Takes 10 seconds · Free to start</p>
         </div>
       ) : filteredDestinations.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white px-4 py-16 text-center shadow-sm">
@@ -372,7 +450,7 @@ export default function TripsPage() {
                   </div>
                   <div className="absolute left-2 top-11">
                     <span className="rounded-full bg-blue-600/90 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white backdrop-blur-sm">
-                      Planning
+                      {getTripStatus(dest)}
                     </span>
                   </div>
                   {/* Action buttons */}
@@ -451,6 +529,37 @@ export default function TripsPage() {
                     <span className="flex items-center gap-1 text-[13px] font-semibold text-blue-600">
                       View trip <ArrowRight className="h-3.5 w-3.5" />
                     </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button
+                      onClick={(e) => handleCompareToggle(dest, e)}
+                      className={`rounded-lg border px-2 py-2 text-[12px] font-bold transition ${
+                        compareIds.includes(dest.savedId)
+                          ? "border-blue-600 bg-blue-600 text-white"
+                          : "border-slate-200 text-slate-600 hover:border-blue-200 hover:text-blue-700"
+                      }`}
+                    >
+                      <GitCompare className="mr-1 inline h-3.5 w-3.5" />
+                      Compare
+                    </button>
+                    <button
+                      onClick={(e) => handleDuplicate(dest, e)}
+                      className="rounded-lg border border-slate-200 px-2 py-2 text-[12px] font-bold text-slate-600 transition hover:border-blue-200 hover:text-blue-700"
+                    >
+                      {duplicatingId === dest.savedId ? <Loader2 className="mr-1 inline h-3.5 w-3.5 animate-spin" /> : <CopyPlus className="mr-1 inline h-3.5 w-3.5" />}
+                      Duplicate
+                    </button>
+                    <Link href="/pricing?feature=make_cheaper" onClick={(e) => e.stopPropagation()} className="rounded-lg border border-violet-200 px-2 py-2 text-center text-[12px] font-bold text-violet-700 transition hover:bg-violet-50">
+                      <TrendingDown className="mr-1 inline h-3.5 w-3.5" />
+                      Make cheaper
+                    </Link>
+                    <button
+                      onClick={(e) => handleArchive(dest, e)}
+                      className="rounded-lg border border-slate-200 px-2 py-2 text-[12px] font-bold text-slate-600 transition hover:border-amber-200 hover:text-amber-700"
+                    >
+                      <Archive className="mr-1 inline h-3.5 w-3.5" />
+                      Archive
+                    </button>
                   </div>
                 </CardContent>
               </Card>
@@ -599,6 +708,44 @@ export default function TripsPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {destinations.length > 0 && (
+        <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-2xl backdrop-blur sm:bottom-6">
+          {comparedTrips.length === 0 ? (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-bold text-slate-950">Compare trips</p>
+                <p className="text-[14px] text-slate-500">Pick 2 saved trips to compare cost, fit, pace, and travel ease.</p>
+              </div>
+              <Link href="/pricing?feature=compare_trips">
+                <Button variant="outline" className="w-full sm:w-auto">
+                  <Crown className="mr-2 h-4 w-4" />
+                  Compare side by side
+                </Button>
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="font-bold text-slate-950">{comparedTrips.length}/3 selected for compare</p>
+                <p className="truncate text-[14px] text-slate-500">
+                  {comparedTrips.map((trip) => trip.name).join(" vs ")}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => setCompareIds([])}>
+                  Clear
+                </Button>
+                <Link href="/pricing?feature=compare_trips">
+                  <Button className="bg-blue-600 hover:bg-blue-700">
+                    Compare these trips
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

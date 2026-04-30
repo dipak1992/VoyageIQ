@@ -8,18 +8,35 @@ import {
   ArrowLeft,
   Bus,
   Camera,
+  CalendarDays,
+  CheckCircle2,
+  ClipboardCheck,
+  CopyPlus,
+  Crown,
+  Download,
+  Edit3,
+  FileText,
   Clock,
   DollarSign,
   Hotel,
+  Luggage,
   Loader2,
   MapPin,
+  Plane,
+  RefreshCw,
+  Route,
+  Send,
+  Share2,
+  ShieldCheck,
   Star,
   Utensils,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { getContinentImage } from "@/lib/unsplash";
+import { downloadTripPDF } from "@/lib/pdf";
 import type { DestinationResult, ItineraryItem, TripResponse } from "@/types/trip";
 
 const itemIcon: Record<ItineraryItem["type"], typeof Camera> = {
@@ -51,6 +68,11 @@ export default function TripDetailPage({
   const [trip, setTrip] = useState<TripResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
+  const [note, setNote] = useState("");
+  const [notes, setNotes] = useState<Array<{ id: string; content: string; createdAt: string }>>([]);
+  const [savingNote, setSavingNote] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -77,6 +99,16 @@ export default function TripDetailPage({
     fetchTrip();
   }, [id, user, authLoading, router]);
 
+  useEffect(() => {
+    if (!user) return;
+    fetch(`/api/trip/notes?tripId=${id}`)
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (Array.isArray(data?.notes)) setNotes(data.notes);
+      })
+      .catch(() => {});
+  }, [id, user]);
+
   const primaryDestination = trip?.destinations[0];
   const heroImage = useMemo(
     () => (primaryDestination ? destinationImage(primaryDestination) : ""),
@@ -101,6 +133,78 @@ export default function TripDetailPage({
       </div>
     );
   }
+
+  const totalRealistic = trip.destinations.reduce((sum, d) => sum + d.estimatedTotal.realistic, 0);
+  const budgetDelta = Math.round(((totalRealistic - trip.input.budget) / Math.max(trip.input.budget, 1)) * 100);
+  const readinessItems = [
+    { icon: Plane, label: "Flights", done: false },
+    { icon: Hotel, label: "Stay", done: primaryDestination.accommodations.length > 0 },
+    { icon: ShieldCheck, label: "Visa", done: false },
+    { icon: Luggage, label: "Packing", done: false },
+    { icon: ClipboardCheck, label: "Bookings", done: primaryDestination.itinerary.length > 0 },
+  ];
+  const completedReadiness = readinessItems.filter((item) => item.done).length;
+
+  const handleShare = async () => {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      const res = await fetch("/api/trip/share", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId: trip.id }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const shareUrl = data.shareUrl;
+      if (navigator.share) {
+        await navigator.share({
+          title: `SnapTrip: ${primaryDestination.name}`,
+          text: `Check out this ${trip.input.days}-day trip plan.`,
+          url: shareUrl,
+        });
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+      }
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const handleDuplicate = async () => {
+    if (duplicating) return;
+    setDuplicating(true);
+    try {
+      const res = await fetch("/api/trip/duplicate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId: trip.id }),
+      });
+      const data = await res.json().catch(() => null);
+      if (data?.tripId) router.push(`/trips/${data.tripId}`);
+    } finally {
+      setDuplicating(false);
+    }
+  };
+
+  const handleAddNote = async () => {
+    if (!note.trim() || savingNote) return;
+    setSavingNote(true);
+    try {
+      const res = await fetch("/api/trip/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tripId: trip.id, content: note.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.note) {
+        setNotes((prev) => [data.note, ...prev]);
+        setNote("");
+      }
+    } finally {
+      setSavingNote(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#fbfaf7]">
@@ -153,6 +257,35 @@ export default function TripDetailPage({
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="sticky top-16 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="snap-container flex gap-2 overflow-x-auto py-3">
+          <Link href={`/plan/${(trip.input.destinationCountry || primaryDestination.country).toLowerCase()}`} className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+            <Edit3 className="h-3.5 w-3.5" />
+            Edit trip
+          </Link>
+          <Link href="/pricing?feature=regenerate_cheaper" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+            <RefreshCw className="h-3.5 w-3.5" />
+            Regenerate cheaper
+          </Link>
+          <Button variant="outline" size="sm" onClick={handleDuplicate} disabled={duplicating}>
+            {duplicating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CopyPlus className="mr-2 h-4 w-4" />}
+            Duplicate
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleShare} disabled={sharing}>
+            {sharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
+            Share
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => downloadTripPDF(trip)}>
+            <Download className="mr-2 h-4 w-4" />
+            Export
+          </Button>
+          <Link href="/pricing?feature=collaboration" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+            <Users className="h-3.5 w-3.5" />
+            Invite
+          </Link>
         </div>
       </section>
 
@@ -241,6 +374,110 @@ export default function TripDetailPage({
         </main>
 
         <aside className="space-y-5 lg:sticky lg:top-24">
+          <SidePanel title="Trip summary" icon={CalendarDays}>
+            <div className="space-y-3">
+              {[
+                [`${trip.input.days} days`, "Duration"],
+                [`${Math.round(primaryDestination.scores.tripFitScore * 100)}%`, "Fit score"],
+                [`$${totalRealistic.toLocaleString()}`, "Estimated cost"],
+                [trip.input.travelerType, "Travel style"],
+              ].map(([value, label]) => (
+                <div key={label} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
+                  <span className="text-sm font-medium text-slate-500">{label}</span>
+                  <span className="font-bold capitalize text-slate-950">{value}</span>
+                </div>
+              ))}
+              <Link href={budgetDelta > 0 ? "/pricing?feature=make_cheaper" : "/pricing?feature=premium_version"}>
+                <Button className="w-full bg-blue-600 hover:bg-blue-700">
+                  {budgetDelta > 0 ? "Make this trip cheaper" : "Create a premium version"}
+                </Button>
+              </Link>
+            </div>
+          </SidePanel>
+
+          <SidePanel title="Readiness" icon={ClipboardCheck}>
+            <div className="mb-4 rounded-xl bg-slate-50 p-3">
+              <div className="mb-2 flex items-center justify-between text-sm">
+                <span className="font-semibold text-slate-600">Trip readiness</span>
+                <span className="font-bold text-slate-950">{completedReadiness}/{readinessItems.length}</span>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-white">
+                <div className="h-full rounded-full bg-emerald-500 transition-all duration-300" style={{ width: `${(completedReadiness / readinessItems.length) * 100}%` }} />
+              </div>
+            </div>
+            <div className="space-y-2">
+              {readinessItems.map(({ icon: Icon, label, done }) => (
+                <div key={label} className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <Icon className="h-4 w-4 text-slate-400" />
+                    {label}
+                  </span>
+                  {done ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <span className="text-[12px] font-medium text-slate-400">To do</span>}
+                </div>
+              ))}
+            </div>
+          </SidePanel>
+
+          <SidePanel title="Notes" icon={FileText}>
+            <div className="space-y-3">
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Add reminders, booking links, or ideas..."
+                className="min-h-24 w-full resize-none rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
+              />
+              <Button onClick={handleAddNote} disabled={savingNote || !note.trim()} className="w-full">
+                {savingNote ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                Save note
+              </Button>
+              <div className="space-y-2">
+                {notes.length === 0 ? (
+                  <p className="rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-500">
+                    Notes appear here for reservations, reminders, and decisions.
+                  </p>
+                ) : notes.slice(0, 3).map((n) => (
+                  <div key={n.id} className="rounded-xl border border-slate-200 p-3">
+                    <p className="text-sm leading-relaxed text-slate-700">{n.content}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </SidePanel>
+
+          <SidePanel title="Route preview" icon={Route}>
+            <div className="rounded-2xl bg-slate-950 p-4 text-white">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white/70">
+                <MapPin className="h-4 w-4 text-amber-300" />
+                {trip.input.departureCity} to {primaryDestination.name}
+              </div>
+              <div className="mt-5 space-y-3">
+                {trip.destinations.slice(0, 4).map((dest, index) => (
+                  <div key={dest.destinationSlug} className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-xs font-bold">{index + 1}</span>
+                    <span className="text-sm font-semibold">{dest.name}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </SidePanel>
+
+          <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5">
+            <div className="flex items-start gap-3">
+              <Crown className="mt-1 h-5 w-5 shrink-0 text-violet-700" />
+              <div>
+                <h3 className="font-extrabold text-slate-950">Premium concierge</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                  Complex itinerary? Unlock smarter budget versions, export-ready sharing, and collaboration roles.
+                </p>
+                <Link href="/pricing?feature=concierge">
+                  <Button size="sm" className="mt-3 bg-violet-700 hover:bg-violet-800">
+                    Upgrade this trip
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+
           <SidePanel title="Budget" icon={DollarSign}>
             <div className="grid grid-cols-3 gap-2 text-center">
               {[

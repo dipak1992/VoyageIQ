@@ -18,14 +18,15 @@ import {
 import type { Country } from "@/lib/countries";
 import {
   Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight, Compass,
-  Upload, Gift, Copy, Check, Mountain, ChevronRight,
-  Zap, Shield, Clock, Crown, SlidersHorizontal, BellRing, BookmarkCheck,
-  PlaneTakeoff,
+  Upload, Gift, Copy, Check,
+  Zap, Shield, Clock, Crown, SlidersHorizontal, BellRing,
+  PlaneTakeoff, CalendarDays, Route, Archive, ClipboardCheck,
+  TrendingDown, Umbrella, Users, BarChart3, Lock, Bell,
 } from "lucide-react";
 import Link from "next/link";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
 import OnboardingModal from "@/components/onboarding-modal";
-import { SocialProofBar, SocialProofTicker } from "@/components/social-proof-bar";
+import { SocialProofTicker } from "@/components/social-proof-bar";
 
 // ─── Detection steps & fun facts ────────────────────────────
 const DETECT_STEPS = [
@@ -92,7 +93,8 @@ export default function DashboardPage() {
   // Recent trips
   const [recentTrips, setRecentTrips] = useState<Array<{
     id: string; name: string; country: string; imageUrl: string | null;
-    daysAllocated: number; estimatedTotal: number;
+    daysAllocated: number; estimatedTotal: number; season?: string; travelerType?: string;
+    departureCity?: string; savedAt?: string;
   }>>([]);
 
   // Check for unfinished snap-trip handoff on mount
@@ -133,6 +135,10 @@ export default function DashboardPage() {
               imageUrl: d.imageUrl as string | null,
               daysAllocated: d.daysAllocated as number,
               estimatedTotal: d.estimatedTotal as number,
+              season: (d.input as { season?: string } | null)?.season,
+              travelerType: (d.input as { travelerType?: string } | null)?.travelerType,
+              departureCity: (d.input as { departureCity?: string } | null)?.departureCity,
+              savedAt: d.savedAt as string | undefined,
             })));
           }
         })
@@ -277,6 +283,67 @@ export default function DashboardPage() {
       : [];
 
   const showAll = !search.trim() && !selectedContinent;
+  const firstName = user.name.split(" ")[0];
+  const bestTripName = recentTrips[0]?.name ?? suggestedCountry?.name ?? "a trip that fits your style";
+  const defaultBudget = prefs?.defaultBudget ?? 3000;
+  const departureCity = recentTrips[0]?.departureCity || "your city";
+  const boardCounts = {
+    dreaming: Math.max(0, (tripsCount ?? recentTrips.length) - recentTrips.length),
+    planning: recentTrips.length,
+    booked: 0,
+    completed: 0,
+    archived: 0,
+  };
+  const smartIdeas = [
+    {
+      icon: TrendingDown,
+      title: recentTrips[0] ? `Recreate ${recentTrips[0].name} cheaper` : `Weekend trips from ${departureCity}`,
+      text: recentTrips[0]
+        ? `Try a leaner version near $${Math.max(700, Math.round(recentTrips[0].estimatedTotal * 0.82)).toLocaleString()} with the same travel style.`
+        : `Find short escapes around $${Math.min(defaultBudget, 900).toLocaleString()} based on your saved preferences.`,
+      href: recentTrips[0] ? "/pricing?feature=make_cheaper" : "/inspire",
+      cta: recentTrips[0] ? "Make this trip cheaper" : "Find weekend ideas",
+      locked: !!recentTrips[0] && !planUsage?.isPremium,
+    },
+    {
+      icon: Umbrella,
+      title: suggestedCountry?.name === "Nepal" ? "Nepal trekking season is approaching" : `${suggestedCountry?.name ?? "Japan"} is a strong seasonal match`,
+      text: `Based on your ${formatTravelerType(prefs?.travelerType).toLowerCase()} style${preferredInterest ? ` and ${preferredInterest.toLowerCase()} interest` : ""}.`,
+      href: suggestedCountry ? `/plan/${suggestedCountry.code.toLowerCase()}` : "/inspire",
+      cta: "Plan this idea",
+      locked: false,
+    },
+    {
+      icon: BarChart3,
+      title: recentTrips.length > 1 ? "Compare these trips side by side" : "Your budget now fits more places",
+      text: recentTrips.length > 1
+        ? "Compare cost, fit, pace, and travel ease before you commit."
+        : `Explore destinations that fit around $${defaultBudget.toLocaleString()} with your saved travel memory.`,
+      href: recentTrips.length > 1 ? "/pricing?feature=compare" : "#plan-section",
+      cta: recentTrips.length > 1 ? "Compare side by side" : "Explore matches",
+      locked: recentTrips.length > 1 && !planUsage?.isPremium,
+    },
+  ];
+  const activityAlerts = [
+    {
+      icon: Bell,
+      title: "No active alerts yet",
+      text: "Enable trip reminders, season alerts, and saved-trip updates.",
+      href: "/account",
+    },
+    {
+      icon: ClipboardCheck,
+      title: recentTrips[0] ? `${recentTrips[0].name} checklist is waiting` : "Trip readiness starts after your first save",
+      text: recentTrips[0] ? "Flights, stay, visa, packing, and booking reminders are ready to track." : "Generate one trip to unlock budget insights and readiness steps.",
+      href: recentTrips[0] ? `/trips/${recentTrips[0].id}` : "/snap-trip",
+    },
+    {
+      icon: Users,
+      title: "Shared planning",
+      text: recentTrips[0] ? "Invite a travel partner to review your itinerary." : "No shared trips yet.",
+      href: recentTrips[0] ? `/trips/${recentTrips[0].id}` : "/trips",
+    },
+  ];
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
@@ -290,46 +357,241 @@ export default function DashboardPage() {
         />
       )}
 
-      {/* Handoff restore banner */}
-      {hasHandoff && !snapPreview && (
-        <div className="bg-violet-600 text-white px-4 py-3 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-sm">
-            <Sparkles className="h-4 w-4 text-violet-200 flex-shrink-0" />
-            <span>Your trip plan is waiting — finish generating it in Snap Mode</span>
-          </div>
-          <Link href="/snap-trip" className="shrink-0">
-            <Button size="sm" className="bg-white text-blue-700 hover:bg-white/90 font-semibold text-[13px]">
-              Continue <ArrowRight className="ml-1 h-3.5 w-3.5" />
-            </Button>
-          </Link>
-        </div>
-      )}
+      <section className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
+          <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
+            <div>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-[13px] font-semibold text-blue-700">
+                <PlaneTakeoff className="h-3.5 w-3.5" />
+                Smart dashboard
+              </div>
+              <h1 className="max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-slate-950 sm:text-4xl">
+                Welcome back, {firstName}. Your next best trip is {bestTripName}.
+              </h1>
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
+                Based on your saved preferences, recent saves, budget range, and travel style. SnapTrip will keep the next action obvious.
+              </p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <Link href={smartActionHref}>
+                  <Button size="lg" className="h-12 w-full bg-blue-600 px-6 text-base font-bold hover:bg-blue-700 sm:w-auto">
+                    {smartActionLabel}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
+                <button
+                  onClick={() => document.getElementById("plan-section")?.scrollIntoView({ behavior: "smooth" })}
+                  className="inline-flex h-12 items-center justify-center rounded-lg border border-slate-200 bg-white px-6 text-base font-semibold text-slate-700 transition hover:border-blue-200 hover:text-blue-700"
+                >
+                  Plan by country
+                </button>
+              </div>
+            </div>
 
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* HERO — "Where to next?" with inline photo upload          */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-violet-950 to-slate-900">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(120,80,255,0.4),transparent_50%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(255,80,150,0.3),transparent_50%)]" />
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-bold text-slate-900">Current plan</p>
+                  <p className="mt-1 text-[14px] text-slate-500">
+                    {planUsage?.isPremium ? "Pro, unlimited planning" : `${planUsage?.tripsUsed ?? 0}/${planUsage?.tripsLimit ?? 3} trips used this month`}
+                  </p>
+                </div>
+                <Badge className={planUsage?.isPremium ? "bg-emerald-600" : "bg-slate-900"}>
+                  {planUsage?.isPremium ? "Pro" : "Free"}
+                </Badge>
+              </div>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-white">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${planUsage?.isPremium ? "bg-emerald-500" : "bg-blue-600"}`}
+                  style={{ width: `${tripUsagePercent}%` }}
+                />
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl bg-white p-3">
+                  <p className="text-xl font-extrabold text-slate-950">{planUsage?.tripCredits ?? 0}</p>
+                  <p className="text-[12px] font-medium text-slate-500">Credits</p>
+                </div>
+                <div className="rounded-xl bg-white p-3">
+                  <p className="text-xl font-extrabold text-slate-950">{tripsCount ?? 0}</p>
+                  <p className="text-[12px] font-medium text-slate-500">Plans</p>
+                </div>
+                <div className="rounded-xl bg-white p-3">
+                  <p className="text-xl font-extrabold text-slate-950">{recentTrips.length}</p>
+                  <p className="text-[12px] font-medium text-slate-500">Active</p>
+                </div>
+              </div>
+              {!planUsage?.isPremium && (
+                <Link href="/pricing?feature=dashboard_memory" className="mt-4 block">
+                  <Button variant="outline" className="w-full bg-white">
+                    <Lock className="mr-2 h-4 w-4" />
+                    AI remembers my style
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
         </div>
-        <div className="relative mx-auto max-w-4xl px-4 py-10 text-center">
-          <p className="mb-2 text-sm font-medium text-violet-300">
-            {tripsCount === 0 ? `Welcome, ${user.name.split(" ")[0]}!` : `Welcome back, ${user.name.split(" ")[0]}`}
-          </p>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-            Where to next?
-          </h1>
-          <p className="mt-2 text-base text-white/70 max-w-lg mx-auto">
-            Upload a photo, plan by your preferences, or explore Himalayan treks
-          </p>
-          {/* Live social proof */}
-          <div className="mt-4">
-            <SocialProofBar variant="dark" />
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-6">
+        <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold uppercase tracking-wide text-blue-700">Continue planning</p>
+                <h2 className="mt-1 text-2xl font-extrabold text-slate-950">
+                  {hasHandoff ? "Finish your Snap Trip" : recentTrips[0] ? `Resume ${recentTrips[0].name}` : "Start your first saved plan"}
+                </h2>
+              </div>
+              <Clock className="h-5 w-5 text-slate-400" />
+            </div>
+            {recentTrips[0] ? (
+              <Link href={`/trips/${recentTrips[0].id}`}>
+                <div className="group flex gap-4 rounded-2xl border border-slate-100 bg-slate-50 p-3 transition hover:border-blue-200 hover:bg-white hover:shadow-md">
+                  <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-slate-200">
+                    {recentTrips[0].imageUrl ? (
+                      <Image src={recentTrips[0].imageUrl} alt={recentTrips[0].name} fill className="object-cover transition duration-300 group-hover:scale-105" sizes="96px" />
+                    ) : (
+                      <div className="flex h-full items-center justify-center"><MapPin className="h-7 w-7 text-slate-400" /></div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg font-bold text-slate-950">{recentTrips[0].name}</h3>
+                    <p className="mt-1 text-[15px] text-slate-600">
+                      {recentTrips[0].country} · {recentTrips[0].daysAllocated} days · ~${recentTrips[0].estimatedTotal.toLocaleString()}
+                    </p>
+                    <p className="mt-2 text-[14px] text-slate-500">
+                      Next step: review readiness checklist, notes, sharing, and smarter budget moves.
+                    </p>
+                  </div>
+                  <ArrowRight className="mt-2 h-5 w-5 text-slate-300 transition group-hover:text-blue-600" />
+                </div>
+              </Link>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-3">
+                {[
+                  { icon: Camera, title: "Snap from photo", href: "/snap-trip" },
+                  { icon: Globe, title: "Plan by country", href: "#plan-section" },
+                  { icon: Compass, title: "Surprise me", href: "/inspire" },
+                ].map(({ icon: Icon, title, href }) => (
+                  <Link key={title} href={href}>
+                    <div className="rounded-xl border border-slate-200 p-4 text-center transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-sm">
+                      <Icon className="mx-auto mb-2 h-5 w-5 text-blue-600" />
+                      <p className="font-bold text-slate-900">{title}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* ─── Inline Snap Upload ─── */}
-          <div className="mt-8 max-w-lg mx-auto">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-bold uppercase tracking-wide text-emerald-700">Personalized</p>
+                <h2 className="mt-1 text-2xl font-extrabold text-slate-950">This Week&apos;s Smart Ideas</h2>
+              </div>
+              <BellRing className="h-5 w-5 text-slate-400" />
+            </div>
+            <div className="space-y-3">
+              {smartIdeas.map(({ icon: Icon, title, text, href, cta, locked }) => (
+                <Link key={title} href={href}>
+                  <div className="group flex items-start gap-3 rounded-xl border border-slate-100 p-3 transition hover:border-blue-200 hover:bg-blue-50/40">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-blue-700">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <h3 className="font-bold text-slate-950">{title}</h3>
+                        {locked && <Lock className="h-3.5 w-3.5 text-violet-500" />}
+                      </div>
+                      <p className="mt-1 text-[14px] leading-relaxed text-slate-500">{text}</p>
+                      <p className="mt-2 text-[13px] font-bold text-blue-700">{cta}</p>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-6 lg:grid-cols-[1fr_360px]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wide text-slate-500">My Travel Board</p>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Trip planning status</h2>
+            </div>
+            <Link href="/trips" className="text-sm font-bold text-blue-700 hover:text-blue-800">
+              Manage trips
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-5">
+            {[
+              { label: "Dreaming", count: boardCounts.dreaming, icon: Archive, desc: "Ideas not saved yet" },
+              { label: "Planning", count: boardCounts.planning, icon: Route, desc: "Saved and active" },
+              { label: "Booked", count: boardCounts.booked, icon: CalendarDays, desc: "Dates confirmed" },
+              { label: "Completed", count: boardCounts.completed, icon: Check, desc: "Past trips" },
+              { label: "Archived", count: boardCounts.archived, icon: Archive, desc: "Hidden ideas" },
+            ].map(({ label, count, icon: Icon, desc }) => (
+              <div key={label} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <Icon className="mb-3 h-5 w-5 text-slate-500" />
+                <p className="text-2xl font-extrabold text-slate-950">{count as number}</p>
+                <p className="mt-1 font-bold text-slate-800">{label}</p>
+                <p className="mt-1 text-[13px] text-slate-500">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5 shadow-sm">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-violet-700">
+              <Crown className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-extrabold text-slate-950">Create a premium version</h2>
+              <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
+                Unlock unlimited revisions, export-ready itineraries, smart budget comparisons, and trip collaboration roles.
+              </p>
+              <Link href="/pricing?feature=premium_dashboard">
+                <Button className="mt-4 bg-violet-700 hover:bg-violet-800">
+                  Export share-ready itinerary
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-8 lg:grid-cols-[360px_1fr]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-xl font-extrabold text-slate-950">Activity and alerts</h2>
+          <div className="mt-4 space-y-3">
+            {activityAlerts.map(({ icon: Icon, title, text, href }) => (
+              <Link key={title} href={href}>
+                <div className="flex gap-3 rounded-xl border border-slate-100 p-3 transition hover:border-blue-200 hover:bg-slate-50">
+                  <Icon className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+                  <div>
+                    <p className="font-bold text-slate-900">{title}</p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-slate-500">{text}</p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Plan faster</p>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Photo-to-trip planner</h2>
+              <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
+                Use Snap Mode when the idea starts from Instagram, TikTok, Pinterest, or your camera roll.
+              </p>
+            </div>
             <input
               ref={fileRef}
               type="file"
@@ -337,348 +599,58 @@ export default function DashboardPage() {
               className="hidden"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) handleSnapFile(f); }}
             />
-
-            {!snapPreview ? (
-              <div
-                onClick={() => fileRef.current?.click()}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={handleSnapDrop}
-                className="group cursor-pointer rounded-2xl border-2 border-dashed border-white/30 bg-white/5 backdrop-blur-md p-8 transition-all hover:bg-white/10 hover:border-white/50 hover:scale-[1.02]"
-              >
-                <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-violet-500 shadow-lg group-hover:scale-110 transition-transform">
-                  <Camera className="h-7 w-7 text-white" />
-                </div>
-                <p className="text-lg font-bold text-white">
-                  Drop your travel photo here
-                </p>
-                <p className="mt-1 text-sm text-white/60">
-                  or click to upload · JPG, PNG, WebP · Max 10MB
-                </p>
-                <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs text-white/70">
-                  <Sparkles className="h-3 w-3 text-amber-300" />
-                  Works with TikTok, Instagram, Pinterest screenshots
-                </div>
-              </div>
-            ) : (
-              <Card className="overflow-hidden bg-white/10 backdrop-blur-md border-white/20 shadow-2xl">
-                <div className="relative">
-                  <img src={snapPreview} alt="Uploaded" className={`w-full h-52 object-cover transition-all duration-500 ${snapAnalyzing ? "scale-105 brightness-75" : ""}`} />
-                  {snapAnalyzing && (
-                    <div className="absolute inset-0 overflow-hidden">
-                      <div className="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent animate-[scanline_2.5s_ease-in-out_infinite] shadow-[0_0_15px_rgba(251,191,36,0.6)]" />
-                      <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <div className="flex items-center gap-2.5 bg-black/60 backdrop-blur-sm rounded-2xl px-5 py-3">
-                          <span className="text-2xl animate-pulse">{DETECT_STEPS[detectStep].icon}</span>
-                          <span className="font-medium text-white text-sm">{DETECT_STEPS[detectStep].text}</span>
-                        </div>
-                        <div className="flex gap-1.5 mt-3">
-                          {DETECT_STEPS.map((_, i) => (
-                            <div key={i} className={`h-1.5 rounded-full transition-all duration-500 ${i <= detectStep ? "w-6 bg-amber-400" : "w-1.5 bg-white/30"}`} />
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <CardContent className="p-4">
-                  {snapAnalyzing && (
-                    <p className="text-xs text-white/50 text-center animate-pulse">
-                      {FUN_FACTS[funFact]}
-                    </p>
-                  )}
-                  {snapResult && (
-                    <div className="text-left space-y-3">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-5 w-5 text-amber-300" />
-                        <span className="font-semibold text-white text-lg">
-                          {snapResult.city}, {snapResult.country}
-                        </span>
-                      </div>
-                      <p className="text-sm text-white/70 line-clamp-2">{snapResult.description}</p>
-                      <Link href="/snap-trip">
-                        <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 h-11 text-[15px]">
-                          <Sparkles className="mr-2 h-4 w-4" />
-                          Generate Full Trip Plan
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
-                      </Link>
-                    </div>
-                  )}
-                  {snapError && (
-                    <div className="space-y-2">
-                      <p className="text-sm text-red-300">{snapError}</p>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="border-white/30 text-white"
-                        onClick={() => { setSnapPreview(null); setSnapError(null); }}
-                      >
-                        Try another photo
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* SMART NEXT STEP + PLAN USAGE                              */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      <div className="mx-auto max-w-5xl px-4 -mt-8 relative z-20">
-        <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-          <div className="rounded-2xl border border-white/70 bg-white p-5 shadow-xl shadow-slate-200/70">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-[13px] font-semibold text-blue-700">
-                  <PlaneTakeoff className="h-3.5 w-3.5" />
-                  Recommended next step
-                </div>
-                <h2 className="text-2xl font-extrabold text-slate-950">
-                  {hasHandoff
-                    ? "Your photo trip is ready to finish"
-                    : recentTrips[0]
-                      ? `Keep shaping ${recentTrips[0].name}`
-                      : `Start with a ${formatTravelerType(prefs?.travelerType)} trip${suggestedCountry ? ` to ${suggestedCountry.name}` : ""}`}
-                </h2>
-                <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
-                  {prefs?.defaultBudget
-                    ? `Using your saved $${prefs.defaultBudget.toLocaleString()} budget${preferredInterest ? ` and ${preferredInterest.toLowerCase()} interest` : ""}.`
-                    : "Set your preferences once and SnapTrip will prefill future planners for faster trip creation."}
-                </p>
-              </div>
-              <Link href={smartActionHref} className="shrink-0">
-                <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 sm:w-auto">
-                  {smartActionLabel}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/60">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-bold text-slate-900">Plan usage</p>
-                <p className="text-[13px] text-slate-500">
-                  {planUsage?.isPremium
-                    ? "Pro unlocks unlimited planning"
-                    : `${planUsage?.tripsUsed ?? 0}/${planUsage?.tripsLimit ?? 3} trips used this month`}
-                </p>
-              </div>
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
-                <Crown className="h-5 w-5" />
-              </div>
-            </div>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className={`h-full rounded-full ${planUsage?.isPremium ? "bg-emerald-500" : "bg-blue-600"}`}
-                style={{ width: `${tripUsagePercent}%` }}
-              />
-            </div>
-            <div className="mt-3 flex items-center justify-between text-[13px]">
-              <span className="font-medium text-slate-600">
-                {planUsage?.tripCredits ? `${planUsage.tripCredits} credit${planUsage.tripCredits === 1 ? "" : "s"} available` : "Credits: 0"}
-              </span>
-              {!planUsage?.isPremium && (
-                <Link href="/pricing" className="font-semibold text-blue-600 hover:text-blue-700">
-                  Unlock Pro
-                </Link>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* THREE PRODUCT CARDS — overlapping hero                    */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      <div className="mx-auto max-w-4xl px-4 mt-5 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Plan Your Way */}
-          <button
-            onClick={() => document.getElementById("plan-section")?.scrollIntoView({ behavior: "smooth" })}
-            className="text-left"
-          >
-            <div className="group relative overflow-hidden rounded-2xl bg-white p-5 shadow-md border border-slate-100 hover:shadow-xl hover:border-blue-200 hover:-translate-y-1 transition-all h-full">
-              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-500 to-emerald-500" />
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-emerald-500 shadow-md">
-                  <Compass className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900">Plan Your Way</h3>
-                  <p className="text-[13px] text-blue-600 font-medium">Preferences → Trip</p>
-                </div>
-              </div>
-              <p className="text-[15px] text-slate-600 leading-relaxed">
-                Set your budget, dates, interests & travel style — AI picks the perfect destination and builds your plan.
-              </p>
-              <div className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-blue-600 group-hover:gap-2.5 transition-all">
-                Start planning <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </div>
-          </button>
-
-          {/* Himalayan Treks */}
-          <Link href="/trek">
-            <div className="group relative overflow-hidden rounded-2xl bg-white p-5 shadow-md border border-slate-100 hover:shadow-xl hover:border-emerald-200 hover:-translate-y-1 transition-all h-full">
-              <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500" />
-              <div className="flex items-center gap-3 mb-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 shadow-md">
-                  <Mountain className="h-5 w-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900">Himalayan Treks</h3>
-                  <p className="text-[13px] text-emerald-600 font-medium">15 routes · Free</p>
-                </div>
-              </div>
-              <p className="text-[15px] text-slate-600 leading-relaxed">
-                Everest, Annapurna, Manaslu & 12 more — with permit costs, altitude data, and detailed itineraries.
-              </p>
-              <div className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-emerald-600 group-hover:gap-2.5 transition-all">
-                Explore treks <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </div>
-          </Link>
-
-          {/* Inspire Me */}
-          <Link href="/inspire" className="block sm:col-span-2">
-            <div className="group rounded-2xl bg-blue-600 p-5 text-white hover:bg-blue-700 hover:shadow-xl hover:-translate-y-1 transition-all">
-              <Compass className="h-7 w-7 mb-2 text-white/90" />
-              <h3 className="font-bold text-base">Not sure where to go?</h3>
-              <p className="text-[15px] text-white/85 mt-1">Set your budget & dates — AI suggests 3 perfect destinations</p>
-              <div className="mt-3 flex items-center gap-1 text-[13px] font-medium text-white/90 group-hover:gap-2 transition-all">
-                Try Inspire Me <ArrowRight className="h-3.5 w-3.5" />
-              </div>
-            </div>
-          </Link>
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* RECENT TRIPS                                              */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {recentTrips.length > 0 ? (
-        <div className="mx-auto max-w-4xl px-4 mt-8">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-bold text-slate-700">Recent Trips</h3>
-            <Link href="/trips" className="text-[13px] text-blue-600 hover:text-blue-700 font-medium flex items-center gap-0.5">
-              View all <ChevronRight className="h-3 w-3" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {recentTrips.map((trip) => (
-              <Link key={trip.id} href={`/trips/${trip.id}`}>
-                <div className="group flex items-center gap-3 rounded-xl bg-white border border-slate-100 p-3 hover:shadow-md hover:border-violet-200 transition-all">
-                  <div className="relative h-12 w-12 rounded-lg overflow-hidden bg-slate-100 shrink-0">
-                    {trip.imageUrl ? (
-                      <Image src={trip.imageUrl} alt={trip.name} fill className="object-cover" sizes="48px" />
-                    ) : (
-                      <div className="h-full w-full flex items-center justify-center bg-gradient-to-br from-violet-100 to-pink-100">
-                        <MapPin className="h-5 w-5 text-violet-400" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[15px] font-semibold text-slate-900 truncate">{trip.name}</p>
-                    <p className="text-[13px] text-slate-500">{trip.country} · {trip.daysAllocated}d · ~${trip.estimatedTotal.toLocaleString()}</p>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-violet-500 transition-colors shrink-0" />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      ) : tripsCount === 0 && (
-        /* ── Empty state — animated upload zone for first-time users ── */
-        <div className="mx-auto max-w-4xl px-4 mt-8">
-          <div
-            className="group relative overflow-hidden rounded-2xl border-2 border-dashed border-violet-300 bg-gradient-to-br from-violet-50/80 via-white to-pink-50/80 p-10 text-center cursor-pointer hover:border-violet-400 hover:shadow-lg transition-all duration-300"
-            onClick={() => router.push("/snap-trip")}
-          >
-            {/* Animated background pulse */}
-            <div className="absolute inset-0 bg-gradient-to-r from-violet-100/0 via-violet-100/40 to-violet-100/0 animate-[shimmer_3s_infinite] pointer-events-none" />
-
-            {/* Upload icon with bounce */}
-            <div className="relative mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 shadow-lg shadow-violet-200 group-hover:scale-105 transition-transform duration-300">
-              <Camera className="h-9 w-9 text-white" />
-              <div className="absolute -top-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-amber-400 shadow">
-                <Sparkles className="h-3.5 w-3.5 text-white" />
-              </div>
-            </div>
-
-            <h3 className="relative text-xl font-bold text-slate-900">
-              Drop a photo to plan your first trip
-            </h3>
-            <p className="relative mt-2 text-[15px] text-slate-500 max-w-md mx-auto">
-              Upload any travel photo — Instagram save, TikTok screenshot, or a shot from your camera roll.
-              AI detects the destination and builds a full itinerary in seconds.
-            </p>
-
-            {/* Visual steps */}
-            <div className="relative mt-6 flex items-center justify-center gap-3 text-[13px] text-slate-500">
-              <span className="flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 shadow-sm">
-                <Camera className="h-3.5 w-3.5 text-violet-500" /> Upload photo
-              </span>
-              <ArrowRight className="h-3.5 w-3.5" />
-              <span className="flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 shadow-sm">
-                <Sparkles className="h-3.5 w-3.5 text-pink-500" /> AI detects place
-              </span>
-              <ArrowRight className="h-3.5 w-3.5" />
-              <span className="flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 shadow-sm">
-                <Compass className="h-3.5 w-3.5 text-emerald-500" /> Full trip plan
-              </span>
-            </div>
-
-            <Button
-              size="lg"
-              className="relative mt-6 bg-blue-600 hover:bg-blue-700 shadow-md"
+          {!snapPreview ? (
+            <div
+              onClick={() => fileRef.current?.click()}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={handleSnapDrop}
+              className="mt-5 cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-7 text-center transition hover:border-blue-300 hover:bg-blue-50/40"
             >
-              <Upload className="mr-2 h-4 w-4" />
-              Try Snap Mode
-            </Button>
-            <p className="relative mt-3 text-[13px] text-slate-400">Free — no credit card required</p>
-          </div>
-        </div>
-      )}
-
-      <div className="mx-auto max-w-4xl px-4 mt-8">
-        <div className="grid gap-3 sm:grid-cols-3">
-          {[
-            {
-              icon: BellRing,
-              title: "This week's idea",
-              text: suggestedCountry ? `${suggestedCountry.name} is a strong match for your saved style.` : "Try a weekend escape matched to your budget.",
-              href: suggestedCountry ? `/plan/${suggestedCountry.code.toLowerCase()}` : "/inspire",
-            },
-            {
-              icon: BookmarkCheck,
-              title: "Save rate booster",
-              text: "Save your best plan to unlock reminders, sharing, and return shortcuts.",
-              href: recentTrips[0] ? `/trips/${recentTrips[0].id}` : "/trips",
-            },
-            {
-              icon: Sparkles,
-              title: "Premium move",
-              text: "Regenerate, compare, export, and customize unlimited trips with Pro.",
-              href: "/pricing",
-            },
-          ].map(({ icon: Icon, title, text, href }) => (
-            <Link key={title} href={href}>
-              <div className="h-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-blue-700">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="font-bold text-slate-950">{title}</h3>
-                <p className="mt-1 text-[14px] leading-relaxed text-slate-500">{text}</p>
+              <Upload className="mx-auto mb-3 h-8 w-8 text-blue-700" />
+              <p className="text-lg font-extrabold text-slate-950">Drop a travel photo here</p>
+              <p className="mt-1 text-[15px] text-slate-500">AI detects the place and prepares a full itinerary handoff.</p>
+            </div>
+          ) : (
+            <Card className="mt-5 overflow-hidden border-slate-200">
+              <div className="relative">
+                <img src={snapPreview} alt="Uploaded" className={`h-56 w-full object-cover transition-all duration-300 ${snapAnalyzing ? "scale-105 brightness-75" : ""}`} />
+                {snapAnalyzing && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/45">
+                    <Loader2 className="mb-3 h-7 w-7 animate-spin text-white" />
+                    <p className="rounded-full bg-black/50 px-4 py-2 text-sm font-semibold text-white">
+                      {DETECT_STEPS[detectStep].text}
+                    </p>
+                  </div>
+                )}
               </div>
-            </Link>
-          ))}
+              <CardContent className="p-4">
+                {snapAnalyzing && <p className="text-center text-[13px] text-slate-500">{FUN_FACTS[funFact]}</p>}
+                {snapResult && (
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="font-bold text-slate-950">{snapResult.city}, {snapResult.country}</p>
+                      <p className="mt-1 line-clamp-2 text-[14px] text-slate-500">{snapResult.description}</p>
+                    </div>
+                    <Link href="/snap-trip">
+                      <Button className="w-full sm:w-auto">Generate full plan</Button>
+                    </Link>
+                  </div>
+                )}
+                {snapError && (
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-red-600">{snapError}</p>
+                    <Button variant="outline" onClick={() => { setSnapPreview(null); setSnapError(null); }}>
+                      Try another photo
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
         </div>
-      </div>
+      </section>
 
       {/* ═══════════════════════════════════════════════════════════ */}
       {/* WHY SNAPTRIP — Value props for retention & conversion     */}

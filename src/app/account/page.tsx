@@ -8,13 +8,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   AlertTriangle,
   Check,
+  CreditCard,
   Crown,
   Eye,
   EyeOff,
   Loader2,
   Lock,
   Mail,
-  MapPin,
   Save,
   Shield,
   Trash2,
@@ -227,6 +227,40 @@ export default function AccountPage() {
             <p className="mt-4 text-xs text-slate-400 text-center">
               Member since {new Date(profile?.createdAt ?? "").toLocaleDateString("en-US", { month: "long", year: "numeric" })}
             </p>
+          </CardContent>
+        </Card>
+
+        {/* Security and Billing Clarity */}
+        <Card className="mb-6 border-blue-100">
+          <CardContent className="p-6">
+            <h3 className="text-sm font-semibold text-slate-900 mb-4 flex items-center gap-2">
+              <Shield className="h-4 w-4 text-blue-600" />
+              Security & Billing
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <Mail className="h-4 w-4 text-slate-500" />
+                  Account access
+                </div>
+                <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
+                  {profile?.emailVerified
+                    ? "Your email is verified. Password changes are protected by current-password confirmation."
+                    : "Verify your email to improve account recovery and trust signals."}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                  <CreditCard className="h-4 w-4 text-slate-500" />
+                  Billing clarity
+                </div>
+                <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
+                  {profile?.isPremium
+                    ? "You are on Pro. Billing and cancellation are managed securely through Stripe."
+                    : "You are on Free. Upgrade only when you want unlimited planning, exports, and smart comparisons."}
+                </p>
+              </div>
+            </div>
           </CardContent>
         </Card>
 

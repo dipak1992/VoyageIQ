@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Suspense } from "react";
 import { ViewTransition } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Header } from "./header";
 import { Footer } from "./footer";
@@ -11,6 +13,7 @@ import { VerifyBanner } from "./verify-banner";
 import { PostHogProvider, PostHogPageView } from "./posthog-provider";
 import { PushPrompt } from "@/components/push-prompt";
 import posthog from "posthog-js";
+import { Camera, Compass, Home, Map, User } from "lucide-react";
 
 function UserIdentifier() {
   const { user } = useAuth();
@@ -115,13 +118,52 @@ function AppShell({ children }: { children: React.ReactNode }) {
       <Header />
       <VerifyBanner />
       <ViewTransition>
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 pb-20 sm:pb-0">{children}</main>
       </ViewTransition>
       <Footer />
       <MayaFab />
+      <MobileBottomNav />
       <PushPrompt />
       <PwaInstallBanner />
     </AuthProvider>
+  );
+}
+
+function MobileBottomNav() {
+  const { user } = useAuth();
+  const pathname = usePathname();
+  if (!user) return null;
+
+  const items = [
+    { href: "/dashboard", label: "Home", icon: Home },
+    { href: "/trips", label: "Trips", icon: Map },
+    { href: "/snap-trip", label: "Snap", icon: Camera, primary: true },
+    { href: "/explore", label: "Explore", icon: Compass },
+    { href: "/account", label: "Account", icon: User },
+  ];
+
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2 shadow-[0_-10px_30px_rgba(15,23,42,0.08)] backdrop-blur sm:hidden">
+      <div className="mx-auto grid max-w-md grid-cols-5 items-end gap-1">
+        {items.map(({ href, label, icon: Icon, primary }) => {
+          const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
+          return (
+            <Link key={href} href={href} className="flex justify-center">
+              <span className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl px-2 text-[11px] font-bold transition ${
+                primary
+                  ? "-mt-5 h-16 w-16 bg-blue-600 text-white shadow-lg shadow-blue-600/25"
+                  : active
+                    ? "text-blue-700"
+                    : "text-slate-500"
+              }`}>
+                <Icon className={primary ? "h-6 w-6" : "h-5 w-5"} />
+                {label}
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 
