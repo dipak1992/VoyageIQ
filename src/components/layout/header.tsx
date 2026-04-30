@@ -248,39 +248,6 @@ function MobileNav({
   );
 }
 
-// ─── Announcement Bar ─────────────────────────────────────────────
-function AnnouncementBar() {
-  const [dismissed, setDismissed] = useState(() =>
-    typeof window !== "undefined" && !!sessionStorage.getItem("promo_dismissed")
-  );
-
-  if (dismissed) return null;
-
-  return (
-    <div className="relative bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 text-white text-center text-[13px] font-medium py-2 px-4">
-      <span className="inline-flex items-center gap-1.5">
-        <Sparkles className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Limited time:</span> Get <strong className="font-bold">40% off Pro</strong> — plan unlimited trips this summer
-        <Link href="/pricing?checkout=pro_monthly&offer=summer" className="ml-2 underline underline-offset-2 hover:no-underline font-semibold">
-          Claim offer →
-        </Link>
-      </span>
-      <button
-        onClick={() => {
-          setDismissed(true);
-          sessionStorage.setItem("promo_dismissed", "1");
-        }}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white transition-colors"
-        aria-label="Dismiss"
-      >
-        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-  );
-}
-
 // ─── Main Header ──────────────────────────────────────────────────
 export function Header() {
   const { user, logout } = useAuth();
@@ -298,8 +265,6 @@ export function Header() {
 
   return (
     <>
-      {/* Promotional announcement bar */}
-      {!scrolled && <AnnouncementBar />}
       <header
         className={`sticky top-0 z-50 transition-all duration-300 ${
           scrolled
