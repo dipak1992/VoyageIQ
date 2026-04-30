@@ -15,15 +15,15 @@ const FAQS = [
   },
   {
     q: "What does a generated trip plan actually include?",
-    a: "Every trip includes: a day-by-day itinerary with timed activities, a full budget breakdown by category (flights, hotels, food, activities, transit), curated hotel and restaurant picks, local tips and hidden gems, and a shareable link you can send to travel companions.",
+    a: "Every trip starts with a reality check: confidence score, realistic budget by category, season/weather risk, travel ease, hidden-cost warnings, and the best next action. Then you get the day-by-day itinerary, save/share link, and planning checklist.",
   },
   {
     q: "How much does it cost?",
-    a: "Your first trip is free. After that, individual trips are $2.99 each, or you can go unlimited with a Pro subscription at $9.99/month. There's no subscription required — pay only for what you use.",
+    a: "Free includes one full realistic trip per month, branded save/share, basic budget, and the Nepal trek matcher. Pro is $9.99/month or $79/year for compare mode, smart rewrites, export, collaboration, checklist, and contextual Maya. You can also buy a premium trip pack without subscribing.",
   },
   {
     q: "Can I edit the trip after it's generated?",
-    a: "Yes. You can regenerate any section, adjust the budget, change the number of days, swap hotels, and add personal notes. Pro users also get AI chat to refine any detail conversationally.",
+    a: "Yes. Instead of random rerolls, use constraint-based actions like make cheaper, make easier, weather-safe, reduce walking, avoid crowds, or slow down. Maya is most useful inside a trip for explaining budget, risks, permits, and what to book first.",
   },
   {
     q: "What types of photos work best?",

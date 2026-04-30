@@ -759,8 +759,8 @@ export default function LandingPage() {
                 {[
                   "Day-by-day itinerary with timings",
                   "Real budget breakdown by category",
-                  "Hotel & restaurant picks",
-                  "Local tips & hidden gems",
+                  "Confidence score and risk explanation",
+                  "Cheaper/easier/weather-safe actions",
                 ].map((item) => (
                   <div key={item} className="flex items-center gap-2 text-sm text-slate-600">
                     <CheckCircle2 className="h-4 w-4 text-emerald-500 flex-shrink-0" />
@@ -830,7 +830,7 @@ export default function LandingPage() {
               This is what you&apos;ll actually get.
             </h2>
             <p className="mt-4 text-base text-slate-600 sm:text-lg max-w-2xl mx-auto">
-              Here&apos;s a real 7-day Kyoto trip our AI generated in <span className="font-semibold text-violet-600">12 seconds</span>. Full itinerary, budget, hotels, food — everything personalized.
+              Here&apos;s a real 7-day Kyoto trip confidence check generated in <span className="font-semibold text-violet-600">12 seconds</span>. It shows what the trip will cost, what can go wrong, and how to make the same dream easier to take.
             </p>
           </div>
 

@@ -108,7 +108,7 @@ export function DestinationExplorer({ destinations }: { destinations: Destinatio
         <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
           <Sparkles className="mx-auto mb-3 h-8 w-8 text-blue-700" />
           <h2 className="text-2xl font-extrabold text-slate-950">No destination matched that exact filter</h2>
-          <p className="mx-auto mt-2 max-w-md text-slate-500">SnapTrip supports 77+ countries, so you can still generate a custom match from your budget and dates.</p>
+          <p className="mx-auto mt-2 max-w-md text-slate-500">SnapTrip can still find a realistic match from your budget, dates, departure city, and travel style.</p>
           <Link href="/inspire">
             <Button className="mt-5 bg-blue-600 hover:bg-blue-700">Find my best match</Button>
           </Link>

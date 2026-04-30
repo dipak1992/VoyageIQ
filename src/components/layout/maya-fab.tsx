@@ -8,9 +8,14 @@ import { X } from "lucide-react";
 export function MayaFab() {
   const [tooltip, setTooltip] = useState(true);
   const pathname = usePathname();
+  const isContextualPage =
+    pathname?.startsWith("/trips/") ||
+    pathname?.startsWith("/trip/") ||
+    pathname?.startsWith("/trek/") ||
+    pathname === "/nepal";
 
-  // Hide on the chat page itself
-  if (pathname === "/chat") return null;
+  // Maya should feel like contextual trip help, not a generic chatbot competing with ChatGPT.
+  if (pathname === "/chat" || !isContextualPage) return null;
 
   return (
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
@@ -18,7 +23,7 @@ export function MayaFab() {
       {tooltip && (
         <div className="relative flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 shadow-lg border animate-in fade-in slide-in-from-bottom-2 duration-300">
           <span className="text-sm font-medium text-slate-700">
-            Travel questions? Ask Maya
+            Need a trip reality check?
           </span>
           <button
             onClick={(e) => {
@@ -35,7 +40,7 @@ export function MayaFab() {
       )}
 
       {/* FAB */}
-      <Link href="/chat">
+      <Link href={`/chat?prompt=${encodeURIComponent("What should I check before I book this trip?")}`}>
         <button
           className="group relative flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-600 to-pink-500 shadow-lg shadow-violet-500/25 transition-all hover:scale-110 hover:shadow-xl hover:shadow-violet-500/30 active:scale-95 overflow-hidden"
           aria-label="Chat with Maya"

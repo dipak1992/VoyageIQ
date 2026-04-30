@@ -33,9 +33,9 @@ import { SocialProofTicker } from "@/components/social-proof-bar";
 const DETECT_STEPS = [
   { icon: "📍", text: "Detecting location from your photo..." },
   { icon: "🏛️", text: "Identifying landmarks & architecture..." },
-  { icon: "🗺️", text: "Building your personalized itinerary..." },
-  { icon: "🍜", text: "Adding local restaurants & hotels..." },
-  { icon: "✨", text: "Finishing with local tips & hidden gems..." },
+  { icon: "💸", text: "Checking realistic cost and hidden fees..." },
+  { icon: "🌦️", text: "Testing season, weather, and crowd risk..." },
+  { icon: "✨", text: "Preparing your trip confidence check..." },
 ];
 
 const FUN_FACTS = [
@@ -307,13 +307,6 @@ export default function DashboardPage() {
     { label: "Preferred pace", value: prefs?.preferredPace ? formatTravelerType(prefs.preferredPace) : "Add pace" },
     { label: "Departure city", value: departureCity === "your city" ? "Add home city" : departureCity },
   ];
-  const boardCounts = {
-    dreaming: Math.max(0, (tripsCount ?? recentTrips.length) - recentTrips.length),
-    planning: recentTrips.length,
-    booked: 0,
-    completed: 0,
-    archived: 0,
-  };
   const smartIdeas = [
     {
       icon: TrendingDown,
@@ -535,7 +528,7 @@ export default function DashboardPage() {
                 <div>
                   <p className="text-sm font-bold text-slate-900">Current plan</p>
                   <p className="mt-1 text-[14px] text-slate-500">
-                    {planUsage?.isPremium ? "Pro, unlimited planning" : `${planUsage?.tripsUsed ?? 0}/${planUsage?.tripsLimit ?? 3} trips used this month`}
+                    {planUsage?.isPremium ? "Pro confidence tools active" : `${planUsage?.tripsUsed ?? 0}/${planUsage?.tripsLimit ?? 1} realistic trip used this month`}
                   </p>
                 </div>
                 <Badge className={planUsage?.isPremium ? "bg-emerald-600" : "bg-slate-900"}>
@@ -757,27 +750,27 @@ export default function DashboardPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Saved plans</p>
-              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">From inspiration to booked</h2>
+              <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Trips in motion</p>
+              <h2 className="mt-1 text-2xl font-black text-slate-950 tracking-[-0.02em]">What should happen next?</h2>
             </div>
             <Link href="/trips" className="text-sm font-bold text-blue-700 hover:text-blue-800">
               Manage trips
             </Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-3">
             {[
-              { label: "Dreaming", count: boardCounts.dreaming, icon: Archive, desc: "Ideas not saved yet" },
-              { label: "Planning", count: boardCounts.planning, icon: Route, desc: "Saved and active" },
-              { label: "Booked", count: boardCounts.booked, icon: CalendarDays, desc: "Dates confirmed" },
-              { label: "Completed", count: boardCounts.completed, icon: Check, desc: "Past trips" },
-              { label: "Archived", count: boardCounts.archived, icon: Archive, desc: "Hidden ideas" },
-            ].map(({ label, count, icon: Icon, desc }) => (
+              { label: "Continue", count: recentTrips.length, icon: Route, desc: recentTrips[0] ? `Open ${recentTrips[0].name} and review confidence.` : "Start with a photo, link, or destination idea.", href: recentTrips[0] ? `/trips/${recentTrips[0].id}` : "/snap-trip" },
+              { label: "Improve", count: overBudgetTrip ? 1 : recentTrips.length, icon: TrendingDown, desc: overBudgetTrip ? "One saved trip needs a cheaper version." : "Make a saved plan cheaper, easier, or better timed.", href: recentTrips[0] ? `/trips/${recentTrips[0].id}#compare` : "/inspire" },
+              { label: "Check readiness", count: recentTrips.length, icon: ClipboardCheck, desc: "Flights, stay, visa, packing, bookings, and sharing.", href: recentTrips[0] ? `/trips/${recentTrips[0].id}` : "/snap-trip" },
+            ].map(({ label, count, icon: Icon, desc, href }) => (
+              <Link key={label} href={href}>
               <div key={label} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                 <Icon className="mb-3 h-5 w-5 text-slate-500" />
                 <p className="text-2xl font-extrabold text-slate-950">{count as number}</p>
                 <p className="mt-1 font-bold text-slate-800">{label}</p>
                 <p className="mt-1 text-[13px] text-slate-500">{desc}</p>
               </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -914,32 +907,32 @@ export default function DashboardPage() {
                   color: "text-amber-600",
                   bg: "bg-amber-50",
                   stat: "60s",
-                  label: "Avg. plan time",
-                  desc: "Full itinerary in under a minute",
+                  label: "Reality check",
+                  desc: "Cost, ease, season, and fit first",
                 },
                 {
                   icon: Globe,
                   color: "text-blue-600",
                   bg: "bg-blue-50",
-                  stat: "77+",
-                  label: "Countries covered",
-                  desc: "AI plans trips worldwide",
+                  stat: "1",
+                  label: "Next best action",
+                  desc: "Continue, improve, checklist, or share",
                 },
                 {
                   icon: Shield,
                   color: "text-emerald-600",
                   bg: "bg-emerald-50",
-                  stat: "2x",
-                  label: "AI detection",
-                  desc: "Enhanced photo recognition",
+                  stat: "$",
+                  label: "Budget realism",
+                  desc: "Flights, stay, fees, transfers, buffer",
                 },
                 {
                   icon: Clock,
                   color: "text-violet-600",
                   bg: "bg-violet-50",
-                  stat: "13h",
-                  label: "Saved per trip",
-                  desc: "vs. manual planning",
+                  stat: "Nepal",
+                  label: "Expert wedge",
+                  desc: "Altitude, permits, seasons, readiness",
                 },
               ].map(({ icon: Icon, color, bg, stat, label, desc }) => (
                 <div key={label} className="text-center">
@@ -962,7 +955,7 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-4xl px-4 mt-10">
         <div className="text-center mb-8">
           <h2 className="text-xl font-bold text-slate-900">How SnapTrip Works</h2>
-          <p className="text-sm text-slate-500 mt-1">Three ways to your perfect trip — all under 60 seconds</p>
+          <p className="text-sm text-slate-500 mt-1">From travel inspiration to a plan you can actually take</p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           {[
@@ -988,8 +981,8 @@ export default function DashboardPage() {
               step: "03",
               icon: Sparkles,
               gradient: "from-amber-500 to-orange-500",
-              title: "Get Your Plan",
-              desc: "Receive a day-by-day itinerary with costs, maps, local tips, and hidden gems — ready to go.",
+              title: "Get Confidence",
+              desc: "See cost, ease, season risk, hidden-cost warnings, and the next action before the itinerary.",
               accent: "text-amber-600",
               bg: "bg-amber-50",
             },
@@ -1037,9 +1030,9 @@ export default function DashboardPage() {
                 <Zap className="h-3.5 w-3.5" />
                 Limited time offer
               </div>
-              <h3 className="text-xl font-extrabold">Your first AI trip — just $2.99</h3>
+              <h3 className="text-xl font-extrabold">Your first premium trip check — just $2.99</h3>
               <p className="text-[15px] text-white/85 mt-1.5 max-w-md mx-auto">
-                That&apos;s 40% off. Get a complete day-by-day itinerary with budget, hotels, and restaurants. Or try your first trip free!
+                Turn a saved photo or destination idea into a realistic plan with cost, confidence, rewrites, and next steps. Or try your first trip free.
               </p>
               <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link href="/pricing?checkout=first_trip&offer=first_trip">
@@ -1085,10 +1078,10 @@ export default function DashboardPage() {
                   <ul className="space-y-2.5">
                     {[
                       "1 trip per month",
-                      "Basic AI detection",
-                      "77+ countries",
-                      "Day-by-day itinerary",
-                      "Cost estimates",
+                      "Snap Mode detection",
+                      "Basic confidence score",
+                      "Budget estimate",
+                      "Branded save/share",
                     ].map((f) => (
                       <li key={f} className="flex items-start gap-2 text-[15px] text-slate-600">
                         <Check className="h-4 w-4 text-slate-400 mt-0.5 shrink-0" />

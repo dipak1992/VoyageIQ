@@ -21,7 +21,7 @@ const variantClass = {
 
 export function PublicConversionStrip({
   title = "Turn this inspiration into a real trip",
-  description = "SnapTrip builds a day-by-day itinerary with budget, hotels, restaurants, and next steps in under 60 seconds.",
+  description = "SnapTrip checks cost, ease, season, hidden-cost risk, and fit before building the plan.",
   primaryHref = "/snap-trip",
   primaryLabel = "Try Snap Trip Free",
   secondaryHref = "/dashboard",
@@ -70,7 +70,7 @@ export function PublicTrustBar() {
   return (
     <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-3">
       {[
-        { icon: CheckCircle2, title: "No credit card required", text: "Start with a free AI trip." },
+        { icon: CheckCircle2, title: "No credit card required", text: "Start with one free realistic trip check." },
         { icon: Lock, title: "Private by default", text: "You choose what to save or share." },
         { icon: CreditCard, title: "Secure checkout", text: "Paid plans use Stripe billing." },
       ].map(({ icon: Icon, title, text }) => (
@@ -91,8 +91,8 @@ export function JourneySteps() {
     <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
       {[
         ["1", "Upload or choose", "Start from a photo, a country, or your travel preferences."],
-        ["2", "AI builds the trip", "Get days, budget, hotels, food, timing, and local tips."],
-        ["3", "Save and customize", "Make it cheaper, share it, export it, or keep planning."],
+        ["2", "SnapTrip checks reality", "See confidence, realistic cost, ease, season risk, and tradeoffs."],
+        ["3", "Improve or save", "Make it cheaper, easier, weather-safe, share it, export it, or keep planning."],
       ].map(([step, title, text]) => (
         <div key={step} className="flex gap-3 rounded-xl bg-slate-50 p-4">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-extrabold text-white">

@@ -297,18 +297,37 @@ export default function TripDetailPage({
             <Edit3 className="h-3.5 w-3.5" />
             Edit trip
           </Link>
-          <Link href="/pricing?checkout=pro_monthly&feature=regenerate_cheaper" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+          <button
+            type="button"
+            onClick={() => handleSmartRewrite("make_cheaper")}
+            disabled={!!rewriting}
+            className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+          >
             <RefreshCw className="h-3.5 w-3.5" />
             Make cheaper
-          </Link>
-          <Link href="/pricing?feature=make_easier" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSmartRewrite("make_easier")}
+            disabled={!!rewriting}
+            className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+          >
             <ShieldCheck className="h-3.5 w-3.5" />
             Make easier
-          </Link>
-          <Link href="/pricing?feature=compare" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSmartRewrite("rain_safe")}
+            disabled={!!rewriting}
+            className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Weather-safe
+          </button>
+          <a href="#compare" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
             <Route className="h-3.5 w-3.5" />
             Compare
-          </Link>
+          </a>
           <Button variant="outline" size="sm" onClick={handleDuplicate} disabled={duplicating}>
             {duplicating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CopyPlus className="mr-2 h-4 w-4" />}
             Duplicate
@@ -330,6 +349,78 @@ export default function TripDetailPage({
 
       <div className="snap-container grid gap-8 py-8 lg:grid-cols-[1fr_340px] lg:items-start">
         <main className="min-w-0 space-y-8">
+          <section id="compare" className="scroll-mt-32 snap-card-premium p-6 sm:p-8">
+            <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="snap-eyebrow">Decision compare</p>
+                <h2 className="mt-3 text-3xl font-bold text-slate-950">Which trip can you actually take?</h2>
+              </div>
+              <p className="max-w-sm text-[15px] leading-relaxed text-slate-500">
+                ChatGPT gives ideas. SnapTrip compares real cost, ease, season, hidden costs, and next actions before you commit.
+              </p>
+            </div>
+
+            <div className="grid gap-3">
+              {trip.destinations.map((dest) => (
+                <article key={dest.destinationSlug} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-xl font-extrabold text-slate-950">{dest.name}</h3>
+                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                          {dest.confidence.score}/100 confidence
+                        </span>
+                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700">
+                          {dest.decisionSignals.budgetStatusLabel}
+                        </span>
+                      </div>
+                      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">{dest.confidence.summary}</p>
+                    </div>
+                    <div className="grid shrink-0 grid-cols-2 gap-2 text-sm sm:grid-cols-4 lg:w-[420px]">
+                      {[
+                        ["Cost", `$${dest.estimatedTotal.realistic.toLocaleString()}`],
+                        ["Ease", dest.decisionSignals.travelEaseLabel],
+                        ["Best month", dest.decisionSignals.bestMonth],
+                        ["Hidden costs", dest.decisionSignals.hiddenCostRisk],
+                      ].map(([label, value]) => (
+                        <div key={`${dest.destinationSlug}-${label}`} className="rounded-xl bg-slate-50 p-3">
+                          <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</p>
+                          <p className="mt-1 font-extrabold text-slate-950">{value}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="mt-4 grid gap-3 md:grid-cols-3">
+                    <div className="rounded-xl bg-emerald-50 p-3">
+                      <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">Best for</p>
+                      <p className="mt-1 text-sm font-semibold text-emerald-900">{dest.decisionSignals.bestFor.join(", ")}</p>
+                    </div>
+                    <div className="rounded-xl bg-amber-50 p-3">
+                      <p className="text-xs font-bold uppercase tracking-wide text-amber-700">Watch out</p>
+                      <p className="mt-1 text-sm font-semibold text-amber-900">{dest.decisionSignals.watchOutFor.join(", ")}</p>
+                    </div>
+                    <div className="rounded-xl bg-blue-50 p-3">
+                      <p className="text-xs font-bold uppercase tracking-wide text-blue-700">Better if</p>
+                      <p className="mt-1 text-sm font-semibold text-blue-900">{dest.decisionSignals.betterIf.join(", ")}</p>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button onClick={() => handleSmartRewrite("make_cheaper")} disabled={!!rewriting} className="bg-blue-600 hover:bg-blue-700">
+                Make cheapest realistic version
+              </Button>
+              <Button onClick={() => handleSmartRewrite("make_easier")} disabled={!!rewriting} variant="outline">
+                Make easiest version
+              </Button>
+              <Link href="/pricing?checkout=pro_monthly&feature=advanced_compare">
+                <Button variant="outline">Unlock advanced compare</Button>
+              </Link>
+            </div>
+          </section>
+
           <nav className="sticky top-16 z-30 -mx-4 overflow-x-auto border-y border-slate-200 bg-[#fbfaf7]/95 px-4 py-3 backdrop-blur lg:top-20">
             <div className="flex min-w-max gap-2">
               {primaryDestination.itinerary.map((day) => (

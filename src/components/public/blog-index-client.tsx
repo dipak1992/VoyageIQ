@@ -67,7 +67,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
       <div className="mb-10">
         <PublicConversionStrip
           title="Want the itinerary version of a guide?"
-          description="Pick a destination from any article and SnapTrip turns it into a personalized day-by-day plan with budgets, hotels, restaurants, and next steps."
+          description="Pick a destination from any article and SnapTrip turns it into a realistic trip check with budget, confidence, risks, and next steps."
           primaryHref="/snap-trip"
           primaryLabel="Start from a photo"
           secondaryHref="/inspire"

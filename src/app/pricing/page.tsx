@@ -42,12 +42,12 @@ const PRICE_LABELS: Record<PriceType, string> = {
 const FEATURE_CONTEXT: Record<string, { title: string; text: string; recommended: PriceType }> = {
   make_cheaper: {
     title: "Make this trip cheaper",
-    text: "Pro unlocks cheaper regenerations, smart budget comparisons, and unlimited revisions.",
+    text: "Pro unlocks cheaper regenerations, smart budget comparisons, and constraint-based trip rewrites.",
     recommended: "pro_monthly",
   },
   compare: {
     title: "Compare trips side by side",
-    text: "Pro gives you unlimited planning, compare mode, and smarter saved-trip decisions.",
+    text: "Pro gives you compare mode, confidence explanations, and smarter saved-trip decisions.",
     recommended: "pro_monthly",
   },
   compare_trips: {
@@ -93,7 +93,7 @@ function PricingContent() {
   const searchParams = useSearchParams();
   const [plan, setPlan] = useState<string>("free");
   const [tripsUsed, setTripsUsed] = useState(0);
-  const [tripsLimit, setTripsLimit] = useState<number | null>(3);
+  const [tripsLimit, setTripsLimit] = useState<number | null>(1);
   const [tripCredits, setTripCredits] = useState(0);
   const [loadingPlan, setLoadingPlan] = useState(true);
   const [checkoutLoading, setCheckoutLoading] = useState<string | null>(null);
@@ -273,7 +273,7 @@ function PricingContent() {
               {featureContext?.title || "Choose once. Checkout in seconds."}
             </h2>
             <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
-              {featureContext?.text || "Pick unlimited Pro, a 3-trip pack, or one premium trip. If you are not logged in, we will create your account first and continue checkout automatically."}
+              {featureContext?.text || "Pick Pro, a 3-trip pack, or one premium trip. If you are not logged in, we will create your account first and continue checkout automatically."}
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-slate-500">
               <span className="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">Secure Stripe checkout</span>
@@ -408,10 +408,10 @@ function PricingContent() {
             </div>
             <CardTitle>Pro</CardTitle>
             <div className="mt-2">
-              <span className="text-4xl font-bold">{yearly ? "$79.99" : "$9.99"}</span>
+              <span className="text-4xl font-bold">{yearly ? "$79" : "$9.99"}</span>
               <span className="text-muted-foreground">/{yearly ? "year" : "month"}</span>
             </div>
-            {yearly && <p className="text-[13px] text-emerald-600 font-medium">$6.67/mo — Save 33%</p>}
+            {yearly && <p className="text-[13px] text-emerald-600 font-medium">$6.58/mo — Save 34%</p>}
             <p className="mx-auto mt-2 max-w-[240px] text-[15px] leading-relaxed text-slate-500">
               Best for travelers who want to compare, improve, export, and actually move a trip forward.
             </p>
@@ -420,7 +420,7 @@ function PricingContent() {
             <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Unlimited</strong> Snap Mode — photo-to-trip, no limits</span>
+                <span>Snap Mode priority — photo/link-to-trip confidence checks</span>
               </li>
               <li className="flex items-start gap-2 rounded-lg bg-violet-50 -mx-2 px-2 py-1.5">
                 <Sparkles className="mt-0.5 h-4 w-4 text-violet-600 shrink-0" />
@@ -431,7 +431,7 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Unlimited</strong> realistic trip checks — full itinerary plus confidence layer</span>
+                <span>High-volume realistic trip checks — full itinerary plus confidence layer</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -443,7 +443,7 @@ function PricingContent() {
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Unlimited</strong> contextual Maya — visa, budget, checklist, and trip edits</span>
+                <span>Contextual Maya for visa, budget, checklist, and trip edits</span>
               </li>
               <li className="flex items-start gap-2">
                 <Bookmark className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -562,7 +562,7 @@ function PricingContent() {
         <div className="mt-4 grid gap-3 md:grid-cols-4">
           {[
             ["One vacation", "Per Trip", "No subscription, one complete plan."],
-            ["Frequent planning", "Pro", "Unlimited trips, saves, revisions, and Maya chat."],
+            ["Frequent planning", "Pro", "Compare, rewrite, export, collaborate, and ask contextual Maya."],
             ["Share-ready itinerary", "Pro", "Exports, saved links, notes, and collaboration."],
             ["Nepal trekking", "Free + Pro", "Trek matching is free; advanced breakdowns are Pro."],
           ].map(([need, planName, text]) => (
