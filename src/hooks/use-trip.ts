@@ -122,6 +122,16 @@ export function useTrip(): UseTripReturn {
 
         if (!res.ok) {
           const err: ApiError = await res.json();
+          if (res.status === 401 && err.authRequired) {
+            setUpgradeRequired(true);
+            setError(err.error || "Please sign in to continue.");
+            return;
+          }
+          if (res.status === 403 && err.upgradeRequired) {
+            setUpgradeRequired(true);
+            setError(err.error || "Upgrade to continue improving this trip.");
+            return;
+          }
           throw new Error(err.error || "Failed to regenerate trip");
         }
 

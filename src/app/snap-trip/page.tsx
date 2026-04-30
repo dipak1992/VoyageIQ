@@ -199,7 +199,7 @@ function TimeIcon({ time }: { time: string }) {
 
 export default function SnapTripPage() {
   const { user, loading: authLoading } = useAuth();
-  const { isPremium, loading: planLoading } = useUserPlan();
+  const { isPremium } = useUserPlan();
   const fileRef = useRef<HTMLInputElement>(null);
   const handoffProcessed = useRef(false);
 
@@ -229,13 +229,11 @@ export default function SnapTripPage() {
   const [ogPreview, setOgPreview] = useState<{ title?: string; imageUrl?: string; siteName?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [departureCity, setDepartureCity] = useState("");
-  const [showVisualClues, setShowVisualClues] = useState(false);
 
   // Trip state
-  const { trip, loading: generating, error: tripError, stage, generateTrip, reset } = useTrip();
+  const { trip, loading: generating, error: tripError, upgradeRequired, stage, generateTrip, reset } = useTrip();
   const [tripReady, setTripReady] = useState(false);
   const [viewingTrip, setViewingTrip] = useState(false);
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
@@ -285,8 +283,9 @@ export default function SnapTripPage() {
     setFile(f);
     setAnalysis(null); setPrefill(null); setError(null);
     setClientGps(null); setGpsConfirmed(false);
-    reset(); setSelectedSlug(null); setSaved(false);
-    setTripReady(false); setViewingTrip(false); setShowVisualClues(false);
+    reset(); setSaved(false);
+    setTripReady(false); setViewingTrip(false);
+    if (fileRef.current) fileRef.current.value = "";
 
     // Start GPS extraction (non-blocking) and auto-analyze in parallel
     setGpsDetecting(true);
@@ -321,7 +320,7 @@ export default function SnapTripPage() {
     } finally {
       setAnalyzing(false);
     }
-  }, [reset, departureCity, generateTrip]);
+  }, [reset, departureCity, generateTrip, user]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -439,9 +438,7 @@ export default function SnapTripPage() {
         return;
       }
 
-      const data = await res.json();
-      // Manually set the trip from the customize response
-      // We need to use generateTrip's internal state, so we re-generate
+      // Refresh the trip with the adjusted inputs after the premium check passes.
       generateTrip(buildTripInput(newPrefill, analysis, departureCity));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Customization failed");
@@ -471,8 +468,8 @@ export default function SnapTripPage() {
     setFile(null); setPreview(null); setUrlInput("");
     setAnalysis(null); setPrefill(null); setOgPreview(null); setError(null);
     setClientGps(null); setGpsDetecting(false); setGpsConfirmed(false);
-    reset(); setSelectedSlug(null); setSaved(false);
-    setTripReady(false); setViewingTrip(false); setShowVisualClues(false);
+    reset(); setSaved(false);
+    setTripReady(false); setViewingTrip(false);
   };
 
   // Read handoff from sessionStorage on client mount (useEffect guarantees client-side)
@@ -508,7 +505,7 @@ export default function SnapTripPage() {
         } catch { localStorage.removeItem("snapTripPrefill"); }
       }
     }
-  }, [user, generateTrip]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user, generateTrip]);
 
   if (authLoading) return (
     <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
@@ -1254,7 +1251,13 @@ export default function SnapTripPage() {
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-red-900">Couldn&apos;t build your trip</p>
                   <p className="text-xs text-red-700 mt-1">{error || tripError}</p>
-                  {prefill && analysis && (
+                  {upgradeRequired ? (
+                    <Link href={`/pricing?checkout=pro_monthly&feature=${encodeURIComponent("snap_trip_generation")}`} className="mt-3 inline-block">
+                      <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
+                        Upgrade to continue
+                      </Button>
+                    </Link>
+                  ) : prefill && analysis && (
                     <Button
                       size="sm"
                       variant="outline"
@@ -1440,7 +1443,7 @@ export default function SnapTripPage() {
               <p className="text-xs text-white/70 mb-4 leading-relaxed">
                 Tell us your travel style, pace, and budget — AI tailors every recommendation just for you.
               </p>
-              <Link href="/auth/signup?redirect=/snap-trip">
+              <Link href={user ? "/inspire" : "/auth/signup?redirect=/snap-trip"}>
                 <Button size="sm" className="bg-violet-500 hover:bg-violet-600 text-white text-xs font-semibold">
                   Personalize My Trip <ArrowRight className="ml-1.5 h-3 w-3" />
                 </Button>
@@ -1914,7 +1917,7 @@ export default function SnapTripPage() {
       )}
 
       {/* Auth gate */}
-      {showAuthPrompt && (
+      {showAuthPrompt && !user && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
           <Card className="w-full max-w-md">
             <CardContent className="p-6 text-center space-y-4">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -20,7 +20,7 @@ function SignupContent() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const { signup } = useAuth();
+  const { user, loading: authLoading, signup } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect");
@@ -32,6 +32,20 @@ function SignupContent() {
       : redirect?.includes("/pricing")
         ? "Continue securely to checkout"
         : "Start planning your dream trips with AI";
+
+  useEffect(() => {
+    if (!authLoading && user) {
+      router.replace(redirect || "/dashboard");
+    }
+  }, [authLoading, redirect, router, user]);
+
+  if (authLoading || user) {
+    return (
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

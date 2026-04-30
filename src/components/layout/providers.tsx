@@ -106,11 +106,24 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
   useEffect(() => {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
   }, []);
+
+  const hideFooter = [
+    "/account",
+    "/budget",
+    "/bucket-list",
+    "/chat",
+    "/dashboard",
+    "/notifications",
+    "/shared",
+    "/trips",
+  ].some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
   return (
     <AuthProvider>
@@ -120,7 +133,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
       <ViewTransition>
         <main className="flex-1 pb-20 sm:pb-0">{children}</main>
       </ViewTransition>
-      <Footer />
+      {!hideFooter && <Footer />}
       <MayaFab />
       <MobileBottomNav />
       <PushPrompt />

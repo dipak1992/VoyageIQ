@@ -148,9 +148,7 @@ function PlanWizard() {
         interests,
         season: getSeason(),
       });
-      const destination = `/plan/surprise?${params.toString()}`;
-      // Always go to snap-trip — guests can generate, saving is gated after they see results
-      router.push(destination.replace("/plan/surprise", "/snap-trip"));
+      router.push(`/plan/surprise?${params.toString()}`);
     }
   }
 
@@ -627,67 +625,6 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Plan My Trip Wizard ────────────────────────────── */}
-      <section id="plan-wizard" className="relative py-20 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
-        {/* Background glow */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 left-1/3 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
-          <div className="absolute -bottom-40 right-1/3 h-96 w-96 rounded-full bg-pink-600/10 blur-3xl" />
-        </div>
-        <div className="relative mx-auto max-w-3xl px-4">
-          {/* Header */}
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs text-white/80 mb-4 backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-violet-400" />
-              No photo? No problem.
-            </div>
-            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
-              Tell us what you want.
-              <br />
-              <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
-                AI checks what is realistic.
-              </span>
-            </h2>
-            <p className="mt-3 text-white/60 text-sm sm:text-base max-w-md mx-auto">
-              Answer 4 quick questions and we&apos;ll find destinations that fit your budget, pace, season, and travel style.
-            </p>
-          </div>
-
-          <PlanWizard />
-        </div>
-      </section>
-
-      {/* ── Photo Gallery Strip ────────────────────────────── */}
-      <section className="order-20 py-20 bg-white border-t border-slate-100">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-2 text-center text-3xl font-bold text-slate-900">
-            Inspiration becomes a decision
-          </h2>
-          <p className="mb-10 text-center text-slate-500">
-            Compare the dream against real cost, travel ease, weather, and fit before you commit.
-          </p>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {GALLERY.map((img) => (
-              <div key={img.label} className="group relative overflow-hidden rounded-2xl aspect-[3/4]">
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4">
-                  <span className="text-lg font-bold text-white drop-shadow-lg">
-                    {img.label}
-                  </span>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

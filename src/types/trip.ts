@@ -255,4 +255,6 @@ export interface RegenerateTripRequest {
 export interface ApiError {
   error: string;
   details?: string;
+  authRequired?: boolean;
+  upgradeRequired?: boolean;
 }

@@ -19,15 +19,14 @@ import type { Country } from "@/lib/countries";
 import {
   Camera, Loader2, Search, MapPin, Globe, Sparkles, ArrowRight, Compass,
   Upload, Gift, Copy, Check,
-  Zap, Shield, Clock, Crown, SlidersHorizontal, BellRing,
-  PlaneTakeoff, CalendarDays, Route, Archive, ClipboardCheck,
+  Clock, Crown, BellRing,
+  PlaneTakeoff, Route, Archive, ClipboardCheck,
   TrendingDown, Umbrella, Users, BarChart3, Lock, Bell,
   Brain, Inbox, WalletCards, Settings2, Share2,
 } from "lucide-react";
 import Link from "next/link";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
 import OnboardingModal from "@/components/onboarding-modal";
-import { SocialProofTicker } from "@/components/social-proof-bar";
 
 // ─── Detection steps & fun facts ────────────────────────────
 const DETECT_STEPS = [
@@ -301,6 +300,7 @@ export default function DashboardPage() {
   const isNepalRelevant =
     prefs?.interests?.some((interest) => /adventure|trek|hike|nature/i.test(interest)) ||
     recentTrips.some((trip) => /nepal/i.test(`${trip.name} ${trip.country}`));
+  const hasPaidAccess = !!planUsage?.isPremium || isPremium;
   const aiMemory = [
     { label: "Budget memory", value: `$${defaultBudget.toLocaleString()}` },
     { label: "Traveler type", value: formatTravelerType(prefs?.travelerType) },
@@ -314,9 +314,13 @@ export default function DashboardPage() {
       text: recentTrips[0]
         ? `Try a leaner version near $${Math.max(700, Math.round(recentTrips[0].estimatedTotal * 0.82)).toLocaleString()} with the same travel style.`
         : `Find short escapes around $${Math.min(defaultBudget, 900).toLocaleString()} based on your saved preferences.`,
-      href: recentTrips[0] ? "/pricing?checkout=pro_monthly&feature=make_cheaper" : "/inspire",
+      href: recentTrips[0]
+        ? hasPaidAccess
+          ? `/trips/${recentTrips[0].id}#compare`
+          : "/pricing?checkout=pro_monthly&feature=make_cheaper"
+        : "/inspire",
       cta: recentTrips[0] ? "Make this trip cheaper" : "Find weekend ideas",
-      locked: !!recentTrips[0] && !planUsage?.isPremium,
+      locked: !!recentTrips[0] && !hasPaidAccess,
     },
     {
       icon: Umbrella,
@@ -332,9 +336,13 @@ export default function DashboardPage() {
       text: recentTrips.length > 1
         ? "Compare cost, fit, pace, and travel ease before you commit."
         : `Explore destinations that fit around $${defaultBudget.toLocaleString()} with your saved travel memory.`,
-      href: recentTrips.length > 1 ? "/pricing?checkout=pro_monthly&feature=compare" : "#plan-section",
+      href: recentTrips.length > 1
+        ? hasPaidAccess
+          ? "/trips#compare"
+          : "/pricing?checkout=pro_monthly&feature=compare"
+        : "#plan-section",
       cta: recentTrips.length > 1 ? "Compare side by side" : "Explore matches",
-      locked: recentTrips.length > 1 && !planUsage?.isPremium,
+      locked: recentTrips.length > 1 && !hasPaidAccess,
     },
   ];
   const activityAlerts = [
@@ -395,9 +403,13 @@ export default function DashboardPage() {
       icon: TrendingDown,
       title: "Recreate this trip cheaper",
       text: recentTrips[0] ? `Try a version near $${Math.max(700, Math.round(recentTrips[0].estimatedTotal * 0.82)).toLocaleString()}.` : "Save a trip to unlock cheaper recreations.",
-      href: recentTrips[0] ? `/pricing?checkout=pro_monthly&feature=make_cheaper&trip=${recentTrips[0].id}` : "/budget",
+      href: recentTrips[0]
+        ? hasPaidAccess
+          ? `/trips/${recentTrips[0].id}#compare`
+          : `/pricing?checkout=pro_monthly&feature=make_cheaper&trip=${recentTrips[0].id}`
+        : "/budget",
       label: "Make cheaper",
-      status: planUsage?.isPremium ? "Ready" : "Pro",
+      status: hasPaidAccess ? "Ready" : "Pro",
     },
     {
       icon: Compass,
@@ -775,25 +787,27 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5 shadow-sm">
-          <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-violet-700">
-              <Crown className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-lg font-extrabold text-slate-950">Unlock the confidence layer</h2>
-              <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
-                Compare options, make a trip cheaper or easier, export the plan, and turn readiness into a checklist.
-              </p>
-              <Link href="/pricing?checkout=pro_monthly&feature=premium_dashboard">
-                <Button className="mt-4 bg-violet-700 hover:bg-violet-800">
-                  Compare and improve trip
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
+        {!planUsage?.isPremium && (
+          <div className="rounded-2xl border border-violet-200 bg-violet-50 p-5 shadow-sm">
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-violet-700">
+                <Crown className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-extrabold text-slate-950">Unlock the confidence layer</h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-slate-600">
+                  Compare options, make a trip cheaper or easier, export the plan, and turn readiness into a checklist.
+                </p>
+                <Link href="/pricing?checkout=pro_monthly&feature=premium_dashboard">
+                  <Button className="mt-4 bg-violet-700 hover:bg-violet-800">
+                    Compare and improve trip
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-8 lg:grid-cols-[360px_1fr]">
@@ -891,252 +905,9 @@ export default function DashboardPage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════ */}
-      {/* WHY SNAPTRIP — Value props for retention & conversion     */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      <div className="mx-auto max-w-4xl px-4 mt-10">
-        <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-          <div className="p-6 sm:p-8">
-            <div className="text-center mb-8">
-              <h2 className="text-xl font-bold text-slate-900">Why travelers stay with SnapTrip</h2>
-              <p className="text-sm text-slate-500 mt-1">Every trip you plan gets smarter, faster, and more personalized</p>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
-              {[
-                {
-                  icon: Zap,
-                  color: "text-amber-600",
-                  bg: "bg-amber-50",
-                  stat: "60s",
-                  label: "Reality check",
-                  desc: "Cost, ease, season, and fit first",
-                },
-                {
-                  icon: Globe,
-                  color: "text-blue-600",
-                  bg: "bg-blue-50",
-                  stat: "1",
-                  label: "Next best action",
-                  desc: "Continue, improve, checklist, or share",
-                },
-                {
-                  icon: Shield,
-                  color: "text-emerald-600",
-                  bg: "bg-emerald-50",
-                  stat: "$",
-                  label: "Budget realism",
-                  desc: "Flights, stay, fees, transfers, buffer",
-                },
-                {
-                  icon: Clock,
-                  color: "text-violet-600",
-                  bg: "bg-violet-50",
-                  stat: "Nepal",
-                  label: "Expert wedge",
-                  desc: "Altitude, permits, seasons, readiness",
-                },
-              ].map(({ icon: Icon, color, bg, stat, label, desc }) => (
-                <div key={label} className="text-center">
-                  <div className={`mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl ${bg}`}>
-                    <Icon className={`h-5 w-5 ${color}`} />
-                  </div>
-                  <p className="text-2xl font-bold text-slate-900">{stat}</p>
-                  <p className="text-[13px] font-semibold text-slate-700 mt-0.5">{label}</p>
-                  <p className="text-[13px] text-slate-500 mt-0.5">{desc}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* HOW SNAPTRIP WORKS — 3-step visual                        */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      <div className="mx-auto max-w-4xl px-4 mt-10">
-        <div className="text-center mb-8">
-          <h2 className="text-xl font-bold text-slate-900">How SnapTrip Works</h2>
-          <p className="text-sm text-slate-500 mt-1">From travel inspiration to a plan you can actually take</p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          {[
-            {
-              step: "01",
-              icon: Camera,
-              gradient: "from-pink-500 to-violet-500",
-              title: "Snap a Photo",
-              desc: "Upload any travel photo, screenshot, or social media post — AI detects the location instantly.",
-              accent: "text-pink-600",
-              bg: "bg-pink-50",
-            },
-            {
-              step: "02",
-              icon: SlidersHorizontal,
-              gradient: "from-blue-500 to-emerald-500",
-              title: "Set Preferences",
-              desc: "Pick your country, budget, dates, and travel style — or let AI surprise you with the best match.",
-              accent: "text-blue-600",
-              bg: "bg-blue-50",
-            },
-            {
-              step: "03",
-              icon: Sparkles,
-              gradient: "from-amber-500 to-orange-500",
-              title: "Get Confidence",
-              desc: "See cost, ease, season risk, hidden-cost warnings, and the next action before the itinerary.",
-              accent: "text-amber-600",
-              bg: "bg-amber-50",
-            },
-          ].map(({ step, icon: Icon, gradient, title, desc, accent, bg }) => (
-            <div key={step} className="relative group">
-              <div className="rounded-2xl bg-white border border-slate-100 p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all h-full">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${gradient} shadow-md`}>
-                    <Icon className="h-5 w-5 text-white" />
-                  </div>
-                  <span className={`text-[13px] font-bold ${accent} ${bg} px-2 py-0.5 rounded-full`}>Step {step}</span>
-                </div>
-                <h3 className="text-base font-bold text-slate-900 mb-2">{title}</h3>
-                <p className="text-[15px] text-slate-600 leading-relaxed">{desc}</p>
-              </div>
-              {/* Connector arrow (hidden on mobile / last item) */}
-              {step !== "03" && (
-                <div className="hidden sm:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10">
-                  <div className="h-6 w-6 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center">
-                    <ArrowRight className="h-3 w-3 text-slate-400" />
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* FIRST-TRIP NUDGE — shown only to new free users           */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* Social proof ticker */}
-      <div className="mx-auto max-w-4xl px-4 mt-4">
-        <div className="rounded-xl bg-white border border-slate-100 shadow-sm py-2.5 px-4">
-          <SocialProofTicker variant="light" />
-        </div>
-      </div>
-
-      {!isPremium && tripsCount === 0 && (
-        <div className="mx-auto max-w-4xl px-4 mt-6">
-          <div className="relative overflow-hidden rounded-2xl bg-blue-600 p-6 text-center text-white shadow-lg">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,255,255,0.15),transparent_60%)]" />
-            <div className="relative">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-[13px] font-bold mb-3">
-                <Zap className="h-3.5 w-3.5" />
-                Limited time offer
-              </div>
-              <h3 className="text-xl font-extrabold">Your first premium trip check — just $2.99</h3>
-              <p className="text-[15px] text-white/85 mt-1.5 max-w-md mx-auto">
-                Turn a saved photo or destination idea into a realistic plan with cost, confidence, rewrites, and next steps. Or try your first trip free.
-              </p>
-              <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link href="/pricing?checkout=first_trip&offer=first_trip">
-                  <Button size="lg" className="bg-white text-blue-700 hover:bg-white/90 font-bold shadow-md">
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    Get First Trip — $2.99
-                  </Button>
-                </Link>
-                <Link href="/snap-trip">
-                  <Button size="lg" variant="outline" className="border-white/40 text-white hover:bg-white/10">
-                    Or try free first
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {/* FREE vs PRO COMPARISON — conversion strip                 */}
-      {/* ═══════════════════════════════════════════════════════════ */}
-      {!isPremium && tripsCount !== null && tripsCount > 0 && (
-        <div className="mx-auto max-w-4xl px-4 mt-10">
-          <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-6 sm:p-8">
-              <div className="text-center mb-6">
-                <h2 className="text-xl font-bold text-slate-900">Free vs Pro</h2>
-                <p className="text-[15px] text-slate-500 mt-1">See what you unlock with a Pro subscription</p>
-              </div>
-              <div className="grid grid-cols-2 gap-4 sm:gap-6">
-                {/* Free column */}
-                <div className="rounded-xl border border-slate-200 p-4 sm:p-5">
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100">
-                      <Globe className="h-4 w-4 text-slate-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">Free</p>
-                      <p className="text-[13px] text-slate-500">Current plan</p>
-                    </div>
-                  </div>
-                  <ul className="space-y-2.5">
-                    {[
-                      "1 trip per month",
-                      "Snap Mode detection",
-                      "Basic confidence score",
-                      "Budget estimate",
-                      "Branded save/share",
-                    ].map((f) => (
-                      <li key={f} className="flex items-start gap-2 text-[15px] text-slate-600">
-                        <Check className="h-4 w-4 text-slate-400 mt-0.5 shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Pro column */}
-                <div className="rounded-xl border-2 border-violet-300 bg-gradient-to-b from-violet-50/80 to-white p-4 sm:p-5 relative">
-                  <div className="absolute -top-3 right-4">
-                    <Badge className="bg-blue-600 text-white text-[11px] font-bold px-2.5">
-                      RECOMMENDED
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-pink-500">
-                      <Crown className="h-4 w-4 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-slate-900">Pro</p>
-                      <p className="text-[13px] text-blue-600 font-medium">From $7/mo</p>
-                    </div>
-                  </div>
-                  <ul className="space-y-2.5">
-                    {[
-                      "Compare destinations",
-                      "Make trips cheaper",
-                      "Make trips easier",
-                      "Export-ready plans",
-                      "Advanced readiness checklist",
-                    ].map((f) => (
-                      <li key={f} className="flex items-start gap-2 text-[15px] text-slate-700 font-medium">
-                        <Check className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href="/pricing?checkout=pro_monthly&feature=dashboard_compare" className="block mt-5">
-                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-[15px] font-bold">
-                      Upgrade to Pro <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ═══════════════════════════════════════════════════════════ */}
       {/* PLAN YOUR WAY — Country selection                         */}
       {/* ═══════════════════════════════════════════════════════════ */}
-      <div id="plan-section" className="mx-auto max-w-5xl px-4 py-10 mt-2">
+      <div id="plan-section" className="mx-auto max-w-5xl px-4 py-8">
         <div className="mb-6 text-center">
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-sm text-blue-700 font-medium mb-3">
             <Compass className="h-3.5 w-3.5" />

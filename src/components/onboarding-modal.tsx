@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -42,7 +43,23 @@ const BUDGETS = [
   { id: "premium", label: "$5000+" },
 ];
 
+const SPARKLES = [
+  { id: 0, x: 12, y: 22, delay: 0.1, size: 16 },
+  { id: 1, x: 28, y: 12, delay: 0.7, size: 22 },
+  { id: 2, x: 44, y: 18, delay: 1.4, size: 14 },
+  { id: 3, x: 68, y: 10, delay: 0.4, size: 24 },
+  { id: 4, x: 82, y: 28, delay: 1.8, size: 18 },
+  { id: 5, x: 18, y: 52, delay: 1.1, size: 20 },
+  { id: 6, x: 34, y: 72, delay: 0.2, size: 14 },
+  { id: 7, x: 54, y: 62, delay: 1.6, size: 26 },
+  { id: 8, x: 76, y: 74, delay: 0.9, size: 16 },
+  { id: 9, x: 88, y: 54, delay: 1.3, size: 20 },
+  { id: 10, x: 8, y: 78, delay: 0.6, size: 18 },
+  { id: 11, x: 62, y: 36, delay: 2, size: 15 },
+];
+
 export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
+  const router = useRouter();
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(0); // -1 = left, 1 = right
   const [isAnimating, setIsAnimating] = useState(false);
@@ -51,24 +68,6 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
   const [travelerType, setTravelerType] = useState<string | null>(null);
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [budget, setBudget] = useState<string | null>(null);
-
-  // Step 3 sparkle animation
-  const [sparkles, setSparkles] = useState<
-    Array<{ id: number; x: number; y: number; delay: number; size: number }>
-  >([]);
-
-  useEffect(() => {
-    if (step === 2) {
-      const generated = Array.from({ length: 12 }, (_, i) => ({
-        id: i,
-        x: Math.random() * 100,
-        y: Math.random() * 100,
-        delay: Math.random() * 2,
-        size: 12 + Math.random() * 16,
-      }));
-      setSparkles(generated);
-    }
-  }, [step]);
 
   const goToStep = useCallback(
     (next: number) => {
@@ -104,6 +103,19 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
     }
     localStorage.setItem("snaptrip_onboarded", "true");
     onComplete();
+    const budgetMap: Record<string, number> = {
+      low: 1000,
+      mid: 3000,
+      high: 5000,
+      premium: 7500,
+    };
+    const params = new URLSearchParams({
+      budget: String(budget ? budgetMap[budget] ?? 3000 : 3000),
+      travelerType: travelerType || "solo",
+      interests: selectedInterests.map((interest) => interest.toLowerCase()).join(",") || "culture",
+      source: "preferences",
+    });
+    router.push(`/inspire?${params.toString()}`);
   };
 
   const toggleInterest = (interest: string) => {
@@ -307,7 +319,7 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
                 {step === 2 && (
                   <div className="p-8 text-center relative overflow-hidden">
                     {/* Animated sparkles */}
-                    {sparkles.map(({ id, x, y, delay, size }) => (
+                    {SPARKLES.map(({ id, x, y, delay, size }) => (
                       <Sparkles
                         key={id}
                         className="absolute text-amber-400 pointer-events-none"
