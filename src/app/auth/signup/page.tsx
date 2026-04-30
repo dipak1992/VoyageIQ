@@ -25,6 +25,13 @@ function SignupContent() {
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect");
   const refCode = searchParams.get("ref");
+  const redirectReason = redirect?.includes("/trip/")
+    ? "Save and customize this shared trip"
+    : redirect?.includes("/plan/")
+      ? "Generate this personalized itinerary"
+      : redirect?.includes("/pricing")
+        ? "Continue securely to checkout"
+        : "Start planning your dream trips with AI";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,8 +95,9 @@ function SignupContent() {
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Create your account</h1>
             <p className="mt-1 text-slate-500">
-              Start planning your dream trips with AI
+              {redirectReason}
             </p>
+            <p className="mt-2 text-xs font-semibold text-emerald-600">No credit card required for your first AI trip.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">

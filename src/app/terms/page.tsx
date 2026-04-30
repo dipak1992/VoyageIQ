@@ -87,8 +87,8 @@ export default function TermsOfServicePage() {
             4.1 Free Plan
           </h3>
           <ul className="list-disc pl-6 space-y-1">
-            <li>Up to 3 AI-generated trip plans per month.</li>
-            <li>1 free Snap Trip (image-based trip generation).</li>
+            <li>Up to 1 full AI-generated trip plan per month unless your account shows additional promotional credits.</li>
+            <li>Snap Trip photo detection is free; generating a full itinerary may count toward your monthly trip limit.</li>
             <li>Access to Maya AI travel assistant.</li>
             <li>Trip saving and sharing.</li>
           </ul>
@@ -104,7 +104,7 @@ export default function TermsOfServicePage() {
           </ul>
 
           <h3 className="font-semibold text-slate-800 mt-4 mb-1">
-            4.3 Per-Trip Plan ($3.99/trip)
+            4.3 Per-Trip Plan ($4.99/trip, with occasional first-trip promotions)
           </h3>
           <ul className="list-disc pl-6 space-y-1">
             <li>Pay-as-you-go for individual trip generation.</li>

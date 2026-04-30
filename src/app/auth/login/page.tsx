@@ -22,6 +22,13 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect");
+  const redirectReason = redirect?.includes("/trip/")
+    ? "Log in to save, duplicate, or customize the shared trip"
+    : redirect?.includes("/plan/")
+      ? "Log in to continue generating your itinerary"
+      : redirect?.includes("/pricing")
+        ? "Log in to manage your plan or checkout"
+        : "Log in to continue planning your trips";
 
   const oauthError = searchParams.get("error");
 
@@ -77,7 +84,7 @@ function LoginContent() {
             </div>
             <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
             <p className="mt-1 text-slate-500">
-              Log in to continue planning your trips
+              {redirectReason}
             </p>
           </div>
 

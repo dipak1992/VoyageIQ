@@ -285,7 +285,7 @@ function TrekCard({ trek }: { trek: Trek }) {
           ))}
         </div>
         <div className="flex gap-2">
-          <Link href="/trek" className="flex-1">
+          <Link href={`/trek/${trek.id}`} className="flex-1">
             <Button size="sm" className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8">
               View Trek
             </Button>
@@ -516,16 +516,16 @@ export default function NepalPage() {
             Home to 8 of the world&apos;s 14 highest peaks. 15 curated treks matched to your days, budget, and fitness — with altitude safety built in.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/trek">
-              <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold gap-2">
-                Explore Himalayan Treks Free <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
             <a href="#quiz">
-              <Button size="lg" variant="outline" className="border-white/40 text-white hover:bg-white/10 bg-transparent">
-                Find My Trek
+              <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold gap-2">
+                Find My Trek Free <ArrowRight className="h-4 w-4" />
               </Button>
             </a>
+            <Link href="/trek">
+              <Button size="lg" variant="outline" className="border-white/40 text-white hover:bg-white/10 bg-transparent">
+                Compare All Treks
+              </Button>
+            </Link>
           </div>
         </div>
       </div>

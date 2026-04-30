@@ -10,7 +10,6 @@ import {
   ArrowRight,
   Bookmark,
   Calendar,
-  Clock,
   Copy,
   DollarSign,
   Loader2,
@@ -264,6 +263,17 @@ export default function SharedTripPage({
         </div>
       </div>
 
+      <div className="sticky top-0 z-40 border-b border-violet-100 bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:hidden">
+        <div className="flex gap-2">
+          <Button size="sm" className="flex-1 bg-violet-600 hover:bg-violet-700" onClick={handleMakeYourOwn}>
+            Customize
+          </Button>
+          <Button size="sm" variant="outline" className="flex-1" onClick={handleSave} disabled={saving}>
+            {saved ? "Saved" : "Save"}
+          </Button>
+        </div>
+      </div>
+
       {/* Travel Buddy Section */}
       <div className="mx-auto max-w-5xl px-4 pt-8 pb-2">
         <div className="rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-pink-50 p-5">
@@ -319,6 +329,22 @@ export default function SharedTripPage({
               )}
               Duplicate Exact Copy
             </Button>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-3">
+            {[
+              ["Make it cheaper", "Reduce hotels, activities, and route costs."],
+              ["More relaxed", "Slow the pace and add recovery time."],
+              ["Family-friendly", "Swap in easier logistics and kid-safe stops."],
+            ].map(([title, text]) => (
+              <button
+                key={title}
+                onClick={handleMakeYourOwn}
+                className="rounded-xl border border-violet-200 bg-white/70 p-3 text-left transition hover:border-violet-300 hover:bg-white"
+              >
+                <p className="text-sm font-bold text-slate-900">{title}</p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">{text}</p>
+              </button>
+            ))}
           </div>
         </div>
       </div>

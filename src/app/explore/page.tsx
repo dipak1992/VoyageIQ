@@ -13,6 +13,7 @@ import {
   Globe,
   Loader2,
   MapPin,
+  Search,
   Sparkles,
   Users,
   X,
@@ -162,6 +163,8 @@ export default function ExplorePage() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [showFilters, setShowFilters] = useState(false);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<"newest" | "cheapest" | "longest">("newest");
 
   // Filters
   const [continent, setContinent] = useState("");
@@ -186,7 +189,6 @@ export default function ExplorePage() {
 
   // Initial fetch + refetch on filter change
   useEffect(() => {
-    setLoading(true);
     fetchTrips().then((data) => {
       if (data) {
         setTrips(data.trips);
@@ -211,9 +213,23 @@ export default function ExplorePage() {
     setContinent("");
     setBudget("");
     setStyle("");
+    setSearch("");
   };
 
   const hasFilters = continent || budget || style;
+  const visibleTrips = trips
+    .filter((trip) => {
+      if (!search.trim()) return true;
+      const haystack = `${trip.destinations.map((d) => `${d.name} ${d.country} ${d.continent}`).join(" ")} ${trip.creatorName} ${trip.input?.interests?.join(" ") ?? ""}`.toLowerCase();
+      return haystack.includes(search.toLowerCase());
+    })
+    .sort((a, b) => {
+      const costA = a.destinations.reduce((sum, d) => sum + d.estimatedTotal, 0);
+      const costB = b.destinations.reduce((sum, d) => sum + d.estimatedTotal, 0);
+      if (sort === "cheapest") return costA - costB;
+      if (sort === "longest") return (b.input?.days ?? 0) - (a.input?.days ?? 0);
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
@@ -232,6 +248,29 @@ export default function ExplorePage() {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 py-8">
+        <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-center">
+            <label className="relative block">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search destination, country, style, creator..."
+                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </label>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as typeof sort)}
+              className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="newest">Newest trips</option>
+              <option value="cheapest">Cheapest first</option>
+              <option value="longest">Longest trips</option>
+            </select>
+          </div>
+        </div>
+
         {/* Filter bar */}
         <div className="mb-8">
           <div className="flex items-center gap-3 flex-wrap">
@@ -343,16 +382,16 @@ export default function ExplorePage() {
           <div className="flex items-center justify-center py-20">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
-        ) : trips.length === 0 ? (
+        ) : visibleTrips.length === 0 ? (
           <div className="text-center py-20">
             <Globe className="mx-auto mb-4 h-12 w-12 text-slate-300" />
             <h2 className="text-xl font-bold text-slate-700">No trips found</h2>
             <p className="mt-2 text-slate-500 max-w-sm mx-auto">
-              {hasFilters
-                ? "Try adjusting your filters or clearing them to see all trips."
+              {hasFilters || search
+                ? "Try adjusting your filters or search to see more trips."
                 : "Be the first to publish a trip! Generate a trip and click \"Publish to Explore\"."}
             </p>
-            {hasFilters && (
+            {(hasFilters || search) && (
               <Button variant="outline" className="mt-4" onClick={clearFilters}>
                 Clear filters
               </Button>
@@ -367,7 +406,7 @@ export default function ExplorePage() {
         ) : (
           <>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {trips.map((trip) => (
+              {visibleTrips.map((trip) => (
                 <TripCard key={trip.id} trip={trip} />
               ))}
             </div>

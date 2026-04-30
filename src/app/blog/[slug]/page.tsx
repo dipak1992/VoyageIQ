@@ -5,6 +5,7 @@ import { getPostBySlug, getAllPosts } from "@/lib/blog/posts";
 import { POST_FAQS } from "@/lib/blog/faqs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PublicConversionStrip, PublicTrustBar } from "@/components/public/public-conversion";
 import { ArrowLeft, Clock, Sparkles, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -204,6 +205,18 @@ export default async function BlogPostPage({ params }: Props) {
           </div>
         )}
 
+        <div className="mb-10">
+          <PublicConversionStrip
+            title={isNepalPost ? "Want this Nepal guide as a real trek plan?" : "Want this guide as a real itinerary?"}
+            description={isNepalPost ? "Get a trek matched to your days, budget, fitness, and season with altitude and permit context included." : "Generate a personalized day-by-day trip from this idea with budget, hotels, restaurants, and timing."}
+            primaryHref={isNepalPost ? "/nepal#quiz" : "/snap-trip"}
+            primaryLabel={isNepalPost ? "Find my Nepal trek" : "Generate itinerary free"}
+            secondaryHref={isNepalPost ? "/trek" : "/inspire"}
+            secondaryLabel={isNepalPost ? "Compare treks" : "Find my best trip"}
+            variant={isNepalPost ? "emerald" : "blue"}
+          />
+        </div>
+
         <div className="space-y-8">
           {post.content.map((section, i) => (
             <section key={i}>
@@ -274,6 +287,9 @@ export default async function BlogPostPage({ params }: Props) {
             </Link>
           </div>
         )}
+        <div className="mt-8">
+          <PublicTrustBar />
+        </div>
       </article>
 
       {/* Nepal internal links — shown on all Nepal posts */}

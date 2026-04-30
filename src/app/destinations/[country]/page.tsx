@@ -6,11 +6,11 @@ import { getCountryByCode } from "@/lib/countries";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { JourneySteps, PublicConversionStrip } from "@/components/public/public-conversion";
 import {
   ArrowLeft,
   Calendar,
   CheckCircle2,
-  Clock,
   DollarSign,
   Info,
   MapPin,
@@ -113,6 +113,35 @@ export default async function DestinationPage({ params }: Props) {
         {/* Description */}
         <p className="text-lg text-slate-600 leading-relaxed">{content.description}</p>
 
+        <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_280px]">
+          <PublicConversionStrip
+            title={`Build my ${content.sampleItinerary.length}-day ${country.name} plan`}
+            description={`Customize this sample with your budget, season, traveler type, departure city, restaurants, hotels, and daily timing.`}
+            primaryHref={`/plan/${code.toLowerCase()}`}
+            primaryLabel={`Plan ${country.name}`}
+            secondaryHref="/snap-trip"
+            secondaryLabel="Start from a photo"
+            variant="blue"
+          />
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <p className="text-sm font-bold uppercase tracking-wide text-slate-500">Trip preview</p>
+            <div className="mt-4 space-y-3">
+              <div>
+                <p className="text-xs font-bold text-slate-400">Best time</p>
+                <p className="text-sm font-semibold text-slate-800">{content.bestTime}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-400">Budget range</p>
+                <p className="text-sm font-semibold text-slate-800">{content.budgetRange}</p>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-slate-400">Sample length</p>
+                <p className="text-sm font-semibold text-slate-800">{content.sampleItinerary.length} days</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Quick Facts */}
         <div className="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-3">
           {content.facts.map((fact) => (
@@ -192,6 +221,10 @@ export default async function DestinationPage({ params }: Props) {
             This is a sample itinerary preview. Sign up for SnapTrip to generate a fully personalized
             itinerary with exact budgets, hotel recommendations, restaurant picks, and day-by-day timing.
           </p>
+        </div>
+
+        <div className="mt-8">
+          <JourneySteps />
         </div>
 
         {/* CTA */}

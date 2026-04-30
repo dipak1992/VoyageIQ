@@ -26,6 +26,7 @@ import {
   Mountain,
 } from "lucide-react";
 import { Suspense } from "react";
+import { JourneySteps, PublicTrustBar } from "@/components/public/public-conversion";
 
 function PricingContent() {
   const { user, loading: authLoading } = useAuth();
@@ -192,6 +193,9 @@ function PricingContent() {
             <p className="text-[13px] text-slate-500">Use per-trip credits whenever you are ready.</p>
           </div>
         </div>
+      </div>
+      <div className="mb-8">
+        <JourneySteps />
       </div>
 
       {/* Pricing Cards */}
@@ -396,6 +400,28 @@ function PricingContent() {
             </Button>
           </CardContent>
         </Card>
+      </div>
+
+      <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="text-xl font-black text-slate-950">Choose by what you want to do</h2>
+        <div className="mt-4 grid gap-3 md:grid-cols-4">
+          {[
+            ["One vacation", "Per Trip", "No subscription, one complete plan."],
+            ["Frequent planning", "Pro", "Unlimited trips, saves, revisions, and Maya chat."],
+            ["Share-ready itinerary", "Pro", "Exports, saved links, notes, and collaboration."],
+            ["Nepal trekking", "Free + Pro", "Trek matching is free; advanced breakdowns are Pro."],
+          ].map(([need, planName, text]) => (
+            <div key={need} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-sm font-bold text-slate-950">{need}</p>
+              <p className="mt-1 text-xs font-bold uppercase tracking-wide text-blue-700">{planName}</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-slate-500">{text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-8">
+        <PublicTrustBar />
       </div>
 
       {/* FAQ */}

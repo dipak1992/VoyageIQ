@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { JourneySteps, PublicConversionStrip, PublicTrustBar } from "@/components/public/public-conversion";
 import {
   Camera,
   MapPin,
@@ -141,6 +142,9 @@ export default function AboutPage() {
             hotels, daily plans, and budget — in under 60 seconds.
           </p>
         </div>
+        <div className="mx-auto mt-10 max-w-5xl">
+          <JourneySteps />
+        </div>
       </section>
 
       {/* ── Founders Story ───────────────────────────────── */}
@@ -212,6 +216,21 @@ export default function AboutPage() {
             </div>
           </div>
         </div>
+        </div>
+      </section>
+
+      <section className="px-4 pb-20">
+        <div className="mx-auto max-w-5xl space-y-5">
+          <PublicConversionStrip
+            title="See the product behind the story"
+            description="Upload a travel photo or choose a destination. SnapTrip turns inspiration into a full itinerary with budget, stays, food, route timing, and shareable next steps."
+            primaryHref="/snap-trip"
+            primaryLabel="Try Snap Trip Free"
+            secondaryHref="/destinations"
+            secondaryLabel="Browse sample trips"
+            variant="blue"
+          />
+          <PublicTrustBar />
         </div>
       </section>
 
