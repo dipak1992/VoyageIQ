@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   AlertTriangle,
+  Brain,
   Check,
+  Compass,
   CreditCard,
   Crown,
   Eye,
@@ -17,6 +19,7 @@ import {
   Mail,
   Save,
   Shield,
+  SlidersHorizontal,
   Trash2,
   User,
 } from "lucide-react";
@@ -34,6 +37,15 @@ interface Profile {
   savedTripCount: number;
 }
 
+interface Preferences {
+  defaultBudget: number | null;
+  travelerType: string | null;
+  interests: string[];
+  preferredPace: string | null;
+}
+
+const INTEREST_OPTIONS = ["Adventure", "Food", "Culture", "Nature", "Beaches", "Luxury", "Budget", "Family", "Nightlife", "Wellness"];
+
 export default function AccountPage() {
   const { user, loading: authLoading, logout } = useAuth();
   const router = useRouter();
@@ -45,6 +57,14 @@ export default function AccountPage() {
   const [name, setName] = useState("");
   const [savingName, setSavingName] = useState(false);
   const [nameMsg, setNameMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  // Travel preference editing
+  const [defaultBudget, setDefaultBudget] = useState("");
+  const [travelerType, setTravelerType] = useState("solo");
+  const [preferredPace, setPreferredPace] = useState("balanced");
+  const [interests, setInterests] = useState<string[]>([]);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+  const [prefsMsg, setPrefsMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Password change
   const [currentPassword, setCurrentPassword] = useState("");
@@ -70,6 +90,13 @@ export default function AccountPage() {
         if (data?.user) {
           setProfile(data.user);
           setName(data.user.name);
+          const preferences = data.preferences as Preferences | null;
+          if (preferences) {
+            setDefaultBudget(preferences.defaultBudget ? String(preferences.defaultBudget) : "");
+            setTravelerType(preferences.travelerType || "solo");
+            setPreferredPace(preferences.preferredPace || "balanced");
+            setInterests(Array.isArray(preferences.interests) ? preferences.interests : []);
+          }
         }
       })
       .catch(() => {})
@@ -108,6 +135,50 @@ export default function AccountPage() {
       setNameMsg({ type: "error", text: "Failed to update" });
     } finally {
       setSavingName(false);
+    }
+  };
+
+  const toggleInterest = (interest: string) => {
+    setPrefsMsg(null);
+    setInterests((current) =>
+      current.includes(interest)
+        ? current.filter((item) => item !== interest)
+        : [...current, interest].slice(0, 6)
+    );
+  };
+
+  const handleSavePreferences = async () => {
+    setPrefsMsg(null);
+    const budgetNumber = defaultBudget.trim() ? Number(defaultBudget) : null;
+    if (budgetNumber !== null && (!Number.isFinite(budgetNumber) || budgetNumber < 100)) {
+      setPrefsMsg({ type: "error", text: "Enter a realistic default budget." });
+      return;
+    }
+
+    setSavingPrefs(true);
+    try {
+      const res = await fetch("/api/user/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          preferences: {
+            defaultBudget: budgetNumber,
+            travelerType,
+            preferredPace,
+            interests,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setPrefsMsg({ type: "success", text: "Travel memory updated." });
+      } else {
+        setPrefsMsg({ type: "error", text: data.error || "Failed to update preferences." });
+      }
+    } catch {
+      setPrefsMsg({ type: "error", text: "Failed to update preferences." });
+    } finally {
+      setSavingPrefs(false);
     }
   };
 
@@ -261,6 +332,109 @@ export default function AccountPage() {
                 </p>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Travel Preferences */}
+        <Card id="travel-preferences" className="mb-6 border-violet-100">
+          <CardContent className="p-6">
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <div>
+                <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                  <Brain className="h-4 w-4 text-violet-600" />
+                  Travel Memory
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                  These preferences prefill planners and shape dashboard recommendations.
+                </p>
+              </div>
+              <div className="hidden rounded-xl bg-violet-50 p-3 text-violet-700 sm:block">
+                <SlidersHorizontal className="h-5 w-5" />
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Default budget</span>
+                <input
+                  type="number"
+                  min="100"
+                  value={defaultBudget}
+                  onChange={(e) => { setDefaultBudget(e.target.value); setPrefsMsg(null); }}
+                  placeholder="3000"
+                  className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Traveler type</span>
+                <select
+                  value={travelerType}
+                  onChange={(e) => { setTravelerType(e.target.value); setPrefsMsg(null); }}
+                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="solo">Solo</option>
+                  <option value="couple">Couple</option>
+                  <option value="family">Family</option>
+                  <option value="friends">Friends</option>
+                  <option value="business">Business</option>
+                </select>
+              </label>
+
+              <label className="block sm:col-span-2">
+                <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Preferred pace</span>
+                <select
+                  value={preferredPace}
+                  onChange={(e) => { setPreferredPace(e.target.value); setPrefsMsg(null); }}
+                  className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="relaxed">Relaxed</option>
+                  <option value="balanced">Balanced</option>
+                  <option value="packed">Packed</option>
+                  <option value="slow">Slow travel</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="mt-5">
+              <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                <Compass className="h-3.5 w-3.5" />
+                Interests
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {INTEREST_OPTIONS.map((interest) => {
+                  const selected = interests.includes(interest);
+                  return (
+                    <button
+                      key={interest}
+                      type="button"
+                      onClick={() => toggleInterest(interest)}
+                      className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+                        selected
+                          ? "border-blue-600 bg-blue-600 text-white"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-blue-200 hover:text-blue-700"
+                      }`}
+                    >
+                      {interest}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <Button
+              onClick={handleSavePreferences}
+              disabled={savingPrefs}
+              className="mt-5 w-full bg-blue-600 hover:bg-blue-700"
+            >
+              {savingPrefs ? <Loader2 className="mr-2 h-3 w-3 animate-spin" /> : <Save className="mr-2 h-3 w-3" />}
+              Save Travel Memory
+            </Button>
+            {prefsMsg && (
+              <p className={`mt-3 text-xs ${prefsMsg.type === "success" ? "text-emerald-600" : "text-red-600"}`}>
+                {prefsMsg.text}
+              </p>
+            )}
           </CardContent>
         </Card>
 

@@ -22,6 +22,7 @@ import {
   Zap, Shield, Clock, Crown, SlidersHorizontal, BellRing,
   PlaneTakeoff, CalendarDays, Route, Archive, ClipboardCheck,
   TrendingDown, Umbrella, Users, BarChart3, Lock, Bell,
+  Brain, Inbox, WalletCards, Settings2, Share2,
 } from "lucide-react";
 import Link from "next/link";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
@@ -94,7 +95,7 @@ export default function DashboardPage() {
   const [recentTrips, setRecentTrips] = useState<Array<{
     id: string; name: string; country: string; imageUrl: string | null;
     daysAllocated: number; estimatedTotal: number; season?: string; travelerType?: string;
-    departureCity?: string; savedAt?: string;
+    departureCity?: string; savedAt?: string; inputBudget?: number; shareId?: string | null;
   }>>([]);
 
   // Check for unfinished snap-trip handoff on mount
@@ -138,7 +139,9 @@ export default function DashboardPage() {
               season: (d.input as { season?: string } | null)?.season,
               travelerType: (d.input as { travelerType?: string } | null)?.travelerType,
               departureCity: (d.input as { departureCity?: string } | null)?.departureCity,
+              inputBudget: (d.input as { budget?: number } | null)?.budget,
               savedAt: d.savedAt as string | undefined,
+              shareId: d.shareId as string | null | undefined,
             })));
           }
         })
@@ -287,6 +290,14 @@ export default function DashboardPage() {
   const bestTripName = recentTrips[0]?.name ?? suggestedCountry?.name ?? "a trip that fits your style";
   const defaultBudget = prefs?.defaultBudget ?? 3000;
   const departureCity = recentTrips[0]?.departureCity || "your city";
+  const sharedTripsCount = recentTrips.filter((trip) => !!trip.shareId).length;
+  const overBudgetTrip = recentTrips.find((trip) => trip.inputBudget && trip.estimatedTotal > trip.inputBudget * 1.1);
+  const aiMemory = [
+    { label: "Budget memory", value: `$${defaultBudget.toLocaleString()}` },
+    { label: "Traveler type", value: formatTravelerType(prefs?.travelerType) },
+    { label: "Preferred pace", value: prefs?.interests?.length ? prefs.interests.slice(0, 2).join(", ") : "Add interests" },
+    { label: "Departure city", value: departureCity === "your city" ? "Add home city" : departureCity },
+  ];
   const boardCounts = {
     dreaming: Math.max(0, (tripsCount ?? recentTrips.length) - recentTrips.length),
     planning: recentTrips.length,
@@ -327,9 +338,9 @@ export default function DashboardPage() {
   const activityAlerts = [
     {
       icon: Bell,
-      title: "No active alerts yet",
+      title: recentTrips[0] ? "Smart alerts are ready to configure" : "No active alerts yet",
       text: "Enable trip reminders, season alerts, and saved-trip updates.",
-      href: "/account",
+      href: "/notifications",
     },
     {
       icon: ClipboardCheck,
@@ -341,7 +352,32 @@ export default function DashboardPage() {
       icon: Users,
       title: "Shared planning",
       text: recentTrips[0] ? "Invite a travel partner to review your itinerary." : "No shared trips yet.",
-      href: recentTrips[0] ? `/trips/${recentTrips[0].id}` : "/trips",
+      href: "/shared",
+    },
+  ];
+  const inboxItems = [
+    {
+      icon: ClipboardCheck,
+      title: recentTrips[0] ? `${recentTrips[0].name} readiness checklist` : "Generate one trip to unlock readiness",
+      text: recentTrips[0] ? "Flights, stays, visa, packing, and booking steps are waiting." : "Your first saved itinerary creates a planning checklist.",
+      href: recentTrips[0] ? `/trips/${recentTrips[0].id}` : "/snap-trip",
+      tone: "blue",
+    },
+    {
+      icon: WalletCards,
+      title: overBudgetTrip ? `${overBudgetTrip.name} is over budget` : "Budget insights need one saved trip",
+      text: overBudgetTrip
+        ? `Estimated total is about $${overBudgetTrip.estimatedTotal.toLocaleString()} against your $${overBudgetTrip.inputBudget?.toLocaleString()} target.`
+        : "Save a trip to see cost/day, cheapest options, and Pro budget comparisons.",
+      href: "/budget",
+      tone: "amber",
+    },
+    {
+      icon: Share2,
+      title: sharedTripsCount ? `${sharedTripsCount} shared trip ${sharedTripsCount === 1 ? "space" : "spaces"}` : "Invite a travel partner",
+      text: sharedTripsCount ? "Review collaborator-ready itineraries in one persistent place." : "Shared trips get their own area once you create or receive one.",
+      href: "/shared",
+      tone: "emerald",
     },
   ];
 
@@ -515,6 +551,61 @@ export default function DashboardPage() {
         </div>
       </section>
 
+      <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-6 lg:grid-cols-[0.95fr_1.05fr]">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wide text-violet-700">AI memory</p>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">What SnapTrip remembers</h2>
+            </div>
+            <Brain className="h-5 w-5 text-violet-600" />
+          </div>
+          <p className="text-[15px] leading-relaxed text-slate-600">
+            Recommendations are based on your saved preferences, recent trips, budget range, and travel style.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {aiMemory.map((item) => (
+              <div key={item.label} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-[13px] font-bold uppercase tracking-wide text-slate-500">{item.label}</p>
+                <p className="mt-1 truncate text-base font-extrabold text-slate-950">{item.value}</p>
+              </div>
+            ))}
+          </div>
+          <Link href="/account#travel-preferences" className="mt-4 inline-flex items-center text-sm font-bold text-blue-700 hover:text-blue-800">
+            <Settings2 className="mr-2 h-4 w-4" />
+            Edit travel memory
+          </Link>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-wide text-blue-700">Dashboard inbox</p>
+              <h2 className="mt-1 text-2xl font-extrabold text-slate-950">Alerts worth checking</h2>
+            </div>
+            <Link href="/notifications" className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-bold text-slate-700 transition hover:border-blue-200 hover:text-blue-700">
+              <Inbox className="mr-2 h-4 w-4" />
+              View all
+            </Link>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {inboxItems.map(({ icon: Icon, title, text, href, tone }) => (
+              <Link key={title} href={href}>
+                <div className="h-full rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:bg-white hover:shadow-sm">
+                  <div className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${
+                    tone === "amber" ? "bg-amber-100 text-amber-700" : tone === "emerald" ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-blue-700"
+                  }`}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <p className="font-extrabold text-slate-950">{title}</p>
+                  <p className="mt-2 text-[14px] leading-relaxed text-slate-500">{text}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="mx-auto grid max-w-6xl gap-5 px-4 pb-6 lg:grid-cols-[1fr_360px]">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
@@ -614,8 +705,15 @@ export default function DashboardPage() {
             </div>
           ) : (
             <Card className="mt-5 overflow-hidden border-slate-200">
-              <div className="relative">
-                <img src={snapPreview} alt="Uploaded" className={`h-56 w-full object-cover transition-all duration-300 ${snapAnalyzing ? "scale-105 brightness-75" : ""}`} />
+              <div className="relative h-56">
+                <Image
+                  src={snapPreview}
+                  alt="Uploaded"
+                  fill
+                  unoptimized
+                  className={`object-cover transition-all duration-300 ${snapAnalyzing ? "scale-105 brightness-75" : ""}`}
+                  sizes="(min-width: 1024px) 760px, 100vw"
+                />
                 {snapAnalyzing && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/45">
                     <Loader2 className="mb-3 h-7 w-7 animate-spin text-white" />
