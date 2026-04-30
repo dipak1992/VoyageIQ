@@ -38,6 +38,7 @@ import { EDITORIAL_IMAGES } from "@/lib/editorial-images";
 import { motion } from "@/components/ui/motion";
 import { Testimonials } from "@/components/landing/testimonials";
 import { FAQ } from "@/components/landing/faq";
+import { ComparisonTable } from "@/components/landing/comparison-table";
 
 // ── Promo Countdown Timer ─────────────────────────────────────────
 
@@ -602,76 +603,15 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Plan My Trip Wizard ────────────────────────────── */}
-      <section id="plan-wizard" className="relative py-20 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
-        {/* Background glow */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 left-1/3 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
-          <div className="absolute -bottom-40 right-1/3 h-96 w-96 rounded-full bg-pink-600/10 blur-3xl" />
-        </div>
-        <div className="relative mx-auto max-w-3xl px-4">
-          {/* Header */}
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[13px] text-white/90 mb-4 backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-violet-400" />
-              No photo? No problem.
-            </div>
-            <h2 className="text-3xl font-black text-white sm:text-4xl lg:text-5xl tracking-[-0.025em]">
-              Tell us what you want.
-              <br />
-              <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
-                AI picks the perfect destination.
-              </span>
-            </h2>
-            <p className="mt-3 text-white/80 text-sm sm:text-base max-w-md mx-auto">
-              Answer 4 quick questions and we&apos;ll surprise you with a destination + full trip plan tailored to you.
-            </p>
-          </div>
-
-          <PlanWizard />
-        </div>
-      </section>
-
-      {/* ── Photo Gallery Strip ────────────────────────────── */}
-      <section className="order-20 py-20 bg-white border-t border-slate-100">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-2 text-center text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-[-0.02em]">
-            Every Type of Adventure
-          </h2>
-          <p className="mb-10 text-center text-slate-500">
-            Mountains, beaches, culture, or adventure — we plan it all.
-          </p>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {GALLERY.map((img) => (
-              <div key={img.label} className="group relative overflow-hidden rounded-2xl aspect-[3/4]">
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
-                  sizes="(max-width: 768px) 50vw, 25vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4">
-                  <span className="text-lg font-bold text-white drop-shadow-lg">
-                    {img.label}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* ── Live Activity Ticker ─────────────────────────── */}
-      <section className="order-20 py-4 bg-slate-50 border-y border-slate-100">
+      <section className="py-4 bg-slate-50 border-y border-slate-100">
         <SocialProofTicker variant="light" />
       </section>
 
       {/* ── How It Works ───────────────────────────────────── */}
-      <section className="order-20 py-20 bg-slate-50">
+      <section className="py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-2 text-center text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-[-0.02em]">
+          <h2 className="mb-2 text-center text-3xl font-black text-slate-900 sm:text-4xl tracking-[-0.025em]">
             How It Works
           </h2>
           <p className="mb-14 text-center text-slate-500">
@@ -771,11 +711,22 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
+
+          {/* CTA below How It Works */}
+          <div className="mt-14 text-center">
+            <Link href="/snap-trip">
+              <Button size="lg" className="h-13 bg-blue-600 hover:bg-blue-700 text-white shadow-lg px-8 text-base font-semibold">
+                Start Planning Free
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+            <p className="mt-3 text-sm text-slate-500">No signup · Results in 12 seconds</p>
+          </div>
         </div>
       </section>
 
       {/* ── Real Output Showcase ───────────────────────────── */}
-      <section className="order-10 relative py-20 bg-white overflow-hidden">
+      <section className="relative py-20 bg-white overflow-hidden">
         {/* Background decoration */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute top-20 -left-20 h-72 w-72 rounded-full bg-violet-200/30 blur-3xl" />
@@ -998,7 +949,7 @@ export default function LandingPage() {
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-            <p className="mt-3 text-xs text-slate-400">Free · No signup needed to try</p>
+            <p className="mt-3 text-base font-bold text-emerald-600">Free · No signup needed to try</p>
           </div>
         </div>
       </section>
@@ -1035,9 +986,15 @@ export default function LandingPage() {
                     )}
                     <div className="absolute bottom-6 left-6 right-6">
                       <h3 className="text-2xl font-bold text-white drop-shadow-lg">{dest.name}</h3>
-                      <div className="mt-2 flex items-center gap-1.5 text-white/80">
-                        <MapPin className="h-4 w-4" />
-                        <span className="text-sm font-medium">Plan this trip →</span>
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-white/80">
+                        <span className="flex items-center gap-1 text-sm font-medium bg-black/30 rounded-full px-2.5 py-0.5">
+                          <Calendar className="h-3.5 w-3.5" />
+                          {dest.days ?? "7"} days
+                        </span>
+                        <span className="flex items-center gap-1 text-sm font-medium bg-black/30 rounded-full px-2.5 py-0.5">
+                          <DollarSign className="h-3.5 w-3.5" />
+                          from ${dest.fromPrice ?? "1,200"}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -1048,8 +1005,76 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── Plan My Trip Wizard ────────────────────────────── */}
+      <section id="plan-wizard" className="relative py-20 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 overflow-hidden">
+        {/* Background glow */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -top-40 left-1/3 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
+          <div className="absolute -bottom-40 right-1/3 h-96 w-96 rounded-full bg-pink-600/10 blur-3xl" />
+        </div>
+        <div className="relative mx-auto max-w-3xl px-4">
+          {/* Header */}
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-[13px] text-white/90 mb-4 backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5 text-violet-400" />
+              No photo? No problem.
+            </div>
+            <h2 className="text-3xl font-black text-white sm:text-4xl lg:text-5xl tracking-[-0.025em]">
+              Tell us what you want.
+              <br />
+              <span className="bg-gradient-to-r from-violet-400 to-pink-400 bg-clip-text text-transparent">
+                AI picks the perfect destination.
+              </span>
+            </h2>
+            <p className="mt-3 text-white/80 text-sm sm:text-base max-w-md mx-auto">
+              Answer 4 quick questions and we&apos;ll surprise you with a destination + full trip plan tailored to you.
+            </p>
+          </div>
+
+          <PlanWizard />
+        </div>
+      </section>
+
+      {/* ── Photo Gallery Strip ────────────────────────────── */}
+      <section className="py-20 bg-white border-t border-slate-100">
+        <div className="mx-auto max-w-6xl px-4">
+          <h2 className="mb-2 text-center text-3xl font-black text-slate-900 sm:text-4xl tracking-[-0.025em]">
+            Every Type of Adventure
+          </h2>
+          <p className="mb-10 text-center text-slate-500">
+            Drop any travel photo and get a full plan — mountains, beaches, culture, or city life.
+          </p>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {GALLERY.map((img) => (
+              <Link key={img.label} href="/snap-trip" className="group relative overflow-hidden rounded-2xl aspect-[3/4] block">
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                {/* Hover CTA overlay */}
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/30">
+                  <span className="flex items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-sm font-bold text-slate-900 shadow-lg">
+                    <Camera className="h-4 w-4" />
+                    Plan this trip
+                  </span>
+                </div>
+                <div className="absolute bottom-4 left-4">
+                  <span className="text-lg font-bold text-white drop-shadow-lg">
+                    {img.label}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── Nepal Expert Banner ────────────────────────────── */}
-      <section className="order-30 py-20 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 relative overflow-hidden">
+      <section className="py-20 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 relative overflow-hidden">
         <div className="absolute inset-0 opacity-20" style={{backgroundImage:"url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=60&fit=crop')",backgroundSize:"cover",backgroundPosition:"center"}} />
         <div className="relative mx-auto max-w-5xl px-4 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1 text-center md:text-left">
@@ -1089,60 +1114,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Features Grid ──────────────────────────────────── */}
-      <section className="order-30 py-20 bg-white">
-        <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-2 text-center text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-[-0.02em]">
-            Everything You Need
-          </h2>
-          <p className="mb-12 text-center text-slate-500">
-            Our AI engine provides comprehensive trip planning
-          </p>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: Star,
-                title: "Smart Scoring",
-                desc: "Trip fit, budget fit, travel ease scored and explained",
-                color: "bg-amber-100 text-amber-600",
-              },
-              {
-                icon: DollarSign,
-                title: "Budget Engine",
-                desc: "Min, realistic, and premium cost breakdowns",
-                color: "bg-emerald-100 text-emerald-600",
-              },
-              {
-                icon: Calendar,
-                title: "Day-by-Day Plan",
-                desc: "Timed itinerary with activities, meals, and rest",
-                color: "bg-blue-100 text-blue-600",
-              },
-              {
-                icon: MapPin,
-                title: "Local Picks",
-                desc: "Where to stay, eat, and what to do curated by AI",
-                color: "bg-rose-100 text-rose-600",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-slate-200 bg-white p-6 transition-all hover:shadow-lg hover:-translate-y-1"
-              >
-                <div className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl ${item.color}`}>
-                  <item.icon className="h-6 w-6" />
-                </div>
-                <h4 className="mb-2 text-lg font-bold text-slate-900">
-                  {item.title}
-                </h4>
-                <p className="text-sm text-slate-500 leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ── Comparison Table ───────────────────────────────── */}
+      <ComparisonTable />
 
       {/* ── Testimonials ───────────────────────────────────── */}
       <Testimonials />
@@ -1163,6 +1136,32 @@ export default function LandingPage() {
           <div className="absolute inset-0 bg-slate-900/55" />
         </div>
         <div className="relative z-10 mx-auto max-w-2xl px-4 text-center text-white">
+          {/* Social proof mini-bar */}
+          <div className="mb-8 inline-flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
+            {/* Avatar stack */}
+            <div className="flex -space-x-2">
+              {[
+                "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=64&q=80&auto=format&fit=crop&crop=face",
+                "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=64&q=80&auto=format&fit=crop&crop=face",
+                "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=64&q=80&auto=format&fit=crop&crop=face",
+                "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=64&q=80&auto=format&fit=crop&crop=face",
+              ].map((src, i) => (
+                <div key={i} className="h-9 w-9 rounded-full border-2 border-white/80 overflow-hidden relative flex-shrink-0">
+                  <Image src={src} alt="Traveler" fill className="object-cover" sizes="36px" />
+                </div>
+              ))}
+            </div>
+            <div className="text-left">
+              <div className="flex items-center gap-1">
+                {[1,2,3,4,5].map(s => (
+                  <Star key={s} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                ))}
+                <span className="ml-1 text-sm font-bold text-white">4.8</span>
+              </div>
+              <p className="text-xs text-white/70">Loved by 2,400+ travelers</p>
+            </div>
+          </div>
+
           <Camera className="mx-auto mb-5 h-12 w-12 text-amber-300" />
           <h2 className="text-3xl font-black sm:text-4xl lg:text-5xl tracking-[-0.025em]">
             Your next trip is one photo away.
@@ -1191,7 +1190,7 @@ export default function LandingPage() {
               </Button>
             </Link>
           </div>
-          <p className="mt-4 text-sm text-white/50">First trip free · No credit card required</p>
+          <p className="mt-4 text-sm text-white/60">First trip free · No credit card required</p>
         </div>
       </section>
 
@@ -1206,7 +1205,7 @@ export default function LandingPage() {
           <a href="#plan-wizard">
             <Button variant="outline" className="h-11 w-full text-[15px] font-semibold">
               <Compass className="mr-1.5 h-4 w-4" />
-              Plan Trip
+              Plan by Vibe
             </Button>
           </a>
         </div>

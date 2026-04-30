@@ -31,20 +31,26 @@ export const EDITORIAL_IMAGES = {
     {
       src: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?w=800&q=85&auto=format&fit=crop",
       name: "Tokyo, Japan",
-      badge: null,
+      badge: "Trending",
       link: null,
+      days: "7",
+      fromPrice: "1,800",
     },
     {
       src: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=800&q=85&auto=format&fit=crop",
       name: "Amalfi Coast, Italy",
       badge: null,
       link: null,
+      days: "5",
+      fromPrice: "1,400",
     },
     {
       src: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800&q=85&auto=format&fit=crop",
       name: "Bali, Indonesia",
-      badge: null,
+      badge: "Best value",
       link: null,
+      days: "10",
+      fromPrice: "900",
     },
   ],
 };

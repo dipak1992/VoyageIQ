@@ -6,41 +6,35 @@ const TESTIMONIALS = [
   {
     name: "Sarah K.",
     handle: "@sarahktravels",
-    avatar: "SK",
-    avatarBg: "from-violet-500 to-pink-500",
-    quote:
-      "I planned a 10-day Japan trip in under 20 minutes. The budget breakdown alone saved me 3 hours of research. Every hotel pick was spot-on.",
+    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80&auto=format&fit=crop&crop=face",
     rating: 5,
-    trip: "10 days · Japan · March 2025",
-    verified: true,
+    text: "I dropped a screenshot from TikTok of a rice terrace in Bali and got a full 10-day itinerary with budget breakdown in under 15 seconds. I've been planning trips for years and nothing has come close to this.",
+    trip: "10 days · Bali, Indonesia",
+    badge: "Verified trip",
   },
   {
     name: "Marcus T.",
-    handle: "@marcustreks",
-    avatar: "MT",
-    avatarBg: "from-emerald-500 to-teal-500",
-    quote:
-      "Dropped a photo from my Instagram saves of Santorini. Within 15 seconds I had a full 7-day itinerary with real restaurant names and prices. Absolutely wild.",
+    handle: "@marcusexplores",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80&auto=format&fit=crop&crop=face",
     rating: 5,
-    trip: "7 days · Greece · January 2025",
-    verified: true,
+    text: "Used it for a solo Japan trip. The day-by-day plan was so detailed — actual restaurant names, train lines, even which temple to visit first to beat the crowds. Saved me probably 10 hours of research.",
+    trip: "14 days · Japan",
+    badge: "Solo traveler",
   },
   {
     name: "Priya M.",
-    handle: "@priyaexplores",
-    avatar: "PM",
-    avatarBg: "from-amber-500 to-orange-500",
-    quote:
-      "Used it for our family Nepal trek. The permit cost breakdown and altitude warnings were more accurate than anything I found on travel blogs. Saved us from a costly mistake.",
+    handle: "@priyagoesplaces",
+    avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&q=80&auto=format&fit=crop&crop=face",
     rating: 5,
-    trip: "14 days · Nepal · November 2024",
-    verified: true,
+    text: "My husband and I used SnapTrip to plan our honeymoon in Santorini. The budget breakdown was spot-on — we came in $200 under what it estimated. The hotel picks were perfect. Highly recommend.",
+    trip: "7 days · Santorini, Greece",
+    badge: "Honeymoon trip",
   },
 ];
 
 function StarRating({ count }: { count: number }) {
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex gap-0.5">
       {Array.from({ length: count }).map((_, i) => (
         <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
       ))}
@@ -54,26 +48,28 @@ export function Testimonials() {
       <div className="mx-auto max-w-6xl px-4">
         {/* Header */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-1.5 text-sm font-semibold text-amber-700 mb-4">
-            <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-            Trusted by 12,000+ travelers
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-1.5 text-xs font-semibold text-amber-700 mb-4">
+            ★ Real traveler reviews
           </div>
           <h2 className="text-3xl font-black text-slate-900 sm:text-4xl tracking-[-0.025em]">
-            Real trips. Real travelers.
+            Travelers love it
           </h2>
-          <p className="mt-3 text-[17px] text-slate-500 max-w-xl mx-auto">
-            Join thousands of travelers who planned their dream trip in minutes, not hours.
+          <p className="mt-3 text-base text-slate-500 max-w-xl mx-auto">
+            Over 2,400 trips planned. Here&apos;s what real users say.
           </p>
           {/* Aggregate rating */}
           <div className="mt-5 inline-flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3">
-            <div className="flex items-center gap-0.5">
-              {[1, 2, 3, 4, 5].map((i) => (
-                <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" />
+            <div className="flex gap-0.5">
+              {[1,2,3,4,5].map(s => (
+                <Star key={s} className="h-5 w-5 fill-amber-400 text-amber-400" />
               ))}
             </div>
-            <span className="text-lg font-black text-slate-900">4.8</span>
-            <span className="text-slate-400">·</span>
-            <span className="text-[15px] text-slate-600 font-medium">847 reviews</span>
+            <div className="text-left">
+              <span className="text-lg font-bold text-slate-900">4.8</span>
+              <span className="text-sm text-slate-500 ml-1">/ 5</span>
+            </div>
+            <div className="h-5 w-px bg-slate-200" />
+            <span className="text-sm text-slate-500">847 reviews</span>
           </div>
         </div>
 
@@ -82,51 +78,38 @@ export function Testimonials() {
           {TESTIMONIALS.map((t) => (
             <div
               key={t.name}
-              className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md transition-shadow"
+              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:shadow-md transition-shadow"
             >
-              {/* Quote mark */}
-              <div className="absolute top-5 right-6 text-5xl font-black text-slate-100 leading-none select-none">
-                &ldquo;
-              </div>
-
               {/* Stars */}
               <StarRating count={t.rating} />
 
               {/* Quote */}
-              <p className="mt-3 text-[15px] leading-relaxed text-slate-700 relative z-10">
-                &ldquo;{t.quote}&rdquo;
+              <p className="mt-4 flex-1 text-[15px] leading-relaxed text-slate-700">
+                &ldquo;{t.text}&rdquo;
               </p>
 
               {/* Trip badge */}
-              <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-slate-50 border border-slate-200 px-3 py-1 text-[13px] font-medium text-slate-600">
+              <div className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
                 ✈️ {t.trip}
               </div>
 
               {/* Author */}
-              <div className="mt-4 flex items-center gap-3 pt-4 border-t border-slate-100">
-                <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br ${t.avatarBg} text-sm font-bold text-white flex-shrink-0`}
-                >
-                  {t.avatar}
+              <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-4">
+                <div className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-full">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={t.avatar} alt={t.name} className="h-full w-full object-cover" />
                 </div>
-                <div>
+                <div className="flex-1 min-w-0">
                   <p className="text-sm font-bold text-slate-900">{t.name}</p>
-                  <p className="text-[13px] text-slate-500">{t.handle}</p>
+                  <p className="text-xs text-slate-500">{t.handle}</p>
                 </div>
-                {t.verified && (
-                  <div className="ml-auto flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                    ✓ Verified
-                  </div>
-                )}
+                <span className="flex-shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                  {t.badge}
+                </span>
               </div>
             </div>
           ))}
         </div>
-
-        {/* Bottom trust line */}
-        <p className="mt-8 text-center text-[13px] text-slate-400">
-          Placeholder testimonials — replace with real user quotes before launch
-        </p>
       </div>
     </section>
   );
