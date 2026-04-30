@@ -1,0 +1,89 @@
+"use client";
+
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+
+const FAQS = [
+  {
+    q: "Do I need to create an account to try it?",
+    a: "No. You can upload a photo, analyze a URL, or use the trip wizard completely free — no signup required. You only need an account to save and share your trip after it's generated.",
+  },
+  {
+    q: "How accurate is the destination detection?",
+    a: "Very accurate for popular destinations. Our AI uses landmark recognition, architectural style, vegetation, and GPS metadata (when available) to identify locations. If it's unsure, it shows you alternative matches so you can pick the right one.",
+  },
+  {
+    q: "What does a generated trip plan actually include?",
+    a: "Every trip includes: a day-by-day itinerary with timed activities, a full budget breakdown by category (flights, hotels, food, activities, transit), curated hotel and restaurant picks, local tips and hidden gems, and a shareable link you can send to travel companions.",
+  },
+  {
+    q: "How much does it cost?",
+    a: "Your first trip is free. After that, individual trips are $2.99 each, or you can go unlimited with a Pro subscription at $9.99/month. There's no subscription required — pay only for what you use.",
+  },
+  {
+    q: "Can I edit the trip after it's generated?",
+    a: "Yes. You can regenerate any section, adjust the budget, change the number of days, swap hotels, and add personal notes. Pro users also get AI chat to refine any detail conversationally.",
+  },
+  {
+    q: "What types of photos work best?",
+    a: "Any travel photo works — Instagram screenshots, TikTok frames, Pinterest saves, or photos from your camera roll. Outdoor landmark shots work best. The AI can also read GPS data embedded in your phone photos for extra precision.",
+  },
+];
+
+export function FAQ() {
+  const [open, setOpen] = useState<number | null>(0);
+
+  return (
+    <section className="py-20 bg-slate-50 border-t border-slate-100">
+      <div className="mx-auto max-w-3xl px-4">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-600 mb-4">
+            Common questions
+          </div>
+          <h2 className="text-3xl font-black text-slate-900 sm:text-4xl tracking-[-0.025em]">
+            Everything you need to know
+          </h2>
+          <p className="mt-3 text-[17px] text-slate-500 max-w-xl mx-auto">
+            Still have questions?{" "}
+            <Link href="/snap-trip" className="text-blue-600 font-semibold hover:underline">
+              Just try it free
+            </Link>{" "}
+            — no signup needed.
+          </p>
+        </div>
+
+        {/* Accordion */}
+        <div className="space-y-3">
+          {FAQS.map((faq, i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm"
+            >
+              <button
+                onClick={() => setOpen(open === i ? null : i)}
+                className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left hover:bg-slate-50 transition-colors"
+                aria-expanded={open === i}
+              >
+                <span className="text-[15px] font-semibold text-slate-900 leading-snug">
+                  {faq.q}
+                </span>
+                <ChevronDown
+                  className={`h-5 w-5 flex-shrink-0 text-slate-400 transition-transform duration-200 ${
+                    open === i ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+              {open === i && (
+                <div className="px-6 pb-5">
+                  <p className="text-[15px] leading-relaxed text-slate-600">{faq.a}</p>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

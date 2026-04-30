@@ -27,6 +27,7 @@ import {
   TrendingUp,
   Wallet,
   CheckCircle2,
+  Timer,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -35,6 +36,34 @@ import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
 import { SocialProofBar, SocialProofTicker } from "@/components/social-proof-bar";
 import { EDITORIAL_IMAGES } from "@/lib/editorial-images";
 import { motion } from "@/components/ui/motion";
+import { Testimonials } from "@/components/landing/testimonials";
+import { FAQ } from "@/components/landing/faq";
+
+// ── Promo Countdown Timer ─────────────────────────────────────────
+
+function useCountdown() {
+  const [timeLeft, setTimeLeft] = useState({ h: 23, m: 59, s: 59 });
+  useEffect(() => {
+    const key = "promoDeadline";
+    let deadline = Number(sessionStorage.getItem(key) || "0");
+    if (!deadline || deadline < Date.now()) {
+      deadline = Date.now() + 24 * 60 * 60 * 1000;
+      sessionStorage.setItem(key, String(deadline));
+    }
+    function tick() {
+      const diff = Math.max(0, deadline - Date.now());
+      setTimeLeft({
+        h: Math.floor(diff / 3600000),
+        m: Math.floor((diff % 3600000) / 60000),
+        s: Math.floor((diff % 60000) / 1000),
+      });
+    }
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return timeLeft;
+}
 
 // ── Plan My Trip Wizard ───────────────────────────────────────────
 
@@ -85,7 +114,7 @@ const WIZARD_STEPS = [
   },
 ];
 
-function PlanWizard({ user }: { user: { id: string } | null }) {
+function PlanWizard() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [selections, setSelections] = useState<Record<string, string | number>>({});
@@ -115,11 +144,8 @@ function PlanWizard({ user }: { user: { id: string } | null }) {
         season: getSeason(),
       });
       const destination = `/plan/surprise?${params.toString()}`;
-      if (user) {
-        router.push(destination);
-      } else {
-        router.push(`/auth/signup?redirect=${encodeURIComponent(destination)}`);
-      }
+      // Always go to snap-trip — guests can generate, saving is gated after they see results
+      router.push(destination.replace("/plan/surprise", "/snap-trip"));
     }
   }
 
@@ -229,6 +255,12 @@ const GALLERY = EDITORIAL_IMAGES.gallery;
 
 const DESTINATIONS_SHOWCASE = EDITORIAL_IMAGES.destinations;
 
+const EXAMPLE_PHOTOS = [
+  { src: "https://images.unsplash.com/photo-1545569341-9eb8b30979d9?w=120&q=80&auto=format&fit=crop", label: "Kyoto" },
+  { src: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=120&q=80&auto=format&fit=crop", label: "Santorini" },
+  { src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=120&q=80&auto=format&fit=crop", label: "Nepal" },
+];
+
 export default function LandingPage() {
   const { user, loading } = useAuth();
   const router = useRouter();
@@ -239,6 +271,7 @@ export default function LandingPage() {
   const [snapError, setSnapError] = useState<string | null>(null);
   const [detectStep, setDetectStep] = useState(0);
   const [funFact, setFunFact] = useState(0);
+  const countdown = useCountdown();
 
   const DETECT_STEPS = [
     { icon: "🔍", text: "Reading the image..." },
@@ -341,12 +374,16 @@ export default function LandingPage() {
 
   return (
     <div className="flex flex-col">
-      {/* ── Promo Banner ──────────────────────────────────── */}
+      {/* ── Promo Banner with Countdown ───────────────────────── */}
       <div className="bg-blue-600 text-white text-center py-2.5 px-4 text-[13px] sm:text-[15px] font-medium">
-        <Link href="/pricing?offer=first_trip" className="flex items-center justify-center gap-2 hover:underline">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Limited offer: First AI trip just <strong>$2.99</strong> (40% off) — Plan your dream trip today</span>
-          <ArrowRight className="h-3.5 w-3.5" />
+        <Link href="/pricing?offer=first_trip" className="flex items-center justify-center gap-2 hover:underline flex-wrap">
+          <Sparkles className="h-3.5 w-3.5 flex-shrink-0" />
+          <span>Limited offer: First AI trip just <strong>$2.99</strong> (40% off)</span>
+          <span className="flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[12px] font-bold tabular-nums">
+            <Timer className="h-3 w-3" />
+            {String(countdown.h).padStart(2,"0")}:{String(countdown.m).padStart(2,"0")}:{String(countdown.s).padStart(2,"0")}
+          </span>
+          <ArrowRight className="h-3.5 w-3.5 flex-shrink-0" />
         </Link>
       </div>
 
@@ -371,22 +408,27 @@ export default function LandingPage() {
           <div className="text-left">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/12 px-5 py-2 text-sm backdrop-blur-md">
               <Sparkles className="h-4 w-4 text-amber-300" />
-              <span className="font-semibold text-white">AI travel concierge from a photo</span>
-              <span className="text-white/40 hidden sm:inline">·</span>
-              <span className="text-white/80 hidden sm:inline">Free to try</span>
+              <span className="font-semibold text-white">AI travel planner from a photo</span>
             </div>
             <h1 className="max-w-3xl text-[2.75rem] font-black tracking-[-0.03em] leading-[1.05] sm:text-6xl lg:text-7xl xl:text-[5rem]">
-              Turn a saved travel photo into a trip you can actually take.
+              Drop a photo.
+              <br />
+              <span className="bg-gradient-to-r from-amber-300 via-orange-300 to-pink-300 bg-clip-text text-transparent">
+                Get a full trip plan
+              </span>
+              <br />
+              in 12 seconds.
             </h1>
-            <p className="mt-6 max-w-2xl text-[1.125rem] font-medium leading-[1.75] text-white/85 sm:text-xl">
-              Upload any Instagram, TikTok, Pinterest, or camera-roll image. SnapTrip identifies the place, budgets the trip, and builds a polished day-by-day itinerary in seconds.
+            <p className="mt-6 max-w-xl text-[1.125rem] font-medium leading-[1.75] text-white/85 sm:text-xl">
+              Destination detected. Budget broken down. Day-by-day itinerary built. Hotels and restaurants picked. All from one photo.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3 text-sm text-white/80">
-              {["Destination detection", "Budget planner", "Hotel + food picks", "Shareable itinerary"].map((item) => (
-                <span key={item} className="rounded-full border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur">
-                  {item}
-                </span>
-              ))}
+            {/* Prominent trust line */}
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] font-semibold text-white/90">
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" />Free to try</span>
+              <span className="text-white/30">·</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" />No signup needed</span>
+              <span className="text-white/30">·</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-emerald-400" />Results in ~12 seconds</span>
             </div>
 
             {/* Snap Upload Widget — PRIMARY CTA */}
@@ -418,7 +460,19 @@ export default function LandingPage() {
                 <p className="mt-2 text-sm text-white/70 sm:text-base">
                   or click to upload · JPG, PNG, WebP · Max 10MB
                 </p>
-                <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-[13px] text-white backdrop-blur">
+                {/* Example photo thumbnails */}
+                <div className="mt-5 flex items-center gap-3">
+                  <span className="text-[13px] text-white/60 flex-shrink-0">Try with:</span>
+                  <div className="flex gap-2">
+                    {EXAMPLE_PHOTOS.map((p) => (
+                      <div key={p.label} className="h-10 w-10 overflow-hidden rounded-lg border border-white/20 relative flex-shrink-0">
+                        <Image src={p.src} alt={p.label} fill className="object-cover" sizes="40px" />
+                      </div>
+                    ))}
+                  </div>
+                  <span className="text-[13px] text-white/50">or any travel photo</span>
+                </div>
+                <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-[13px] text-white backdrop-blur">
                   <Sparkles className="h-3.5 w-3.5 text-amber-300" />
                   <span>Works with TikTok, Instagram, Pinterest screenshots</span>
                 </div>
@@ -495,7 +549,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="hidden lg:block">
+          <div className="hidden md:block">
             <div className="snap-card-premium overflow-hidden text-slate-900">
               <div className="relative h-56">
                 <Image
@@ -574,7 +628,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <PlanWizard user={user} />
+          <PlanWizard />
         </div>
       </section>
 
@@ -950,48 +1004,44 @@ export default function LandingPage() {
       </section>
 
       {/* ── Popular Destinations Showcase ──────────────────── */}
-      <section className="order-30 py-20 bg-slate-50">
+      <section className="py-20 bg-slate-50">
         <div className="mx-auto max-w-6xl px-4">
-          <h2 className="mb-2 text-center text-3xl font-extrabold text-slate-900 sm:text-4xl tracking-[-0.02em]">
+          <h2 className="mb-2 text-center text-3xl font-black text-slate-900 sm:text-4xl tracking-[-0.025em]">
             Popular Destinations
           </h2>
           <p className="mb-12 text-center text-slate-500">
-            Explore trending destinations loved by travelers worldwide
+            Trending destinations — click any to start planning your trip
           </p>
           <div className="grid gap-6 md:grid-cols-3">
             {DESTINATIONS_SHOWCASE.map((dest) => {
-              const inner = (
-                <div className="group relative overflow-hidden rounded-2xl aspect-[4/5] cursor-pointer">
-                  <Image
-                    src={dest.src}
-                    alt={dest.name}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                  {dest.badge && (
-                    <div className="absolute top-4 left-4">
-                      <span className="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                        {dest.badge}
-                      </span>
-                    </div>
-                  )}
-                  <div className="absolute bottom-6 left-6 right-6">
-                    <h3 className="text-2xl font-bold text-white drop-shadow-lg">
-                      {dest.name}
-                    </h3>
-                    <div className="mt-2 flex items-center gap-1 text-white/80">
-                      <MapPin className="h-4 w-4" />
-                      <span className="text-sm">{dest.link ? "Plan your trek →" : "Click to explore"}</span>
+              const href = dest.link || `/snap-trip?destination=${encodeURIComponent(dest.name)}`;
+              return (
+                <Link key={dest.name} href={href}>
+                  <div className="group relative overflow-hidden rounded-2xl aspect-[4/5] cursor-pointer">
+                    <Image
+                      src={dest.src}
+                      alt={dest.name}
+                      fill
+                      className="object-cover transition-transform duration-700 group-hover:scale-110"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    {dest.badge && (
+                      <div className="absolute top-4 left-4">
+                        <span className="bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
+                          {dest.badge}
+                        </span>
+                      </div>
+                    )}
+                    <div className="absolute bottom-6 left-6 right-6">
+                      <h3 className="text-2xl font-bold text-white drop-shadow-lg">{dest.name}</h3>
+                      <div className="mt-2 flex items-center gap-1.5 text-white/80">
+                        <MapPin className="h-4 w-4" />
+                        <span className="text-sm font-medium">Plan this trip →</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-              return dest.link ? (
-                <Link key={dest.name} href={dest.link}>{inner}</Link>
-              ) : (
-                <div key={dest.name}>{inner}</div>
+                </Link>
               );
             })}
           </div>
@@ -1094,8 +1144,14 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── CTA Section with Background ────────────────────── */}
-      <section className="order-30 relative py-24 overflow-hidden">
+      {/* ── Testimonials ───────────────────────────────────── */}
+      <Testimonials />
+
+      {/* ── FAQ ────────────────────────────────────────────── */}
+      <FAQ />
+
+      {/* ── Final CTA Section ──────────────────────────────── */}
+      <section className="relative py-24 overflow-hidden">
         <div className="absolute inset-0">
           <Image
             src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1920&q=80&auto=format&fit=crop"
@@ -1109,10 +1165,10 @@ export default function LandingPage() {
         <div className="relative z-10 mx-auto max-w-2xl px-4 text-center text-white">
           <Camera className="mx-auto mb-5 h-12 w-12 text-amber-300" />
           <h2 className="text-3xl font-black sm:text-4xl lg:text-5xl tracking-[-0.025em]">
-            Ready to plan your next adventure?
+            Your next trip is one photo away.
           </h2>
           <p className="mt-4 text-lg text-white/80">
-            Upload a photo and try it now — no signup needed.
+            Drop a photo and get a full trip plan in 12 seconds — free, no signup needed.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link href="/snap-trip">
@@ -1121,20 +1177,21 @@ export default function LandingPage() {
                 className="h-14 rounded-xl bg-white text-slate-900 px-10 text-base font-semibold hover:bg-white/90 shadow-xl"
               >
                 <Camera className="mr-2 h-5 w-5" />
-                Try Snap Mode Free
+                Try It Free — No Signup
               </Button>
             </Link>
-            <Link href="/auth/signup">
+            <Link href="/pricing?offer=first_trip">
               <Button
                 size="lg"
                 variant="outline"
                 className="h-14 rounded-xl border-white/30 bg-white/10 px-10 text-base font-semibold text-white backdrop-blur hover:bg-white/20"
               >
-                Sign Up
+                See Pricing
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
           </div>
+          <p className="mt-4 text-sm text-white/50">First trip free · No credit card required</p>
         </div>
       </section>
 
