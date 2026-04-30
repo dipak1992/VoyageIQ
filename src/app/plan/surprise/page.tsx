@@ -36,7 +36,7 @@ export default function SurprisePlanPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { trip, loading, error, stage, generateTrip, retry, reset } = useTrip();
+  const { trip, loading, error, stage, generateTrip, regenerateTrip, retry, reset } = useTrip();
 
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [savedMap, setSavedMap] = useState<Record<string, boolean>>({});
@@ -75,7 +75,8 @@ export default function SurprisePlanPage() {
       travelPace: "moderate",
       season: (searchParams.get("season") as TripInputData["season"]) || "summer",
       departureCity: searchParams.get("departureCity") || "New York",
-      destinationCountry: undefined, // Let AI pick!
+      destinationCountry: searchParams.get("destinationCountry") || undefined,
+      specificDestination: searchParams.get("specificDestination") || undefined,
       flexibility: "flexible",
       dietaryNeeds: [],
       accessibility: [],
@@ -180,6 +181,12 @@ export default function SurprisePlanPage() {
             Back to results
           </Button>
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => regenerateTrip("Make this trip cheaper", {}, "make_cheaper")} disabled={loading}>
+              <RefreshCw className="mr-2 h-4 w-4" />Make cheaper
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => regenerateTrip("Make this trip easier", {}, "make_easier")} disabled={loading}>
+              <CheckCircle2 className="mr-2 h-4 w-4" />Make easier
+            </Button>
             <Button variant="outline" size="sm" onClick={() => downloadTripPDF(trip)}>
               <Download className="mr-2 h-4 w-4" />PDF
             </Button>
@@ -219,12 +226,41 @@ export default function SurprisePlanPage() {
 
         <Card className="mb-6">
           <CardContent className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:col-span-2 lg:col-span-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-sm font-bold uppercase tracking-wide text-emerald-700">Can you realistically take this?</p>
+                  <p className="mt-1 text-3xl font-extrabold text-emerald-950">{selectedDest.confidence.score}/100</p>
+                </div>
+                <p className="max-w-xl text-sm leading-relaxed text-emerald-900">{selectedDest.confidence.summary}</p>
+              </div>
+            </div>
             <ScoreBar label="Trip Fit" value={selectedDest.scores.tripFitScore} />
             <ScoreBar label="Budget Fit" value={selectedDest.scores.budgetFitScore} />
             <ScoreBar label="Travel Ease" value={selectedDest.scores.travelEaseScore} />
             <ScoreBar label="Interest Match" value={selectedDest.scores.interestMatchScore} />
             <ScoreBar label="Group Compat" value={selectedDest.scores.groupCompatScore} />
             <ScoreBar label="Confidence" value={selectedDest.scores.confidenceScore} />
+          </CardContent>
+        </Card>
+
+        <Card className="mb-6">
+          <CardContent className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["Budget", selectedDest.decisionSignals.budgetStatusLabel],
+              ["Visa", selectedDest.decisionSignals.visaComplexity],
+              ["Airport transfer", selectedDest.decisionSignals.airportTransferLabel],
+              ["Stress", selectedDest.decisionSignals.stressLevel],
+              ["Hidden costs", selectedDest.decisionSignals.hiddenCostRisk],
+              ["Best month", selectedDest.decisionSignals.bestMonth],
+              ["Family reality", selectedDest.decisionSignals.familyRealityLabel],
+              ["Weather", selectedDest.decisionSignals.weatherRisk],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-slate-50 p-3">
+                <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</p>
+                <p className="mt-1 font-extrabold capitalize text-slate-950">{value}</p>
+              </div>
+            ))}
           </CardContent>
         </Card>
 

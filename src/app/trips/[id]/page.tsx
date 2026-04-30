@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  AlertTriangle,
   Bus,
   Camera,
   CalendarDays,
@@ -17,6 +18,7 @@ import {
   Edit3,
   FileText,
   Clock,
+  CloudSun,
   DollarSign,
   Hotel,
   Luggage,
@@ -74,6 +76,7 @@ export default function TripDetailPage({
   const [note, setNote] = useState("");
   const [notes, setNotes] = useState<Array<{ id: string; content: string; createdAt: string }>>([]);
   const [savingNote, setSavingNote] = useState(false);
+  const [comfortLevel, setComfortLevel] = useState(50);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -149,6 +152,10 @@ export default function TripDetailPage({
     { icon: ClipboardCheck, label: "Bookings", done: primaryDestination.itinerary.length > 0 },
   ];
   const completedReadiness = readinessItems.filter((item) => item.done).length;
+  const comfortEstimate = Math.round(
+    primaryDestination.estimatedTotal.min +
+    ((primaryDestination.estimatedTotal.premium - primaryDestination.estimatedTotal.min) * comfortLevel) / 100
+  );
 
   const handleShare = async () => {
     if (sharing) return;
@@ -323,6 +330,15 @@ export default function TripDetailPage({
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             Weather-safe
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSmartRewrite("stress_free")}
+            disabled={!!rewriting}
+            className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Stress-free
           </button>
           <a href="#compare" className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50">
             <Route className="h-3.5 w-3.5" />
@@ -541,7 +557,7 @@ export default function TripDetailPage({
               ))}
             </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              {primaryDestination.smartRewriteActions.slice(0, 6).map((action) => (
+              {primaryDestination.smartRewriteActions.slice(0, 10).map((action) => (
                 <Button
                   key={action.type}
                   variant={action.isPremium ? "outline" : "default"}
@@ -596,6 +612,36 @@ export default function TripDetailPage({
                     {label}
                   </span>
                   {done ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <span className="text-[12px] font-medium text-slate-400">To do</span>}
+                </div>
+              ))}
+            </div>
+          </SidePanel>
+
+          <SidePanel title="Logistics reality" icon={Plane}>
+            <div className="grid grid-cols-2 gap-2 text-center">
+              {[
+                ["Airport", `${primaryDestination.decisionSignals.airportTransferScore}/100`, primaryDestination.decisionSignals.airportTransferLabel],
+                ["Visa", primaryDestination.decisionSignals.visaComplexity, "Complexity"],
+                ["Stress", primaryDestination.decisionSignals.stressLevel, "Trip load"],
+                ["Weather", primaryDestination.decisionSignals.weatherRisk, "Season risk"],
+              ].map(([label, value, sub]) => (
+                <div key={label} className="rounded-xl bg-slate-50 p-3">
+                  <p className="font-extrabold capitalize text-slate-950">{value}</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+                  <p className="mt-1 text-[11px] text-slate-400">{sub}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 space-y-2">
+              {[
+                { icon: Plane, text: primaryDestination.decisionSignals.airportTransferLabel === "Simple landing" ? "Arrival should be straightforward, but save your transfer plan anyway." : "Pre-plan your airport transfer before landing." },
+                { icon: ShieldCheck, text: primaryDestination.decisionSignals.visaSummary },
+                { icon: CloudSun, text: primaryDestination.decisionSignals.stressFreeSummary },
+                { icon: Users, text: primaryDestination.decisionSignals.familyRealitySummary },
+              ].map(({ icon: Icon, text }) => (
+                <div key={text} className="flex gap-2 rounded-xl border border-slate-200 p-3 text-sm leading-relaxed text-slate-600">
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                  <span>{text}</span>
                 </div>
               ))}
             </div>
@@ -693,7 +739,7 @@ export default function TripDetailPage({
               ))}
             </div>
             <div className="mt-4 space-y-3">
-              {primaryDestination.budgetBreakdown.slice(0, 6).map((item) => {
+              {primaryDestination.budgetBreakdown.map((item) => {
                 const pct = Math.round((item.amount.realistic / primaryDestination.estimatedTotal.realistic) * 100);
                 return (
                   <div key={item.label}>
@@ -707,6 +753,38 @@ export default function TripDetailPage({
                   </div>
                 );
               })}
+            </div>
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-amber-900">
+                <AlertTriangle className="h-4 w-4" />
+                Hidden cost detector
+              </div>
+              <div className="mt-2 space-y-1.5">
+                {primaryDestination.decisionSignals.hiddenCostWarnings.slice(0, 4).map((warning) => (
+                  <p key={warning} className="text-xs leading-relaxed text-amber-800">{warning}</p>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-extrabold text-blue-950">Budget vs comfort slider</p>
+                  <p className="mt-1 text-xs text-blue-800">Move toward cheaper stays or better location/comfort.</p>
+                </div>
+                <p className="text-lg font-black text-blue-950">${comfortEstimate.toLocaleString()}</p>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={comfortLevel}
+                onChange={(e) => setComfortLevel(Number(e.target.value))}
+                className="mt-3 w-full accent-blue-600"
+              />
+              <div className="mt-1 flex justify-between text-[11px] font-semibold text-blue-800">
+                <span>Cheapest realistic</span>
+                <span>More comfort</span>
+              </div>
             </div>
           </SidePanel>
 

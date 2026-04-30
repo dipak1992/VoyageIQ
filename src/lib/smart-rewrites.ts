@@ -35,6 +35,12 @@ export function smartRewriteAdjustments(
         interests: Array.from(new Set([...input.interests, "museums", "indoor activities", "food"])),
         flexibility: "flexible",
       };
+    case "stress_free":
+      return {
+        travelPace: "relaxed",
+        flexibility: "moderate",
+        accessibility: Array.from(new Set([...input.accessibility, "easy transfers", "later mornings", "fewer hotel changes"])),
+      };
     case "reduce_walking":
       return {
         travelPace: "relaxed",
@@ -45,6 +51,19 @@ export function smartRewriteAdjustments(
         travelPace: input.travelPace === "packed" ? "moderate" : input.travelPace,
         interests: Array.from(new Set([...input.interests, "local neighborhoods", "crowd avoidance"])),
         flexibility: "flexible",
+      };
+    case "weekend_escape":
+      return {
+        days: Math.min(input.days, 3),
+        budget: Math.min(input.budget, 900),
+        travelPace: input.travelPace === "packed" ? "moderate" : input.travelPace,
+        flexibility: "flexible",
+        interests: Array.from(new Set([...input.interests, "weekend getaway", "easy logistics"])),
+      };
+    case "budget_comfort":
+      return {
+        flexibility: "flexible",
+        interests: Array.from(new Set([...input.interests, "good value", "central location", "comfort tradeoffs"])),
       };
     case "add_adventure":
       return {
@@ -66,8 +85,11 @@ export function smartRewriteFeedback(type: SmartRewriteType): string {
     more_romantic: "Tune the trip for a couple with scenic meals, calmer pacing, and memorable moments.",
     family_friendly: "Make the plan realistic for a family with breaks, kid-safe activities, and early dinners.",
     rain_safe: "Make the itinerary weather-safe with indoor swaps and rainy-day alternatives.",
+    stress_free: "Make the trip calmer with fewer transfers, later starts, and less decision fatigue.",
     reduce_walking: "Reduce walking distance and cluster activities near transit or the hotel area.",
     avoid_crowds: "Avoid peak hours, tourist traps, and high-crowd neighborhoods where possible.",
+    weekend_escape: "Turn this into a short weekend escape from the departure city with low-friction logistics.",
+    budget_comfort: "Show the tradeoff between cheaper total cost and comfort or location quality.",
     add_adventure: "Add outdoor and active experiences while keeping safety and logistics realistic.",
     slow_down: "Slow the trip down with fewer daily commitments and more recovery time.",
   };

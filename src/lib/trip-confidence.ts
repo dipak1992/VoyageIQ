@@ -103,6 +103,16 @@ function hiddenCostRisk(estimatedRealistic: number, items: BudgetItem[]): RiskLe
   return "low";
 }
 
+function hiddenCostWarnings(items: BudgetItem[]): string[] {
+  const categories = new Set(["visa_permits", "airport_transfer", "emergency_buffer", "hidden_costs", "misc"]);
+  const warnings = items
+    .filter((item) => categories.has(item.category) && item.amount.realistic > 0)
+    .sort((a, b) => b.amount.realistic - a.amount.realistic)
+    .slice(0, 4)
+    .map((item) => `${item.label}: about $${item.amount.realistic.toLocaleString()}${item.notes ? ` (${item.notes})` : ""}`);
+  return warnings.length ? warnings : ["No major hidden-cost categories detected beyond the main budget."];
+}
+
 function crowdRisk(input: TripInputData, peakMonths?: string[]): RiskLevel {
   const months = SEASON_MONTHS[input.season] ?? [];
   const peakSet = new Set((peakMonths ?? []).map((m) => m.toLowerCase()));
@@ -135,6 +145,64 @@ function travelEaseLabel(score: number) {
   return "Complex logistics";
 }
 
+function airportTransferScore(params: {
+  input: TripInputData;
+  country: string;
+  infrastructureIdx?: number;
+  travelEaseScore: number;
+}): number {
+  const country = params.country.toLowerCase();
+  const base = params.travelEaseScore * 0.5 + ((params.infrastructureIdx ?? 3) / 5) * 0.5;
+  const adjustment =
+    /japan|france|italy|spain|portugal|canada/.test(country)
+      ? 0.08
+      : /nepal|india|vietnam|indonesia|thailand|mexico/.test(country)
+        ? -0.06
+        : 0;
+  const familyPenalty = params.input.travelerType === "family" ? 0.06 : 0;
+  return Math.max(0.2, Math.min(0.95, base + adjustment - familyPenalty));
+}
+
+function airportTransferLabel(score: number) {
+  if (score >= 0.78) return "Simple landing";
+  if (score >= 0.56) return "Plan transfer";
+  return "Arrival friction";
+}
+
+function stressRisk(params: {
+  input: TripInputData;
+  travelEaseScore: number;
+  airportScore: number;
+  crowd: RiskLevel;
+  weather: RiskLevel;
+}): RiskLevel {
+  const pacePenalty = params.input.travelPace === "packed" ? 0.18 : params.input.travelPace === "moderate" ? 0.06 : 0;
+  const familyPenalty = params.input.travelerType === "family" ? 0.08 : 0;
+  const crowdPenalty = params.crowd === "high" ? 0.12 : params.crowd === "medium" ? 0.06 : 0;
+  const weatherPenalty = params.weather === "high" ? 0.1 : params.weather === "medium" ? 0.05 : 0;
+  const calmScore = params.travelEaseScore * 0.45 + params.airportScore * 0.35 + (1 - pacePenalty - familyPenalty - crowdPenalty - weatherPenalty) * 0.2;
+  return riskFromScore(calmScore);
+}
+
+function familyReality(input: TripInputData, travelEaseScore: number, airportScore: number): { label: string; summary: string; score: number } {
+  if (input.travelerType !== "family") {
+    return {
+      label: "Not family-specific",
+      summary: "Switch to family mode to check stroller pain, nap windows, food flexibility, and transit burden.",
+      score: 0.72,
+    };
+  }
+  const score = Math.max(0.25, Math.min(0.95, travelEaseScore * 0.55 + airportScore * 0.25 + (input.travelPace === "relaxed" ? 0.2 : 0.05)));
+  return {
+    label: score >= 0.75 ? "Family realistic" : score >= 0.55 ? "Needs kid buffers" : "Hard with kids",
+    summary:
+      score >= 0.75
+        ? "Pace and logistics look workable for family travel."
+        : "Add later mornings, shorter transfer days, backup meals, and rest windows before booking.",
+    score,
+  };
+}
+
 function factor(
   key: TripConfidenceFactor["key"],
   label: string,
@@ -161,6 +229,13 @@ export function buildTripConfidence(params: {
   const visa = visaRisk(destination.country);
   const hidden = hiddenCostRisk(estimatedRealistic, budgetItems);
   const season = seasonScore(input, destination.bestMonths, destination.peakMonths);
+  const airport = airportTransferScore({
+    input,
+    country: destination.country,
+    infrastructureIdx: destination.infrastructureIdx,
+    travelEaseScore: scores.travelEaseScore,
+  });
+  const family = familyReality(input, scores.travelEaseScore, airport);
   const pace =
     input.travelPace === "packed" && destination.daysAllocated <= 3
       ? 0.55
@@ -187,8 +262,10 @@ export function buildTripConfidence(params: {
     factor("visa", "Visa complexity", scoreFromRisk(visa), `${destination.country} looks ${visa} complexity for planning. Verify rules before booking.`),
     factor("safety", "Safety and comfort", safety, "Safety, infrastructure, and traveler-type fit are blended here."),
     factor("transit", "Transit difficulty", transit, "Measures likely ease of getting around after arrival."),
+    factor("airportTransfer", "Airport transfer simplicity", airport, airport >= 0.78 ? "Arrival should be straightforward after a long travel day." : "Plan your airport transfer before landing to avoid friction."),
     factor("pace", "Pace realism", pace, input.travelPace === "packed" ? "Packed trips need careful route discipline." : "Pace looks manageable for the trip length."),
     factor("group", "Traveler fit", scores.groupCompatScore, `Fit for ${input.travelerType} travel style.`),
+    factor("familyReality", "Family reality", family.score, family.summary),
     factor("hiddenCosts", "Hidden cost risk", scoreFromRisk(hidden), "Includes permits, transfers, buffers, tips, and miscellaneous costs."),
   ];
 
@@ -199,8 +276,9 @@ export function buildTripConfidence(params: {
     scoreFromRisk(visa) * 0.1 +
     safety * 0.12 +
     transit * 0.1 +
+    airport * 0.06 +
     pace * 0.08 +
-    scoreFromRisk(hidden) * 0.07;
+    scoreFromRisk(hidden) * 0.05;
   const score = Math.round(Math.max(0.1, Math.min(1, weighted)) * 100);
   const label = labelForConfidence(score);
   const summary =
@@ -226,6 +304,14 @@ export function buildDecisionSignals(params: {
   const visa = visaRisk(destination.country);
   const crowd = crowdRisk(input, destination.peakMonths);
   const weather = weatherRisk(input, destination.bestMonths);
+  const airportScore = airportTransferScore({
+    input,
+    country: destination.country,
+    infrastructureIdx: destination.infrastructureIdx,
+    travelEaseScore: scores.travelEaseScore,
+  });
+  const stress = stressRisk({ input, travelEaseScore: scores.travelEaseScore, airportScore, crowd, weather });
+  const family = familyReality(input, scores.travelEaseScore, airportScore);
   const knownFor = (destination.knownFor ?? []).slice(0, 3);
 
   const watchOutFor = [
@@ -234,6 +320,9 @@ export function buildDecisionSignals(params: {
     crowd !== "low" ? "Peak timing can raise prices and crowd pressure." : "",
     visa !== "low" ? "Entry rules should be verified before booking." : "",
     hidden !== "low" ? "Transfers, permits, tips, or buffers may surprise you." : "",
+    airportScore < 0.56 ? "Arrival transfer could be confusing, expensive, or tiring." : "",
+    stress !== "low" ? "Trip may feel stressful unless pacing is simplified." : "",
+    input.travelerType === "family" && family.score < 0.7 ? "Family travel needs more breaks and logistics buffers." : "",
   ].filter(Boolean);
 
   const betterIf = [
@@ -241,6 +330,8 @@ export function buildDecisionSignals(params: {
     weather !== "low" ? `Travel closer to ${firstBestMonth(destination.bestMonths, input.season)}.` : "",
     crowd !== "low" ? "Start earlier in the day and avoid peak neighborhoods." : "",
     scores.travelEaseScore < 0.65 ? "Reduce hotel changes and keep transfers simple." : "",
+    airportScore < 0.56 ? "Pre-book an airport pickup or sleep near the arrival transit line." : "",
+    stress !== "low" ? "Use stress-free mode for fewer transfers, later starts, and fewer daily commitments." : "",
   ].filter(Boolean);
 
   return {
@@ -252,6 +343,17 @@ export function buildDecisionSignals(params: {
     crowdLevel: crowd,
     hiddenCostRisk: hidden,
     travelEaseLabel: travelEaseLabel(scores.travelEaseScore),
+    airportTransferScore: Math.round(airportScore * 100),
+    airportTransferLabel: airportTransferLabel(airportScore),
+    stressLevel: stress,
+    stressFreeSummary:
+      stress === "low"
+        ? "Logistics look calm enough for the selected pace."
+        : "Use stress-free mode to reduce transfers, later mornings, hotel changes, and crowd pressure.",
+    familyRealityLabel: family.label,
+    familyRealitySummary: family.summary,
+    visaSummary: `${destination.country} is ${visa} visa complexity from the current planning data. Non-U.S. passports should verify official entry rules before booking.`,
+    hiddenCostWarnings: hiddenCostWarnings(budgetItems),
     bestFor: [
       ...knownFor,
       input.travelerType === "family" ? "family-friendly pacing" : "",
@@ -281,8 +383,11 @@ export function buildSmartRewriteActions(input: TripInputData, destination?: Des
     { type: "more_romantic", label: "More romantic", description: "Tune stays, meals, and pacing for couples.", isPremium: true },
     { type: "family_friendly", label: "Family-friendly", description: "Add kid-safe pacing, breaks, and practical logistics.", isPremium: true },
     { type: "rain_safe", label: "Rain-safe", description: "Add indoor swaps and weather-safe day structure.", isPremium: true },
+    { type: "stress_free", label: "Stress-free", description: "Fewer transfers, later mornings, and calmer logistics.", isPremium: true },
     { type: "reduce_walking", label: "Reduce walking", description: "Lower walking intensity and cluster activities.", isPremium: true },
     { type: "avoid_crowds", label: "Avoid crowds", description: "Shift timing and neighborhoods away from peak pressure.", isPremium: true },
+    { type: "weekend_escape", label: "Weekend escape", description: "Compress the idea into a short trip from your city.", isPremium: true },
+    { type: "budget_comfort", label: "Budget vs comfort", description: "Show tradeoffs between cheaper stays, better location, and comfort.", isPremium: true },
     { type: "add_adventure", label: "Add adventure", description: "Increase outdoor and active experiences safely.", isPremium: true },
     { type: "slow_down", label: "Slow down", description: "Create a calmer version with fewer daily commitments.", isPremium: false },
   ];
@@ -357,6 +462,12 @@ export function buildNepalReadiness(params: {
     bestSeasonMatch: params.bestSeasonMatch,
     fitnessMatch,
     dailyElevationNote: altitudeRisk === "high" ? "Keep ascent conservative and never skip acclimatization days." : "Daily elevation profile is manageable with steady pacing.",
+    permitRuleSummary: guideRequirement === "required"
+      ? "Restricted-area rules require licensed guide or agency support. Verify current permits before paying deposits."
+      : "Permits are required, but this route is generally more flexible than restricted areas. Verify current rules before booking.",
+    altitudeSafetyActions: altitudeRisk === "high"
+      ? ["Add acclimatization days", "Avoid rapid ascent above 3,000m", "Know AMS symptoms", "Carry insurance covering high altitude"]
+      : ["Keep a steady ascent", "Hydrate well", "Monitor headaches or nausea"],
     teahouseCostEstimate: params.teahouseCostEstimate,
     gearChecklist: params.gearChecklist.slice(0, 10),
     safetySummary: guideRequirement === "required"

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,6 +16,9 @@ import {
   Globe,
   Compass,
   RefreshCw,
+  ShieldCheck,
+  Plane,
+  AlertTriangle,
 } from "lucide-react";
 
 // ─── Constants ─────────────────────────────────────────────
@@ -50,6 +52,14 @@ const MONTH_SHORT = [
   "Dec",
 ];
 
+function seasonFromMonth(month: string) {
+  const index = MONTHS.findIndex((m) => m === month);
+  if (index >= 2 && index <= 4) return "spring";
+  if (index >= 5 && index <= 7) return "summer";
+  if (index >= 8 && index <= 10) return "fall";
+  return "winter";
+}
+
 const TRAVELER_TYPES = [
   { value: "solo", label: "Solo", icon: "🧳" },
   { value: "couple", label: "Couple", icon: "💑" },
@@ -77,15 +87,27 @@ interface Suggestion {
   emoji: string;
   whyPerfect: string;
   estimatedCost: number;
+  confidenceScore: number;
+  budgetStatus: "under_budget" | "slightly_over" | "too_expensive";
+  bestMonth: string;
+  visaComplexity: "low" | "medium" | "high";
+  airportTransferSimplicity: "simple" | "moderate" | "hard";
+  hiddenCostRisk: "low" | "medium" | "high";
+  stressLevel: "low" | "medium" | "high";
+  weatherRisk: "low" | "medium" | "high";
+  watchOutFor: string;
+  betterIf: string;
   activities: string[];
   bestFor: string;
 }
 
 export default function InspirePage() {
-  const { user, loading } = useAuth();
-  const router = useRouter();
+  const { loading } = useAuth();
 
   // Form state
+  const [quickRequest, setQuickRequest] = useState("5 days under $900 from Dallas");
+  const [departureCity, setDepartureCity] = useState("Dallas");
+  const [passportCountry, setPassportCountry] = useState("United States");
   const [budget, setBudget] = useState(3000);
   const [days, setDays] = useState(7);
   const [selectedMonth, setSelectedMonth] = useState(
@@ -109,12 +131,14 @@ export default function InspirePage() {
     return () => clearInterval(timer);
   }, [isLoading]);
 
-  // Auth guard
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push("/auth/login");
-    }
-  }, [user, loading, router]);
+  const parseQuickRequest = (value: string) => {
+    const dayMatch = value.match(/(\d+)\s*(day|days|night|nights)/i);
+    const budgetMatch = value.match(/(?:under|below|less than|for|budget)\s*\$?([\d,]+)/i) || value.match(/\$([\d,]+)/);
+    const fromMatch = value.match(/\bfrom\s+([a-zA-Z\s]+?)(?:\s+in\s+|\s+for\s+|\s+under\s+|$)/i);
+    if (dayMatch) setDays(Math.max(2, Math.min(14, Number(dayMatch[1]))));
+    if (budgetMatch) setBudget(Math.max(300, Math.min(10000, Number(budgetMatch[1].replace(/,/g, "")))));
+    if (fromMatch) setDepartureCity(fromMatch[1].trim());
+  };
 
   const handleGenerate = async () => {
     setIsLoading(true);
@@ -131,6 +155,9 @@ export default function InspirePage() {
           days,
           month: selectedMonth,
           travelerType,
+          departureCity,
+          passportCountry,
+          quickRequest,
         }),
       });
 
@@ -150,7 +177,7 @@ export default function InspirePage() {
     }
   };
 
-  if (loading || !user) {
+  if (loading) {
     return (
       <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -173,11 +200,10 @@ export default function InspirePage() {
             <Compass className="h-7 w-7 text-white" />
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-            Not sure where to go?
+            Cheapest Realistic Trip Finder
           </h1>
           <p className="mt-3 text-base sm:text-lg text-white/80 max-w-lg mx-auto">
-            Tell us your budget and dates — AI will surprise you with 3
-            perfect destinations
+            Ask something like “5 days under $900 from Dallas.” SnapTrip returns decision cards that answer whether you can actually take it.
           </p>
         </div>
       </div>
@@ -187,6 +213,44 @@ export default function InspirePage() {
       {/* ═══════════════════════════════════════════════════════ */}
       <div className="mx-auto max-w-3xl px-4 -mt-8 relative z-10">
         <div className="rounded-2xl bg-white shadow-xl border border-slate-200 p-6 sm:p-8">
+          <div className="mb-6 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+            <label className="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-2">
+              <Compass className="h-4 w-4 text-blue-600" />
+              Quick request
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                value={quickRequest}
+                onChange={(e) => setQuickRequest(e.target.value)}
+                onBlur={(e) => parseQuickRequest(e.target.value)}
+                placeholder="5 days under $900 from Dallas"
+                className="min-h-11 flex-1 rounded-xl border border-blue-100 bg-white px-4 text-sm font-medium text-slate-800 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
+              />
+              <Button type="button" variant="outline" className="bg-white" onClick={() => parseQuickRequest(quickRequest)}>
+                Parse
+              </Button>
+            </div>
+          </div>
+
+          <div className="mb-6 grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-slate-800">Departure city</label>
+              <input
+                value={departureCity}
+                onChange={(e) => setDepartureCity(e.target.value)}
+                className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-slate-800">Passport country</label>
+              <input
+                value={passportCountry}
+                onChange={(e) => setPassportCountry(e.target.value)}
+                className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+          </div>
+
           {/* Budget slider */}
           <div className="mb-6">
             <div className="flex items-center justify-between mb-3">
@@ -297,12 +361,12 @@ export default function InspirePage() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Finding your destinations...
+                Checking realistic options...
               </>
             ) : (
               <>
                 <Sparkles className="mr-2 h-5 w-5" />
-                Inspire Me
+                Find Cheapest Realistic Trips
               </>
             )}
           </Button>
@@ -320,7 +384,7 @@ export default function InspirePage() {
                 <Compass className="h-5 w-5 text-white animate-spin" />
               </div>
               <p className="text-sm font-semibold text-slate-700">
-                AI is exploring the world for you...
+                SnapTrip is checking what you can actually take...
               </p>
             </div>
             <p className="text-xs text-slate-500 animate-pulse">
@@ -357,15 +421,14 @@ export default function InspirePage() {
         <div className="mx-auto max-w-4xl px-4 mt-10 pb-16">
           <div className="text-center mb-6">
             <h2 className="text-xl font-bold text-slate-900">
-              Your AI-Picked Destinations
+              Cheapest realistic options
             </h2>
             <p className="text-sm text-slate-500 mt-1">
-              Based on ${budget.toLocaleString()} budget, {days} days in{" "}
-              {selectedMonth}
+              Based on ${budget.toLocaleString()} budget, {days} days from {departureCity || "your city"} in {selectedMonth}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {suggestions.map((s, i) => (
               <Card
                 key={`${s.countryCode}-${i}`}
@@ -400,12 +463,36 @@ export default function InspirePage() {
                   </p>
 
                   {/* Cost */}
-                  <div className="flex items-center gap-2 mb-4">
+                  <div className="flex flex-wrap items-center gap-2 mb-4">
                     <div className="flex items-center gap-1 bg-emerald-50 text-emerald-700 rounded-full px-3 py-1 text-sm font-semibold">
                       <DollarSign className="h-3.5 w-3.5" />~$
                       {s.estimatedCost.toLocaleString()}
                     </div>
-                    <span className="text-xs text-slate-400">total est.</span>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
+                      s.budgetStatus === "under_budget" ? "bg-emerald-100 text-emerald-700" : s.budgetStatus === "slightly_over" ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
+                    }`}>
+                      {s.budgetStatus.replace("_", " ")}
+                    </span>
+                  </div>
+
+                  <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Can I take it?</span>
+                      <span className="text-xl font-extrabold text-slate-950">{s.confidenceScore}/100</span>
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2 text-[12px]">
+                      {[
+                        { icon: Calendar, label: "Best", value: s.bestMonth },
+                        { icon: ShieldCheck, label: "Visa", value: s.visaComplexity },
+                        { icon: Plane, label: "Airport", value: s.airportTransferSimplicity },
+                        { icon: AlertTriangle, label: "Hidden", value: s.hiddenCostRisk },
+                      ].map(({ icon: Icon, label, value }) => (
+                        <div key={label} className="rounded-lg bg-white px-2 py-1.5">
+                          <p className="flex items-center gap-1 font-bold text-slate-500"><Icon className="h-3 w-3" />{label}</p>
+                          <p className="mt-0.5 capitalize text-slate-900">{value}</p>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Activities */}
@@ -428,11 +515,17 @@ export default function InspirePage() {
                       Best for {s.bestFor}
                     </span>
                   </div>
+                  <div className="mb-4 space-y-2 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                    <p><strong>Watch out:</strong> {s.watchOutFor}</p>
+                    <p><strong>Better if:</strong> {s.betterIf}</p>
+                  </div>
 
                   {/* CTA */}
-                  <Link href={`/plan/${s.countryCode.toLowerCase()}`}>
+                  <Link
+                    href={`/plan/surprise?surprise=true&budget=${budget}&days=${days}&travelerType=${travelerType}&season=${seasonFromMonth(selectedMonth)}&departureCity=${encodeURIComponent(departureCity || "")}&destinationCountry=${encodeURIComponent(s.country)}&specificDestination=${encodeURIComponent(s.city)}&interests=${encodeURIComponent("culture,food,easy logistics")}`}
+                  >
                     <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-sm font-semibold rounded-xl">
-                      Plan This Trip
+                      Build This Trip
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </Link>
@@ -450,7 +543,7 @@ export default function InspirePage() {
               className="border-slate-300 text-slate-600 hover:bg-slate-50 rounded-xl"
             >
               <RefreshCw className="mr-2 h-4 w-4" />
-              Show me 3 more
+              Show me more realistic options
             </Button>
           </div>
         </div>

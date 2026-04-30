@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScoreBar } from "./score-bar";
 import type { DestinationResult } from "@/types/trip";
-import { AlertTriangle, CalendarDays, ChevronRight, CloudSun, DollarSign, MapPin, Plane } from "lucide-react";
+import { AlertTriangle, CalendarDays, ChevronRight, CloudSun, DollarSign, MapPin, Plane, ShieldCheck, Users } from "lucide-react";
 import { getContinentImage } from "@/lib/unsplash";
 import { motion } from "@/components/ui/motion";
 
@@ -97,6 +97,10 @@ export function DestinationCard({ destination, onSelect }: DestinationCardProps)
             { icon: Plane, label: "Ease", value: signals.travelEaseLabel },
             { icon: CloudSun, label: "Best month", value: signals.bestMonth },
             { icon: CalendarDays, label: "Hidden costs", value: signals.hiddenCostRisk },
+            { icon: ShieldCheck, label: "Visa", value: signals.visaComplexity },
+            { icon: Plane, label: "Airport", value: signals.airportTransferLabel },
+            { icon: AlertTriangle, label: "Stress", value: signals.stressLevel },
+            { icon: Users, label: "Family", value: signals.familyRealityLabel },
           ].map(({ icon: Icon, label, value }) => (
             <div key={label} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
               <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-slate-500">
@@ -129,6 +133,10 @@ export function DestinationCard({ destination, onSelect }: DestinationCardProps)
           <div>
             <p className="font-bold text-slate-900">Watch out for</p>
             <p className="mt-1 text-slate-600">{signals.watchOutFor[0]}</p>
+          </div>
+          <div>
+            <p className="font-bold text-slate-900">Hidden cost detector</p>
+            <p className="mt-1 text-slate-600">{signals.hiddenCostWarnings[0]}</p>
           </div>
           <div>
             <p className="font-bold text-slate-900">Better if</p>

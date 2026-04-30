@@ -271,6 +271,10 @@ function TrekCard({ trek }: { trek: Trek }) {
       : trek.maxAltitudeM >= 4200
         ? "Guide recommended"
         : "Guide optional";
+  const altitudeRisk = trek.maxAltitudeM >= 5000 ? "High altitude risk" : trek.maxAltitudeM >= 3800 ? "Moderate altitude risk" : "Low altitude risk";
+  const permitRule = trek.permitRequired.some((p) => p.toLowerCase().includes("restricted"))
+    ? "Restricted-area rules: licensed guide or agency support required."
+    : "Standard permit route: verify current NTB/park rules before booking.";
   return (
     <div className="group rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-emerald-300 hover:shadow-lg transition-all">
       <div className="p-5">
@@ -298,6 +302,10 @@ function TrekCard({ trek }: { trek: Trek }) {
             <span>{trek.permitRequired.length} permit{trek.permitRequired.length === 1 ? "" : "s"}</span>
             <span>{trek.fitnessRequired} fitness</span>
             <span>${Math.round(trek.costUSD.min / trek.durationDays.max)}-${Math.round(trek.costUSD.max / trek.durationDays.min)}/day</span>
+          </div>
+          <div className="mt-3 space-y-1.5 text-[11px] leading-relaxed text-emerald-900">
+            <p><strong>Altitude:</strong> {altitudeRisk}. {trek.maxAltitudeM >= 5000 ? "Add acclimatization and watch AMS symptoms." : "Keep a steady ascent and hydrate."}</p>
+            <p><strong>Permit/rules:</strong> {permitRule}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-1 mb-4">

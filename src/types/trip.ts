@@ -48,7 +48,9 @@ export interface TripConfidenceFactor {
     | "transit"
     | "pace"
     | "group"
-    | "hiddenCosts";
+    | "hiddenCosts"
+    | "airportTransfer"
+    | "familyReality";
   label: string;
   score: number;
   risk: RiskLevel;
@@ -71,6 +73,14 @@ export interface DestinationDecisionSignals {
   crowdLevel: RiskLevel;
   hiddenCostRisk: RiskLevel;
   travelEaseLabel: string;
+  airportTransferScore: number;
+  airportTransferLabel: string;
+  stressLevel: RiskLevel;
+  stressFreeSummary: string;
+  familyRealityLabel: string;
+  familyRealitySummary: string;
+  visaSummary: string;
+  hiddenCostWarnings: string[];
   bestFor: string[];
   watchOutFor: string[];
   betterIf: string[];
@@ -82,8 +92,11 @@ export type SmartRewriteType =
   | "more_romantic"
   | "family_friendly"
   | "rain_safe"
+  | "stress_free"
   | "reduce_walking"
   | "avoid_crowds"
+  | "weekend_escape"
+  | "budget_comfort"
   | "add_adventure"
   | "slow_down";
 
@@ -103,6 +116,8 @@ export interface NepalReadiness {
   bestSeasonMatch: boolean;
   fitnessMatch: "good" | "stretch" | "not_recommended";
   dailyElevationNote: string;
+  permitRuleSummary: string;
+  altitudeSafetyActions: string[];
   teahouseCostEstimate: BudgetRange;
   gearChecklist: string[];
   safetySummary: string;
