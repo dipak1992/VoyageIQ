@@ -22,6 +22,7 @@ import { scoreNepalTrip } from "./scoring";
 import { generateNepalItinerary } from "./itinerary";
 import { generateSafetyWarnings } from "./safety";
 import { aiJsonRequest, AI_MODEL_FAST } from "@/lib/ai/client";
+import { buildNepalReadiness, enrichDestinationWithConfidence } from "@/lib/trip-confidence";
 
 export { generateSafetyWarnings } from "./safety";
 export { recommendTrek } from "./treks";
@@ -58,36 +59,68 @@ export async function runNepalPipeline(
     .map((w) => w.message)
     .join(" ");
 
+  const nepalReadiness = buildNepalReadiness({
+    maxAltitudeM: trek.maxAltitudeM,
+    difficulty: trek.difficulty,
+    permitRequirements: trek.permitRequired,
+    bestSeasonMatch: trek.bestSeasons.includes(input.season),
+    fitnessRequired: trek.fitnessRequired,
+    input,
+    teahouseCostEstimate: { min: 8, realistic: 15, premium: 40 },
+    gearChecklist: [
+      ...trek.equipment.essentials,
+      ...trek.equipment.clothing.slice(0, 4),
+      ...trek.equipment.gear.slice(0, 3),
+    ],
+    acclimatizationDays: trek.acclimatizationDays,
+  });
+
   // ───────────────── FREE TIER ─────────────────
   // 1 destination, stripped itinerary, 1 hotel/restaurant, upsell message.
   if (!isPro) {
-    const freeDest: DestinationResult = {
-      destinationSlug: `nepal-${trek.id}`,
-      name: trek.name,
-      country: "Nepal",
-      continent: "Asia",
-      rank: 1,
-      daysAllocated: Math.min(input.days, trek.durationDays.max),
-      imageUrl: getNepalImage(trek.id),
-      scores,
-      estimatedTotal: budget.total,
-      budgetBreakdown: budget.items.slice(0, 4),
-      itinerary: baseItinerary.map(stripDayDetails),
-      accommodations: [pickAccommodation(trek, "budget")],
-      restaurants: [
-        {
-          name: "Teahouse Dal Bhat",
-          cuisine: "Nepali",
-          priceLevel: 1,
-          meal: "lunch",
-          whyRecommended:
-            "Unlimited dal bhat refills at every teahouse — the trekker's fuel. ~$5–8.",
-          neighborhood: trek.region,
-        },
-      ],
-      explanation: `${trek.name} — max altitude ${trek.maxAltitudeM.toLocaleString()}m, ${trek.difficulty} difficulty, best in ${trek.bestSeasons.join("/")}. ${trek.description} ⭐ Upgrade to Pro for an AI-personalized day-by-day itinerary, full line-item budget, Kathmandu add-on, and ${NEPAL_TREKS.length - 1} alternative trek routes with booking guidance.`,
-      whyThisDestination: `Nepal is home to 8 of the world's 14 eight-thousanders. ${trek.name} matches your ${input.days}-day, $${input.budget} trip in ${input.season}. ${criticalWarnings.slice(0, 240)}`,
-    };
+    const freeDest: DestinationResult = enrichDestinationWithConfidence({
+      input,
+      source: {
+        name: trek.name,
+        country: "Nepal",
+        continent: "Asia",
+        costIndex: 2,
+        safetyIndex: 4,
+        infrastructureIdx: trek.difficulty === "extreme" ? 2 : 3,
+        bestMonths: trek.bestSeasons,
+        peakMonths: ["april", "october", "november"],
+        knownFor: trek.highlights,
+        daysAllocated: Math.min(input.days, trek.durationDays.max),
+      },
+      destination: ({
+        destinationSlug: `nepal-${trek.id}`,
+        name: trek.name,
+        country: "Nepal",
+        continent: "Asia",
+        rank: 1,
+        daysAllocated: Math.min(input.days, trek.durationDays.max),
+        imageUrl: getNepalImage(trek.id),
+        scores,
+        estimatedTotal: budget.total,
+        budgetBreakdown: budget.items.slice(0, 4),
+        itinerary: baseItinerary.map(stripDayDetails),
+        accommodations: [pickAccommodation(trek, "budget")],
+        restaurants: [
+          {
+            name: "Teahouse Dal Bhat",
+            cuisine: "Nepali",
+            priceLevel: 1,
+            meal: "lunch",
+            whyRecommended:
+              "Unlimited dal bhat refills at every teahouse — the trekker's fuel. ~$5–8.",
+            neighborhood: trek.region,
+          },
+        ],
+        nepalReadiness,
+        explanation: `${trek.name} — max altitude ${trek.maxAltitudeM.toLocaleString()}m, ${trek.difficulty} difficulty, best in ${trek.bestSeasons.join("/")}. ${trek.description} ⭐ Upgrade to Pro for an AI-personalized day-by-day itinerary, full line-item budget, Kathmandu add-on, and ${NEPAL_TREKS.length - 1} alternative trek routes with booking guidance.`,
+        whyThisDestination: `Nepal is home to 8 of the world's 14 eight-thousanders. ${trek.name} matches your ${input.days}-day, $${input.budget} trip in ${input.season}. ${criticalWarnings.slice(0, 240)}`,
+      } as DestinationResult),
+    });
     return [freeDest];
   }
 
@@ -105,54 +138,70 @@ export async function runNepalPipeline(
     ? ` Note: ${input.season} is off-season — expect variable conditions.`
     : "";
 
-  const primary: DestinationResult = {
-    destinationSlug: `nepal-${trek.id}`,
-    name: trek.name,
-    country: "Nepal",
-    continent: "Asia",
-    rank: 1,
-    daysAllocated: Math.min(input.days, trek.durationDays.max),
-    imageUrl: getNepalImage(trek.id),
-    scores,
-    estimatedTotal: budget.total,
-    budgetBreakdown: budget.items,
-    itinerary,
-    accommodations: [
-      pickAccommodation(trek, "comfort"),
-      pickAccommodation(trek, "budget"),
-    ],
-    restaurants: [
-      {
-        name: "New Everest Steak House",
-        cuisine: "Nepali / International",
-        priceLevel: 2,
-        meal: "dinner",
-        whyRecommended:
-          "Beloved Thamel institution — dal bhat, steaks, and apple pie after your trek.",
-        neighborhood: "Thamel, Kathmandu",
-      },
-      {
-        name: "Teahouse Dal Bhat",
-        cuisine: "Nepali",
-        priceLevel: 1,
-        meal: "lunch",
-        whyRecommended:
-          "Unlimited dal bhat refills at every teahouse — the trekker's fuel.",
-        neighborhood: trek.region,
-      },
-      {
-        name: "Momos & Co.",
-        cuisine: "Tibetan / Nepali",
-        priceLevel: 1,
-        meal: "breakfast",
-        whyRecommended:
-          "Steamed momos, tsampa porridge, yak butter tea — authentic mountain breakfast.",
-        neighborhood: "Namche Bazaar / Lakeside Pokhara",
-      },
-    ],
-    explanation: `${trek.name} is your best match: max altitude ${trek.maxAltitudeM.toLocaleString()}m, ${trek.difficulty} difficulty, ${trek.acclimatizationDays} acclimatization day(s) built in. Budget fit: ${Math.round(nepalScores.budgetFit * 100)}%. ${trek.description}${seasonNote} Alternative routes: ${alternativeTreks}.`,
-    whyThisDestination: `Nepal is home to 8 of the world's 14 eight-thousanders including Everest (8849m), Kangchenjunga, and Lhotse. ${trek.name} was selected based on your ${input.days}-day window, $${input.budget} budget, and ${input.season} travel dates. ${criticalWarnings}`,
-  };
+  const primary: DestinationResult = enrichDestinationWithConfidence({
+    input,
+    source: {
+      name: trek.name,
+      country: "Nepal",
+      continent: "Asia",
+      costIndex: 2,
+      safetyIndex: 4,
+      infrastructureIdx: trek.difficulty === "extreme" ? 2 : 3,
+      bestMonths: trek.bestSeasons,
+      peakMonths: ["april", "october", "november"],
+      knownFor: trek.highlights,
+      daysAllocated: Math.min(input.days, trek.durationDays.max),
+    },
+    destination: ({
+      destinationSlug: `nepal-${trek.id}`,
+      name: trek.name,
+      country: "Nepal",
+      continent: "Asia",
+      rank: 1,
+      daysAllocated: Math.min(input.days, trek.durationDays.max),
+      imageUrl: getNepalImage(trek.id),
+      scores,
+      estimatedTotal: budget.total,
+      budgetBreakdown: budget.items,
+      itinerary,
+      accommodations: [
+        pickAccommodation(trek, "comfort"),
+        pickAccommodation(trek, "budget"),
+      ],
+      restaurants: [
+        {
+          name: "New Everest Steak House",
+          cuisine: "Nepali / International",
+          priceLevel: 2,
+          meal: "dinner",
+          whyRecommended:
+            "Beloved Thamel institution — dal bhat, steaks, and apple pie after your trek.",
+          neighborhood: "Thamel, Kathmandu",
+        },
+        {
+          name: "Teahouse Dal Bhat",
+          cuisine: "Nepali",
+          priceLevel: 1,
+          meal: "lunch",
+          whyRecommended:
+            "Unlimited dal bhat refills at every teahouse — the trekker's fuel.",
+          neighborhood: trek.region,
+        },
+        {
+          name: "Momos & Co.",
+          cuisine: "Tibetan / Nepali",
+          priceLevel: 1,
+          meal: "breakfast",
+          whyRecommended:
+            "Steamed momos, tsampa porridge, yak butter tea — authentic mountain breakfast.",
+          neighborhood: "Namche Bazaar / Lakeside Pokhara",
+        },
+      ],
+      nepalReadiness,
+      explanation: `${trek.name} is your best match: max altitude ${trek.maxAltitudeM.toLocaleString()}m, ${trek.difficulty} difficulty, ${trek.acclimatizationDays} acclimatization day(s) built in. Budget fit: ${Math.round(nepalScores.budgetFit * 100)}%. ${trek.description}${seasonNote} Alternative routes: ${alternativeTreks}.`,
+      whyThisDestination: `Nepal is home to 8 of the world's 14 eight-thousanders including Everest (8849m), Kangchenjunga, and Lhotse. ${trek.name} was selected based on your ${input.days}-day window, $${input.budget} budget, and ${input.season} travel dates. ${criticalWarnings}`,
+    } as DestinationResult),
+  });
 
   // Add Kathmandu as a second destination if budget/days allow
   if (input.days >= 7 && budget.total.realistic < input.budget * 1.2) {
@@ -246,7 +295,7 @@ function pickAccommodation(trek: Trek, tier: "comfort" | "budget"): Accommodatio
 }
 
 function buildKathmanduDestination(base: DestinationScores): DestinationResult {
-  return {
+  const destination = {
     destinationSlug: "nepal-kathmandu",
     name: "Kathmandu Valley",
     country: "Nepal",
@@ -378,7 +427,36 @@ function buildKathmanduDestination(base: DestinationScores): DestinationResult {
       "Kathmandu is the gateway to all Nepal adventures — 7 UNESCO sites within the valley, vibrant Thamel bazaar, and the perfect acclimatization base before and after high-altitude treks.",
     whyThisDestination:
       "Every Nepal trip starts and ends in Kathmandu. 2 days here lets you experience ancient temples, collect permits, recover, and shop for souvenirs before flying home.",
-  };
+  } as DestinationResult;
+  return enrichDestinationWithConfidence({
+    destination,
+    input: {
+      budget: 1000,
+      currency: "USD",
+      days: 2,
+      travelerType: "solo",
+      travelers: 1,
+      interests: ["culture", "food"],
+      travelPace: "moderate",
+      season: "fall",
+      departureCity: "Kathmandu",
+      flexibility: "moderate",
+      dietaryNeeds: [],
+      accessibility: [],
+    },
+    source: {
+      name: "Kathmandu Valley",
+      country: "Nepal",
+      continent: "Asia",
+      costIndex: 2,
+      safetyIndex: 4,
+      infrastructureIdx: 3,
+      bestMonths: ["march", "april", "october", "november"],
+      peakMonths: ["october", "november"],
+      knownFor: ["culture", "temples", "food"],
+      daysAllocated: 2,
+    },
+  });
 }
 
 function getNepalImage(trekId: string): string {

@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   const user = await verifyToken(token);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { priceType, successPath, cancelPath } = await req.json(); // "pro_monthly" | "pro_yearly" | "per_trip" | "first_trip"
+  const { priceType, successPath, cancelPath } = await req.json(); // "pro_monthly" | "pro_yearly" | "per_trip" | "first_trip" | "trip_pack" | "premium_trip"
   const stripe = getStripe();
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
@@ -53,6 +53,14 @@ export async function POST(req: NextRequest) {
       break;
     case "first_trip":
       priceId = PRICES.FIRST_TRIP || PRICES.PER_TRIP;
+      mode = "payment";
+      break;
+    case "trip_pack":
+      priceId = PRICES.TRIP_PACK || PRICES.PER_TRIP;
+      mode = "payment";
+      break;
+    case "premium_trip":
+      priceId = PRICES.PREMIUM_TRIP || PRICES.PER_TRIP;
       mode = "payment";
       break;
     default:

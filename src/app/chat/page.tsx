@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -82,6 +82,7 @@ function formatMessage(text: string) {
 export default function ChatPage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
@@ -94,12 +95,22 @@ export default function ChatPage() {
   const [status, setStatus] = useState<MayaStatus | null>(null);
   const [statusLoading, setStatusLoading] = useState(true);
   const [limitReached, setLimitReached] = useState(false);
+  const [prefilledPrompt, setPrefilledPrompt] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  useEffect(() => {
+    if (prefilledPrompt) return;
+    const prompt = searchParams.get("prompt");
+    if (prompt) {
+      setInput(prompt);
+      setPrefilledPrompt(true);
+    }
+  }, [prefilledPrompt, searchParams]);
 
   // Fetch Maya usage status
   useEffect(() => {

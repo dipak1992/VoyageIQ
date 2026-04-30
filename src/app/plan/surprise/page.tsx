@@ -357,7 +357,7 @@ export default function SurprisePlanPage() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="h-5 w-5 text-blue-600" />
-                <h2 className="text-2xl font-bold">Realistic Trip Matches</h2>
+                <h2 className="text-2xl font-bold">Can you realistically take this trip?</h2>
               </div>
               <p className="text-muted-foreground">
                 {trip.input.days} days · ${trip.input.budget.toLocaleString()} budget · {trip.input.travelerType}

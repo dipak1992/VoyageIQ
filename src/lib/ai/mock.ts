@@ -1,6 +1,7 @@
 import type { DestinationResult, TripInputData } from "@/types/trip";
 import { calcTripFitScore } from "@/lib/scoring/engine";
 import { calculateBudget } from "@/lib/budget/engine";
+import { enrichDestinationWithConfidence } from "@/lib/trip-confidence";
 
 // ─── Country-specific mock destinations (all 77 supported countries) ──
 
@@ -419,7 +420,7 @@ export function generateMockTrip(input: TripInputData): DestinationResult[] {
 
     const hasKids = (input.kids ?? 0) > 0;
 
-    return {
+    const result = {
       destinationSlug: dest.slug,
       name: dest.name,
       country: dest.country,
@@ -465,6 +466,22 @@ export function generateMockTrip(input: TripInputData): DestinationResult[] {
       ],
       explanation: dest.whyThisDestination,
       whyThisDestination: dest.whyThisDestination,
-    };
+    } as DestinationResult;
+    return enrichDestinationWithConfidence({
+      destination: result,
+      input,
+      source: {
+        name: dest.name,
+        country: dest.country,
+        continent: dest.continent,
+        costIndex: dest.costIndex,
+        safetyIndex: dest.safetyIndex,
+        infrastructureIdx: dest.infrastructureIdx,
+        bestMonths: dest.bestMonths,
+        peakMonths: dest.peakMonths,
+        knownFor: dest.knownFor,
+        daysAllocated,
+      },
+    });
   });
 }

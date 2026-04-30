@@ -28,13 +28,15 @@ import {
 import { Suspense } from "react";
 import { JourneySteps, PublicTrustBar } from "@/components/public/public-conversion";
 
-type PriceType = "pro_monthly" | "pro_yearly" | "per_trip" | "first_trip";
+type PriceType = "pro_monthly" | "pro_yearly" | "per_trip" | "first_trip" | "trip_pack" | "premium_trip";
 
 const PRICE_LABELS: Record<PriceType, string> = {
   pro_monthly: "Pro monthly",
   pro_yearly: "Pro yearly",
   per_trip: "1 trip credit",
   first_trip: "First trip credit",
+  trip_pack: "3 trip pack",
+  premium_trip: "Premium trip",
 };
 
 const FEATURE_CONTEXT: Record<string, { title: string; text: string; recommended: PriceType }> = {
@@ -271,7 +273,7 @@ function PricingContent() {
               {featureContext?.title || "Choose once. Checkout in seconds."}
             </h2>
             <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
-              {featureContext?.text || "Pick unlimited Pro or a one-time trip credit. If you are not logged in, we will create your account first and continue checkout automatically."}
+              {featureContext?.text || "Pick unlimited Pro, a 3-trip pack, or one premium trip. If you are not logged in, we will create your account first and continue checkout automatically."}
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-slate-500">
               <span className="rounded-full bg-white px-3 py-1 ring-1 ring-slate-200">Secure Stripe checkout</span>
@@ -297,10 +299,19 @@ function PricingContent() {
                 disabled={!!checkoutLoading}
               >
                 <CreditCard className="mr-2 h-4 w-4" />
-                Buy one trip instead
+                Buy premium trip instead
+              </Button>
+              <Button
+                variant="outline"
+                className="h-11 w-full bg-white font-bold"
+                onClick={() => handleCheckout("trip_pack")}
+                disabled={!!checkoutLoading}
+              >
+                <CreditCard className="mr-2 h-4 w-4" />
+                Buy 3-trip pack
               </Button>
             </div>
-            <p className="mt-3 text-center text-xs text-slate-500">Subscription or one-time credit. No confusion, no second path.</p>
+            <p className="mt-3 text-center text-xs text-slate-500">Subscription, 3-trip pack, or one premium trip. Credits never expire.</p>
           </div>
         </div>
       </div>
@@ -474,23 +485,23 @@ function PricingContent() {
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100">
               <CreditCard className="h-6 w-6 text-amber-600" />
             </div>
-            <CardTitle>Per Trip</CardTitle>
+            <CardTitle>Premium Trip</CardTitle>
             <div className="mt-2">
               {!isPro && tripsUsed === 0 && tripCredits === 0 ? (
                 <>
-                  <span className="text-lg text-muted-foreground line-through mr-2">$4.99</span>
-                  <span className="text-4xl font-bold text-amber-600">$2.99</span>
+                  <span className="text-lg text-muted-foreground line-through mr-2">$14.99</span>
+                  <span className="text-4xl font-bold text-amber-600">$9.99</span>
                   <span className="text-muted-foreground">/trip</span>
                 </>
               ) : (
                 <>
-                  <span className="text-4xl font-bold">$4.99</span>
+                  <span className="text-4xl font-bold">$14.99</span>
                   <span className="text-muted-foreground">/trip</span>
                 </>
               )}
             </div>
             {!isPro && tripsUsed === 0 && tripCredits === 0 && (
-              <p className="text-[13px] text-amber-600 font-medium mt-1">First trip only — 40% off</p>
+              <p className="text-[13px] text-amber-600 font-medium mt-1">First premium trip only</p>
             )}
             <p className="mx-auto mt-2 max-w-[220px] text-[15px] leading-relaxed text-slate-500">
               Best when you want one polished trip decision without a subscription.
@@ -500,11 +511,11 @@ function PricingContent() {
             <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>1 premium trip check — itinerary plus confidence details</span>
+                <span>One polished premium trip — confidence layer, checklist, and export</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Make cheaper/easier rewrites for this trip</span>
+                <span>Compare 3 options and make cheaper/easier rewrites for this trip</span>
               </li>
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
@@ -523,15 +534,24 @@ function PricingContent() {
             <Button
               variant={!isPro && tripsUsed === 0 && tripCredits === 0 ? "default" : "outline"}
               className={`w-full ${!isPro && tripsUsed === 0 && tripCredits === 0 ? "bg-amber-500 hover:bg-amber-600 text-white" : ""}`}
-              onClick={() => handleCheckout(!isPro && tripsUsed === 0 && tripCredits === 0 ? "first_trip" : "per_trip")}
+              onClick={() => handleCheckout(!isPro && tripsUsed === 0 && tripCredits === 0 ? "first_trip" : "premium_trip")}
               disabled={!!checkoutLoading}
             >
-              {checkoutLoading === "per_trip" || checkoutLoading === "first_trip" ? (
+              {checkoutLoading === "premium_trip" || checkoutLoading === "first_trip" ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
                 <ArrowRight className="mr-2 h-4 w-4" />
               )}
-              {!isPro && tripsUsed === 0 && tripCredits === 0 ? "Get First Trip — $2.99" : "Buy 1 Trip Credit"}
+              {!isPro && tripsUsed === 0 && tripCredits === 0 ? "Get Premium Trip — $9.99" : "Buy Premium Trip"}
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full bg-white"
+              onClick={() => handleCheckout("trip_pack")}
+              disabled={!!checkoutLoading}
+            >
+              {checkoutLoading === "trip_pack" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CreditCard className="mr-2 h-4 w-4" />}
+              3-Trip Pack — $9.99
             </Button>
           </CardContent>
         </Card>

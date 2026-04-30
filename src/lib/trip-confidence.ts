@@ -1,0 +1,368 @@
+import type {
+  BudgetItem,
+  DestinationDecisionSignals,
+  DestinationResult,
+  DestinationScores,
+  NepalReadiness,
+  RiskLevel,
+  SmartRewriteAction,
+  TripConfidence,
+  TripConfidenceFactor,
+  TripInputData,
+} from "@/types/trip";
+
+type ConfidenceDestinationInput = {
+  name: string;
+  country: string;
+  continent: string;
+  costIndex?: number;
+  safetyIndex?: number;
+  infrastructureIdx?: number;
+  bestMonths?: string[];
+  peakMonths?: string[];
+  knownFor?: string[];
+  daysAllocated: number;
+};
+
+const SEASON_MONTHS: Record<string, string[]> = {
+  spring: ["march", "april", "may"],
+  summer: ["june", "july", "august"],
+  fall: ["september", "october", "november"],
+  winter: ["december", "january", "february"],
+};
+
+const VISA_COMPLEXITY_BY_COUNTRY: Record<string, RiskLevel> = {
+  japan: "low",
+  france: "low",
+  italy: "low",
+  spain: "low",
+  portugal: "low",
+  mexico: "low",
+  canada: "low",
+  thailand: "medium",
+  vietnam: "medium",
+  indonesia: "medium",
+  nepal: "medium",
+  india: "medium",
+  china: "high",
+  bhutan: "high",
+  russia: "high",
+};
+
+export function riskFromScore(score: number): RiskLevel {
+  if (score >= 0.75) return "low";
+  if (score >= 0.5) return "medium";
+  return "high";
+}
+
+function scoreFromRisk(risk: RiskLevel): number {
+  if (risk === "low") return 0.9;
+  if (risk === "medium") return 0.62;
+  return 0.32;
+}
+
+function labelForConfidence(score: number): TripConfidence["label"] {
+  if (score >= 80) return "High confidence";
+  if (score >= 62) return "Good with tradeoffs";
+  return "Needs work";
+}
+
+function formatMonth(month: string): string {
+  if (!month) return "Flexible dates";
+  return month.charAt(0).toUpperCase() + month.slice(1);
+}
+
+function firstBestMonth(bestMonths: string[] | undefined, season: string): string {
+  const seasonal = SEASON_MONTHS[season] ?? [];
+  const best = (bestMonths ?? []).map((m) => m.toLowerCase());
+  return formatMonth(best.find((m) => seasonal.includes(m)) ?? best[0] ?? seasonal[0] ?? "");
+}
+
+function seasonScore(input: TripInputData, bestMonths?: string[], peakMonths?: string[]) {
+  const months = SEASON_MONTHS[input.season] ?? [];
+  const bestSet = new Set((bestMonths ?? []).map((m) => m.toLowerCase()));
+  const peakSet = new Set((peakMonths ?? []).map((m) => m.toLowerCase()));
+  const bestOverlap = months.filter((m) => bestSet.has(m)).length;
+  const peakOverlap = months.filter((m) => peakSet.has(m)).length;
+  return Math.max(0.25, Math.min(1, 0.45 + bestOverlap * 0.2 - peakOverlap * 0.08));
+}
+
+function visaRisk(country: string): RiskLevel {
+  const key = country.toLowerCase();
+  return VISA_COMPLEXITY_BY_COUNTRY[key] ?? "medium";
+}
+
+function hiddenCostRisk(estimatedRealistic: number, items: BudgetItem[]): RiskLevel {
+  const hiddenCategories = new Set(["visa_permits", "airport_transfer", "emergency_buffer", "hidden_costs", "misc"]);
+  const hiddenTotal = items
+    .filter((item) => hiddenCategories.has(item.category))
+    .reduce((sum, item) => sum + item.amount.realistic, 0);
+  const ratio = hiddenTotal / Math.max(estimatedRealistic, 1);
+  if (ratio >= 0.18) return "high";
+  if (ratio >= 0.09) return "medium";
+  return "low";
+}
+
+function crowdRisk(input: TripInputData, peakMonths?: string[]): RiskLevel {
+  const months = SEASON_MONTHS[input.season] ?? [];
+  const peakSet = new Set((peakMonths ?? []).map((m) => m.toLowerCase()));
+  const overlap = months.filter((m) => peakSet.has(m)).length;
+  if (overlap >= 2) return "high";
+  if (overlap === 1) return "medium";
+  return "low";
+}
+
+function weatherRisk(input: TripInputData, bestMonths?: string[]): RiskLevel {
+  const score = seasonScore(input, bestMonths, []);
+  return riskFromScore(score);
+}
+
+function budgetStatus(input: TripInputData, realistic: number): DestinationDecisionSignals["budgetStatus"] {
+  if (realistic <= input.budget * 0.95) return "under_budget";
+  if (realistic <= input.budget * 1.15) return "slightly_over";
+  return "too_expensive";
+}
+
+function budgetStatusLabel(status: DestinationDecisionSignals["budgetStatus"]) {
+  if (status === "under_budget") return "Under budget";
+  if (status === "slightly_over") return "Slightly over";
+  return "Too expensive";
+}
+
+function travelEaseLabel(score: number) {
+  if (score >= 0.78) return "Easy transit";
+  if (score >= 0.58) return "Moderate logistics";
+  return "Complex logistics";
+}
+
+function factor(
+  key: TripConfidenceFactor["key"],
+  label: string,
+  score: number,
+  summary: string
+): TripConfidenceFactor {
+  return {
+    key,
+    label,
+    score: Math.round(score * 100),
+    risk: riskFromScore(score),
+    summary,
+  };
+}
+
+export function buildTripConfidence(params: {
+  input: TripInputData;
+  destination: ConfidenceDestinationInput;
+  scores: DestinationScores;
+  estimatedRealistic: number;
+  budgetItems: BudgetItem[];
+}): TripConfidence {
+  const { input, destination, scores, estimatedRealistic, budgetItems } = params;
+  const visa = visaRisk(destination.country);
+  const hidden = hiddenCostRisk(estimatedRealistic, budgetItems);
+  const season = seasonScore(input, destination.bestMonths, destination.peakMonths);
+  const pace =
+    input.travelPace === "packed" && destination.daysAllocated <= 3
+      ? 0.55
+      : input.travelPace === "relaxed" && destination.daysAllocated >= 4
+        ? 0.9
+        : 0.75;
+  const transit =
+    scores.travelEaseScore * 0.65 +
+    ((destination.infrastructureIdx ?? 3) / 5) * 0.35;
+  const safety =
+    ((destination.safetyIndex ?? 3) / 5) * 0.55 +
+    scores.groupCompatScore * 0.45;
+
+  const factors = [
+    factor(
+      "budget",
+      "Budget realism",
+      scores.budgetFitScore,
+      estimatedRealistic <= input.budget
+        ? "Realistic cost sits inside your stated budget."
+        : `Realistic cost is about $${Math.max(0, estimatedRealistic - input.budget).toLocaleString()} above your stated budget.`
+    ),
+    factor("season", "Weather and season", season, `${formatMonth(firstBestMonth(destination.bestMonths, input.season))} is the strongest nearby timing signal.`),
+    factor("visa", "Visa complexity", scoreFromRisk(visa), `${destination.country} looks ${visa} complexity for planning. Verify rules before booking.`),
+    factor("safety", "Safety and comfort", safety, "Safety, infrastructure, and traveler-type fit are blended here."),
+    factor("transit", "Transit difficulty", transit, "Measures likely ease of getting around after arrival."),
+    factor("pace", "Pace realism", pace, input.travelPace === "packed" ? "Packed trips need careful route discipline." : "Pace looks manageable for the trip length."),
+    factor("group", "Traveler fit", scores.groupCompatScore, `Fit for ${input.travelerType} travel style.`),
+    factor("hiddenCosts", "Hidden cost risk", scoreFromRisk(hidden), "Includes permits, transfers, buffers, tips, and miscellaneous costs."),
+  ];
+
+  const weighted =
+    scores.confidenceScore * 0.22 +
+    scores.budgetFitScore * 0.18 +
+    season * 0.13 +
+    scoreFromRisk(visa) * 0.1 +
+    safety * 0.12 +
+    transit * 0.1 +
+    pace * 0.08 +
+    scoreFromRisk(hidden) * 0.07;
+  const score = Math.round(Math.max(0.1, Math.min(1, weighted)) * 100);
+  const label = labelForConfidence(score);
+  const summary =
+    score >= 80
+      ? `Strong realistic match for ${input.travelerType} travel. Save it, then compare if you want a cheaper or easier version.`
+      : score >= 62
+        ? `Good idea with tradeoffs. Review budget, timing, and logistics before booking.`
+        : `This trip needs work before booking. Start with make cheaper, make easier, or compare alternatives.`;
+
+  return { score, label, summary, factors };
+}
+
+export function buildDecisionSignals(params: {
+  input: TripInputData;
+  destination: ConfidenceDestinationInput;
+  scores: DestinationScores;
+  estimatedRealistic: number;
+  budgetItems: BudgetItem[];
+}): DestinationDecisionSignals {
+  const { input, destination, scores, estimatedRealistic, budgetItems } = params;
+  const status = budgetStatus(input, estimatedRealistic);
+  const hidden = hiddenCostRisk(estimatedRealistic, budgetItems);
+  const visa = visaRisk(destination.country);
+  const crowd = crowdRisk(input, destination.peakMonths);
+  const weather = weatherRisk(input, destination.bestMonths);
+  const knownFor = (destination.knownFor ?? []).slice(0, 3);
+
+  const watchOutFor = [
+    status !== "under_budget" ? "Budget may need trimming or date flexibility." : "",
+    weather !== "low" ? "Weather or season may affect the itinerary." : "",
+    crowd !== "low" ? "Peak timing can raise prices and crowd pressure." : "",
+    visa !== "low" ? "Entry rules should be verified before booking." : "",
+    hidden !== "low" ? "Transfers, permits, tips, or buffers may surprise you." : "",
+  ].filter(Boolean);
+
+  const betterIf = [
+    status !== "under_budget" ? "Shift dates, lower hotel comfort, or compare cheaper destinations." : "",
+    weather !== "low" ? `Travel closer to ${firstBestMonth(destination.bestMonths, input.season)}.` : "",
+    crowd !== "low" ? "Start earlier in the day and avoid peak neighborhoods." : "",
+    scores.travelEaseScore < 0.65 ? "Reduce hotel changes and keep transfers simple." : "",
+  ].filter(Boolean);
+
+  return {
+    budgetStatus: status,
+    budgetStatusLabel: budgetStatusLabel(status),
+    bestMonth: firstBestMonth(destination.bestMonths, input.season),
+    weatherRisk: weather,
+    visaComplexity: visa,
+    crowdLevel: crowd,
+    hiddenCostRisk: hidden,
+    travelEaseLabel: travelEaseLabel(scores.travelEaseScore),
+    bestFor: [
+      ...knownFor,
+      input.travelerType === "family" ? "family-friendly pacing" : "",
+      input.travelPace === "relaxed" ? "slower days" : "",
+    ].filter(Boolean).slice(0, 4),
+    watchOutFor: watchOutFor.length ? watchOutFor : ["No major red flags from the current inputs."],
+    betterIf: betterIf.length ? betterIf : ["Keep this version and use compare mode only if you want alternatives."],
+  };
+}
+
+export function buildSmartRewriteActions(input: TripInputData, destination?: DestinationResult): SmartRewriteAction[] {
+  const budgetRisk = destination ? destination.estimatedTotal.realistic > input.budget : true;
+  const easeRisk = destination ? destination.scores.travelEaseScore < 0.72 : true;
+  return [
+    {
+      type: "make_cheaper",
+      label: "Make cheaper",
+      description: budgetRisk ? "Lower cost while keeping the core trip idea." : "Find an even better value version.",
+      isPremium: true,
+    },
+    {
+      type: "make_easier",
+      label: "Make easier",
+      description: easeRisk ? "Reduce transfers, walking load, and hard logistics." : "Keep the same trip but lower planning stress.",
+      isPremium: true,
+    },
+    { type: "more_romantic", label: "More romantic", description: "Tune stays, meals, and pacing for couples.", isPremium: true },
+    { type: "family_friendly", label: "Family-friendly", description: "Add kid-safe pacing, breaks, and practical logistics.", isPremium: true },
+    { type: "rain_safe", label: "Rain-safe", description: "Add indoor swaps and weather-safe day structure.", isPremium: true },
+    { type: "reduce_walking", label: "Reduce walking", description: "Lower walking intensity and cluster activities.", isPremium: true },
+    { type: "avoid_crowds", label: "Avoid crowds", description: "Shift timing and neighborhoods away from peak pressure.", isPremium: true },
+    { type: "add_adventure", label: "Add adventure", description: "Increase outdoor and active experiences safely.", isPremium: true },
+    { type: "slow_down", label: "Slow down", description: "Create a calmer version with fewer daily commitments.", isPremium: false },
+  ];
+}
+
+export function enrichDestinationWithConfidence(params: {
+  destination: DestinationResult;
+  input: TripInputData;
+  source?: ConfidenceDestinationInput;
+}): DestinationResult {
+  const source = params.source ?? {
+    name: params.destination.name,
+    country: params.destination.country,
+    continent: params.destination.continent,
+    daysAllocated: params.destination.daysAllocated,
+  };
+  const confidence = buildTripConfidence({
+    input: params.input,
+    destination: source,
+    scores: params.destination.scores,
+    estimatedRealistic: params.destination.estimatedTotal.realistic,
+    budgetItems: params.destination.budgetBreakdown,
+  });
+  const decisionSignals = buildDecisionSignals({
+    input: params.input,
+    destination: source,
+    scores: params.destination.scores,
+    estimatedRealistic: params.destination.estimatedTotal.realistic,
+    budgetItems: params.destination.budgetBreakdown,
+  });
+  return {
+    ...params.destination,
+    confidence,
+    decisionSignals,
+    smartRewriteActions: buildSmartRewriteActions(params.input, params.destination),
+  };
+}
+
+export function buildNepalReadiness(params: {
+  maxAltitudeM: number;
+  difficulty: string;
+  permitRequirements: string[];
+  bestSeasonMatch: boolean;
+  fitnessRequired: string;
+  input: TripInputData;
+  teahouseCostEstimate: { min: number; realistic: number; premium: number };
+  gearChecklist: string[];
+  acclimatizationDays: number;
+}): NepalReadiness {
+  const altitudeRisk: RiskLevel = params.maxAltitudeM >= 5000 ? "high" : params.maxAltitudeM >= 3800 ? "medium" : "low";
+  const restricted = params.permitRequirements.some((p) => p.toLowerCase().includes("restricted"));
+  const guideRequirement = restricted || params.difficulty === "extreme" ? "required" : params.maxAltitudeM >= 4200 ? "recommended" : "optional";
+  const fitnessMatch =
+    params.difficulty === "extreme"
+      ? "stretch"
+      : params.difficulty === "strenuous" && params.input.travelerType === "family"
+        ? "stretch"
+        : "good";
+  const score =
+    100 -
+    (altitudeRisk === "high" ? 22 : altitudeRisk === "medium" ? 12 : 3) -
+    (params.bestSeasonMatch ? 0 : 12) -
+    (fitnessMatch === "stretch" ? 10 : 0) -
+    (guideRequirement === "required" ? 6 : 0);
+
+  return {
+    score: Math.max(35, Math.min(95, score)),
+    altitudeRisk,
+    altitudeSummary: `${params.maxAltitudeM.toLocaleString()}m max altitude with ${params.acclimatizationDays} acclimatization day(s).`,
+    permitRequirements: params.permitRequirements,
+    guideRequirement,
+    bestSeasonMatch: params.bestSeasonMatch,
+    fitnessMatch,
+    dailyElevationNote: altitudeRisk === "high" ? "Keep ascent conservative and never skip acclimatization days." : "Daily elevation profile is manageable with steady pacing.",
+    teahouseCostEstimate: params.teahouseCostEstimate,
+    gearChecklist: params.gearChecklist.slice(0, 10),
+    safetySummary: guideRequirement === "required"
+      ? "This route needs a licensed guide or agency support."
+      : altitudeRisk === "high"
+        ? "Altitude is the main risk. Hydration, slow ascent, and symptom monitoring matter."
+        : "Good beginner-to-moderate safety profile when season and pacing are respected.",
+  };
+}

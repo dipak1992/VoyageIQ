@@ -28,6 +28,7 @@ import {
   Wallet,
   CheckCircle2,
   Timer,
+  Mountain,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -542,6 +543,30 @@ export default function LandingPage() {
                 </CardContent>
               </Card>
             )}
+            </div>
+
+            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <button
+                onClick={() => fileRef.current?.click()}
+                className="inline-flex h-11 items-center justify-center rounded-lg bg-white px-5 text-sm font-bold text-slate-950 transition hover:bg-white/90"
+              >
+                <Upload className="mr-2 h-4 w-4" />
+                Upload Travel Photo
+              </button>
+              <a
+                href="#plan-wizard"
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-white/25 bg-white/10 px-5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/15"
+              >
+                <Compass className="mr-2 h-4 w-4" />
+                Find a Realistic Trip
+              </a>
+              <Link
+                href="/nepal"
+                className="inline-flex h-11 items-center justify-center rounded-lg border border-white/25 bg-white/10 px-5 text-sm font-bold text-white backdrop-blur transition hover:bg-white/15"
+              >
+                <Mountain className="mr-2 h-4 w-4" />
+                Explore Nepal Treks
+              </Link>
             </div>
 
             {/* Live social proof */}

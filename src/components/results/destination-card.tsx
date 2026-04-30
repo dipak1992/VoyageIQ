@@ -17,14 +17,8 @@ interface DestinationCardProps {
 export function DestinationCard({ destination, onSelect }: DestinationCardProps) {
   const d = destination;
   const fitPercent = Math.round(d.scores.tripFitScore * 100);
-  const confidencePercent = Math.round(d.scores.confidenceScore * 100);
-  const budgetFitPercent = Math.round(d.scores.budgetFitScore * 100);
-  const easePercent = Math.round(d.scores.travelEaseScore * 100);
-  const costSpread = d.estimatedTotal.premium - d.estimatedTotal.min;
-  const hiddenCostRisk = costSpread > d.estimatedTotal.realistic * 0.45 ? "High" : costSpread > d.estimatedTotal.realistic * 0.25 ? "Medium" : "Low";
-  const budgetStatus =
-    budgetFitPercent >= 82 ? "Budget-safe" : budgetFitPercent >= 62 ? "Tight budget" : "Cost risk";
-  const easeStatus = easePercent >= 78 ? "Easy logistics" : easePercent >= 58 ? "Moderate logistics" : "Hard logistics";
+  const confidencePercent = d.confidence.score;
+  const signals = d.decisionSignals;
   const confidenceTone =
     confidencePercent >= 80
       ? "border-emerald-200 bg-emerald-50 text-emerald-800"
@@ -93,20 +87,16 @@ export function DestinationCard({ destination, onSelect }: DestinationCardProps)
             <AlertTriangle className="h-5 w-5 opacity-70" />
           </div>
           <p className="mt-2 text-sm leading-relaxed">
-            {confidencePercent >= 80
-              ? "Strong realistic match. Save it, then compare if you want a cheaper or easier version."
-              : confidencePercent >= 62
-                ? "Promising, but check the tradeoffs before you commit."
-                : "Needs caution. Use smart rewrites or compare alternatives first."}
+            {d.confidence.summary}
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-sm">
           {[
-            { icon: DollarSign, label: "Budget", value: budgetStatus },
-            { icon: Plane, label: "Ease", value: easeStatus },
-            { icon: CloudSun, label: "Season", value: d.itinerary.length ? "Plan-aware" : "Check dates" },
-            { icon: CalendarDays, label: "Hidden costs", value: hiddenCostRisk },
+            { icon: DollarSign, label: "Budget", value: signals.budgetStatusLabel },
+            { icon: Plane, label: "Ease", value: signals.travelEaseLabel },
+            { icon: CloudSun, label: "Best month", value: signals.bestMonth },
+            { icon: CalendarDays, label: "Hidden costs", value: signals.hiddenCostRisk },
           ].map(({ icon: Icon, label, value }) => (
             <div key={label} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
               <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-slate-500">
@@ -130,6 +120,21 @@ export function DestinationCard({ destination, onSelect }: DestinationCardProps)
         <p className="text-[15px] leading-relaxed text-muted-foreground">
           {d.explanation}
         </p>
+
+        <div className="grid gap-2 rounded-2xl bg-slate-50 p-3 text-sm">
+          <div>
+            <p className="font-bold text-slate-900">Best for</p>
+            <p className="mt-1 text-slate-600">{signals.bestFor.join(", ") || "your selected interests"}</p>
+          </div>
+          <div>
+            <p className="font-bold text-slate-900">Watch out for</p>
+            <p className="mt-1 text-slate-600">{signals.watchOutFor[0]}</p>
+          </div>
+          <div>
+            <p className="font-bold text-slate-900">Better if</p>
+            <p className="mt-1 text-slate-600">{signals.betterIf[0]}</p>
+          </div>
+        </div>
 
         <Button
           onClick={() => onSelect(d.destinationSlug)}

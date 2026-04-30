@@ -6,7 +6,8 @@ import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
 import { v4 as uuidv4 } from "uuid";
-import type { TripResponse, TripInputData } from "@/types/trip";
+import type { SmartRewriteType, TripResponse, TripInputData } from "@/types/trip";
+import { smartRewriteAdjustments } from "@/lib/smart-rewrites";
 
 export const maxDuration = 60;
 
@@ -94,8 +95,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const rewriteType = body.rewriteType as SmartRewriteType | undefined;
+    const rewriteAdjustments = rewriteType ? smartRewriteAdjustments(originalInput, rewriteType) : {};
+
     const adjustedInput = {
       ...originalInput,
+      ...rewriteAdjustments,
       ...parsed.data.adjustments,
     } as TripInputData;
 

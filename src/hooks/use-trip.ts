@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import type { TripInputData, TripResponse, ApiError } from "@/types/trip";
+import type { TripInputData, TripResponse, ApiError, SmartRewriteType } from "@/types/trip";
 
 type Stage = "analyzing" | "finding" | "building" | "enriching" | "done";
 
@@ -20,7 +20,7 @@ interface UseTripReturn {
   stage: Stage | null;
   lastInput: TripInputData | null;
   generateTrip: (input: TripInputData) => Promise<void>;
-  regenerateTrip: (feedback?: string, adjustments?: Partial<TripInputData>) => Promise<void>;
+  regenerateTrip: (feedback?: string, adjustments?: Partial<TripInputData>, rewriteType?: SmartRewriteType) => Promise<void>;
   retry: () => Promise<void>;
   reset: () => void;
 }
@@ -99,7 +99,7 @@ export function useTrip(): UseTripReturn {
   }, [startStages, stopStages]);
 
   const regenerateTrip = useCallback(
-    async (feedback?: string, adjustments?: Partial<TripInputData>) => {
+    async (feedback?: string, adjustments?: Partial<TripInputData>, rewriteType?: SmartRewriteType) => {
       if (!trip) return;
 
       setLoading(true);
@@ -115,6 +115,7 @@ export function useTrip(): UseTripReturn {
             tripId: trip.id,
             feedback,
             adjustments,
+            rewriteType,
             originalInput: trip.input,
           }),
         });

@@ -260,6 +260,17 @@ function TrekDirectory() {
 }
 
 function TrekCard({ trek }: { trek: Trek }) {
+  const readiness =
+    100 -
+    (trek.maxAltitudeM >= 5000 ? 22 : trek.maxAltitudeM >= 3800 ? 12 : 3) -
+    (trek.difficulty === "extreme" ? 14 : trek.difficulty === "strenuous" ? 8 : 2) -
+    (trek.permitRequired.some((p) => p.toLowerCase().includes("restricted")) ? 6 : 0);
+  const guide =
+    trek.permitRequired.some((p) => p.toLowerCase().includes("restricted")) || trek.difficulty === "extreme"
+      ? "Guide required"
+      : trek.maxAltitudeM >= 4200
+        ? "Guide recommended"
+        : "Guide optional";
   return (
     <div className="group rounded-2xl border border-slate-200 bg-white overflow-hidden hover:border-emerald-300 hover:shadow-lg transition-all">
       <div className="p-5">
@@ -276,6 +287,18 @@ function TrekCard({ trek }: { trek: Trek }) {
         <div className="flex items-center justify-between text-xs text-slate-400 mb-4">
           <span>{trek.maxAltitudeM.toLocaleString()}m max</span>
           <span>${trek.costUSD.min}-${trek.costUSD.max}</span>
+        </div>
+        <div className="mb-4 rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold uppercase tracking-wide text-emerald-700">Readiness score</span>
+            <span className="font-extrabold text-emerald-900">{Math.max(35, readiness)}/100</span>
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+            <span>{guide}</span>
+            <span>{trek.permitRequired.length} permit{trek.permitRequired.length === 1 ? "" : "s"}</span>
+            <span>{trek.fitnessRequired} fitness</span>
+            <span>${Math.round(trek.costUSD.min / trek.durationDays.max)}-${Math.round(trek.costUSD.max / trek.durationDays.min)}/day</span>
+          </div>
         </div>
         <div className="flex flex-wrap gap-1 mb-4">
           {trek.bestSeasons.map((s) => (

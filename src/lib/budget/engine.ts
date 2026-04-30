@@ -251,6 +251,35 @@ export function calculateBudget(params: BudgetEstimateInput): BudgetEstimate {
     perDay: false,
   });
 
+  // Airport transfer / arrival simplicity costs
+  items.push({
+    category: "airport_transfer",
+    label: "Airport transfers",
+    amount: {
+      min: Math.round(18 * travelers * (costIndex / 3)),
+      realistic: Math.round(38 * travelers * (costIndex / 3)),
+      premium: Math.round(90 * travelers * (costIndex / 3)),
+    },
+    currency: input.currency,
+    perDay: false,
+    notes: "Arrival and departure transfers, taxis, rideshare, or airport rail.",
+  });
+
+  // Visa / permits / entry paperwork rough allowance
+  const visaBase = costIndex >= 4 ? 40 : costIndex >= 2 ? 25 : 15;
+  items.push({
+    category: "visa_permits",
+    label: "Visa, permits & entry fees",
+    amount: {
+      min: Math.round(visaBase * 0.5 * travelers),
+      realistic: Math.round(visaBase * travelers),
+      premium: Math.round(visaBase * 1.8 * travelers),
+    },
+    currency: input.currency,
+    perDay: false,
+    notes: "Rough allowance for entry paperwork, local permits, or tourist taxes. Verify official rules before booking.",
+  });
+
   // Miscellaneous (10% of subtotal)
   const subtotalMin = items.reduce((s, i) => s + i.amount.min, 0);
   const subtotalReal = items.reduce((s, i) => s + i.amount.realistic, 0);
@@ -266,6 +295,23 @@ export function calculateBudget(params: BudgetEstimateInput): BudgetEstimate {
     },
     currency: input.currency,
     perDay: false,
+  });
+
+  const bufferBaseMin = items.reduce((s, i) => s + i.amount.min, 0);
+  const bufferBaseReal = items.reduce((s, i) => s + i.amount.realistic, 0);
+  const bufferBasePrem = items.reduce((s, i) => s + i.amount.premium, 0);
+
+  items.push({
+    category: "emergency_buffer",
+    label: "Emergency buffer",
+    amount: {
+      min: Math.round(bufferBaseMin * 0.05),
+      realistic: Math.round(bufferBaseReal * 0.08),
+      premium: Math.round(bufferBasePrem * 0.1),
+    },
+    currency: input.currency,
+    perDay: false,
+    notes: "Cash cushion for delays, medical needs, replacement transport, weather swaps, or missed connections.",
   });
 
   const totalMin = items.reduce((s, i) => s + i.amount.min, 0);

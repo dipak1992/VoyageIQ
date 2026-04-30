@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
+import type { DestinationResult, TripResponse } from "@/types/trip";
+import { enrichDestinationWithConfidence } from "@/lib/trip-confidence";
 
 // POST /api/trip/share — generate a share link for a trip
 export async function POST(req: NextRequest) {
@@ -68,91 +70,112 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Trip not found" }, { status: 404 });
   }
 
+  const input: TripResponse["input"] = {
+    budget: trip.input.budget,
+    currency: trip.input.currency,
+    days: trip.input.days,
+    travelerType: trip.input.travelerType as TripResponse["input"]["travelerType"],
+    travelers: trip.input.travelers,
+    interests: trip.input.interests,
+    travelPace: trip.input.travelPace as TripResponse["input"]["travelPace"],
+    season: trip.input.season as TripResponse["input"]["season"],
+    departureCity: trip.input.departureCity,
+    destinationCountry: trip.input.destinationCountry ?? undefined,
+    flexibility: trip.input.flexibility as TripResponse["input"]["flexibility"],
+    dietaryNeeds: trip.input.dietaryNeeds,
+    accessibility: trip.input.accessibility,
+  };
+
   // Map to public response (no user data exposed)
-  const destinations = trip.destinations.map((td) => ({
-    destinationSlug: td.destinationSlug,
-    name: td.destination.name,
-    country: td.destination.country,
-    continent: td.destination.continent,
-    rank: td.rank,
-    daysAllocated: td.daysAllocated,
-    scores: {
-      tripFitScore: td.tripFitScore,
-      budgetFitScore: td.budgetFitScore,
-      travelEaseScore: td.travelEaseScore,
-      interestMatchScore: td.interestMatchScore,
-      groupCompatScore: td.groupCompatScore,
-      confidenceScore: td.confidenceScore,
-    },
-    estimatedTotal: {
-      min: td.estimatedTotalMin,
-      realistic: td.estimatedTotalReal,
-      premium: td.estimatedTotalPrem,
-    },
-    budgetBreakdown: td.budgetItems.map((bi) => ({
-      category: bi.category,
-      label: bi.label,
-      amount: { min: bi.amountMin, realistic: bi.amountRealistic, premium: bi.amountPremium },
-      currency: bi.currency,
-      perDay: bi.perDay,
-      notes: bi.notes ?? undefined,
-    })),
-    itinerary: td.itineraryDays.map((day) => ({
-      dayNumber: day.dayNumber,
-      theme: day.theme,
-      summary: day.summary,
-      items: day.items.map((item) => ({
-        orderIndex: item.orderIndex,
-        timeSlot: item.timeSlot,
-        type: item.type,
-        title: item.title,
-        description: item.description,
-        location: item.location ?? undefined,
-        estimatedCost: item.estimatedCost,
-        duration: item.duration,
-        tip: item.tip ?? undefined,
+  const destinations = trip.destinations.map((td) => {
+    const destination = {
+      destinationSlug: td.destinationSlug,
+      name: td.destination.name,
+      country: td.destination.country,
+      continent: td.destination.continent,
+      rank: td.rank,
+      daysAllocated: td.daysAllocated,
+      scores: {
+        tripFitScore: td.tripFitScore,
+        budgetFitScore: td.budgetFitScore,
+        travelEaseScore: td.travelEaseScore,
+        interestMatchScore: td.interestMatchScore,
+        groupCompatScore: td.groupCompatScore,
+        confidenceScore: td.confidenceScore,
+      },
+      estimatedTotal: {
+        min: td.estimatedTotalMin,
+        realistic: td.estimatedTotalReal,
+        premium: td.estimatedTotalPrem,
+      },
+      budgetBreakdown: td.budgetItems.map((bi) => ({
+        category: bi.category as DestinationResult["budgetBreakdown"][number]["category"],
+        label: bi.label,
+        amount: { min: bi.amountMin, realistic: bi.amountRealistic, premium: bi.amountPremium },
+        currency: bi.currency,
+        perDay: bi.perDay,
+        notes: bi.notes ?? undefined,
       })),
-    })),
-    accommodations: td.accommodations.map((acc) => ({
-      name: acc.name,
-      type: acc.type,
-      pricePerNight: acc.pricePerNight,
-      rating: acc.rating ?? undefined,
-      neighborhood: acc.neighborhood ?? undefined,
-      whyRecommended: acc.whyRecommended,
-    })),
-    restaurants: td.restaurants.map((r) => ({
-      name: r.name,
-      cuisine: r.cuisine,
-      priceLevel: r.priceLevel,
-      meal: r.meal,
-      whyRecommended: r.whyRecommended,
-      neighborhood: r.neighborhood ?? undefined,
-    })),
-    explanation: td.explanation,
-    whyThisDestination: td.whyThisDestination,
-  }));
+      itinerary: td.itineraryDays.map((day) => ({
+        dayNumber: day.dayNumber,
+        theme: day.theme,
+        summary: day.summary,
+        items: day.items.map((item) => ({
+          orderIndex: item.orderIndex,
+          timeSlot: item.timeSlot,
+          type: item.type as "activity" | "meal" | "transport" | "rest",
+          title: item.title,
+          description: item.description,
+          location: item.location ?? undefined,
+          estimatedCost: item.estimatedCost,
+          duration: item.duration,
+          tip: item.tip ?? undefined,
+        })),
+      })),
+      accommodations: td.accommodations.map((acc) => ({
+        name: acc.name,
+        type: acc.type as "hotel" | "hostel" | "airbnb" | "resort",
+        pricePerNight: acc.pricePerNight,
+        rating: acc.rating ?? undefined,
+        neighborhood: acc.neighborhood ?? undefined,
+        whyRecommended: acc.whyRecommended,
+      })),
+      restaurants: td.restaurants.map((r) => ({
+        name: r.name,
+        cuisine: r.cuisine,
+        priceLevel: r.priceLevel as 1 | 2 | 3 | 4,
+        meal: r.meal as "breakfast" | "lunch" | "dinner",
+        whyRecommended: r.whyRecommended,
+        neighborhood: r.neighborhood ?? undefined,
+      })),
+      explanation: td.explanation,
+      whyThisDestination: td.whyThisDestination,
+    } as DestinationResult;
+
+    return enrichDestinationWithConfidence({
+      destination,
+      input,
+      source: {
+        name: td.destination.name,
+        country: td.destination.country,
+        continent: td.destination.continent,
+        costIndex: td.destination.costIndex,
+        safetyIndex: td.destination.safetyIndex,
+        infrastructureIdx: td.destination.infrastructureIdx,
+        bestMonths: td.destination.bestMonths,
+        peakMonths: td.destination.peakMonths,
+        knownFor: input.interests,
+        daysAllocated: td.daysAllocated,
+      },
+    });
+  });
 
   return NextResponse.json({
     id: trip.id,
     shareId: trip.shareId,
     version: trip.version,
     status: "GENERATED",
-    input: {
-      budget: trip.input.budget,
-      currency: trip.input.currency,
-      days: trip.input.days,
-      travelerType: trip.input.travelerType,
-      travelers: trip.input.travelers,
-      interests: trip.input.interests,
-      travelPace: trip.input.travelPace,
-      season: trip.input.season,
-      departureCity: trip.input.departureCity,
-      destinationCountry: trip.input.destinationCountry ?? undefined,
-      flexibility: trip.input.flexibility,
-      dietaryNeeds: trip.input.dietaryNeeds,
-      accessibility: trip.input.accessibility,
-    },
+    input,
     destinations,
     createdAt: trip.createdAt.toISOString(),
   });

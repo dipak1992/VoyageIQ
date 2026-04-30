@@ -37,6 +37,77 @@ export interface DestinationScores {
   confidenceScore: number;
 }
 
+export type RiskLevel = "low" | "medium" | "high";
+
+export interface TripConfidenceFactor {
+  key:
+    | "budget"
+    | "season"
+    | "visa"
+    | "safety"
+    | "transit"
+    | "pace"
+    | "group"
+    | "hiddenCosts";
+  label: string;
+  score: number;
+  risk: RiskLevel;
+  summary: string;
+}
+
+export interface TripConfidence {
+  score: number;
+  label: "High confidence" | "Good with tradeoffs" | "Needs work";
+  summary: string;
+  factors: TripConfidenceFactor[];
+}
+
+export interface DestinationDecisionSignals {
+  budgetStatus: "under_budget" | "slightly_over" | "too_expensive";
+  budgetStatusLabel: string;
+  bestMonth: string;
+  weatherRisk: RiskLevel;
+  visaComplexity: RiskLevel;
+  crowdLevel: RiskLevel;
+  hiddenCostRisk: RiskLevel;
+  travelEaseLabel: string;
+  bestFor: string[];
+  watchOutFor: string[];
+  betterIf: string[];
+}
+
+export type SmartRewriteType =
+  | "make_cheaper"
+  | "make_easier"
+  | "more_romantic"
+  | "family_friendly"
+  | "rain_safe"
+  | "reduce_walking"
+  | "avoid_crowds"
+  | "add_adventure"
+  | "slow_down";
+
+export interface SmartRewriteAction {
+  type: SmartRewriteType;
+  label: string;
+  description: string;
+  isPremium: boolean;
+}
+
+export interface NepalReadiness {
+  score: number;
+  altitudeRisk: RiskLevel;
+  altitudeSummary: string;
+  permitRequirements: string[];
+  guideRequirement: "optional" | "recommended" | "required";
+  bestSeasonMatch: boolean;
+  fitnessMatch: "good" | "stretch" | "not_recommended";
+  dailyElevationNote: string;
+  teahouseCostEstimate: BudgetRange;
+  gearChecklist: string[];
+  safetySummary: string;
+}
+
 // ─── Budget Types ───────────────────────────────────────────
 
 export interface BudgetRange {
@@ -60,6 +131,10 @@ export type BudgetCategory =
   | "food"
   | "activities"
   | "transport"
+  | "visa_permits"
+  | "airport_transfer"
+  | "emergency_buffer"
+  | "hidden_costs"
   | "misc";
 
 // ─── Itinerary Types ───────────────────────────────────────
@@ -128,6 +203,11 @@ export interface DestinationResult {
   itinerary: ItineraryDay[];
   accommodations: Accommodation[];
   restaurants: Restaurant[];
+
+  confidence: TripConfidence;
+  decisionSignals: DestinationDecisionSignals;
+  smartRewriteActions: SmartRewriteAction[];
+  nepalReadiness?: NepalReadiness;
 
   explanation: string;
   whyThisDestination: string;

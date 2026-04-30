@@ -10,6 +10,7 @@ import { calcTripFitScore } from "@/lib/scoring/engine";
 import { calculateBudget } from "@/lib/budget/engine";
 import { hashInput, getCachedResult, setCachedResult } from "./cache";
 import { isNepalTrip, runNepalPipeline } from "@/lib/nepal";
+import { enrichDestinationWithConfidence } from "@/lib/trip-confidence";
 
 // ─── AI Response (lightweight — destinations + recs only) ──
 
@@ -141,7 +142,7 @@ export async function runTripPipeline(
     const accommodations = buildAccommodations(dest, input, daysAllocated);
     const restaurants = buildRestaurants(dest, input, daysAllocated);
 
-    return {
+    const result = {
       destinationSlug: dest.slug,
       name: dest.name,
       country: dest.country,
@@ -160,7 +161,23 @@ export async function runTripPipeline(
       restaurants,
       explanation: dest.explanation ?? dest.whyThisDestination,
       whyThisDestination: dest.whyThisDestination,
-    };
+    } as DestinationResult;
+    return enrichDestinationWithConfidence({
+      destination: result,
+      input,
+      source: {
+        name: dest.name,
+        country: dest.country,
+        continent: dest.continent,
+        costIndex: dest.costIndex,
+        safetyIndex: dest.safetyIndex,
+        infrastructureIdx: dest.infrastructureIdx,
+        bestMonths: dest.bestMonths,
+        peakMonths: dest.peakMonths,
+        knownFor: dest.highlights,
+        daysAllocated,
+      },
+    });
   });
 
   results.sort((a, b) => b.scores.tripFitScore - a.scores.tripFitScore);

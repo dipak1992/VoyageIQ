@@ -39,15 +39,16 @@ export async function POST(req: NextRequest) {
         select: { email: true, name: true },
       });
 
-      if (priceType === "per_trip" || priceType === "first_trip") {
+      if (priceType === "per_trip" || priceType === "first_trip" || priceType === "trip_pack" || priceType === "premium_trip") {
+        const creditIncrement = priceType === "trip_pack" ? 3 : 1;
         await prisma.user.update({
           where: { id: userId },
-          data: { tripCredits: { increment: 1 } },
+          data: { tripCredits: { increment: creditIncrement } },
         });
-        posthog.capture({ distinctId: userId, event: "trip_credit_purchased", properties: { amount: amountPaid, currency: session.currency, priceType } });
+        posthog.capture({ distinctId: userId, event: "trip_credit_purchased", properties: { amount: amountPaid, currency: session.currency, priceType, credits: creditIncrement } });
         if (user) {
           sendCheckoutConfirmationEmail(user.email, user.name || "Traveler", "per_trip", amountPaid);
-          notifyAdminCheckout(user.email, user.name || "Traveler", priceType === "first_trip" ? "First Trip Credit" : "Per Trip Credit", amountPaid);
+          notifyAdminCheckout(user.email, user.name || "Traveler", priceType === "first_trip" ? "First Trip Credit" : priceType === "trip_pack" ? "3 Trip Pack" : priceType === "premium_trip" ? "Premium Trip" : "Per Trip Credit", amountPaid);
         }
       } else if (priceType === "pro_monthly" || priceType === "pro_yearly") {
         const subId = session.subscription as string;

@@ -37,7 +37,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { getContinentImage } from "@/lib/unsplash";
 import { downloadTripPDF } from "@/lib/pdf";
-import type { DestinationResult, ItineraryItem, TripResponse } from "@/types/trip";
+import type { DestinationResult, ItineraryItem, SmartRewriteType, TripResponse } from "@/types/trip";
 
 const itemIcon: Record<ItineraryItem["type"], typeof Camera> = {
   activity: Camera,
@@ -70,6 +70,7 @@ export default function TripDetailPage({
   const [error, setError] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  const [rewriting, setRewriting] = useState<SmartRewriteType | null>(null);
   const [note, setNote] = useState("");
   const [notes, setNotes] = useState<Array<{ id: string; content: string; createdAt: string }>>([]);
   const [savingNote, setSavingNote] = useState(false);
@@ -136,11 +137,10 @@ export default function TripDetailPage({
 
   const totalRealistic = trip.destinations.reduce((sum, d) => sum + d.estimatedTotal.realistic, 0);
   const budgetDelta = Math.round(((totalRealistic - trip.input.budget) / Math.max(trip.input.budget, 1)) * 100);
-  const confidenceScore = Math.round(primaryDestination.scores.confidenceScore * 100);
-  const budgetFitScore = Math.round(primaryDestination.scores.budgetFitScore * 100);
-  const easeScore = Math.round(primaryDestination.scores.travelEaseScore * 100);
-  const hiddenCostSpread = primaryDestination.estimatedTotal.premium - primaryDestination.estimatedTotal.min;
-  const hiddenCostRisk = hiddenCostSpread > primaryDestination.estimatedTotal.realistic * 0.45 ? "High" : hiddenCostSpread > primaryDestination.estimatedTotal.realistic * 0.25 ? "Medium" : "Low";
+  const confidenceScore = primaryDestination.confidence.score;
+  const budgetFactor = primaryDestination.confidence.factors.find((f) => f.key === "budget");
+  const easeFactor = primaryDestination.confidence.factors.find((f) => f.key === "transit");
+  const hiddenCostFactor = primaryDestination.confidence.factors.find((f) => f.key === "hiddenCosts");
   const readinessItems = [
     { icon: Plane, label: "Flights", done: false },
     { icon: Hotel, label: "Stay", done: primaryDestination.accommodations.length > 0 },
@@ -189,6 +189,32 @@ export default function TripDetailPage({
       if (data?.tripId) router.push(`/trips/${data.tripId}`);
     } finally {
       setDuplicating(false);
+    }
+  };
+
+  const handleSmartRewrite = async (rewriteType: SmartRewriteType) => {
+    if (rewriting) return;
+    setRewriting(rewriteType);
+    try {
+      const res = await fetch("/api/trip/regenerate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          tripId: trip.id,
+          originalInput: trip.input,
+          rewriteType,
+          feedback: rewriteType,
+          adjustments: {},
+        }),
+      });
+      if (res.status === 403 || res.status === 401) {
+        router.push(`/pricing?feature=${rewriteType}`);
+        return;
+      }
+      const data = await res.json();
+      if (res.ok) setTrip(data);
+    } finally {
+      setRewriting(null);
     }
   };
 
@@ -397,18 +423,14 @@ export default function TripDetailPage({
                 <ShieldCheck className="h-7 w-7 text-emerald-700" />
               </div>
               <p className="mt-3 text-sm leading-relaxed text-emerald-800">
-                {confidenceScore >= 80
-                  ? "Strong plan. Review the checklist, then compare only if you want a cheaper or easier version."
-                  : confidenceScore >= 62
-                    ? "Good idea with tradeoffs. Check budget, logistics, and hidden costs before you commit."
-                    : "This trip needs work. Start with make cheaper, make easier, or compare alternatives."}
+                {primaryDestination.confidence.summary}
               </p>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2 text-center">
               {[
-                ["Budget", `${budgetFitScore}%`],
-                ["Ease", `${easeScore}%`],
-                ["Risk", hiddenCostRisk],
+                ["Budget", `${budgetFactor?.score ?? Math.round(primaryDestination.scores.budgetFitScore * 100)}%`],
+                ["Ease", `${easeFactor?.score ?? Math.round(primaryDestination.scores.travelEaseScore * 100)}%`],
+                ["Risk", hiddenCostFactor?.risk ?? primaryDestination.decisionSignals.hiddenCostRisk],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-xl bg-slate-50 p-3">
                   <p className="font-extrabold text-slate-950">{value}</p>
@@ -416,13 +438,31 @@ export default function TripDetailPage({
                 </div>
               ))}
             </div>
+            <div className="mt-3 space-y-2">
+              {primaryDestination.confidence.factors.slice(0, 4).map((factor) => (
+                <div key={factor.key} className="rounded-xl border border-slate-200 p-3">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-bold text-slate-800">{factor.label}</span>
+                    <span className="font-extrabold text-slate-950">{factor.score}/100</span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">{factor.summary}</p>
+                </div>
+              ))}
+            </div>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <Link href="/pricing?feature=make_cheaper">
-                <Button variant="outline" size="sm" className="w-full">Make cheaper</Button>
-              </Link>
-              <Link href="/pricing?feature=make_easier">
-                <Button variant="outline" size="sm" className="w-full">Make easier</Button>
-              </Link>
+              {primaryDestination.smartRewriteActions.slice(0, 6).map((action) => (
+                <Button
+                  key={action.type}
+                  variant={action.isPremium ? "outline" : "default"}
+                  size="sm"
+                  className="w-full"
+                  onClick={() => handleSmartRewrite(action.type)}
+                  disabled={!!rewriting}
+                >
+                  {rewriting === action.type ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
+                  {action.label}
+                </Button>
+              ))}
             </div>
           </SidePanel>
 
@@ -521,6 +561,24 @@ export default function TripDetailPage({
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">
                   Ask why this trip is over budget, what to book first, or how to make a day easier. Pro unlocks unlimited trip-specific help.
                 </p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {[
+                    "Why is this over budget?",
+                    "Can I do this with kids?",
+                    "What could go wrong?",
+                    "What should I book first?",
+                    "Make Day 3 less packed",
+                    "Do I need permits?",
+                  ].map((prompt) => (
+                    <Link
+                      key={prompt}
+                      href={`/chat?tripId=${trip.id}&prompt=${encodeURIComponent(prompt)}`}
+                      className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-violet-700 ring-1 ring-violet-100"
+                    >
+                      {prompt}
+                    </Link>
+                  ))}
+                </div>
                 <Link href="/pricing?checkout=pro_monthly&feature=concierge">
                   <Button size="sm" className="mt-3 bg-violet-700 hover:bg-violet-800">
                     Upgrade this trip
