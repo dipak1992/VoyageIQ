@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { hasActivePremiumAccess } from "@/lib/entitlements";
 
 // POST — Invite a collaborator by email
 export async function POST(req: NextRequest) {
@@ -25,6 +26,17 @@ export async function POST(req: NextRequest) {
 
   if (!isOwner && !isCollaborator) {
     return NextResponse.json({ error: "Not authorized" }, { status: 403 });
+  }
+
+  const dbUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { plan: true, isPremium: true, planExpiresAt: true },
+  });
+  if (!dbUser || !hasActivePremiumAccess(dbUser)) {
+    return NextResponse.json(
+      { error: "Collaboration is a Pro feature. Upgrade to invite travel partners.", upgradeRequired: true },
+      { status: 403 }
+    );
   }
 
   // Find invited user

@@ -52,9 +52,20 @@ export async function POST(req: NextRequest) {
         }
       } else if (priceType === "pro_monthly" || priceType === "pro_yearly") {
         const subId = session.subscription as string;
+        const subscription = subId ? await stripe.subscriptions.retrieve(subId).catch(() => null) : null;
+        const subscriptionWithPeriod = subscription as (Stripe.Subscription & { current_period_end?: number }) | null;
+        const periodEnd = subscriptionWithPeriod?.current_period_end
+          ? new Date(subscriptionWithPeriod.current_period_end * 1000)
+          : null;
         await prisma.user.update({
           where: { id: userId },
-          data: { plan: "pro", isPremium: true, stripeSubscriptionId: subId },
+          data: {
+            plan: "pro",
+            isPremium: true,
+            stripeSubscriptionId: subId,
+            stripeCustomerId: typeof session.customer === "string" ? session.customer : undefined,
+            planExpiresAt: periodEnd,
+          },
         });
         posthog.capture({ distinctId: userId, event: "subscription_activated", properties: { plan: priceType, amount: amountPaid, currency: session.currency } });
         if (user) {
@@ -74,7 +85,7 @@ export async function POST(req: NextRequest) {
       });
       if (!user) break;
 
-      if (sub.status === "active") {
+      if (sub.status === "active" || sub.status === "trialing") {
         const subscriptionWithPeriod = sub as Stripe.Subscription & { current_period_end?: number };
         const periodEnd = subscriptionWithPeriod.current_period_end
           ? new Date(subscriptionWithPeriod.current_period_end * 1000)
@@ -82,6 +93,11 @@ export async function POST(req: NextRequest) {
         await prisma.user.update({
           where: { id: user.id },
           data: { plan: "pro", isPremium: true, planExpiresAt: periodEnd },
+        });
+      } else if (sub.status === "canceled" || sub.status === "unpaid" || sub.status === "incomplete_expired") {
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { plan: "free", isPremium: false, planExpiresAt: null, stripeSubscriptionId: null },
         });
       }
       break;

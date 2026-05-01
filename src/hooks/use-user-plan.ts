@@ -10,7 +10,7 @@ export interface UserPlan {
 }
 
 /**
- * Fetches the current user's subscription plan from /api/user/profile.
+ * Fetches the current user's subscription plan from /api/user/plan.
  * Returns { isPremium, plan, loading }.
  * For logged-out users, returns free defaults instantly.
  */
@@ -29,14 +29,15 @@ export function useUserPlan(): UserPlan {
     }
 
     let cancelled = false;
+    setLoading(true);
     (async () => {
       try {
-        const res = await fetch("/api/user/profile");
+        const res = await fetch("/api/user/plan");
         if (!res.ok) throw new Error();
         const data = await res.json();
         if (cancelled) return;
-        setIsPremium(!!data.user?.isPremium);
-        setPlan(data.user?.plan || "free");
+        setIsPremium(!!data.isPremium);
+        setPlan(data.plan || "free");
       } catch {
         if (!cancelled) {
           setIsPremium(false);

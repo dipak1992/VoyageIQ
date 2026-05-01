@@ -8,6 +8,7 @@ import { enrichDestinationsWithImages } from "@/lib/unsplash";
 import { isNepalTrip } from "@/lib/nepal";
 import { v4 as uuidv4 } from "uuid";
 import type { TripResponse, TripInputData } from "@/types/trip";
+import { hasActivePremiumAccess } from "@/lib/entitlements";
 
 export const maxDuration = 60;
 
@@ -53,9 +54,7 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date();
-    const isPro =
-      (user.plan === "pro" && (!user.planExpiresAt || user.planExpiresAt > now)) ||
-      user.isPremium;
+    const isPro = hasActivePremiumAccess(user, now);
     const hasCredits = user.tripCredits > 0;
 
     if (!isPro && !hasCredits) {

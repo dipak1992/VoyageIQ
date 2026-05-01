@@ -238,8 +238,8 @@ export async function POST(req: NextRequest) {
         .then((u) => {
           if (!u?.email) return;
           const topDest = destinations[0];
-          const destName = topDest?.name ?? input.destinationCountry ?? "your destination";
-          const destCountry = input.destinationCountry ?? "Nepal";
+          const destName = topDest?.name ?? input.specificDestination ?? input.destinationCountry ?? "your destination";
+          const destCountry = topDest?.country ?? input.destinationCountry ?? destName;
           const isNepal = destCountry.toLowerCase().includes("nepal");
           const estBudget = topDest?.estimatedTotal?.realistic ?? input.budget;
 
@@ -255,7 +255,7 @@ export async function POST(req: NextRequest) {
           );
 
           // First trip ever → schedule a follow-up email in 2 days for retention
-          if (u.monthlyTripsUsed <= 1) {
+          if (access.tripsUsed === 0) {
             sendFirstTripFollowupEmail(
               u.email,
               u.name ?? "Traveler",

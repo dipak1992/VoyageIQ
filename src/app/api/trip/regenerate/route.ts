@@ -8,6 +8,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { v4 as uuidv4 } from "uuid";
 import type { SmartRewriteType, TripResponse, TripInputData } from "@/types/trip";
 import { smartRewriteAdjustments } from "@/lib/smart-rewrites";
+import { hasActivePremiumAccess } from "@/lib/entitlements";
 
 export const maxDuration = 60;
 
@@ -52,9 +53,7 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date();
-    const isPro =
-      (user.plan === "pro" && (!user.planExpiresAt || user.planExpiresAt > now)) ||
-      user.isPremium;
+    const isPro = hasActivePremiumAccess(user, now);
     const hasCredits = user.tripCredits > 0;
 
     if (!isPro && !hasCredits) {
@@ -104,7 +103,7 @@ export async function POST(req: NextRequest) {
       ...parsed.data.adjustments,
     } as TripInputData;
 
-    const useMock = process.env.USE_MOCK === "true";
+    const useMock = !process.env.OPENAI_API_KEY || process.env.USE_MOCK === "true";
 
     let destinations;
     try {

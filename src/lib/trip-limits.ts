@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { FREE_TRIPS_PER_MONTH } from "@/lib/stripe";
+import { hasActivePremiumAccess } from "@/lib/entitlements";
 
 export interface TripAccess {
   canGenerate: boolean;
@@ -42,8 +43,7 @@ export async function checkTripAccess(userId: string): Promise<TripAccess> {
   }
 
   // Pro users: check expiry
-  const isPro = user.plan === "pro" && (!user.planExpiresAt || user.planExpiresAt > now);
-  const isPremium = isPro || user.isPremium;
+  const isPremium = hasActivePremiumAccess(user, now);
 
   if (isPremium) {
     return { canGenerate: true, plan: "pro", tripsUsed, tripsLimit: null, tripCredits: user.tripCredits, isPremium: true };
@@ -79,7 +79,7 @@ export async function recordTripUsage(userId: string): Promise<void> {
   if (!user) return;
 
   const now = new Date();
-  const isPro = (user.plan === "pro" && (!user.planExpiresAt || user.planExpiresAt > now)) || user.isPremium;
+  const isPro = hasActivePremiumAccess(user, now);
 
   if (isPro) {
     // Pro users: just increment counter for stats

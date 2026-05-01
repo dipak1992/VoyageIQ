@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { hasActivePremiumAccess } from "@/lib/entitlements";
 
 const FREE_MAYA_LIMIT = 5;
 
@@ -31,10 +32,7 @@ export async function GET(req: NextRequest) {
   }
 
   const now = new Date();
-  const isPro =
-    (dbUser.plan === "pro" &&
-      (!dbUser.planExpiresAt || dbUser.planExpiresAt > now)) ||
-    dbUser.isPremium;
+  const isPro = hasActivePremiumAccess(dbUser, now);
 
   // Reset monthly Maya counter if new month
   let mayaUsed = dbUser.mayaMessagesUsed;

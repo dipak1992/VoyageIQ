@@ -38,10 +38,10 @@ export async function POST(req: NextRequest) {
       if (user) userId = user.id;
     }
 
-    // Rate limit: 5 inspire requests per hour
+    // Rate limit: keep anonymous discovery useful without letting it become the main AI cost sink.
     const rateLimitKey =
       userId || req.headers.get("x-forwarded-for") || "anon";
-    const rl = rateLimit(`inspire:${rateLimitKey}`, 5, 60 * 60 * 1000);
+    const rl = rateLimit(`inspire:${rateLimitKey}`, userId ? 5 : 2, 60 * 60 * 1000);
     if (!rl.success) {
       return NextResponse.json(
         { error: "Too many requests. Please try again later." },

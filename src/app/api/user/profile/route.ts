@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { hasActivePremiumAccess } from "@/lib/entitlements";
 
 function normalizeBudget(value: unknown) {
   if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
@@ -71,6 +72,7 @@ export async function GET(req: NextRequest) {
       emailVerified: true,
       isPremium: true,
       plan: true,
+      planExpiresAt: true,
       createdAt: true,
       profile: true,
       _count: { select: { trips: true, savedTrips: true } },
@@ -79,14 +81,17 @@ export async function GET(req: NextRequest) {
 
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
+  const activePremium = hasActivePremiumAccess(user);
+
   return NextResponse.json({
     user: {
       id: user.id,
       name: user.name,
       email: user.email,
       emailVerified: user.emailVerified,
-      isPremium: user.isPremium,
+      isPremium: activePremium,
       plan: user.plan,
+      planExpiresAt: user.planExpiresAt,
       createdAt: user.createdAt,
       tripCount: user._count.trips,
       savedTripCount: user._count.savedTrips,

@@ -34,6 +34,10 @@ function ctaButton(text: string, url: string): string {
   </div>`;
 }
 
+function tripUrl(tripId: string): string {
+  return `${BASE_URL}/trips/${encodeURIComponent(tripId)}`;
+}
+
 // ─── Welcome sequence ───────────────────────────────────────────────────────
 
 export async function sendWelcomeSequence(
@@ -205,7 +209,7 @@ export async function sendTripReadyEmail(
   isNepal: boolean
 ): Promise<void> {
   const firstName = name.split(" ")[0] || "there";
-  const tripUrl = `${BASE_URL}/plan/${encodeURIComponent(country)}?tripId=${tripId}`;
+  const url = tripUrl(tripId);
 
   const nepalBlock = `
     <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:16px;margin:20px 0;">
@@ -236,7 +240,7 @@ export async function sendTripReadyEmail(
         <strong>${destination}</strong> · ${days} days · ~$${budget.toLocaleString()} budget
       </p>
       ${isNepal ? nepalBlock : genericBlock}
-      ${ctaButton(`View My ${isNepal ? "Trek" : "Trip"} Plan →`, tripUrl)}
+      ${ctaButton(`View My ${isNepal ? "Trek" : "Trip"} Plan →`, url)}
       <p style="color:#94a3b8;font-size:12px;margin:16px 0 0;">
         Your plan is saved to your dashboard. Share it with travel buddies or edit the itinerary anytime.
       </p>
@@ -256,7 +260,7 @@ export async function sendFirstTripFollowupEmail(
   budget: number
 ): Promise<void> {
   const firstName = name.split(" ")[0] || "there";
-  const tripUrl = `${BASE_URL}/plan/${encodeURIComponent(country)}?tripId=${tripId}`;
+  const url = tripUrl(tripId);
   const snapUrl = `${BASE_URL}/snap-trip`;
   const shareUrl = `${BASE_URL}/dashboard`;
 
@@ -280,13 +284,13 @@ export async function sendFirstTripFollowupEmail(
           Full day-by-day itinerary with hotels, restaurants, and local tips — all saved to your dashboard.
         </p>
       </div>
-      ${ctaButton(`View My ${destination} Plan →`, tripUrl)}
+      ${ctaButton(`View My ${destination} Plan →`, url)}
       <div style="background:#f8fafc;border-radius:10px;padding:16px;margin:20px 0 0;">
         <p style="color:#475569;font-size:13px;line-height:1.6;margin:0 0 8px;">
           <strong>What to do next:</strong>
         </p>
         <ul style="color:#475569;font-size:13px;line-height:2;margin:0;padding-left:18px;">
-          <li><a href="${tripUrl}" style="color:#7c3aed;text-decoration:none;">Review your itinerary</a> and tweak the details</li>
+          <li><a href="${url}" style="color:#7c3aed;text-decoration:none;">Review your itinerary</a> and tweak the details</li>
           <li><a href="${shareUrl}" style="color:#7c3aed;text-decoration:none;">Share it with travel buddies</a> to plan together</li>
           <li><a href="${snapUrl}" style="color:#7c3aed;text-decoration:none;">Snap another photo</a> to plan a second trip</li>
         </ul>

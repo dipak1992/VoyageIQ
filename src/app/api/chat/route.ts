@@ -3,6 +3,7 @@ import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { aiTextRequest, AI_MODEL_FAST } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
+import { hasActivePremiumAccess } from "@/lib/entitlements";
 
 export const maxDuration = 60;
 
@@ -73,10 +74,7 @@ export async function POST(req: NextRequest) {
     }
 
     const now = new Date();
-    const isPro =
-      (dbUser.plan === "pro" &&
-        (!dbUser.planExpiresAt || dbUser.planExpiresAt > now)) ||
-      dbUser.isPremium;
+    const isPro = hasActivePremiumAccess(dbUser, now);
 
     // Reset monthly Maya counter if new month
     let mayaUsed = dbUser.mayaMessagesUsed;
