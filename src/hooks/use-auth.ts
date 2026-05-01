@@ -8,6 +8,7 @@ interface User {
   id: string;
   email: string;
   name: string;
+  emailVerified?: boolean;
 }
 
 interface AuthContextType {
@@ -21,19 +22,46 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const cached = window.localStorage.getItem("snaptrip_user");
+      return cached ? JSON.parse(cached) as User : null;
+    } catch {
+      return null;
+    }
+  });
+  const [loading, setLoading] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return !window.localStorage.getItem("snaptrip_user");
+  });
 
-  // Check auth on mount
+  const persistUser = useCallback((nextUser: User | null) => {
+    setUser(nextUser);
+    if (typeof window === "undefined") return;
+    try {
+      if (nextUser) window.localStorage.setItem("snaptrip_user", JSON.stringify(nextUser));
+      else window.localStorage.removeItem("snaptrip_user");
+    } catch {
+      // localStorage can be unavailable in private browsing; auth still works in memory.
+    }
+  }, []);
+
+  // Validate cached auth in the background. Cached users let repeat visits and redirects
+  // paint immediately, while this request quietly corrects expired sessions.
   useEffect(() => {
     fetch("/api/auth/me")
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data?.user) setUser(data.user);
+        if (data?.user) {
+          persistUser({ ...data.user, emailVerified: data.emailVerified });
+        } else {
+          persistUser(null);
+        }
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [persistUser]);
 
   const login = useCallback(async (email: string, password: string) => {
     const res = await fetch("/api/auth/login", {
@@ -48,8 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const data = await res.json();
-    setUser(data.user);
-  }, []);
+    persistUser({ ...data.user, emailVerified: data.emailVerified });
+  }, [persistUser]);
 
   const signup = useCallback(
     async (email: string, password: string, name: string, referralCode?: string) => {
@@ -65,15 +93,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       const data = await res.json();
-      setUser(data.user);
+      persistUser({ ...data.user, emailVerified: data.emailVerified });
     },
-    []
+    [persistUser]
   );
 
   const logout = useCallback(async () => {
     await fetch("/api/auth/logout", { method: "POST" });
-    setUser(null);
-  }, []);
+    persistUser(null);
+  }, [persistUser]);
 
   return React.createElement(
     AuthContext.Provider,

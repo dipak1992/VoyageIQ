@@ -9,16 +9,44 @@ export async function GET(req: NextRequest) {
   const user = await verifyToken(token);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const limitParam = req.nextUrl.searchParams.get("limit");
+  const take = limitParam ? Math.min(Math.max(Number(limitParam) || 0, 1), 50) : undefined;
+
   const savedTrips = await prisma.savedTrip.findMany({
     where: { userId: user.id },
-    include: {
+    ...(take ? { take } : {}),
+    select: {
+      id: true,
+      destinationSlug: true,
+      createdAt: true,
       trip: {
-        include: {
-          input: true,
+        select: {
+          id: true,
+          shareId: true,
+          input: {
+            select: {
+              budget: true,
+              currency: true,
+              days: true,
+              travelerType: true,
+              season: true,
+              departureCity: true,
+            },
+          },
           destinations: {
-            include: {
-              destination: true,
-              itineraryDays: { select: { dayNumber: true } },
+            select: {
+              destinationSlug: true,
+              rank: true,
+              daysAllocated: true,
+              estimatedTotalReal: true,
+              destination: {
+                select: {
+                  name: true,
+                  country: true,
+                  continent: true,
+                  imageUrl: true,
+                },
+              },
             },
             orderBy: { rank: "asc" },
           },

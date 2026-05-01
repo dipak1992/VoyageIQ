@@ -8,6 +8,7 @@ import type { DestinationResult } from "@/types/trip";
 import { AlertTriangle, CalendarDays, ChevronRight, CloudSun, DollarSign, MapPin, Plane, ShieldCheck, Users } from "lucide-react";
 import { getContinentImage } from "@/lib/unsplash";
 import { motion } from "@/components/ui/motion";
+import Image from "next/image";
 
 interface DestinationCardProps {
   destination: DestinationResult;
@@ -37,10 +38,12 @@ export function DestinationCard({ destination, onSelect }: DestinationCardProps)
     <Card className="group overflow-hidden border-0 shadow-sm ring-1 ring-slate-200 transition-all hover:shadow-xl hover:ring-blue-200">
       {/* Destination Image */}
       <div className="relative h-52 overflow-hidden">
-        <img
+        <Image
           src={d.imageUrl || getContinentImage(d.continent)}
           alt={`${d.name}, ${d.country}`}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          fill
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
+          sizes="(max-width: 768px) 100vw, 33vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/25 to-transparent" />
         <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">

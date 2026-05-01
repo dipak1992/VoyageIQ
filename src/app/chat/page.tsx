@@ -115,7 +115,7 @@ export default function ChatPage() {
   // Fetch Maya usage status
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push("/auth/login");
+      router.replace("/auth/login?redirect=/chat");
       return;
     }
     if (user) {

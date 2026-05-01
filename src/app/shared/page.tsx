@@ -26,7 +26,7 @@ export default function SharedTripsPage() {
   const [loadingTrips, setLoadingTrips] = useState(true);
 
   useEffect(() => {
-    if (!loading && !user) router.push("/auth/login");
+    if (!loading && !user) router.replace("/auth/login?redirect=/shared");
   }, [loading, router, user]);
 
   useEffect(() => {

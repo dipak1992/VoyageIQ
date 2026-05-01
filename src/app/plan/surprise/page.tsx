@@ -58,7 +58,7 @@ export default function SurprisePlanPage() {
     if (!authLoading && !user) {
       const qs = searchParams.toString();
       const continuation = `/plan/surprise${qs ? `?${qs}` : ""}`;
-      router.push(`/auth/login?redirect=${encodeURIComponent(continuation)}`);
+      router.replace(`/auth/login?redirect=${encodeURIComponent(continuation)}`);
     }
   }, [user, authLoading, router, searchParams]);
 

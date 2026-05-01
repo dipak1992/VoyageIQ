@@ -80,7 +80,7 @@ export default function AccountPage() {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && !user) router.push("/auth/login");
+    if (!authLoading && !user) router.replace("/auth/login?redirect=/account");
   }, [user, authLoading, router]);
 
   useEffect(() => {

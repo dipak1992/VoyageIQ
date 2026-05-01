@@ -29,7 +29,19 @@ export function useUserPlan(): UserPlan {
     }
 
     let cancelled = false;
-    setLoading(true);
+    try {
+      const cached = sessionStorage.getItem("snaptrip_plan");
+      if (cached) {
+        const data = JSON.parse(cached);
+        setIsPremium(!!data.isPremium);
+        setPlan(data.plan || "free");
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+    } catch {
+      setLoading(true);
+    }
     (async () => {
       try {
         const res = await fetch("/api/user/plan");
@@ -38,6 +50,7 @@ export function useUserPlan(): UserPlan {
         if (cancelled) return;
         setIsPremium(!!data.isPremium);
         setPlan(data.plan || "free");
+        sessionStorage.setItem("snaptrip_plan", JSON.stringify(data));
       } catch {
         if (!cancelled) {
           setIsPremium(false);

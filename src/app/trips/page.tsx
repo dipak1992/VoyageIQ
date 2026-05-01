@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { TripsSkeleton } from "@/components/ui/page-skeleton";
 
 interface SavedDestination {
   id: string;
@@ -130,7 +131,7 @@ export default function TripsPage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/auth/login");
+      router.replace("/auth/login?redirect=/trips");
     }
     if (user) {
       fetchTrips();
@@ -251,11 +252,7 @@ export default function TripsPage() {
     .filter((dest): dest is SavedDestination => !!dest);
 
   if (loading || !user) {
-    return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <TripsSkeleton />;
   }
 
   return (

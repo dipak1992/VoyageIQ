@@ -30,7 +30,7 @@ export default function NotificationsPage() {
   const [loadingTrips, setLoadingTrips] = useState(true);
 
   useEffect(() => {
-    if (!loading && !user) router.push("/auth/login");
+    if (!loading && !user) router.replace("/auth/login?redirect=/notifications");
   }, [loading, router, user]);
 
   useEffect(() => {

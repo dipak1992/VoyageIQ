@@ -39,6 +39,7 @@ function LoginContent() {
   const oauthError = searchParams.get("error");
 
   useEffect(() => {
+    router.prefetch(redirect || "/dashboard");
     if (!authLoading && user) {
       router.replace(redirect || "/dashboard");
     }
@@ -60,7 +61,7 @@ function LoginContent() {
     try {
       await login(email, password);
       posthog.capture("user_logged_in", { method: "email" });
-      router.push(redirect || "/dashboard");
+      router.replace(redirect || "/dashboard");
     } catch (err) {
       posthog.captureException(err);
       setError(err instanceof Error ? err.message : "Login failed");

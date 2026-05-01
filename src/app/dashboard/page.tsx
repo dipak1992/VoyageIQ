@@ -27,6 +27,7 @@ import {
 import Link from "next/link";
 import { resizeImage, readAsDataUrl } from "@/lib/snap/image-utils";
 import OnboardingModal from "@/components/onboarding-modal";
+import { DashboardSkeleton } from "@/components/ui/page-skeleton";
 
 // ─── Detection steps & fun facts ────────────────────────────
 const DETECT_STEPS = [
@@ -106,30 +107,19 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (user) {
-      fetch("/api/user/profile")
+      fetch("/api/dashboard/bootstrap")
         .then((r) => r.json())
         .then((data) => {
           if (data.preferences) setPrefs(data.preferences);
           if (typeof data.user?.tripCount === "number") setTripsCount(data.user.tripCount);
           else if (typeof data.tripsCount === "number") setTripsCount(data.tripsCount);
-        })
-        .catch(() => {});
-      fetch("/api/user/plan")
-        .then((r) => r.json())
-        .then((data) => {
-          if (data.plan) setPlanUsage(data);
-        })
-        .catch(() => {});
-      fetch("/api/referral")
-        .then((r) => r.json())
-        .then((data) => { if (data.referralUrl) setReferral(data); })
-        .catch(() => {});
-      // Fetch recent saved trips
-      fetch("/api/trip/list")
-        .then((r) => r.json())
-        .then((data) => {
-          if (Array.isArray(data)) {
-            setRecentTrips(data.slice(0, 3).map((d: Record<string, unknown>) => ({
+          if (data.planUsage?.plan) {
+            setPlanUsage(data.planUsage);
+            sessionStorage.setItem("snaptrip_plan", JSON.stringify(data.planUsage));
+          }
+          if (data.referral?.referralUrl) setReferral(data.referral);
+          if (Array.isArray(data.recentTrips)) {
+            setRecentTrips(data.recentTrips.map((d: Record<string, unknown>) => ({
               id: d.id as string,
               name: d.name as string,
               country: d.country as string,
@@ -233,16 +223,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push("/auth/login");
+      router.replace("/auth/login?redirect=/dashboard");
     }
   }, [user, loading, router]);
 
   if (loading || !user) {
-    return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   const handleCountrySelect = (country: Country) => {

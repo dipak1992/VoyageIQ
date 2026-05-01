@@ -3,6 +3,7 @@ import { verifyCredentials, createToken } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import { getPostHogClient } from "@/lib/posthog-server";
+import { prisma } from "@/lib/prisma";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -31,12 +32,16 @@ export async function POST(req: NextRequest) {
     const { email, password } = parsed.data;
     const user = await verifyCredentials(email, password);
     const token = await createToken(user);
+    const dbUser = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { emailVerified: true },
+    });
 
     const posthog = getPostHogClient();
     posthog.identify({ distinctId: user.id, properties: { email: user.email, name: user.name } });
     posthog.capture({ distinctId: user.id, event: "user_logged_in", properties: { method: "email" } });
 
-    const response = NextResponse.json({ user });
+    const response = NextResponse.json({ user: { ...user, emailVerified: dbUser?.emailVerified ?? false }, emailVerified: dbUser?.emailVerified ?? false });
     response.cookies.set("token", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

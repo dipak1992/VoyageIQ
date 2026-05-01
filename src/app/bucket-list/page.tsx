@@ -46,7 +46,7 @@ export default function BucketListPage() {
   const [prefs, setPrefs] = useState<Preferences | null>(null);
 
   useEffect(() => {
-    if (!loading && !user) router.push("/auth/login");
+    if (!loading && !user) router.replace("/auth/login?redirect=/bucket-list");
   }, [loading, router, user]);
 
   useEffect(() => {

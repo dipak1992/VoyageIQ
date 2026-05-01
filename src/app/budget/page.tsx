@@ -32,7 +32,7 @@ export default function BudgetInsightsPage() {
   const [loadingTrips, setLoadingTrips] = useState(true);
 
   useEffect(() => {
-    if (!loading && !user) router.push("/auth/login");
+    if (!loading && !user) router.replace("/auth/login?redirect=/budget");
   }, [loading, router, user]);
 
   useEffect(() => {

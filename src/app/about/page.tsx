@@ -161,7 +161,7 @@ export default function AboutPage() {
           <div className="relative">
             <div className="relative h-[440px] w-full overflow-hidden rounded-3xl bg-slate-100 shadow-2xl ring-1 ring-slate-200/50">
               <Image
-                src="/founders.jpg"
+                src="/founders-optimized.jpg"
                 alt="Dipak Regmi and Suprabha Poudel — founders of SnapTrip"
                 fill
                 className="object-cover object-top"

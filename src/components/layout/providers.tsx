@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Header } from "./header";
 import { Footer } from "./footer";
@@ -128,6 +129,7 @@ function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <AuthProvider>
       <UserIdentifier />
+      <RoutePrefetcher />
       <Header />
       <VerifyBanner />
       <ViewTransition>
@@ -140,6 +142,30 @@ function AppShell({ children }: { children: React.ReactNode }) {
       <PwaInstallBanner />
     </AuthProvider>
   );
+}
+
+function RoutePrefetcher() {
+  const { user } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!user) {
+      router.prefetch("/auth/login");
+      router.prefetch("/auth/signup");
+      router.prefetch("/pricing");
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      ["/dashboard", "/trips", "/snap-trip", "/explore", "/account", "/pricing"].forEach((route) => {
+        router.prefetch(route);
+      });
+    }, 300);
+
+    return () => window.clearTimeout(timeout);
+  }, [router, user]);
+
+  return null;
 }
 
 function MobileBottomNav() {

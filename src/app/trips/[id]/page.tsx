@@ -82,7 +82,7 @@ export default function TripDetailPage({
 
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push("/auth/login");
+      router.replace(`/auth/login?redirect=${encodeURIComponent(`/trips/${id}`)}`);
       return;
     }
     if (!user) return;

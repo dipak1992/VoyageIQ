@@ -40,6 +40,7 @@ function SignupContent() {
         : "Start planning your dream trips with AI";
 
   useEffect(() => {
+    router.prefetch(redirect || "/dashboard");
     if (!authLoading && user) {
       router.replace(redirect || "/dashboard");
     }
@@ -71,7 +72,7 @@ function SignupContent() {
     try {
       await signup(email, password, name, refCode || undefined);
       posthog.capture("user_signed_up", { method: "email", referred: !!refCode });
-      router.push(redirect || "/dashboard");
+      router.replace(redirect || "/dashboard");
     } catch (err) {
       posthog.captureException(err);
       setError(err instanceof Error ? err.message : "Signup failed");

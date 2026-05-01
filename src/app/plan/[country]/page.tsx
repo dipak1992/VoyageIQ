@@ -88,7 +88,7 @@ export default function PlanCountryPage() {
   // Auth guard + fetch pro status
   useEffect(() => {
     if (!authLoading && !user) {
-      router.push("/auth/login");
+      router.replace(`/auth/login?redirect=${encodeURIComponent(`/plan/${countryParam}`)}`);
     }
     if (user) {
       fetch("/api/user/plan").then(r => r.json()).then(d => setIsPro(!!d.isPremium)).catch(() => {});
@@ -118,7 +118,7 @@ export default function PlanCountryPage() {
         })
         .catch(() => {});
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, router, countryParam]);
 
   if (authLoading || !user) {
     return (

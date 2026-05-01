@@ -3,20 +3,17 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Mail, X, Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 
 export function VerifyBanner() {
+  const { user } = useAuth();
   const [show, setShow] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.user && data.emailVerified === false) setShow(true);
-      })
-      .catch(() => {});
-  }, []);
+    setShow(!!user && user.emailVerified === false);
+  }, [user]);
 
   if (!show) return null;
 
