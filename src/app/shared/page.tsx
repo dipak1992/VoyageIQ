@@ -127,7 +127,7 @@ export default function SharedTripsPage() {
                   Collaboration roles are Pro
                 </h2>
                 <p className="mt-1 text-[15px] text-slate-600">
-                  Add editor/viewer roles, share-ready exports, and collaborator-specific notes.
+                  Add editor/viewer roles, shared planning notes, and smoother group decisions.
                 </p>
               </div>
               <Link href="/pricing?checkout=pro_monthly&feature=collaboration">

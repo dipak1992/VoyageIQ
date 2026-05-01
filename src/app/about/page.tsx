@@ -120,7 +120,7 @@ export default function AboutPage() {
                 className="h-13 rounded-xl bg-white text-slate-900 px-8 font-semibold hover:bg-white/90 shadow-xl"
               >
                 <Camera className="mr-2 h-5 w-5" />
-                Try It Free — No Signup
+                Preview It Free
               </Button>
             </Link>
           </div>
@@ -225,7 +225,7 @@ export default function AboutPage() {
             title="See the product behind the story"
             description="Upload a travel photo or choose a destination. SnapTrip checks cost, ease, season, hidden-cost risk, and fit before building a shareable plan."
             primaryHref="/snap-trip"
-            primaryLabel="Try Snap Trip Free"
+            primaryLabel="Preview SnapTrip Free"
             secondaryHref="/destinations"
             secondaryLabel="Browse sample trips"
             variant="blue"

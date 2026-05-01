@@ -23,7 +23,7 @@ export function PublicConversionStrip({
   title = "Turn this inspiration into a real trip",
   description = "SnapTrip checks cost, ease, season, hidden-cost risk, and fit before building the plan.",
   primaryHref = "/snap-trip",
-  primaryLabel = "Try Snap Trip Free",
+  primaryLabel = "Preview SnapTrip Free",
   secondaryHref = "/dashboard",
   secondaryLabel = "Plan by preferences",
   variant = "light",
@@ -70,7 +70,7 @@ export function PublicTrustBar() {
   return (
     <div className="grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-3">
       {[
-        { icon: CheckCircle2, title: "No credit card required", text: "Start with one free realistic trip check." },
+        { icon: CheckCircle2, title: "No credit card required", text: "Preview without signup. Free account includes 1 full trip/month." },
         { icon: Lock, title: "Private by default", text: "You choose what to save or share." },
         { icon: CreditCard, title: "Secure checkout", text: "Paid plans use Stripe billing." },
       ].map(({ icon: Icon, title, text }) => (
@@ -92,7 +92,7 @@ export function JourneySteps() {
       {[
         ["1", "Upload or choose", "Start from a photo, a country, or your travel preferences."],
         ["2", "SnapTrip checks reality", "See confidence, realistic cost, ease, season risk, and tradeoffs."],
-        ["3", "Improve or save", "Make it cheaper, easier, weather-safe, share it, export it, or keep planning."],
+        ["3", "Improve or save", "Save or share the plan. Pro unlocks rewrites, collaboration, and deeper planning tools."],
       ].map(([step, title, text]) => (
         <div key={step} className="flex gap-3 rounded-xl bg-slate-50 p-4">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-extrabold text-white">

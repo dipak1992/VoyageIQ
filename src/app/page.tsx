@@ -722,14 +722,14 @@ export default function LandingPage() {
               </span>
               <h3 className="mb-3 text-xl font-bold text-slate-900">Save & go</h3>
               <p className="text-slate-500 leading-relaxed mb-5">
-                Save your plan, share it with travel buddies, download as PDF, and tweak any detail. Your trip is ready when you are.
+                Save your plan, share it with travel buddies, and upgrade when you want advanced rewrites, collaboration, and deeper planning tools.
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { emoji: "💾", label: "Save trips" },
                   { emoji: "🔗", label: "Share link" },
-                  { emoji: "📄", label: "Download PDF" },
-                  { emoji: "✏️", label: "Edit anytime" },
+                  { emoji: "🤝", label: "Collaborate" },
+                  { emoji: "✏️", label: "Pro rewrites" },
                 ].map((f) => (
                   <div key={f.label} className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
                     <span>{f.emoji}</span>
@@ -744,11 +744,11 @@ export default function LandingPage() {
           <div className="mt-14 text-center">
             <Link href="/snap-trip">
               <Button size="lg" className="h-13 bg-blue-600 hover:bg-blue-700 text-white shadow-lg px-8 text-base font-semibold">
-                Start Planning Free
+                Preview a Trip Free
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-            <p className="mt-3 text-sm text-slate-500">No signup · Confidence check first</p>
+            <p className="mt-3 text-sm text-slate-500">No signup to preview · Free account for the full plan</p>
           </div>
         </div>
       </section>
@@ -977,7 +977,7 @@ export default function LandingPage() {
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-            <p className="mt-3 text-base font-bold text-emerald-600">Free · No signup needed to try</p>
+            <p className="mt-3 text-base font-bold text-emerald-600">Free preview · account unlocks full generation</p>
           </div>
         </div>
       </section>
@@ -1250,7 +1250,7 @@ export default function LandingPage() {
             Your next trip is one photo away.
           </h2>
           <p className="mt-4 text-lg text-white/80">
-            Drop a photo and see whether the trip is realistic — free, no signup needed.
+            Drop a photo and preview whether the trip is realistic — no signup to preview.
           </p>
           <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <Link href="/snap-trip">
@@ -1259,7 +1259,7 @@ export default function LandingPage() {
                 className="h-14 rounded-xl bg-white text-slate-900 px-10 text-base font-semibold hover:bg-white/90 shadow-xl"
               >
                 <Camera className="mr-2 h-5 w-5" />
-                Try It Free — No Signup
+                Preview Free
               </Button>
             </Link>
             <Link href="/pricing?offer=first_trip">
@@ -1273,7 +1273,7 @@ export default function LandingPage() {
               </Button>
             </Link>
           </div>
-          <p className="mt-4 text-sm text-white/60">First trip free · No credit card required</p>
+          <p className="mt-4 text-sm text-white/60">No signup to preview · Free account includes 1 full trip/month</p>
         </div>
       </section>
 

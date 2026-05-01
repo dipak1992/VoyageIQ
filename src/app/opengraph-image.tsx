@@ -268,7 +268,7 @@ export default function OGImage() {
             alignItems: "center",
           }}
         >
-          {["77+ Countries", "Free to try", "No signup needed"].map((item) => (
+          {["77+ Countries", "Free previews", "Full trip with account"].map((item) => (
             <div
               key={item}
               style={{

@@ -7,7 +7,7 @@ import Link from "next/link";
 const FAQS = [
   {
     q: "Do I need to create an account to try it?",
-    a: "No. You can upload a photo, analyze a URL, or use the trip wizard completely free — no signup required. You only need an account to save and share your trip after it's generated.",
+    a: "No signup is needed to preview Snap, URL, photo, or wizard results. A free account is required for full trip generation, and it includes 1 full realistic trip per month.",
   },
   {
     q: "How accurate is the destination detection?",
@@ -19,7 +19,7 @@ const FAQS = [
   },
   {
     q: "How much does it cost?",
-    a: "Free includes one full realistic trip per month, branded save/share, basic budget, and the Nepal trek matcher. Pro is $9.99/month or $79/year for compare mode, smart rewrites, export, collaboration, checklist, and contextual Maya. You can also buy a premium trip pack without subscribing.",
+    a: "Free includes destination previews without signup, 1 full realistic trip per month with a free account, 5 Maya messages/month, basic save/share, and the Nepal trek matcher. Pro is $9.99/month or $79/year for high-volume generation, advanced compare, smart rewrites, collaboration, unlimited Maya, and deeper trip tools. You can also buy a premium trip credit without subscribing.",
   },
   {
     q: "Can I edit the trip after it's generated?",
@@ -50,7 +50,7 @@ export function FAQ() {
             <Link href="/snap-trip" className="text-blue-600 font-semibold hover:underline">
               Just try it free
             </Link>{" "}
-            — no signup needed.
+            — preview without signup.
           </p>
         </div>
 

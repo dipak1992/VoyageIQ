@@ -209,11 +209,11 @@ export function ComparisonTable() {
               size="lg"
               className="h-13 bg-violet-600 hover:bg-violet-700 text-white shadow-lg px-8 text-base font-semibold"
             >
-              Try SnapTrip Free — No Signup
+              Preview SnapTrip Free
             </Button>
           </Link>
           <p className="mt-3 text-sm text-slate-500">
-            Free to try · No credit card · Confidence check first
+            No signup to preview · Free account for the full trip plan
           </p>
         </div>
       </div>

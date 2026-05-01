@@ -62,7 +62,7 @@ const FEATURE_CONTEXT: Record<string, { title: string; text: string; recommended
   },
   collaboration: {
     title: "Plan with your travel partner",
-    text: "Pro adds collaboration roles, share-ready exports, notes, and planning boards.",
+    text: "Pro adds collaboration roles, shared notes, planning boards, and smoother group decisions.",
     recommended: "pro_monthly",
   },
   smart_alerts: {
@@ -82,7 +82,7 @@ const FEATURE_CONTEXT: Record<string, { title: string; text: string; recommended
   },
   concierge: {
     title: "Upgrade complex trip planning",
-    text: "Pro is best for bigger trips that need revisions, exports, and deeper planning support.",
+    text: "Pro is best for bigger trips that need revisions, collaboration, and deeper planning support.",
     recommended: "pro_monthly",
   },
 };
@@ -235,11 +235,11 @@ function PricingContent() {
       <div className="text-center mb-10">
         <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-1.5 text-[15px] font-medium text-emerald-700 mb-4">
           <CheckCircle2 className="h-4 w-4" />
-          First trip always free — no credit card needed
+          Preview free — full trip generation starts with a free account
         </div>
         <h1 className="text-4xl font-black sm:text-5xl tracking-[-0.03em]">Pay for trip confidence, not generic AI output</h1>
         <p className="mt-3 text-lg font-medium text-slate-600">
-          Your first realistic plan is free. Upgrade when you need compare mode, smarter rewrites, exports, and readiness tools.
+          No signup to preview. A free account includes 1 full realistic trip per month. Upgrade when you need compare mode, smarter rewrites, collaboration, and advanced planning tools.
         </p>
 
         {/* Current plan status */}
@@ -379,23 +379,23 @@ function PricingContent() {
             <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="mt-1 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>1 realistic trip check per month</strong> — itinerary, budget, and confidence basics</span>
+                <span><strong>Preview Snap, URL, and photo destinations without signup</strong></span>
               </li>
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Snap Mode detection</strong> — upload any photo to identify destinations</span>
+                <span><strong>1 full realistic trip/month</strong> with a free account</span>
               </li>
               <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Day-by-day plan · basic budget status · shareable saved trip</span>
+                <span>Basic save/share for generated trip plans</span>
               </li>
               <li className="flex items-start gap-2">
                 <Mountain className="mt-1 h-4 w-4 text-emerald-500 shrink-0" />
-                <span><strong>Himalayan Treks always free</strong> — unlimited trek plans, no credit used</span>
+                <span><strong>Nepal trek matcher stays free</strong> — basic trek planning does not use a credit</span>
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Maya contextual help — 5 messages/month for trip questions</span>
+                <span>5 Maya messages/month for trip questions</span>
               </li>
             </ul>
             <Button variant="outline" className="w-full" disabled>
@@ -422,41 +422,41 @@ function PricingContent() {
             </div>
             {yearly && <p className="text-[13px] text-emerald-600 font-medium">$6.58/mo — Save 34%</p>}
             <p className="mx-auto mt-2 max-w-[240px] text-[15px] leading-relaxed text-slate-500">
-              Best for travelers who want to compare, improve, export, and actually move a trip forward.
+              Best for travelers who want to compare, improve, collaborate, and actually move a trip forward.
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Snap Mode priority — photo/link-to-trip confidence checks</span>
+                <span>High-volume trip generation for realistic full plans</span>
               </li>
               <li className="flex items-start gap-2 rounded-lg bg-violet-50 -mx-2 px-2 py-1.5">
                 <Sparkles className="mt-0.5 h-4 w-4 text-violet-600 shrink-0" />
                 <span>
-                  <strong className="text-violet-700">Enhanced AI photo detection</strong>
+                  <strong className="text-violet-700">Full photo/link-to-trip workflow</strong>
                   <Badge className="ml-1.5 bg-violet-600 text-white text-[10px] px-1.5 py-0">NEW</Badge>
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>High-volume realistic trip checks — full itinerary plus confidence layer</span>
+                <span>Smart rewrites — cheaper, easier, family-friendly, rain-safe, or less crowded</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Compare mode — cost, ease, season, fit, and tradeoffs side by side</span>
+                <span>Advanced compare — cost, ease, season, fit, and tradeoffs side by side</span>
               </li>
               <li className="flex items-start gap-2">
                 <Globe className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Smart rewrites — make cheaper, easier, family-friendly, rain-safe, or less crowded</span>
+                <span>Collaboration for travel partners, notes, and shared planning</span>
               </li>
               <li className="flex items-start gap-2">
                 <MessageCircle className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Contextual Maya for visa, budget, checklist, and trip edits</span>
+                <span>Unlimited Maya for visa, budget, checklist, and trip edits</span>
               </li>
               <li className="flex items-start gap-2">
                 <Bookmark className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Exports, advanced checklist, notes, and unbranded share-ready trip links</span>
+                <span>Advanced checklist, notes, and share-ready trip links</span>
               </li>
             </ul>
             {isPro ? (
@@ -520,19 +520,19 @@ function PricingContent() {
             <ul className="space-y-3 text-[15px] leading-relaxed">
               <li className="flex items-start gap-2">
                 <Sparkles className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>One polished premium trip — confidence layer, checklist, and export</span>
+                <span>One full premium trip credit</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Compare 3 options and make cheaper/easier rewrites for this trip</span>
+                <span>Includes rewrites and customization for that trip</span>
               </li>
               <li className="flex items-start gap-2">
                 <Camera className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Works with Snap Mode — upload photo, check if the trip works</span>
+                <span>No subscription</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-4 w-4 text-emerald-500 shrink-0" />
-                <span>Never expires — use whenever you&apos;re ready</span>
+                <span>Credits never expire — use whenever you&apos;re ready</span>
               </li>
             </ul>
             {tripCredits > 0 && (
@@ -571,8 +571,8 @@ function PricingContent() {
         <div className="mt-4 grid gap-3 md:grid-cols-4">
           {[
             ["One vacation", "Per Trip", "No subscription, one complete plan."],
-            ["Frequent planning", "Pro", "Compare, rewrite, export, collaborate, and ask contextual Maya."],
-            ["Share-ready itinerary", "Pro", "Exports, saved links, notes, and collaboration."],
+            ["Frequent planning", "Pro", "Compare, rewrite, collaborate, and ask contextual Maya."],
+            ["Share-ready itinerary", "Pro", "Saved links, notes, collaboration, and advanced checklists."],
             ["Nepal trekking", "Free + Pro", "Trek matching is free; advanced breakdowns are Pro."],
           ].map(([need, planName, text]) => (
             <div key={need} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -594,15 +594,15 @@ function PricingContent() {
         <div className="space-y-6">
           <div>
             <h3 className="font-semibold">Is Himalayan trekking planning really free?</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Yes — the Nepal trek matcher and basic trek planning stay free and don&apos;t count against your trip limit. Pro unlocks the deeper confidence layer: altitude pacing, permit details, teahouse budget, export, checklist, and Kathmandu/Pokhara add-ons.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Yes — the Nepal trek matcher and basic trek planning stay free and don&apos;t count against your trip limit. Pro unlocks the deeper confidence layer: altitude pacing, permit details, teahouse budget, advanced checklist, and Kathmandu/Pokhara add-ons.</p>
           </div>
           <div>
             <h3 className="font-semibold">What is Snap Mode?</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Snap Mode lets you upload any travel photo — from Instagram, TikTok, Pinterest, or your camera roll — and our AI instantly detects the destination. Photo detection is always free for everyone. Generating the full trip itinerary requires a free account (1 trip/month included) or Pro subscription.</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">Snap Mode lets you upload any travel photo — from Instagram, TikTok, Pinterest, or your camera roll — and our AI detects the destination. Destination previews are free without signup. Generating the full trip itinerary requires a free account (1 trip/month included), a trip credit, or Pro.</p>
           </div>
           <div>
-            <h3 className="font-semibold">What is Enhanced AI Detection?</h3>
-            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">When our primary AI isn&apos;t confident about a location, we automatically activate Google Cloud Vision for landmark recognition and reverse image search. This identifies specific parks, temples, beaches, and landmarks that visual analysis alone might miss. Enhanced detection triggers automatically for all users — it&apos;s included free with Pro and activates as-needed for free users.</p>
+            <h3 className="font-semibold">How does photo analysis work?</h3>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">When SnapTrip needs stronger evidence, it uses Google Cloud Vision for OCR, landmarks, and scene clues before creating travel recommendations. This improves photo and screenshot analysis for all users; Pro is for higher-volume planning, rewrites, compare mode, collaboration, and deeper trip tools.</p>
           </div>
           <div>
             <h3 className="font-semibold">What counts as a trip?</h3>

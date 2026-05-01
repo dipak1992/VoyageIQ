@@ -596,7 +596,7 @@ export default function SnapTripPage() {
             {enhancedDetection?.upgraded && !isPremium && (
               <Link href="/pricing?checkout=pro_monthly&feature=enhanced_detection" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur px-3 py-1.5 text-xs font-medium text-white/90 hover:bg-white/25 transition-colors">
                 <Sparkles className="h-3 w-3 text-amber-300" />
-                Enhanced AI identified this location — included free with Pro
+                Stronger photo clues found. Pro unlocks higher-volume planning and rewrites
                 <ArrowRight className="h-3 w-3" />
               </Link>
             )}
@@ -982,7 +982,7 @@ export default function SnapTripPage() {
           <div className="mt-6 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-pink-50 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="text-center sm:text-left">
               <p className="font-semibold text-slate-900 text-sm">Want to customize this trip?</p>
-              <p className="text-xs text-slate-500 mt-0.5">Upgrade to Pro for confidence tools, smart rewrites, compare mode, PDF exports, and priority generation.</p>
+              <p className="text-xs text-slate-500 mt-0.5">Upgrade to Pro for smart rewrites, advanced compare, collaboration, unlimited Maya, and deeper planning tools.</p>
             </div>
             <Link href="/pricing?checkout=pro_monthly&feature=trip_customization" className="shrink-0">
               <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-white text-xs font-semibold px-5">
