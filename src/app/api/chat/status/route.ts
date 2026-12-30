@@ -41,8 +41,8 @@ export async function GET(req: NextRequest) {
     now.getMonth() !== resetAt.getMonth() ||
     now.getFullYear() !== resetAt.getFullYear()
   ) {
-    await prisma.user.update({
-      where: { id: user.id },
+    await prisma.user.updateMany({
+      where: { id: user.id, mayaMessagesResetAt:resetAt },
       data: { mayaMessagesUsed: 0, mayaMessagesResetAt: now },
     });
     mayaUsed = 0;

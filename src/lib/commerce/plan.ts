@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/companion/capabilities";
 import {mode,protectedId} from "@/lib/st4b/mode";
 import {change} from "@/lib/st4b/change";
 import { once } from "@/lib/ai/controls";
@@ -222,7 +223,7 @@ export async function plan(req: NextRequest, action: "generate" | "regenerate" |
       throw new Conflict("This saved budget has no itinerary. Start a new plan and confirm its cost first.");
     if (pastDeparture(input.departureDate, calendarToday(body.timeZone)) && (!source || input.departureDate !== saved?.input.departureDate))
       throw new Conflict("Choose today or a future departure date.", 400);
-    if (source && body.confirmCredit !== undefined &&
+    if (body.confirmCredit !== undefined &&
         body.confirmCredit !== (choice === "credit"))
       throw new Conflict("Available benefits changed. Reload to confirm the cost.");
     if (source && (saved || Object.keys(adjustments).length) && !body.rewriteType && !body.feedback &&
@@ -247,8 +248,7 @@ export async function plan(req: NextRequest, action: "generate" | "regenerate" |
     if (stops?.length && !nepal) input.details = { ...input.details, destinations: stops };
     if (!tripInputSchema.safeParse(input).success)
       throw new Conflict("Check the dates, route and confirmed costs.", 400);
-    const env = environment();
-    if (!nepal && env.ai === "off") {
+    if (!nepal && !capabilities().generation) {
       return NextResponse.json({
         planningDisabled: true,
         error: "Itinerary generation is disabled. No credit was used. You can still check your budget and open saved trips.",
@@ -263,6 +263,8 @@ export async function plan(req: NextRequest, action: "generate" | "regenerate" |
     req.signal.throwIfAborted();
     if (
       !destinations.length ||
+      (action==="generate" && input.details?.destinations && input.destinationCountry && !nepal &&
+        destinations.some(d=>d.country.toLowerCase()!==input.destinationCountry!.toLowerCase())) ||
       (stops?.length &&
         (destinations.length !== stops.length ||
           destinations.some((d, i) => d.name.toLowerCase() !== stops[i].toLowerCase())))

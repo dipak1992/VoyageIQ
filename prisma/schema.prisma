@@ -68,6 +68,7 @@ model UserProfile {
 // ─── Trips ──────────────────────────────────────────────────
 
 model Trip {
+  companionEvidence CompanionEvidence?
   seriesId         String?
   series           TripSeries? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
   @@index([seriesId])
@@ -490,4 +491,12 @@ model TripOperation {
   createdAt    DateTime @default(now())
   @@index([userId, createdAt])
   @@index([seriesId])
+}
+
+// Only trusted server adapters populate this revision-specific record.
+// No relation is exposed to public trip views.
+model CompanionEvidence {
+  tripId String @id
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  payload Json
 }

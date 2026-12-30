@@ -1,0 +1,4 @@
+CREATE TABLE "CompanionEvidence" (
+    "tripId" TEXT PRIMARY KEY REFERENCES "Trip"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+    "payload" JSONB NOT NULL
+);

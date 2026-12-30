@@ -45,7 +45,7 @@ const record = z.object({
     coverage:coverage.optional(), category: z.string(), currency: z.string(), minor,
   }).strict().optional(),
 }).strict();
-const obligations = z.array(record).max(40);
+export const obligations = z.array(record).max(40);
 const classes: Record<z.infer<typeof record>["type"], string[]> = {
   activity:["activities"], stay:["accommodation"], flight:["flights","intercity"],
   train:["transport","intercity"], restaurant:["food"], transfer:["airport_transfer","transport"], other:[]

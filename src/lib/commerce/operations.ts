@@ -27,7 +27,8 @@ export async function replay(op: Operation, db: Tx = prisma) {
   return existing.resultId;
 }
 
-export async function restore(op: Operation, source: Source, sequence: number, undo: boolean) {
+export async function restore(op: Operation, source: Source, sequence: number, undo: boolean,
+  verify?: (tx: Tx) => Promise<void>) {
   return withAccount(op.userId, async (tx) => {
     const prior = await replay(op, tx);
     if (prior) return prior;
@@ -42,6 +43,7 @@ export async function restore(op: Operation, source: Source, sequence: number, u
       !(await tx.trip.findFirst({ where: { id: resultId, seriesId: series.id, userId: op.userId } }))
     )
       throw new Conflict("Reload your current trip first.");
+    await verify?.(tx);
     const moved = await tx.tripSeries.updateMany({
       where: { id: series.id, userId: op.userId, sequence },
       data: { headId: resultId, sequence: { increment: 1 } },

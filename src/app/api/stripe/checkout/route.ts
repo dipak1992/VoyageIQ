@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
     const env=environment();
-    if (env.staging || (env.production && !env.provider)) throw new Conflict("Payments are disabled. No checkout started.", 503);
+    if (env.staging || (env.production && (!env.provider || process.env.SNAP_GENERATE==="off"))) throw new Conflict("Payments are disabled. No checkout started.", 503);
     const { priceType, shown } = await req.json().catch(() => ({}));
     const stripe = getStripe();
     const userId = user.id;

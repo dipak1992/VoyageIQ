@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/companion/capabilities";
 import { environment } from "@/lib/environment";
 import { previewSchema } from "@/lib/snap/analysis";
 import { hasNepalEvidence, nepalClarification, nepalLocation } from "@/lib/nepal/identity";
@@ -176,13 +177,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Try a public Google Maps, Instagram, TikTok, Pinterest or YouTube link." }, { status: 400 });
     }
 
-    if (!environment().production) return NextResponse.json({ error: "Link lookup is disabled here. Enter a destination." }, { status: 503 });
+    if (!capabilities().social) return NextResponse.json({ error: "Link lookup is disabled here. Enter a destination." }, { status: 503 });
     let confirmedLocation: { city: string; country: string; neighborhood?: string; region?: string } | null = null;
     let locationSource: "coordinates" | "place_name" | "og_metadata" | "openai" = "openai";
     let ogData: OgData = {};
 
     // ── Google Maps: extract coords or place name ─────────────
-    if (urlType === "google_maps") {
+    if (environment().local) {
+      // The local fixture transport never requests a social site or follows redirects.
+      ogData = await fetchOgMetadata("http://127.0.0.1:3880/metadata/"+urlType);
+    } else if (urlType === "google_maps") {
       // Follow short URL redirects first
       let resolvedUrl = url;
       if (["maps.app.goo.gl", "goo.gl"].includes(parsedUrl.hostname)) {

@@ -58,7 +58,7 @@ async function catalog(req: NextRequest): Promise<CommercialView> {
   const canceled = req.nextUrl.searchParams.get("canceled") === "true";
   const stripe = env.payment && !env.staging ? getStripe() : undefined;
   const data: CommercialView = {
-    disabled: !stripe || (env.production && !env.provider), paused: false, manage: false,
+    disabled: !stripe || (env.production && (!env.provider || process.env.SNAP_GENERATE==="off")), paused: false, manage: false,
     prices: { state: "unavailable" },
   };
   let intro = false;

@@ -1,3 +1,4 @@
+import { capabilities } from "@/lib/companion/capabilities";
 import { environment } from "@/lib/environment";
 import { previewSchema } from "@/lib/snap/analysis";
 import { hasNepalEvidence, nepalClarification, nepalLocation } from "@/lib/nepal/identity";
@@ -131,6 +132,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
     }
 
+    if (!capabilities().recognition) return NextResponse.json({error:"Photo recognition unavailable. Enter a destination."},{status:503});
     const formData = await req.formData();
     const file = formData.get("image") as File | null;
 
