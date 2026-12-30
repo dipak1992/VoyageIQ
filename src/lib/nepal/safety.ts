@@ -1,106 +1,86 @@
 import type { TripInputData } from "@/types/trip";
 import type { Trek } from "./treks";
 
-export interface SafetyWarning {
-  level: "info" | "caution" | "warning" | "critical";
-  category: "altitude" | "weather" | "fitness" | "permits" | "health";
-  message: string;
+export class NepalSelectionError extends Error {}
+
+const childWarning = "High-altitude treks are not recommended for children under 10.";
+const verify = "Check altitude, fitness, permits and evacuation insurance before booking.";
+const seasons = ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "fall", "fall", "fall", "winter"];
+
+function coversDates(input: TripInputData, trek: Trek) {
+  if (!trek.bestSeasons.includes(input.season)) return false;
+  if (!input.departureDate) return true;
+  const date = new Date(input.departureDate);
+  for (let d = 0; d < input.days; d++) {
+    if (!trek.bestSeasons.includes(seasons[date.getUTCMonth()])) return false;
+    date.setUTCDate(date.getUTCDate() + 1);
+  }
+  return true;
 }
 
-export function generateSafetyWarnings(
-  input: TripInputData,
-  trek: Trek
-): SafetyWarning[] {
-  const warnings: SafetyWarning[] = [];
+// Do not infer that the adults' fitness applies to children or fill missing
+// child ages from a group label. The catalogue has no infant suitability data.
+function childFitUnknown(input: TripInputData) {
+  return !!input.details?.infants || (input.kids ?? 0) > (input.kidAges?.length ?? 0)
+    || input.kidAges?.some(age => age < 10);
+}
 
-  // ── Altitude warnings ────────────────────────────────────
-  if (trek.maxAltitudeM > 5000) {
-    warnings.push({
-      level: "critical",
-      category: "altitude",
-      message: `This trek reaches ${trek.maxAltitudeM.toLocaleString()}m. Acute Mountain Sickness (AMS) is a serious risk. Ascend slowly, include ${trek.acclimatizationDays} acclimatization day(s), carry Diamox, and descend immediately if symptoms worsen.`,
-    });
-  } else if (trek.maxAltitudeM > 3500) {
-    warnings.push({
-      level: "warning",
-      category: "altitude",
-      message: `Trek reaches ${trek.maxAltitudeM.toLocaleString()}m. Mild altitude sickness possible. Follow "climb high, sleep low" principle. Stay hydrated and avoid alcohol above 3000m.`,
-    });
-  } else if (trek.maxAltitudeM > 2000) {
-    warnings.push({
-      level: "info",
-      category: "altitude",
-      message: `Moderate elevation up to ${trek.maxAltitudeM.toLocaleString()}m. Most healthy adults adapt fine. Stay well-hydrated and pace yourself.`,
-    });
+export function requestLimits(input: TripInputData) {
+  if (childFitUnknown(input)) {
+    return `Nepal route unavailable. ${childWarning} Child suitability is unconfirmed. Check winter pass conditions. ${verify}`;
   }
-
-  // ── Weather warnings ──────────────────────────────────────
-  if (!trek.bestSeasons.includes(input.season)) {
-    if (input.season === "summer") {
-      warnings.push({
-        level: "warning",
-        category: "weather",
-        message: "Monsoon season (June–August): heavy rain, leeches on trails, frequent flight cancellations to mountain airstrips. Most trekking trails are slippery and landslide risk increases.",
-      });
-    } else if (input.season === "winter") {
-      warnings.push({
-        level: "caution",
-        category: "weather",
-        message: "Winter trekking (Dec–Feb): high passes may be snow-blocked. Temperatures drop to -20°C at altitude. Bring proper cold-weather gear and check pass conditions.",
-      });
-    }
+  if (input.details?.constraints?.length || input.accessibility?.length || input.dietaryNeeds?.length ||
+      input.details?.bookings?.length || input.details?.restMinutes ||
+      input.details?.arrivalMinute !== undefined || input.details?.departureMinute !== undefined ||
+      input.details?.transitMinutes !== undefined || input.details?.overnightAfterDays?.length) {
+    return `Nepal route unavailable. We cannot verify your access, food, timing or other requirements. ${verify}`;
   }
+}
 
-  if (trek.id === "ebc" && (input.season === "spring" || input.season === "fall")) {
-    warnings.push({
-      level: "info",
-      category: "weather",
-      message: "Ideal season for EBC. Spring (Mar–May) has rhododendron blooms; fall (Sep–Nov) has clearest mountain views. Book teahouses and Lukla flights well in advance.",
-    });
+export function matchesRoute(input: TripInputData, trek: Trek) {
+  // No evidence of good/excellent fitness is collected. Never infer it from
+  // interests or trip length. Strenuous/extreme guides remain available.
+  if (trek.id === "ebc" || trek.difficulty !== "moderate" || trek.fitnessRequired !== "average") return false;
+  if (trek.id === "tsum-valley" && input.travelers < 2) return false;
+  if (input.days < trek.durationDays.min || !coversDates(input, trek)) return false;
+  if (trek.id === "pokhara-chitwan" && input.days < 7) return false; // full template
+  if (childFitUnknown(input)) return false;
+  const stops = input.details?.destinations ?? [];
+  // The expense engine allocates exact stops. Only the open place query can
+  // match a city within a longer, named route.
+  if (stops.length && (stops.length !== 1 || stops[0].toLowerCase() !== trek.name.toLowerCase())) return false;
+  const names = [trek.name.toLowerCase(), trek.id, trek.id.replaceAll("-", " ")];
+  if (trek.id === "pokhara-chitwan") names.push("pokhara", "chitwan");
+  return [input.specificDestination, ...stops].every(place =>
+    !place?.trim() || names.includes(place.trim().toLowerCase()));
+}
+
+// Deliberately independent of private inputs for shared itineraries. Rebuild
+// from the current catalogue on every read, including legacy saved routes.
+export function routeWarnings(trek?: Trek, input?: TripInputData): string[] {
+  const warnings = ["Route information only. Personal suitability and current trail conditions are unconfirmed."];
+  if (!trek) return [...warnings, childWarning, "Check winter conditions and route-specific restrictions.", verify];
+  if (input && (!matchesRoute(input, trek) || requestLimits(input))) {
+    warnings.unshift("This saved route does not pass the current planning checks. Do not rely on it as a recommendation.");
   }
-
-  // ── Fitness warnings ──────────────────────────────────────
-  if (trek.difficulty === "strenuous") {
-    warnings.push({
-      level: "caution",
-      category: "fitness",
-      message: `${trek.name} is a strenuous trek. Prepare with 6–8 weeks of cardio training including hill walks with a loaded pack. Poor fitness is the #1 reason treks are cut short.`,
-    });
+  warnings.push(
+    `Listed maximum altitude ${trek.maxAltitudeM.toLocaleString("en-US")} m. ${trek.difficulty} difficulty, ${trek.fitnessRequired} fitness required. Confirm the elevation profile and acclimatization schedule.`,
+    `Listed seasons are ${trek.bestSeasons.join(" and ")}. Confirm your dates locally.`
+  );
+  if (trek.id === "ebc") warnings.push("The listed altitude conflicts with the route outline. Verify the actual high point before planning.");
+  if (trek.id === "pokhara-chitwan") warnings.push("The Sarangkot stop exceeds the listed maximum. Confirm the full elevation profile.");
+  if (trek.maxAltitudeM > 4000) warnings.push(childWarning);
+  if (trek.maxAltitudeM > 3000) warnings.push("Check altitude sickness risks with a clinician and verify high-altitude evacuation insurance.");
+  if (!trek.bestSeasons.includes("winter")) warnings.push("Winter snow can block high passes. Verify current conditions.");
+  if (!trek.bestSeasons.includes("summer")) warnings.push("Check monsoon trail conditions and transport disruptions.");
+  if (trek.permitRequired.length) {
+    const permits = trek.permitRequired.map(p => p.replace(/\s*\([^)]*\)/g, "").trim());
+    warnings.push(`Verify current permits, fees and agency requirements before booking. Listed permits include ${permits.join(", ")}.`);
   }
-
-  if (input.travelerType === "family" && trek.maxAltitudeM > 4000) {
-    warnings.push({
-      level: "warning",
-      category: "fitness",
-      message: "High-altitude treks are not recommended for children under 10. Consider Langtang or Pokhara-based treks which are more family-appropriate.",
-    });
-  }
-
-  // ── Health ────────────────────────────────────────────────
-  if (trek.maxAltitudeM > 3000) {
-    warnings.push({
-      level: "info",
-      category: "health",
-      message: "Consult a doctor about Acetazolamide (Diamox) before your trip. Get vaccinations: Hepatitis A/B, Typhoid, Rabies (optional). Travel insurance with helicopter evacuation coverage is essential.",
-    });
-  }
-
-  // ── Permits ───────────────────────────────────────────────
-  if (trek.permitRequired.length > 0) {
-    warnings.push({
-      level: "info",
-      category: "permits",
-      message: `Required permits: ${trek.permitRequired.join(", ")}. Obtain TIMS and national park permits in Kathmandu (Nepal Tourism Board office) or Pokhara before starting your trek.`,
-    });
-  }
-
   if (trek.id === "upper-mustang") {
-    warnings.push({
-      level: "caution",
-      category: "permits",
-      message: "Upper Mustang is a restricted area requiring a special permit ($500 per 10 days). Must be booked through a registered Nepal trekking agency — independent trekking is not permitted.",
-    });
+    warnings.push("The guide lists Upper Mustang as a restricted area requiring a registered trekking agency. Independent trekking is not permitted.");
+  } else if (trek.permitRequired.some(p => /restricted/i.test(p)) || trek.difficulty === "extreme") {
+    warnings.push("Check restricted-area rules and licensed guide or agency requirements. Do not assume independent trekking is allowed.");
   }
-
   return warnings;
 }

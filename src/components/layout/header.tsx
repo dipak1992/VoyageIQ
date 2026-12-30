@@ -1,4 +1,5 @@
 "use client";
+import { useSyntheticTravel } from "@/components/synthetic-travel";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -250,6 +251,7 @@ function MobileNav({
 
 // ─── Main Header ──────────────────────────────────────────────────
 export function Header() {
+  const synthetic = useSyntheticTravel();
   const { user, logout } = useAuth();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -275,7 +277,12 @@ export function Header() {
         <div className={`mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 transition-all duration-300 ${scrolled ? "h-[60px]" : "h-[72px]"}`}>
         {/* ── Left: Logo ── */}
         <Link href={user ? "/dashboard" : "/"} className="shrink-0 group">
-          <Logo size="md" className="transition-transform duration-300 group-hover:scale-[1.02]" />
+          <Logo size={synthetic ? "sm" : "md"} className="transition-transform duration-300 group-hover:scale-[1.02]" />
+          {synthetic && (
+            <span className="block rounded bg-amber-100 px-1 text-[10px] font-bold leading-4 text-amber-950">
+              SYNTHETIC TRAVEL DATA
+            </span>
+          )}
         </Link>
 
         {/* ── Center: Desktop Nav ── */}

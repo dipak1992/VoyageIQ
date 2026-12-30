@@ -5,7 +5,6 @@ import { Bell, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { subscribeToPush, isPushSupported, isPushSubscribed } from "@/lib/push";
 import { useAuth } from "@/hooks/use-auth";
-import posthog from "posthog-js";
 
 export function PushPrompt() {
   const { user } = useAuth();
@@ -33,7 +32,6 @@ export function PushPrompt() {
     const permission = await Notification.requestPermission();
     if (permission === "granted") {
       await subscribeToPush();
-      posthog.capture("push_notifications_enabled");
     }
     setShow(false);
     localStorage.setItem("push_dismiss", String(Date.now()));
@@ -59,7 +57,7 @@ export function PushPrompt() {
               We&apos;ll remind you about upcoming trips and share travel deals
             </p>
           </div>
-          <button onClick={handleDismiss} className="shrink-0 text-slate-400 hover:text-slate-600">
+          <button type="button" aria-label="Dismiss notifications prompt" onClick={handleDismiss} className="grid size-10 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100">
             <X className="h-4 w-4" />
           </button>
         </div>

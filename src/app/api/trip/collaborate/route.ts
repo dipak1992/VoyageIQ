@@ -1,3 +1,4 @@
+import { canAccess } from "@/lib/trip-access";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -11,21 +12,12 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { tripId, email, role = "editor" } = await req.json();
-  if (!tripId || !email) {
+  if (typeof tripId !== "string" || tripId.startsWith("check-st4b-") || typeof email !== "string" || !["viewer", "editor"].includes(role)) {
     return NextResponse.json({ error: "tripId and email required" }, { status: 400 });
   }
 
-  // Verify trip belongs to user or user is a collaborator
-  const trip = await prisma.trip.findUnique({ where: { id: tripId }, select: { userId: true } });
-  if (!trip) return NextResponse.json({ error: "Trip not found" }, { status: 404 });
-
-  const isOwner = trip.userId === user.id;
-  const isCollaborator = await prisma.tripCollaborator.findUnique({
-    where: { tripId_userId: { tripId, userId: user.id } },
-  });
-
-  if (!isOwner && !isCollaborator) {
-    return NextResponse.json({ error: "Not authorized" }, { status: 403 });
+  if (!await canAccess(user.id, tripId, "owner")) {
+    return NextResponse.json({ error: "Trip not found" }, { status: 404 });
   }
 
   const dbUser = await prisma.user.findUnique({
@@ -40,31 +32,28 @@ export async function POST(req: NextRequest) {
   }
 
   // Find invited user
-  const invitedUser = await prisma.user.findUnique({ where: { email }, select: { id: true, name: true, email: true } });
-  if (!invitedUser) {
-    return NextResponse.json({ error: "User not found. They need a SnapTrip account first." }, { status: 404 });
+  const invitedUser = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() }, select: { id: true, name: true, email: true, emailVerified: true } });
+  if (!invitedUser?.emailVerified) {
+    return NextResponse.json({ error: "A verified SnapTrip account is required for this email." }, { status: 404 });
   }
 
   if (invitedUser.id === user.id) {
     return NextResponse.json({ error: "Can't invite yourself" }, { status: 400 });
   }
 
-  // Create collaboration
-  const collab = await prisma.tripCollaborator.upsert({
-    where: { tripId_userId: { tripId, userId: invitedUser.id } },
-    update: { role },
-    create: { tripId, userId: invitedUser.id, role, invitedBy: user.id },
-  });
-
-  // Auto-save trip for the collaborator
-  const existing = await prisma.savedTrip.findFirst({
-    where: { userId: invitedUser.id, tripId, destinationSlug: null },
-  });
-  if (!existing) {
-    await prisma.savedTrip.create({
-      data: { userId: invitedUser.id, tripId, title: "Shared with me" },
+  // Access and the recipient's bookmark must change together.
+  const collab = await prisma.$transaction(async tx => {
+    const grant = { tripId, userId: invitedUser.id };
+    const entry = await tx.tripCollaborator.upsert({
+      where: { tripId_userId: grant },
+      update: { role },
+      create: { ...grant, role, invitedBy: user.id },
     });
-  }
+    if (!await tx.savedTrip.findFirst({ where: { ...grant, destinationSlug: null } })) {
+      await tx.savedTrip.create({ data: { ...grant, title: "Shared with me" } });
+    }
+    return entry;
+  });
 
   return NextResponse.json({
     collaborator: { id: collab.id, email: invitedUser.email, name: invitedUser.name, role },
@@ -90,18 +79,18 @@ export async function GET(req: NextRequest) {
     const collab = await prisma.tripCollaborator.findUnique({
       where: { tripId_userId: { tripId, userId: user.id } },
     });
-    if (!collab) return NextResponse.json({ error: "Not authorized" }, { status: 403 });
+    if (!collab || !await canAccess(user.id, tripId, "read")) return NextResponse.json({ error: "Not authorized" }, { status: 403 });
   }
 
   const collaborators = await prisma.tripCollaborator.findMany({
     where: { tripId },
-    include: { user: { select: { id: true, email: true, name: true, avatarUrl: true } } },
+    select: { id: true, role: true, user: { select: { id: true, email: isOwner, name: true, avatarUrl: true } } },
     orderBy: { createdAt: "asc" },
   });
 
   // Get owner info
   const owner = trip.userId
-    ? await prisma.user.findUnique({ where: { id: trip.userId }, select: { id: true, email: true, name: true, avatarUrl: true } })
+    ? await prisma.user.findUnique({ where: { id: trip.userId }, select: { id: true, email: isOwner, name: true, avatarUrl: true } })
     : null;
 
   return NextResponse.json({ owner, collaborators, isOwner });
@@ -115,7 +104,7 @@ export async function DELETE(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { tripId, userId: removeUserId } = await req.json();
-  if (!tripId || !removeUserId) {
+  if (typeof tripId !== "string" || typeof removeUserId !== "string") {
     return NextResponse.json({ error: "tripId and userId required" }, { status: 400 });
   }
 
@@ -127,7 +116,10 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Not authorized" }, { status: 403 });
   }
 
-  await prisma.tripCollaborator.deleteMany({ where: { tripId, userId: removeUserId } });
+  await prisma.$transaction([
+    prisma.tripCollaborator.deleteMany({ where: { tripId, userId: removeUserId } }),
+    prisma.savedTrip.deleteMany({ where: { tripId, userId: removeUserId, trip: { userId: { not: removeUserId } } } }),
+  ]);
 
   return NextResponse.json({ removed: true });
 }

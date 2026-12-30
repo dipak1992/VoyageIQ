@@ -1,3 +1,4 @@
+import { environment } from "@/lib/environment";
 import { NextRequest, NextResponse } from "next/server";
 import { createUser, createToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -5,8 +6,6 @@ import { sendVerificationEmail, sendWelcomeSequence, notifyAdminNewSignup } from
 import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
 import crypto from "crypto";
-import { track, EVENTS } from "@/lib/analytics";
-import { getPostHogClient } from "@/lib/posthog-server";
 
 const registerSchema = z.object({
   email: z.string().email("Invalid email"),
@@ -44,41 +43,38 @@ export async function POST(req: NextRequest) {
     let referredById: string | null = null;
     if (incomingRef) {
       const referrer = await prisma.user.findUnique({
-        where: { referralCode: incomingRef },
+        where: { referralCode: incomingRef, tripCredits: { gte: 0 } },
         select: { id: true },
       });
       if (referrer && referrer.id !== user.id) {
         referredById = referrer.id;
         // Credit referrer +1 trip
         prisma.user.update({
-          where: { id: referrer.id },
+          where: { id: referrer.id, tripCredits: { gte: 0 } },
           data: { tripCredits: { increment: 1 } },
-        }).catch(console.error);
+        }).catch(() => console.error("Background request failed"));
       }
     }
 
     // Save referral code + referredBy + verifyToken in one update
-    const verifyToken = crypto.randomBytes(32).toString("hex");
+    const verifyToken = environment().ai === "synthetic" ? null : crypto.randomBytes(32).toString("hex");
     prisma.user.update({
       where: { id: user.id },
       data: {
-        verifyToken,
+        ...(verifyToken ? { verifyToken } : {}),
         referralCode: newReferralCode,
         referredBy: referredById,
         // Give referred user a free trip credit too
         ...(referredById ? { tripCredits: { increment: 1 } } : {}),
       },
     }).then(() => {
-      sendVerificationEmail(email, verifyToken).catch(console.error);
-      sendWelcomeSequence(email, name, newReferralCode).catch(console.error);
-      notifyAdminNewSignup(email, name, !!referredById).catch(console.error);
-    }).catch(console.error);
+      if (!verifyToken) return;
+      sendVerificationEmail(email, verifyToken).catch(() => console.error("Background request failed"));
+      sendWelcomeSequence(email, name, newReferralCode).catch(() => console.error("Background request failed"));
+      notifyAdminNewSignup(email, name, !!referredById).catch(() => console.error("Background request failed"));
+    }).catch(() => console.error("Background request failed"));
 
-    track(EVENTS.SIGNUP, user.id, { method: "email", referred: !!referredById });
 
-    const posthog = getPostHogClient();
-    posthog.identify({ distinctId: user.id, properties: { email: user.email, name: user.name } });
-    posthog.capture({ distinctId: user.id, event: "user_signed_up", properties: { method: "email", referred: !!referredById } });
 
     const response = NextResponse.json({ user, emailVerified: false });
     response.cookies.set("token", token, {
@@ -91,7 +87,7 @@ export async function POST(req: NextRequest) {
 
     return response;
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Registration failed";
+    const message = err instanceof Error && err.message === "Email already registered" ? err.message : "Registration failed";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

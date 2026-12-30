@@ -72,7 +72,6 @@ export function OnboardingQuiz({ userName, onComplete }: OnboardingQuizProps) {
       interests,
     };
     localStorage.setItem("snaptrip_onboarded", "true");
-    localStorage.setItem("snaptrip_preferences", JSON.stringify(result));
     onComplete(result);
   };
 

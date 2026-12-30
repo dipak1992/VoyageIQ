@@ -43,7 +43,7 @@ export function TravelerType({
     if (newKids > kidAges.length) {
       onKidAgesChange([
         ...kidAges,
-        ...Array(newKids - kidAges.length).fill(5),
+        ...Array(newKids - kidAges.length).fill(-1),
       ]);
     } else {
       onKidAgesChange(kidAges.slice(0, newKids));
@@ -74,6 +74,9 @@ export function TravelerType({
                   onKidAgesChange([]);
                 } else if (t.value === "couple") {
                   onTravelersChange(2);
+                  onKidsChange(0);
+                  onKidAgesChange([]);
+                } else if (t.value === "friends") {
                   onKidsChange(0);
                   onKidAgesChange([]);
                 } else if (t.value === "family") {
@@ -164,12 +167,14 @@ export function TravelerType({
                       Child {i + 1}:
                     </span>
                     <select
+                      aria-label={`Age of child ${i + 1}`}
                       value={age}
                       onChange={(e) =>
                         handleKidAgeChange(i, parseInt(e.target.value))
                       }
                       className="h-8 rounded-lg border bg-background px-2 text-sm"
                     >
+                      <option value={-1}>Unknown</option>
                       {Array.from({ length: 18 }, (_, a) => (
                         <option key={a} value={a}>
                           {a === 0
@@ -183,14 +188,8 @@ export function TravelerType({
                   </div>
                 ))}
               </div>
-              <p className="text-xs text-muted-foreground/70">
-                {kidAges.some((a) => a < 3)
-                  ? "We'll include stroller-friendly activities and nap-time breaks."
-                  : kidAges.some((a) => a < 6)
-                    ? "We'll suggest family-friendly attractions and shorter walking distances."
-                    : kidAges.some((a) => a < 12)
-                      ? "We'll include fun activities for school-age kids."
-                      : "We'll include teen-friendly activities and adventure options."}
+              <p className="text-xs text-slate-700">
+                Count infants separately. Unknown ages receive no assumed discounts.
               </p>
             </div>
           )}

@@ -1,5 +1,5 @@
 # SnapTrip Robots.txt
-# Canonical domain: snaptripai.com (www redirects here)
+# Canonical domain: www.snaptripai.com
 
 User-agent: *
 Allow: /
@@ -20,4 +20,4 @@ Disallow: /*?*error=
 Disallow: /*?*token=
 
 # Sitemap
-Sitemap: https://snaptripai.com/sitemap.xml
+Sitemap: https://www.snaptripai.com/sitemap.xml

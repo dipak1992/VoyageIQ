@@ -196,9 +196,8 @@ export function generateNepalItinerary(
   const days = Math.min(input.days, trek.durationDays.max);
 
   if (template) {
-    // Use pre-built template, trim/pad to match requested days
-    const sliced = template.slice(0, days);
-    return sliced.map((t, idx) => ({
+    if (template.length > input.days) throw Error("Allow time for the full trek");
+    return template.map((t, idx) => ({
       dayNumber: idx + 1,
       theme: t.theme,
       summary: t.summary,
@@ -216,7 +215,7 @@ export function generateNepalItinerary(
     summary: "Land at Tribhuvan Airport, collect permits, explore Thamel.",
     items: [
       { orderIndex: 0, timeSlot: "Afternoon", type: "transport", title: "Arrive Kathmandu", description: "Immigration, transfer to Thamel.", location: "Kathmandu", estimatedCost: 20, duration: 90 },
-      { orderIndex: 1, timeSlot: "Afternoon", type: "activity", title: "Permits & gear", description: `Collect ${trek.permitRequired.join(", ")} at Nepal Tourism Board.`, location: "Thamel", estimatedCost: trek.permitRequired.length * 30, duration: 120 },
+      { orderIndex: 1, timeSlot: "Afternoon", type: "activity", title: "Permits & gear", description: `Confirm permits and current charges for ${trek.name}.`, location: "Thamel", estimatedCost: trek.permitRequired.length * 30, duration: 120 },
     ],
   });
 
@@ -231,33 +230,18 @@ export function generateNepalItinerary(
     ],
   });
 
-  // Trek days
-  const trekDays = Math.min(days - 3, trek.durationDays.max - 2);
-  for (let i = 0; i < trekDays; i++) {
-    const isAcclimatizationDay = trek.acclimatizationDays > 0 && i === Math.floor(trekDays / 2);
+  // The directory does not establish a day-by-day ascent or rest schedule.
+  // Keep these stages open instead of assigning invented acclimatization days.
+  for (let i = 0; i < days - 3; i++) {
     genericDays.push({
       dayNumber: genericDays.length + 1,
-      theme: isAcclimatizationDay
-        ? `${trek.name} — Acclimatization Day`
-        : `${trek.name} — Day ${i + 1}`,
-      summary: isAcclimatizationDay
-        ? "Rest day — hike high, sleep low. Monitor for AMS symptoms."
-        : `Trek through ${trek.region} at altitude. Teahouse accommodation tonight.`,
-      items: [
-        {
-          orderIndex: 0,
-          timeSlot: "All day",
-          type: isAcclimatizationDay ? "rest" : "activity",
-          title: isAcclimatizationDay ? "Acclimatization hike" : "Trek stage",
-          description: isAcclimatizationDay
-            ? "Short hike to higher altitude, return to sleep lower. Drink 4L+ water."
-            : `Continue trekking through ${trek.region}. Altitude: ~${Math.round(trek.maxAltitudeM * ((i + 1) / trekDays))}m.`,
-          location: trek.region,
-          estimatedCost: isAcclimatizationDay ? 0 : 15,
-          duration: isAcclimatizationDay ? 240 : 360,
-          tip: i === 0 ? "Pack light — a porter carrying 10kg for $20/day lets you enjoy the views." : undefined,
-        },
-      ],
+      theme: `${trek.name} — Open day`,
+      summary: "Confirm the route and rest schedule with a qualified guide.",
+      items: [{
+        orderIndex: 0, timeSlot: "Flexible", type: "rest", title: "Unscheduled",
+        description: `Confirm elevation, acclimatization and overnight stops in ${trek.region}.`,
+        location: trek.region, estimatedCost: 0, duration: 0,
+      }],
     });
   }
 

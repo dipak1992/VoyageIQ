@@ -1,3 +1,6 @@
+import { environment } from "@/lib/environment";
+import { previewSchema } from "@/lib/snap/analysis";
+import { hasNepalEvidence, nepalClarification, nepalLocation } from "@/lib/nepal/identity";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { aiJsonRequest, AI_MODEL_FAST } from "@/lib/ai/client";
@@ -6,34 +9,18 @@ import { prisma } from "@/lib/prisma";
 
 export const maxDuration = 30;
 
-// ── Cost-of-living calibration (shared with from-image) ───────
-const BUDGET_CALIBRATION: Record<string, number> = {
-  nepal: 45, vietnam: 55, cambodia: 50, indonesia: 60, india: 50,
-  myanmar: 50, laos: 45, bangladesh: 40, pakistan: 45, ethiopia: 40,
-  thailand: 80, malaysia: 70, morocco: 75, jordan: 90, turkey: 85,
-  mexico: 90, colombia: 80, peru: 75, portugal: 110, spain: 120,
-  greece: 110, czech: 100, poland: 85, hungary: 90, croatia: 110,
-  "south africa": 85, japan: 160, "south korea": 140, singapore: 200,
-  australia: 220, "new zealand": 200, france: 200, germany: 170,
-  italy: 160, uk: 200, switzerland: 280, norway: 250, sweden: 220,
-  denmark: 230, iceland: 260, uae: 200, usa: 200, canada: 180,
-};
-
-function getBaseBudget(country: string, days: number): number {
-  const key = country.toLowerCase().replace(/\s+/g, "_");
-  const daily = BUDGET_CALIBRATION[key] ?? BUDGET_CALIBRATION[country.toLowerCase()] ?? 150;
-  return daily * days;
-}
 
 // ── URL type detection ────────────────────────────────────────
 type UrlType = "google_maps" | "instagram" | "tiktok" | "pinterest" | "youtube" | "generic";
 
-function detectUrlType(url: string): UrlType {
-  if (/maps\.google\.com|google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps/.test(url)) return "google_maps";
-  if (/instagram\.com/.test(url)) return "instagram";
-  if (/tiktok\.com/.test(url)) return "tiktok";
-  if (/pinterest\.com|pin\.it/.test(url)) return "pinterest";
-  if (/youtube\.com|youtu\.be/.test(url)) return "youtube";
+function detectUrlType(url: URL): UrlType {
+  const host = url.hostname.replace(/^(www|m)\./, "");
+  if (["maps.google.com", "maps.app.goo.gl"].includes(host) ||
+      (["google.com", "goo.gl"].includes(host) && url.pathname.startsWith("/maps"))) return "google_maps";
+  if (host === "instagram.com") return "instagram";
+  if (host === "tiktok.com") return "tiktok";
+  if (["pinterest.com", "pin.it"].includes(host)) return "pinterest";
+  if (["youtube.com", "youtu.be"].includes(host)) return "youtube";
   return "generic";
 }
 
@@ -67,6 +54,7 @@ function extractGoogleMapsPlace(url: string): string | null {
 
 // ── Nominatim reverse geocode ─────────────────────────────────
 async function reverseGeocode(lat: number, lng: number) {
+  if (!environment().production) return null;
   try {
     const res = await fetch(
       `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1`,
@@ -130,7 +118,7 @@ async function fetchOgMetadata(url: string): Promise<OgData> {
         "Accept-Language": "en-US,en;q=0.9",
       },
       signal: AbortSignal.timeout(6000),
-      redirect: "follow",
+      redirect: "error",
     });
     if (!res.ok) return {};
     const html = await res.text();
@@ -178,9 +166,17 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json({ error: "Invalid URL. Please check and try again." }, { status: 400 });
     }
+    if (parsedUrl.protocol !== "https:" || parsedUrl.username || parsedUrl.password) {
+      return NextResponse.json({ error: "Use a public HTTPS link." }, { status: 400 });
+    }
+    parsedUrl.hash = "";
     const url = parsedUrl.toString();
-    const urlType = detectUrlType(url);
+    const urlType = detectUrlType(parsedUrl);
+    if (urlType === "generic" || parsedUrl.port) {
+      return NextResponse.json({ error: "Try a public Google Maps, Instagram, TikTok, Pinterest or YouTube link." }, { status: 400 });
+    }
 
+    if (!environment().production) return NextResponse.json({ error: "Link lookup is disabled here. Enter a destination." }, { status: 503 });
     let confirmedLocation: { city: string; country: string; neighborhood?: string; region?: string } | null = null;
     let locationSource: "coordinates" | "place_name" | "og_metadata" | "openai" = "openai";
     let ogData: OgData = {};
@@ -189,13 +185,16 @@ export async function POST(req: NextRequest) {
     if (urlType === "google_maps") {
       // Follow short URL redirects first
       let resolvedUrl = url;
-      if (/maps\.app\.goo\.gl|goo\.gl\/maps/.test(url)) {
+      if (["maps.app.goo.gl", "goo.gl"].includes(parsedUrl.hostname)) {
         try {
-          const r = await fetch(url, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(4000) });
-          resolvedUrl = r.url;
+          const r = await fetch(url, { method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(4000) });
+          resolvedUrl = r.headers.get("location") || url;
         } catch { /* use original */ }
       }
 
+      if (hasNepalEvidence(extractGoogleMapsPlace(resolvedUrl))) {
+        return NextResponse.json({ error: nepalClarification }, { status: 422 });
+      }
       const coords = extractGoogleMapsCoords(resolvedUrl);
       if (coords) {
         const geo = await reverseGeocode(coords.lat, coords.lng);
@@ -214,14 +213,21 @@ export async function POST(req: NextRequest) {
         }
       }
     } else {
-      // ── Social / generic: fetch OG metadata ──────────────────
       ogData = await fetchOgMetadata(url);
+    }
+
+    if (!confirmedLocation && !ogData.title && !ogData.description) {
+      return NextResponse.json({ error: "Could not read this link. Try another public link or a cropped photo." }, { status: 422 });
+    }
+
+    if (nepalLocation(confirmedLocation) || hasNepalEvidence(ogData.title, ogData.description)) {
+      return NextResponse.json({ error: nepalClarification }, { status: 422 });
     }
 
     // ── Build OpenAI context ──────────────────────────────────
     const locationContext = confirmedLocation
       ? `CONFIRMED LOCATION (from URL coordinates): ${confirmedLocation.city}, ${confirmedLocation.country}${confirmedLocation.neighborhood ? ` (${confirmedLocation.neighborhood})` : ""}. Use this as ground truth.`
-      : `Determine location from these signals:\n- URL: ${url}\n- Type: ${urlType}\n- Title: "${ogData.title ?? ""}"\n- Description: "${ogData.description ?? ""}"\n- Site: ${ogData.siteName ?? urlType}`;
+      : `Determine location from these signals:\n- Type: ${urlType}\n- Title: "${ogData.title ?? ""}"\n- Description: "${ogData.description ?? ""}"\n- Site: ${ogData.siteName ?? urlType}`;
 
     const aiPrompt = `You are a travel destination analyst. Extract travel destination details from a URL's metadata.
 
@@ -265,6 +271,14 @@ Return ONLY valid JSON (no markdown):
       );
     }
 
+    if ((!analysis?.location?.country?.trim() ||
+        !Number.isInteger(analysis.suggestedDays) || analysis.suggestedDays < 1 || analysis.suggestedDays > 60 ||
+        !Array.isArray(analysis.activities) || !analysis.activities.every(a => typeof a === "string") ||
+        !Array.isArray(analysis.suggestedInterests) || !analysis.suggestedInterests.every(a => typeof a === "string") ||
+        typeof analysis.description !== "string" || !analysis.description.trim())) {
+      return NextResponse.json({ error: "Incomplete analysis. Please retry with a clearer source." }, { status: 422 });
+    }
+
     if (!analysis?.location?.country) {
       return NextResponse.json(
         { error: "Could not identify a location from this URL. Try a Google Maps link or a travel photo instead." },
@@ -272,6 +286,9 @@ Return ONLY valid JSON (no markdown):
       );
     }
 
+    if (nepalLocation(analysis.location) || hasNepalEvidence(analysis.description, ...analysis.activities)) {
+      return NextResponse.json({ error: nepalClarification }, { status: 422 });
+    }
     // Apply confirmed GPS location if available
     if (confirmedLocation) {
       analysis.location.city = confirmedLocation.city;
@@ -293,21 +310,21 @@ Return ONLY valid JSON (no markdown):
       analysis.location.city,
     ].filter(Boolean).join(", ");
 
+    const preview = previewSchema.parse(analysis);
+    preview.altLocations = preview.altLocations?.filter(place => !nepalLocation(place));
     if (userId) {
       prisma.user.update({ where: { id: userId }, data: { snapTripsUsed: { increment: 1 } } }).catch(() => {});
     }
 
     return NextResponse.json({
-      analysis,
-      ogData: { title: ogData.title, imageUrl: ogData.imageUrl, siteName: ogData.siteName },
+      analysis: preview,
+      ogData: { title: ogData.title, siteName: ogData.siteName },
       locationSource,
       gpsConfirmed: locationSource === "coordinates",
       prefill: {
         destinationCountry: analysis.location.country,
         specificDestination,
         days,
-        budget: getBaseBudget(analysis.location.country, days),
-        dailyBudget: BUDGET_CALIBRATION[analysis.location.country.toLowerCase()] ?? 150,
         travelerType:
           analysis.bestFor === "couple" ? "couple" :
           analysis.bestFor === "family" ? "family" :
@@ -317,8 +334,8 @@ Return ONLY valid JSON (no markdown):
         season: analysis.suggestedSeason || "summer",
       },
     });
-  } catch (err) {
-    console.error("URL analysis error:", err);
+  } catch {
+    console.error("URL analysis error");
     return NextResponse.json({ error: "Failed to analyze URL" }, { status: 500 });
   }
 }

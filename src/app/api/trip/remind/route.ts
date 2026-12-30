@@ -1,24 +1,17 @@
+import { environment } from "@/lib/environment";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { Resend } from "resend";
+import { deliver } from "@/lib/mail-transport";
 
-// Cron endpoint: call this daily to send reminders for upcoming trips
-// Protect with a secret key in production
-
-let _resend: Resend | null = null;
-function getResend() {
-  if (!_resend) _resend = new Resend(process.env.RESEND_API_KEY || "");
-  return _resend;
-}
-const FROM_EMAIL = process.env.FROM_EMAIL || "SnapTrip <onboarding@resend.dev>";
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+const FROM_EMAIL = environment().sender || "SnapTrip <onboarding@resend.dev>";
+const APP_URL = environment().origin;
 
 export async function POST(req: NextRequest) {
   // Verify cron secret
   const authHeader = req.headers.get("authorization");
-  const cronSecret = process.env.CRON_SECRET;
+  const cronSecret = environment().cron;
 
-  if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -49,7 +42,7 @@ export async function POST(req: NextRequest) {
     let sent = 0;
 
     for (const saved of savedTrips) {
-      if (!saved.trip.input || !saved.user.email) continue;
+      if (saved.trip.userId !== saved.userId || !saved.trip.input || !saved.user.email) continue;
 
       const destNames = saved.trip.destinations
         .map((d) => d.destination.name)
@@ -74,7 +67,7 @@ export async function POST(req: NextRequest) {
       if (!isUpcoming) continue;
 
       try {
-        await getResend().emails.send({
+        const outcome = await deliver({
           from: FROM_EMAIL,
           to: saved.user.email,
           subject: `Your ${country} trip is coming up! 🌍`,
@@ -101,15 +94,15 @@ export async function POST(req: NextRequest) {
             </div>
           `,
         });
-        sent++;
+        if (!outcome.error) sent++;
       } catch {
         // Skip individual email failures
       }
     }
 
     return NextResponse.json({ sent, total: savedTrips.length });
-  } catch (err) {
-    console.error("Reminder error:", err);
+  } catch {
+    console.error("Reminder error");
     return NextResponse.json({ error: "Failed to send reminders" }, { status: 500 });
   }
 }

@@ -1,8 +1,8 @@
 "use client";
 
+import {useAvailability,PlanningOptions} from "@/components/availability";
 import { useState, useEffect } from "react";
-import posthog from "posthog-js";
-import { useAuth } from "@/hooks/use-auth";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import Link from "next/link";
@@ -87,9 +87,6 @@ interface Suggestion {
   city: string;
   emoji: string;
   whyPerfect: string;
-  estimatedCost: number;
-  confidenceScore: number;
-  budgetStatus: "under_budget" | "slightly_over" | "too_expensive";
   bestMonth: string;
   visaComplexity: "low" | "medium" | "high";
   airportTransferSimplicity: "simple" | "moderate" | "hard";
@@ -103,13 +100,16 @@ interface Suggestion {
 }
 
 export default function InspirePage() {
-  const { loading } = useAuth();
+  return useAvailability().photo ? <AvailablePage/> : <PlanningOptions feature="Travel inspiration"/>;
+}
+function AvailablePage() {
+
 
   // Form state
-  const [quickRequest, setQuickRequest] = useState("5 days under $900 from Dallas");
-  const [departureCity, setDepartureCity] = useState("Dallas");
-  const [passportCountry, setPassportCountry] = useState("United States");
-  const [budget, setBudget] = useState(3000);
+  const [quickRequest, setQuickRequest] = useState("");
+  const [departureCity, setDepartureCity] = useState("");
+  const [passportCountry, setPassportCountry] = useState("");
+  const [budget, setBudget] = useState(0);
   const [days, setDays] = useState(7);
   const [selectedMonth, setSelectedMonth] = useState(
     MONTHS[new Date().getMonth()]
@@ -136,22 +136,13 @@ export default function InspirePage() {
     const dayMatch = value.match(/(\d+)\s*(day|days|night|nights)/i);
     const budgetMatch = value.match(/(?:under|below|less than|for|budget)\s*\$?([\d,]+)/i) || value.match(/\$([\d,]+)/);
     const fromMatch = value.match(/\bfrom\s+([a-zA-Z\s]+?)(?:\s+in\s+|\s+for\s+|\s+under\s+|$)/i);
-    if (dayMatch) setDays(Math.max(2, Math.min(14, Number(dayMatch[1]))));
-    if (budgetMatch) setBudget(Math.max(300, Math.min(10000, Number(budgetMatch[1].replace(/,/g, "")))));
+    if (dayMatch) setDays(Number(dayMatch[1]) + Number(dayMatch[2].toLowerCase().startsWith("night")));
+    if (budgetMatch) setBudget(Number(budgetMatch[1].replace(/,/g, "")));
     if (fromMatch) setDepartureCity(fromMatch[1].trim());
   };
 
   const handleGenerate = async () => {
-    parseQuickRequest(quickRequest);
-    posthog.capture("cheapest_trip_search", {
-      quick_request: quickRequest,
-      budget,
-      days,
-      month: selectedMonth,
-      traveler_type: travelerType,
-      departure_city: departureCity,
-      passport_country: passportCountry,
-    });
+    if (!budget || budget < 0 || days < 1 || days > 60) return setError("Enter a positive budget and 1–60 days.");
     setIsLoading(true);
     setError(null);
     setSuggestions([]);
@@ -188,14 +179,6 @@ export default function InspirePage() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
       {/* ═══════════════════════════════════════════════════════ */}
@@ -211,10 +194,10 @@ export default function InspirePage() {
             <Compass className="h-7 w-7 text-white" />
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-            Cheapest Realistic Trip Finder
+            Find trip ideas
           </h1>
           <p className="mt-3 text-base sm:text-lg text-white/80 max-w-lg mx-auto">
-            Ask something like “5 days under $900 from Dallas.” SnapTrip returns decision cards that answer whether you can actually take it.
+            Ask something like “5 days under $900 from Dallas.” Review the suggestions and check costs for your party in the planner.
           </p>
         </div>
       </div>
@@ -231,7 +214,7 @@ export default function InspirePage() {
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
-                value={quickRequest}
+                aria-label="Quick request" value={quickRequest}
                 onChange={(e) => setQuickRequest(e.target.value)}
                 onBlur={(e) => parseQuickRequest(e.target.value)}
                 placeholder="5 days under $900 from Dallas"
@@ -247,7 +230,7 @@ export default function InspirePage() {
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-800">Departure city</label>
               <input
-                value={departureCity}
+                aria-label="Departure city" value={departureCity}
                 onChange={(e) => setDepartureCity(e.target.value)}
                 className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
               />
@@ -255,38 +238,18 @@ export default function InspirePage() {
             <div>
               <label className="mb-2 block text-sm font-semibold text-slate-800">Passport country</label>
               <input
-                value={passportCountry}
+                aria-label="Passport country" value={passportCountry}
                 onChange={(e) => setPassportCountry(e.target.value)}
                 className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100"
               />
             </div>
           </div>
 
-          {/* Budget slider */}
-          <div className="mb-6">
-            <div className="flex items-center justify-between mb-3">
-              <label className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-                <DollarSign className="h-4 w-4 text-emerald-600" />
-                Total Budget
-              </label>
-              <span className="text-lg font-bold text-emerald-600">
-                ${budget.toLocaleString()}
-              </span>
-            </div>
-            <input
-              type="range"
-              min={500}
-              max={10000}
-              step={100}
-              value={budget}
-              onChange={(e) => setBudget(Number(e.target.value))}
-              className="w-full h-2 rounded-full appearance-none bg-slate-200 accent-emerald-600 cursor-pointer"
-            />
-            <div className="flex justify-between text-xs text-slate-400 mt-1.5">
-              <span>$500</span>
-              <span>$10,000</span>
-            </div>
-          </div>
+          <label className="mb-6 block text-sm font-semibold text-slate-800">
+            <DollarSign className="mr-1 inline h-4 w-4" />Total budget (USD)
+            <input type="number" min="0.01" step="0.01" className="mt-2 block w-full rounded-xl border border-slate-300 p-3"
+              value={budget || ""} onChange={e => setBudget(Number(e.target.value))} />
+          </label>
 
           {/* Days selector */}
           <div className="mb-6">
@@ -372,12 +335,12 @@ export default function InspirePage() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Checking realistic options...
+                Looking for ideas...
               </>
             ) : (
               <>
                 <Sparkles className="mr-2 h-5 w-5" />
-                Find Cheapest Realistic Trips
+                Find trip ideas
               </>
             )}
           </Button>
@@ -432,7 +395,7 @@ export default function InspirePage() {
         <div className="mx-auto max-w-4xl px-4 mt-10 pb-16">
           <div className="text-center mb-6">
             <h2 className="text-xl font-bold text-slate-900">
-              Cheapest realistic options
+              Trip ideas to explore
             </h2>
             <p className="text-sm text-slate-500 mt-1">
               Based on ${budget.toLocaleString()} budget, {days} days from {departureCity || "your city"} in {selectedMonth}
@@ -473,24 +436,10 @@ export default function InspirePage() {
                     {s.whyPerfect}
                   </p>
 
-                  {/* Cost */}
-                  <div className="flex flex-wrap items-center gap-2 mb-4">
-                    <div className="flex items-center gap-1 bg-emerald-50 text-emerald-700 rounded-full px-3 py-1 text-sm font-semibold">
-                      <DollarSign className="h-3.5 w-3.5" />~$
-                      {s.estimatedCost.toLocaleString()}
-                    </div>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                      s.budgetStatus === "under_budget" ? "bg-emerald-100 text-emerald-700" : s.budgetStatus === "slightly_over" ? "bg-amber-100 text-amber-700" : "bg-red-100 text-red-700"
-                    }`}>
-                      {s.budgetStatus.replace("_", " ")}
-                    </span>
-                  </div>
+                  <p className="text-sm mb-4">Price unknown. Confirm party and expenses in the planner.</p>
 
                   <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold uppercase tracking-wide text-slate-500">Can I take it?</span>
-                      <span className="text-xl font-extrabold text-slate-950">{s.confidenceScore}/100</span>
-                    </div>
+                    <p className="text-xs font-bold">AI suggestions · verify independently</p>
                     <div className="mt-3 grid grid-cols-2 gap-2 text-[12px]">
                       {[
                         { icon: Calendar, label: "Best", value: s.bestMonth },
@@ -534,16 +483,6 @@ export default function InspirePage() {
                   {/* CTA */}
                   <Link
                     href={`/plan/surprise?surprise=true&budget=${budget}&days=${days}&travelerType=${travelerType}&season=${seasonFromMonth(selectedMonth)}&departureCity=${encodeURIComponent(departureCity || "")}&destinationCountry=${encodeURIComponent(s.country)}&specificDestination=${encodeURIComponent(s.city)}&interests=${encodeURIComponent("culture,food,easy logistics")}`}
-                    onClick={() => posthog.capture("cheapest_trip_selected", {
-                      city: s.city,
-                      country: s.country,
-                      estimated_cost: s.estimatedCost,
-                      confidence_score: s.confidenceScore,
-                      budget_status: s.budgetStatus,
-                      hidden_cost_risk: s.hiddenCostRisk,
-                      airport_transfer: s.airportTransferSimplicity,
-                      stress_level: s.stressLevel,
-                    })}
                   >
                     <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-sm font-semibold rounded-xl">
                       Build This Trip
@@ -564,7 +503,7 @@ export default function InspirePage() {
               className="border-slate-300 text-slate-600 hover:bg-slate-50 rounded-xl"
             >
               <RefreshCw className="mr-2 h-4 w-4" />
-              Show me more realistic options
+              Show me more ideas
             </Button>
           </div>
         </div>

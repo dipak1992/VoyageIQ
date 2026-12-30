@@ -1,3 +1,5 @@
+import { publicUrl } from "@/lib/public-url";
+import { PUBLIC_ORIGIN } from "@/lib/public-url";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -10,6 +12,8 @@ import { ArrowLeft, Clock, Sparkles, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 
 // ─── Static generation for all blog posts ────────────
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slug }));
@@ -29,7 +33,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.description,
+    alternates: { canonical: publicUrl(`/blog/${slug}`) },
     openGraph: {
+      url: publicUrl(`/blog/${slug}`),
       title: `${post.title} | SnapTrip`,
       description: post.description,
       type: "article",
@@ -75,7 +81,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
 
   const faqs = POST_FAQS[slug] ?? [];
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com";
+  const baseUrl = PUBLIC_ORIGIN;
 
   // JSON-LD: Article schema
   const articleSchema = {
@@ -83,7 +89,7 @@ export default async function BlogPostPage({ params }: Props) {
     "@type": "Article",
     headline: post.title,
     description: post.description,
-    image: post.imageUrl,
+    image: publicUrl(post.imageUrl),
     datePublished: post.publishedAt,
     dateModified: post.publishedAt,
     author: { "@type": "Organization", name: "SnapTrip", url: baseUrl },
@@ -91,7 +97,7 @@ export default async function BlogPostPage({ params }: Props) {
       "@type": "Organization",
       name: "SnapTrip",
       url: baseUrl,
-      logo: { "@type": "ImageObject", url: `${baseUrl}/logo.png` },
+      logo: { "@type": "ImageObject", url: `${baseUrl}/icons/icon-512.png` },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": `${baseUrl}/blog/${slug}` },
   };
@@ -187,7 +193,7 @@ export default async function BlogPostPage({ params }: Props) {
       {/* Article body */}
       <article className="mx-auto max-w-3xl px-4 py-10">
         <Link href="/blog">
-          <Button variant="ghost" size="sm" className="mb-6 -ml-2 text-slate-500">
+          <Button variant="ghost" size="sm" className="mb-6 -ml-2 text-slate-600">
             <ArrowLeft className="mr-1.5 h-4 w-4" />
             All posts
           </Button>
@@ -197,6 +203,7 @@ export default async function BlogPostPage({ params }: Props) {
           {post.description}
         </p>
 
+        {post.slug==="family-travel-guide-2026" && <Link className="mb-6 inline-block font-semibold text-blue-800 underline" href="/family-vacation-cost-calculator">Check your family budget with room rates and child costs</Link>}
         {/* Quick Answer box — structured for AI citation (Perplexity, Claude, ChatGPT) */}
         {post.quickAnswer && (
           <div className="quick-answer-box mb-8 rounded-xl border-l-4 border-blue-500 bg-blue-50 px-5 py-4">
@@ -207,10 +214,10 @@ export default async function BlogPostPage({ params }: Props) {
 
         <div className="mb-10">
           <PublicConversionStrip
-            title={isNepalPost ? "Want this Nepal guide as a real trek plan?" : "Want this guide as a real itinerary?"}
-            description={isNepalPost ? "Get a trek matched to your days, budget, fitness, and season with altitude and permit context included." : "Generate a personalized day-by-day trip from this idea with budget, hotels, restaurants, and timing."}
+            title={isNepalPost ? "Explore the Nepal route directory" : "Want this guide as a real itinerary?"}
+            description={isNepalPost ? "Check route duration, difficulty and season. Confirm fitness, costs and permit requirements locally." : "Generate a personalized day-by-day trip from this idea with budget, hotels, restaurants, and timing."}
             primaryHref={isNepalPost ? "/nepal#quiz" : "/snap-trip"}
-            primaryLabel={isNepalPost ? "Find my Nepal trek" : "Generate itinerary free"}
+            primaryLabel={isNepalPost ? "View Nepal routes" : "Generate itinerary free"}
             secondaryHref={isNepalPost ? "/trek" : "/inspire"}
             secondaryLabel={isNepalPost ? "Compare treks" : "Find my best trip"}
             variant={isNepalPost ? "emerald" : "blue"}
@@ -239,7 +246,7 @@ export default async function BlogPostPage({ params }: Props) {
                 <details key={i} className="group rounded-xl border border-slate-200 bg-slate-50 open:bg-white open:shadow-sm transition-all">
                   <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-semibold text-slate-900 hover:text-blue-600 transition-colors">
                     {faq.q}
-                    <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+                    <ChevronDown className="h-4 w-4 shrink-0 text-slate-600 transition-transform group-open:rotate-180" />
                   </summary>
                   <div className="px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
                     {faq.a}
@@ -254,17 +261,17 @@ export default async function BlogPostPage({ params }: Props) {
         {isNepalPost ? (
           <div className="mt-12 rounded-2xl bg-gradient-to-r from-slate-900 to-emerald-900 p-8 text-center relative overflow-hidden">
             <div className="relative z-10">
-              <span className="inline-block bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">Nepal Expert</span>
+              <span className="inline-block bg-emerald-800 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">Nepal guides</span>
               <h3 className="text-xl font-bold text-white">
-                Plan your Nepal trek with SnapTrip
+                Explore Nepal route guides
               </h3>
               <p className="mt-2 text-slate-300 max-w-md mx-auto text-sm">
-                SnapTrip knows Nepal like a local — 15 curated routes matched to your days, budget, and fitness. Real altitude data, permit costs, and teahouse itineraries.
+                Review route examples by duration and season. Confirm fitness requirements, altitude and current permit fees with a local guide.
               </p>
-              <Link href="/plan/Nepal" className="inline-block mt-5">
-                <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold">
+              <Link href="/trek" className="inline-block mt-5">
+                <Button size="lg" className="bg-emerald-800 hover:bg-emerald-600 text-white font-semibold">
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Plan My Nepal Trek Free
+                  Review Nepal route examples
                 </Button>
               </Link>
             </div>
@@ -275,9 +282,9 @@ export default async function BlogPostPage({ params }: Props) {
             <h3 className="text-xl font-bold text-slate-900">
               Ready to plan your trip?
             </h3>
-            <p className="mt-2 text-slate-500 max-w-md mx-auto">
+            <p className="mt-2 text-slate-600 max-w-md mx-auto">
               SnapTrip generates personalized itineraries with budgets, hotels,
-              and day-by-day activities in seconds.
+              and day-by-day activities.
             </p>
             <Link href="/dashboard" className="inline-block mt-5">
               <Button size="lg">
@@ -297,7 +304,7 @@ export default async function BlogPostPage({ params }: Props) {
         <div className="border-t border-emerald-100 bg-emerald-50">
           <div className="mx-auto max-w-6xl px-4 py-10">
             <div className="flex items-center gap-2 mb-6">
-              <span className="text-emerald-600 text-lg">🏔️</span>
+              <span className="text-emerald-800 text-lg">🏔️</span>
               <h3 className="text-lg font-bold text-slate-900">Complete Nepal Trekking Guide</h3>
               <span className="text-xs text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-medium">{nepalGuides.length} more guides</span>
             </div>
@@ -312,7 +319,7 @@ export default async function BlogPostPage({ params }: Props) {
                       <p className="font-medium text-sm text-slate-900 group-hover:text-emerald-700 transition-colors line-clamp-2 leading-snug">
                         {g.title}
                       </p>
-                      <p className="mt-1 text-xs text-slate-400">{g.readTime}</p>
+                      <p className="mt-1 text-xs text-slate-600">{g.readTime}</p>
                     </div>
                   </div>
                 </Link>
@@ -346,7 +353,7 @@ export default async function BlogPostPage({ params }: Props) {
                       <p className="font-semibold text-sm text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
                         {r.title}
                       </p>
-                      <p className="mt-1 text-xs text-slate-400">
+                      <p className="mt-1 text-xs text-slate-600">
                         {r.readTime}
                       </p>
                     </div>

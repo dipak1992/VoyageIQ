@@ -1,29 +1,22 @@
+import { measured } from "@/lib/measurement/operations";
 import OpenAI from "openai";
 
-const globalForOpenAI = globalThis as unknown as {
-  openai: OpenAI | undefined;
-};
+import { environment } from "../environment";
+import { reserveRequest } from "./controls";
+import type { TripInputData } from "@/types/trip";
 
-export const openai =
-  globalForOpenAI.openai ??
-  new OpenAI({ apiKey: process.env.OPENAI_API_KEY || "missing-openai-api-key" });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForOpenAI.openai = openai;
-}
-
-export const AI_MODEL = process.env.OPENAI_MODEL || "gpt-5.5";
-export const AI_MODEL_FAST = process.env.OPENAI_FAST_MODEL || "gpt-5.5";
+const env = environment();
+// The in-process demonstration transport never constructs a live SDK client.
+const openai = env.ai === "synthetic" ? null : new OpenAI({
+  timeout: env.timeout, maxRetries: 0, apiKey: env.provider || "disabled",
+  baseURL: env.aiURL, project: null, organization: null,
+});
+export const AI_MODEL = env.model;
+export const AI_MODEL_FAST = env.fastModel;
 
 type TextInputContent =
   | { type: "input_text"; text: string }
   | { type: "input_image"; image_url: string; detail: "low" | "high" | "auto" | "original" };
-
-function ensureOpenAIConfigured() {
-  if (!process.env.OPENAI_API_KEY) {
-    throw new Error("OPENAI_API_KEY is not configured");
-  }
-}
 
 function extractJson(text: string): string {
   const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -39,20 +32,35 @@ function extractJson(text: string): string {
   return text.trim();
 }
 
+function parseProviderJson<T>(response: { status?: string | null; output_text: string }): T {
+  if (response.status !== "completed") throw new Error("Incomplete provider response");
+  const jsonStr = extractJson(response.output_text?.trim() || "");
+  try {
+    return JSON.parse(jsonStr) as T;
+  } catch {
+    throw new Error("Invalid provider JSON");
+  }
+}
+
 export async function aiTextRequest(
   systemPrompt: string,
   userPrompt: string,
-  options?: { model?: string; maxTokens?: number }
+  options?: { model?: string; maxTokens?: number },
 ): Promise<string> {
-  ensureOpenAIConfigured();
+  if (!openai || !env.provider) throw Error("AI is disabled");
+  reserveRequest("text");
 
-  const response = await openai.responses.create({
-    model: options?.model ?? AI_MODEL,
-    instructions: systemPrompt,
-    input: userPrompt,
-    max_output_tokens: options?.maxTokens ?? 2048,
-  });
+  const response = await measured(options?.maxTokens ?? 2048, () =>
+    openai.responses.create({
+      store: false,
+      model: options?.model ?? AI_MODEL,
+      instructions: systemPrompt,
+      input: userPrompt,
+      max_output_tokens: options?.maxTokens ?? 2048,
+    }),
+  );
 
+  if (response.status !== "completed") throw new Error("Incomplete provider response");
   const text = response.output_text?.trim();
   if (!text) throw new Error("AI response was empty");
   return text;
@@ -61,53 +69,43 @@ export async function aiTextRequest(
 export async function aiJsonRequest<T>(
   systemPrompt: string,
   userPrompt: string,
-  options?: { model?: string; maxTokens?: number }
+  options?: { model?: string; maxTokens?: number; trip?: TripInputData },
 ): Promise<T> {
-  ensureOpenAIConfigured();
+  if (!openai || !env.provider) throw Error("AI is disabled");
+  reserveRequest("text");
 
-  const response = await openai.responses.create({
-    model: options?.model ?? AI_MODEL,
-    instructions: systemPrompt,
-    input: userPrompt,
-    max_output_tokens: options?.maxTokens ?? 4096,
-    text: { format: { type: "json_object" } },
-  });
+  const response = await measured(options?.maxTokens ?? 4096, () =>
+    openai.responses.create({
+      store: false,
+      model: options?.model ?? AI_MODEL,
+      instructions: systemPrompt,
+      input: userPrompt,
+      max_output_tokens: options?.maxTokens ?? 4096,
+      text: { format: { type: "json_object" } },
+    }),
+  );
 
-  const text = response.output_text?.trim() || "";
-  const jsonStr = extractJson(text);
-
-  try {
-    return JSON.parse(jsonStr) as T;
-  } catch {
-    throw new Error(
-      `Failed to parse AI response as JSON: ${jsonStr.slice(0, 200)}`
-    );
-  }
+  return parseProviderJson<T>(response);
 }
 
 export async function aiVisionJsonRequest<T>(
   systemPrompt: string,
   content: TextInputContent[],
-  options?: { model?: string; maxTokens?: number }
+  options?: { model?: string; maxTokens?: number },
 ): Promise<T> {
-  ensureOpenAIConfigured();
+  if (!openai || !env.provider) throw Error("AI is disabled");
+  reserveRequest("image");
 
-  const response = await openai.responses.create({
-    model: options?.model ?? AI_MODEL_FAST,
-    instructions: systemPrompt,
-    input: [{ role: "user", content }],
-    max_output_tokens: options?.maxTokens ?? 1500,
-    text: { format: { type: "json_object" } },
-  });
+  const response = await measured(options?.maxTokens ?? 1500, () =>
+    openai.responses.create({
+      store: false,
+      model: options?.model ?? AI_MODEL_FAST,
+      instructions: systemPrompt,
+      input: [{ role: "user", content }],
+      max_output_tokens: options?.maxTokens ?? 1500,
+      text: { format: { type: "json_object" } },
+    }),
+  );
 
-  const text = response.output_text?.trim() || "";
-  const jsonStr = extractJson(text);
-
-  try {
-    return JSON.parse(jsonStr) as T;
-  } catch {
-    throw new Error(
-      `Failed to parse vision response as JSON: ${jsonStr.slice(0, 200)}`
-    );
-  }
+  return parseProviderJson<T>(response);
 }

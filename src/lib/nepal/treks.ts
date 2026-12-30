@@ -1,4 +1,5 @@
 import type { TripInputData } from "@/types/trip";
+import { matchesRoute, NepalSelectionError, requestLimits } from "./safety";
 
 export type Difficulty = "moderate" | "strenuous" | "extreme";
 export type FitnessLevel = "average" | "good" | "excellent";
@@ -426,7 +427,7 @@ export const NEPAL_TREKS: Trek[] = [
     ],
     acclimatizationDays: 0,
     description:
-      "The perfect first Himalayan trek — a 4-5 day walk to one of Nepal's most famous sunrise viewpoints with panoramic views of Annapurna, Dhaulagiri, and Machapuchare. No altitude risk.",
+      "A route to one of Nepal's sunrise viewpoints with views of Annapurna, Dhaulagiri, and Machapuchare. Confirm altitude precautions.",
     equipment: {
       clothing: [...BASE_CLOTHING.slice(0, 6), "Comfortable trekking boots (broken in)"],
       gear: ["40–50L trekking backpack", "Sleeping bag (0C rated)", "Trekking poles", "Headlamp", "Water bottles (2× 1L)"],
@@ -460,48 +461,16 @@ export const NEPAL_TREKS: Trek[] = [
 ];
 
 export function recommendTrek(input: TripInputData): Trek {
-  const { days, budget, season, travelerType } = input;
-
-  const scored = NEPAL_TREKS.map((trek) => {
-    let score = 0;
-
-    // Duration fit (30 pts)
-    if (days >= trek.durationDays.min && days <= trek.durationDays.max) score += 30;
-    else if (Math.abs(days - trek.durationDays.min) <= 2) score += 15;
-    else if (days < trek.durationDays.min - 3) score += 0; // too short, skip
-
-    // Budget fit (25 pts)
-    if (budget >= trek.costUSD.min && budget <= trek.costUSD.max * 1.2) score += 25;
-    else if (budget >= trek.costUSD.min * 0.8) score += 10;
-    else if (budget < trek.costUSD.min * 0.5) score -= 10; // way over budget
-
-    // Season fit (20 pts)
-    if (trek.bestSeasons.includes(season)) score += 20;
-
-    // Traveler type (15 pts)
-    if (travelerType === "family") {
-      if (trek.difficulty === "moderate" && trek.maxAltitudeM < 4500) score += 15;
-      else if (trek.difficulty === "moderate") score += 8;
-      if (trek.difficulty === "extreme") score -= 20; // never recommend extreme for families
-    }
-    if (travelerType === "solo") {
-      if (trek.difficulty === "strenuous" || trek.difficulty === "extreme") score += 10;
-    }
-    if (travelerType === "couple") {
-      if (trek.difficulty !== "extreme") score += 10;
-      if (trek.id === "poon-hill" || trek.id === "mardi-himal" || trek.id === "abc") score += 5; // romantic/accessible
-    }
-    if (travelerType === "friends") {
-      if (trek.difficulty === "strenuous") score += 10;
-      if (trek.difficulty === "extreme") score += 5; // adventurous groups
-    }
-
-    // Bonus: popular treks get a slight edge for first-timers
-    if (["ebc", "annapurna-circuit", "abc", "poon-hill"].includes(trek.id)) score += 3;
-
-    return { trek, score };
-  });
-
-  scored.sort((a, b) => b.score - a.score);
-  return scored[0].trek;
+  const minimum = Math.min(...NEPAL_TREKS.map(t => t.durationDays.min));
+  if (input.days < minimum) {
+    throw new NepalSelectionError(`Nepal routes need at least ${minimum} days. Increase the duration or review the public guides.`);
+  }
+  const limit = requestLimits(input);
+  if (limit) throw new NepalSelectionError(limit);
+  const eligible = NEPAL_TREKS.filter(trek => matchesRoute(input, trek));
+  if (!eligible.length) {
+    throw new NepalSelectionError("No Nepal example fits this duration, season, group and requested place. Review the public route guides for alternatives. Verify altitude, winter conditions, permits and insurance before booking.");
+  }
+  // Prefer a full-duration example. Longer trips retain any spare days as open time.
+  return eligible.find(trek => input.days <= trek.durationDays.max) ?? eligible[0];
 }

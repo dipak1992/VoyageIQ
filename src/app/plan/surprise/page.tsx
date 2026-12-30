@@ -1,7 +1,11 @@
 "use client";
+import {useAvailability,PlanningOptions} from "@/components/availability";
+import { start as startTextPlan } from "@/lib/measurement/browser";
+import { note, saveRequest } from "@/lib/measurement/browser";
+
+import { useCosts, CostFields } from "@/components/planner/cost-fields";
 
 import { useEffect, useState } from "react";
-import posthog from "posthog-js";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useTrip } from "@/hooks/use-trip";
@@ -10,13 +14,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { DestinationCard } from "@/components/results/destination-card";
 import { ItineraryTimeline } from "@/components/trip/itinerary-timeline";
-import { BudgetBreakdown } from "@/components/trip/budget-breakdown";
+import { BudgetBreakdown, showComparison } from "@/components/trip/budget-breakdown";
 import { StaySection } from "@/components/trip/stay-section";
 import { FoodSection } from "@/components/trip/food-section";
-import { ScoreBar } from "@/components/results/score-bar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { downloadTripPDF } from "@/lib/pdf";
-import type { TripInputData, ItineraryDay } from "@/types/trip";
+import type { TripInputData } from "@/types/trip";
 import {
   AlertCircle,
   ArrowLeft,
@@ -34,26 +37,24 @@ import {
 } from "lucide-react";
 
 export default function SurprisePlanPage() {
+  return useAvailability().photo ? <AvailablePage/> : <PlanningOptions feature="Personalized trip ideas"/>;
+}
+function AvailablePage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { trip, loading, error, stage, generateTrip, regenerateTrip, retry, reset } = useTrip();
+  const { trip, loading, error, stage, generateTrip, regenerateTrip, retry, reset, acceptTrip } = useTrip();
 
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [savedMap, setSavedMap] = useState<Record<string, boolean>>({});
   const [savingSlug, setSavingSlug] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
-  const [triggered, setTriggered] = useState(false);
-  const [editedItinerary, setEditedItinerary] = useState<Record<string, ItineraryDay[]>>({});
-  const [isPro, setIsPro] = useState(false);
-
-  useEffect(() => {
-    if (user) {
-      fetch("/api/user/plan").then(r => r.json()).then(d => setIsPro(!!d.isPremium)).catch(() => {});
-    }
-  }, [user]);
-
+  const form = useCosts();
+  const [days, setDays] = useState(searchParams.get("days") || "7");
+  const [budget, setBudget] = useState(searchParams.get("budget") || "");
+  const [party, setParty] = useState(searchParams.get("travelers") || "");
+  const [origin, setOrigin] = useState(searchParams.get("departureCity") || "");
   useEffect(() => {
     if (!authLoading && !user) {
       const qs = searchParams.toString();
@@ -62,22 +63,17 @@ export default function SurprisePlanPage() {
     }
   }, [user, authLoading, router, searchParams]);
 
-  // Auto-trigger generation on mount from search params
-  useEffect(() => {
-    if (triggered || authLoading || !user) return;
-    const surprise = searchParams.get("surprise");
-    if (surprise !== "true") return;
-
+  // Opening or refreshing a link must not consume a trip allowance.
+  function confirmPlan() {
     const input: TripInputData = {
-      budget: Number(searchParams.get("budget")) || 3000,
-      currency: "USD",
-      days: Number(searchParams.get("days")) || 7,
+      budget: Number(budget), currency: form.currency, details: form.details, kids: form.kids, departureDate: form.date || undefined,
+      days: Number(days),
       travelerType: (searchParams.get("travelerType") as TripInputData["travelerType"]) || "solo",
-      travelers: 1,
+      travelers: Number(party),
       interests: searchParams.get("interests")?.split(",").filter(Boolean) || ["culture"],
       travelPace: "moderate",
       season: (searchParams.get("season") as TripInputData["season"]) || "summer",
-      departureCity: searchParams.get("departureCity") || "New York",
+      departureCity: origin.trim(),
       destinationCountry: searchParams.get("destinationCountry") || undefined,
       specificDestination: searchParams.get("specificDestination") || undefined,
       flexibility: "flexible",
@@ -85,9 +81,8 @@ export default function SurprisePlanPage() {
       accessibility: [],
     };
 
-    setTriggered(true);
     generateTrip(input);
-  }, [triggered, authLoading, user, searchParams, generateTrip]);
+  }
 
   // Check save status for selected destination
   useEffect(() => {
@@ -103,11 +98,7 @@ export default function SurprisePlanPage() {
     if (!trip?.id || savingSlug) return;
     setSavingSlug(slug);
     try {
-      const res = await fetch("/api/trip/save", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tripId: trip.id, destinationSlug: slug }),
-      });
+      const res = await saveRequest(trip.id, { tripId: trip.id, destinationSlug: slug });
       if (res.ok) {
         const d = await res.json();
         setSavedMap((prev) => ({ ...prev, [slug]: d.saved }));
@@ -118,20 +109,28 @@ export default function SurprisePlanPage() {
   const [isPublic, setIsPublic] = useState(false);
   const [publishing, setPublishing] = useState(false);
 
-  const handlePublish = async () => {
+  useEffect(() => {
+    setShareUrl(null);
+    setIsPublic(false);
+  }, [trip?.id]);
+
+  const handlePublish = async (publish: boolean) => {
     if (!trip?.id || publishing) return;
     setPublishing(true);
     try {
       const res = await fetch("/api/trip/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tripId: trip.id, isPublic: !isPublic }),
+        body: JSON.stringify({ tripId: trip.id, isPublic: publish }),
       });
       if (res.ok) {
         const data = await res.json();
         setIsPublic(data.isPublic);
-      }
-    } catch {} finally { setPublishing(false); }
+        if (!data.isPublic) setShareUrl(null);
+      } else throw new Error();
+    } catch {
+      window.alert("Sharing could not be updated. Refresh and try again.");
+    } finally { setPublishing(false); }
   };
 
   const handleShare = async () => {
@@ -145,6 +144,7 @@ export default function SurprisePlanPage() {
       });
       if (res.ok) {
         const d = await res.json();
+        if (d.created) note("share_created", {}, trip.id);
         setShareUrl(d.shareUrl);
         const dest = trip.destinations[0];
         const shareText = `Check out this ${dest?.daysAllocated || ''}-day trip! 🌍`;
@@ -188,13 +188,7 @@ export default function SurprisePlanPage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                posthog.capture("make_cheaper_clicked", {
-                  trip_id: trip.id,
-                  source: "surprise_detail",
-                  destination: selectedDest.name,
-                  confidence_score: selectedDest.confidence.score,
-                });
-                regenerateTrip("Make this trip cheaper", {}, "make_cheaper");
+                showComparison();
               }}
               disabled={loading}
             >
@@ -204,12 +198,6 @@ export default function SurprisePlanPage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                posthog.capture("make_easier_clicked", {
-                  trip_id: trip.id,
-                  source: "surprise_detail",
-                  destination: selectedDest.name,
-                  confidence_score: selectedDest.confidence.score,
-                });
                 regenerateTrip("Make this trip easier", {}, "make_easier");
               }}
               disabled={loading}
@@ -221,8 +209,11 @@ export default function SurprisePlanPage() {
             </Button>
             <Button variant="outline" size="sm" onClick={handleShare} disabled={sharing}>
               {sharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
-              {shareUrl ? "Copied!" : "Share"}
+              {shareUrl ? "Share again" : "Share"}
             </Button>
+            {shareUrl && !isPublic && (
+              <Button variant="outline" size="sm" disabled={publishing || sharing} onClick={() => handlePublish(false)}>Revoke link</Button>
+            )}
             <Button variant={savedMap[selectedDest.destinationSlug] ? "default" : "outline"} size="sm" onClick={() => handleSave(selectedDest.destinationSlug)} disabled={savingSlug === selectedDest.destinationSlug}>
               {savingSlug === selectedDest.destinationSlug ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : savedMap[selectedDest.destinationSlug] ? <BookmarkCheck className="mr-2 h-4 w-4" /> : <Bookmark className="mr-2 h-4 w-4" />}
               {savedMap[selectedDest.destinationSlug] ? "Saved" : "Save"}
@@ -230,12 +221,12 @@ export default function SurprisePlanPage() {
             <Button
               variant={isPublic ? "default" : "outline"}
               size="sm"
-              onClick={handlePublish}
+              onClick={() => handlePublish(!isPublic)}
               disabled={publishing}
               className={isPublic ? "bg-emerald-600 hover:bg-emerald-700" : ""}
             >
               {publishing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Globe className="mr-2 h-4 w-4" />}
-              {isPublic ? "Published" : "Publish"}
+              {isPublic ? "Unpublish and revoke link" : "Publish on Explore"}
             </Button>
           </div>
         </div>
@@ -243,47 +234,26 @@ export default function SurprisePlanPage() {
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-2">
             <Badge variant="secondary">#{selectedDest.rank} Pick</Badge>
-            <Badge variant="outline">{Math.round(selectedDest.scores.tripFitScore * 100)}% Fit</Badge>
           </div>
           <h1 className="text-4xl font-bold">{selectedDest.name}</h1>
           <p className="mt-1 text-muted-foreground flex items-center gap-1">
             <MapPin className="h-4 w-4" />
-            {selectedDest.country}, {selectedDest.continent} · {selectedDest.daysAllocated} days · ~${selectedDest.estimatedTotal.realistic.toLocaleString()}
+            {selectedDest.country}, {selectedDest.continent} · {selectedDest.daysAllocated} days
           </p>
           <p className="mt-4 text-muted-foreground leading-relaxed">{selectedDest.explanation}</p>
         </div>
 
-        <Card className="mb-6">
-          <CardContent className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:col-span-2 lg:col-span-3">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm font-bold uppercase tracking-wide text-emerald-700">Can you realistically take this?</p>
-                  <p className="mt-1 text-3xl font-extrabold text-emerald-950">{selectedDest.confidence.score}/100</p>
-                </div>
-                <p className="max-w-xl text-sm leading-relaxed text-emerald-900">{selectedDest.confidence.summary}</p>
-              </div>
-            </div>
-            <ScoreBar label="Trip Fit" value={selectedDest.scores.tripFitScore} />
-            <ScoreBar label="Budget Fit" value={selectedDest.scores.budgetFitScore} />
-            <ScoreBar label="Travel Ease" value={selectedDest.scores.travelEaseScore} />
-            <ScoreBar label="Interest Match" value={selectedDest.scores.interestMatchScore} />
-            <ScoreBar label="Group Compat" value={selectedDest.scores.groupCompatScore} />
-            <ScoreBar label="Confidence" value={selectedDest.scores.confidenceScore} />
-          </CardContent>
-        </Card>
+        <BudgetBreakdown trip={trip} />
 
         <Card className="mb-6">
           <CardContent className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["Budget", selectedDest.decisionSignals.budgetStatusLabel],
               ["Visa", selectedDest.decisionSignals.visaComplexity],
               ["Airport transfer", selectedDest.decisionSignals.airportTransferLabel],
               ["Stress", selectedDest.decisionSignals.stressLevel],
-              ["Hidden costs", selectedDest.decisionSignals.hiddenCostRisk],
-              ["Best month", selectedDest.decisionSignals.bestMonth],
+              ["Trip prices", trip.decision?.reliability ?? "Incomplete"],
+              ["Your selected season", trip.input.season],
               ["Family reality", selectedDest.decisionSignals.familyRealityLabel],
-              ["Weather", selectedDest.decisionSignals.weatherRisk],
             ].map(([label, value]) => (
               <div key={label} className="rounded-xl bg-slate-50 p-3">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</p>
@@ -302,15 +272,15 @@ export default function SurprisePlanPage() {
           </TabsList>
           <TabsContent value="itinerary">
             <ItineraryTimeline
-              days={editedItinerary[selectedDest.destinationSlug] || selectedDest.itinerary}
+              days={selectedDest.itinerary}
               tripId={trip?.id || null}
               editable={!!trip?.id}
-              isPro={isPro}
-              onDaysChange={(days) => setEditedItinerary((prev) => ({ ...prev, [selectedDest.destinationSlug]: days }))}
+              onDaysChange={(days) => acceptTrip({ ...trip, decision: undefined, estimateState: "stale",
+                destinations: trip.destinations.map(d => d === selectedDest ? { ...d, itinerary: days } : d) })}
             />
           </TabsContent>
           <TabsContent value="budget">
-            <BudgetBreakdown items={selectedDest.budgetBreakdown} total={selectedDest.estimatedTotal} userBudget={Number(searchParams.get("budget")) || 3000} />
+            <a href="#trip-costs" className="underline">View combined trip costs</a>
           </TabsContent>
           <TabsContent value="stay">
             <StaySection accommodations={selectedDest.accommodations} />
@@ -329,6 +299,32 @@ export default function SurprisePlanPage() {
         <ArrowLeft className="mr-1.5 h-4 w-4" />
         Back to Dashboard
       </Button>
+
+      {!loading && !trip && !error && (
+        <form onChangeCapture={() => startTextPlan("text")} className="mx-auto max-w-lg space-y-4 rounded-2xl border p-6" onSubmit={event => {
+          event.preventDefault();
+          confirmPlan();
+        }}>
+          <h1 className="text-2xl font-bold">Confirm your trip details</h1>
+          <p>Generating a plan may use a credit.</p>
+          <label className="block">Days
+            <input className="mt-1 block w-full rounded-lg border p-2" required type="number" min={1} max={60} value={days} onChange={e => setDays(e.target.value)} />
+          </label>
+          <label className="block">Budget ({form.currency})
+            <input className="mt-1 block w-full rounded-lg border p-2" required type="number" min={1} step="any" value={budget} onChange={e => setBudget(e.target.value)} />
+          </label>
+          <CostFields form={form} />
+          <label className="block">Travelers
+            <input required type="number" min={1} max={20} value={party} onChange={e => setParty(e.target.value)}
+              className="mt-1 block w-full rounded-lg border p-2" />
+          </label>
+          <label className="block">Leaving from
+            <input required value={origin} onChange={e => setOrigin(e.target.value)}
+              className="mt-1 block w-full rounded-lg border p-2" />
+          </label>
+          <Button type="submit" disabled={!origin.trim() || !party}>Generate trip</Button>
+        </form>
+      )}
 
       {/* Loading */}
       {loading && !trip && (
@@ -355,7 +351,7 @@ export default function SurprisePlanPage() {
                   { id: "analyzing", label: "Analyzing your preferences", icon: "🎯" },
                   { id: "finding", label: "Finding realistic destination matches", icon: "🌍" },
                   { id: "building", label: "Building the trip reality check", icon: "📋" },
-                  { id: "enriching", label: "Adding confidence signals & final touches", icon: "✨" },
+                  { id: "enriching", label: "Preparing planning notes", icon: "✨" },
                 ].map((s) => {
                   const stages = ["analyzing", "finding", "building", "enriching"];
                   const currentIdx = stage ? stages.indexOf(stage) : 0;
@@ -425,36 +421,18 @@ export default function SurprisePlanPage() {
                 <h2 className="text-2xl font-bold">Can you realistically take this trip?</h2>
               </div>
               <p className="text-muted-foreground">
-                {trip.input.days} days · ${trip.input.budget.toLocaleString()} budget · {trip.input.travelerType}
+                {trip.input.days} days · {trip.input.currency} {trip.input.budget.toLocaleString()} budget · {trip.input.travelerType}
               </p>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => { reset(); setTriggered(false); router.push("/dashboard"); }}>
+              <Button variant="outline" size="sm" onClick={() => { reset(); router.push("/dashboard"); }}>
                 <RotateCcw className="mr-2 h-4 w-4" />
                 New Search
               </Button>
             </div>
           </div>
 
-          {/* Estimated Total */}
-          <Card className="border-emerald-200 bg-emerald-50">
-            <CardContent className="flex items-center justify-between p-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100">
-                  <MapPin className="h-5 w-5 text-emerald-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-emerald-700">Realistic cost across these options</p>
-                  <p className="text-2xl font-bold text-emerald-800">
-                    ${trip.destinations.reduce((s, d) => s + d.estimatedTotal.realistic, 0).toLocaleString()}
-                  </p>
-                </div>
-              </div>
-              <div className="text-right text-xs text-emerald-600">
-                <p>{trip.destinations.length} option{trip.destinations.length > 1 ? "s" : ""} · compare confidence before committing</p>
-              </div>
-            </CardContent>
-          </Card>
+          <BudgetBreakdown trip={trip} />
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {trip.destinations.map((dest) => (

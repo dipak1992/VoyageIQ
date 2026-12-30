@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "SnapTrip — Snap a Photo. Get a Trip Plan.";
+export const alt = "SnapTrip — Plan a Trip. Check the Cost.";
 
 export default function OGImage() {
   return new ImageResponse(
@@ -110,7 +110,7 @@ export default function OGImage() {
             alignItems: "center",
           }}
         >
-          <span>Snap a Photo.</span>
+          <span>Plan a Trip.</span>
           <span
             style={{
               background: "linear-gradient(90deg, #f59e0b, #f472b6, #a78bfa)",
@@ -118,7 +118,7 @@ export default function OGImage() {
               color: "transparent",
             }}
           >
-            Get a Trip Plan.
+            Check the Cost.
           </span>
         </div>
 
@@ -133,7 +133,7 @@ export default function OGImage() {
             lineHeight: 1.5,
           }}
         >
-          Upload any travel photo. Check cost, ease, season, and fit before you plan.
+          See estimated costs for everyone traveling before you book.
         </p>
 
         {/* Flow visual */}
@@ -166,10 +166,10 @@ export default function OGImage() {
                 fontSize: 34,
               }}
             >
-              📸
+              1
             </div>
             <span style={{ color: "#64748b", fontSize: 14, fontWeight: 500 }}>
-              Any photo
+              Choose a place
             </span>
           </div>
 
@@ -208,10 +208,10 @@ export default function OGImage() {
                 fontSize: 34,
               }}
             >
-              ✨
+              2
             </div>
             <span style={{ color: "#64748b", fontSize: 14, fontWeight: 500 }}>
-              AI detects place
+              Add your costs
             </span>
           </div>
 
@@ -250,10 +250,10 @@ export default function OGImage() {
                 fontSize: 34,
               }}
             >
-              🗺️
+              3
             </div>
             <span style={{ color: "#64748b", fontSize: 14, fontWeight: 500 }}>
-              Full trip plan
+              Check the total
             </span>
           </div>
         </div>
@@ -268,7 +268,7 @@ export default function OGImage() {
             alignItems: "center",
           }}
         >
-          {["77+ Countries", "Free previews", "Full trip with account"].map((item) => (
+          {["Destination guides", "Free calculators", "Saved trips"].map((item) => (
             <div
               key={item}
               style={{

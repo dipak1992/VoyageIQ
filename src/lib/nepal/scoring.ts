@@ -1,6 +1,5 @@
 import type { TripInputData } from "@/types/trip";
 import type { Trek } from "./treks";
-import type { NepalBudgetBreakdown } from "./budget";
 
 export interface NepalScores {
   altitudeRisk: number;       // 0–1 (1 = highest risk)
@@ -13,7 +12,6 @@ export interface NepalScores {
 export function scoreNepalTrip(
   input: TripInputData,
   trek: Trek,
-  budget: NepalBudgetBreakdown
 ): NepalScores {
   // Altitude risk — above 4000m significant, above 5000m extreme
   const altitudeRisk =
@@ -33,12 +31,7 @@ export function scoreNepalTrip(
   };
   const trekDifficulty = difficultyMap[trek.difficulty] ?? 0.5;
 
-  // Budget fit — how well user budget covers realistic trip cost
-  const budgetFit = Math.min(
-    1,
-    input.budget / Math.max(budget.total.realistic, 1)
-  );
-
+  const budgetFit = 0; // Legacy field only
   // Experience match — based on traveler type + fitness implied by days/interests
   let experienceMatch = 0.5;
   const hasAdventure = input.interests.some((i) =>

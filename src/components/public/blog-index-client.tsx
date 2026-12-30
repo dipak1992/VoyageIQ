@@ -11,8 +11,8 @@ import type { BlogPost } from "@/lib/blog/posts";
 import { PublicConversionStrip } from "./public-conversion";
 
 function destinationFromTitle(title: string) {
-  const match = title.match(/\b(Japan|Europe|Thailand|Bali|Nepal|Portugal|Italy|France|Spain|Greece|Mexico)\b/i);
-  return match?.[1] ?? null;
+  const match = title.match(/\b(Japan|Thailand|Bali|Portugal|Italy|France|Spain|Greece|Mexico)\b/i);
+  return match?.[1].toLowerCase() === "bali" ? "Indonesia" : match?.[1] ?? null;
 }
 
 export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
@@ -34,8 +34,9 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
       <div className="mb-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-center">
           <label className="relative block">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-600" />
             <input
+              aria-label="Search travel guides"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search guides, destinations, budgets, Nepal..."
@@ -67,7 +68,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
       <div className="mb-10">
         <PublicConversionStrip
           title="Want the itinerary version of a guide?"
-          description="Pick a destination from any article and SnapTrip turns it into a realistic trip check with budget, confidence, risks, and next steps."
+          description="Pick a destination from any article and SnapTrip turns it into a realistic trip check with cost estimates, risks, and next steps."
           primaryHref="/snap-trip"
           primaryLabel="Start from a photo"
           secondaryHref="/inspire"
@@ -95,7 +96,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
                     <Badge variant="secondary" className="mb-3 w-fit">{featured.category}</Badge>
                     <h2 className="text-2xl font-bold text-slate-900 transition-colors group-hover:text-blue-600 md:text-3xl">{featured.title}</h2>
                     <p className="mt-3 leading-relaxed text-slate-500">{featured.description}</p>
-                    <div className="mt-4 flex items-center gap-4 text-sm text-slate-400">
+                    <div className="mt-4 flex items-center gap-4 text-sm text-slate-600">
                       <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{featured.readTime}</span>
                       <span>{new Date(featured.publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}</span>
                     </div>
@@ -111,6 +112,7 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((post) => {
               const destination = destinationFromTitle(post.title);
+              const nepal = /\bNepal\b/i.test(post.title);
               return (
                 <article key={post.slug} className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg">
                   <Link href={`/blog/${post.slug}`}>
@@ -121,16 +123,16 @@ export function BlogIndexClient({ posts }: { posts: BlogPost[] }) {
                     <div className="p-5">
                       <h3 className="line-clamp-2 text-lg font-bold text-slate-900 transition-colors hover:text-blue-600">{post.title}</h3>
                       <p className="mt-2 line-clamp-2 text-sm text-slate-500">{post.description}</p>
-                      <div className="mt-3 flex items-center gap-3 text-xs text-slate-400">
+                      <div className="mt-3 flex items-center gap-3 text-xs text-slate-600">
                         <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{post.readTime}</span>
                         <span>{new Date(post.publishedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
                       </div>
                     </div>
                   </Link>
                   <div className="border-t border-slate-100 px-5 py-3">
-                    <Link href={destination ? `/plan/${destination.toLowerCase()}` : "/inspire"} className="inline-flex items-center text-sm font-bold text-blue-700 hover:text-blue-800">
+                    <Link href={nepal ? "/nepal" : destination ? `/plan/${destination.toLowerCase()}` : "/inspire"} className="inline-flex items-center text-sm font-bold text-blue-700 hover:text-blue-800">
                       <Sparkles className="mr-1.5 h-4 w-4" />
-                      {destination ? `Plan ${destination}` : "Turn into a trip"}
+                      {nepal ? "Explore Nepal routes" : destination ? `Plan ${destination}` : "Turn into a trip"}
                     </Link>
                   </div>
                 </article>

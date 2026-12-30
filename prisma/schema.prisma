@@ -16,6 +16,11 @@ model User {
   passwordHash     String
   avatarUrl        String?
   isPremium           Boolean   @default(false)
+  billingVersion      Int       @default(0)
+  orders              CheckoutOrder[]
+  purchases           CommercialPurchase[]
+  series              TripSeries[]
+  operations          TripOperation[]
   stripeCustomerId    String?   @unique
   stripeSubscriptionId String?
   plan                String    @default("free") // free | pro | per_trip
@@ -63,6 +68,11 @@ model UserProfile {
 // ─── Trips ──────────────────────────────────────────────────
 
 model Trip {
+  seriesId         String?
+  series           TripSeries? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  @@index([seriesId])
+  decisionSnapshot Json?
+  decisionStale    Boolean @default(false)
   id        String     @id @default(cuid())
   userId    String?
   shareId   String?    @unique
@@ -391,4 +401,93 @@ model PushSubscription {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+// One pending provider session per account. A paid or expired session releases the slot.
+model CheckoutOrder {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  activeSlot  String?  @unique
+  product     String
+  priceId     String
+  providerProduct String
+  unitAmount  Int
+  currency    String
+  customerId  String?
+  sessionId   String?  @unique
+  subscriptionId String? @unique
+  status      String   @default("OPEN")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  purchases   CommercialPurchase[]
+  @@index([userId, createdAt])
+}
+
+// One effect per PaymentIntent or paid subscription invoice, independently of event IDs.
+model CommercialPurchase {
+  id          String   @id
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  orderId     String?
+  order       CheckoutOrder? @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  sessionId   String?  @unique
+  paymentId   String?  @unique
+  product     String
+  priceId     String
+  amount      Int
+  currency    String
+  credits     Int
+  remaining   Int
+  createdAt   DateTime @default(now())
+  series      TripSeries[]
+  @@index([userId, createdAt])
+}
+
+// Signed event evidence only. No raw payloads, payment details or traveler information.
+model CommerceEvent {
+  id          String   @id
+  kind        String
+  objectId    String
+  reference   String?
+  status      String
+  reason      String?
+  amount      Int?
+  currency    String?
+  occurredAt  DateTime
+  recordedAt  DateTime @default(now())
+  @@index([reference, occurredAt])
+  @@index([status, recordedAt])
+}
+
+// The series ID is stable. An individual immutable revision has its own private Trip URL.
+model TripSeries {
+  id           String   @id
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headId       String
+  sequence     Int      @default(1)
+  grantSource  String?
+  purchaseId   String?
+  purchase     CommercialPurchase? @relation(fields: [purchaseId], references: [id], onDelete: Restrict)
+  grantedAt    DateTime?
+  revokedAt    DateTime?
+  trips        Trip[]
+  @@index([userId])
+  @@index([purchaseId])
+}
+
+// Tombstone after an individual version is deleted. A retry must not spend again.
+model TripOperation {
+  id           String   @id
+  fingerprint  String
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action       String
+  benefit      String
+  seriesId     String
+  resultId     String
+  createdAt    DateTime @default(now())
+  @@index([userId, createdAt])
+  @@index([seriesId])
 }

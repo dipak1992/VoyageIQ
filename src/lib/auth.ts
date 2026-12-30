@@ -1,10 +1,12 @@
+import { environment } from "@/lib/environment";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "tripai-dev-secret-change-in-production"
-);
+function signingKey() {
+  if (!environment().secret) throw new Error("Session signing unavailable");
+  return new TextEncoder().encode(environment().secret);
+}
 
 export interface UserPayload {
   id: string;
@@ -55,16 +57,19 @@ export async function verifyCredentials(
 }
 
 export async function createToken(user: UserPayload): Promise<string> {
-  return new SignJWT({ id: user.id, email: user.email, name: user.name })
+  const { production, name } = environment();
+  return new SignJWT({ id: user.id, email: user.email, name: user.name, ...(production ? {} : {aud: name}) })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(JWT_SECRET);
+    .sign(signingKey());
 }
 
 export async function verifyToken(token: string): Promise<UserPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, signingKey(), { algorithms: ["HS256"] });
+    if (environment().production ? payload.aud !== undefined : payload.aud !== environment().name) return null;
+    if (typeof payload.id !== "string" || !payload.id) return null;
     return payload as unknown as UserPayload;
   } catch {
     return null;

@@ -1,4 +1,5 @@
 "use client";
+import { ModalDialog } from "@/components/ui/modal-dialog";
 
 import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -135,20 +136,14 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={handleDismiss}
-      />
-
-      {/* Modal */}
-      <div className="relative z-10 w-full max-w-lg mx-4">
+    <ModalDialog label="Welcome to SnapTrip" onDismiss={handleDismiss}>
+      <div className="relative w-full">
         <Card className="overflow-hidden border-0 bg-white shadow-2xl rounded-2xl">
           {/* Close button */}
           <button
+            aria-label="Close welcome dialog"
             onClick={handleDismiss}
-            className="absolute top-4 right-4 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-colors"
+            className="absolute top-4 right-4 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-700 transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -166,12 +161,12 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
                       <h2 className="text-2xl font-extrabold text-slate-900">
                         Welcome to SnapTrip! 🌍
                       </h2>
-                      <p className="mt-2 text-sm text-slate-500">
-                        Plan trips in seconds with AI
+                      <p className="mt-2 text-sm text-slate-600">
+                        Plan trips with AI
                       </p>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-3 mb-8">
+                    <div className="grid gap-3 sm:grid-cols-3 mb-8">
                       {[
                         {
                           icon: Camera,
@@ -204,7 +199,7 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
                           <p className="text-xs font-bold text-slate-900">
                             {title}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-slate-500">
+                          <p className="mt-0.5 text-[11px] text-slate-600">
                             {desc}
                           </p>
                         </div>
@@ -213,7 +208,7 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
 
                     <Button
                       onClick={() => goToStep(1)}
-                      className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 h-11 text-sm font-bold"
+                      className="w-full bg-gradient-to-r from-violet-700 to-pink-800 hover:from-violet-700 hover:to-pink-700 h-11 text-sm font-bold"
                     >
                       Next
                       <ArrowRight className="ml-2 h-4 w-4" />
@@ -228,7 +223,7 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
                       <h2 className="text-xl font-extrabold text-slate-900">
                         Set Your Travel Preferences
                       </h2>
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-slate-600">
                         Help AI personalize your trips
                       </p>
                     </div>
@@ -307,7 +302,7 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
 
                     <Button
                       onClick={() => goToStep(2)}
-                      className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 h-11 text-sm font-bold"
+                      className="w-full bg-gradient-to-r from-violet-700 to-pink-800 hover:from-violet-700 hover:to-pink-700 h-11 text-sm font-bold"
                     >
                       Next
                       <ArrowRight className="ml-2 h-4 w-4" />
@@ -341,20 +336,19 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
                       <h2 className="text-2xl font-extrabold text-slate-900">
                         You&apos;re All Set!
                       </h2>
-                      <p className="mt-2 text-sm text-slate-500">
-                        Your preferences are saved. Let&apos;s plan something
-                        amazing.
+                      <p className="mt-2 text-sm text-slate-600">
+                        Review your choices when you start planning.
                       </p>
 
                       <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 border border-emerald-200">
                         <Sparkles className="h-4 w-4 text-emerald-500" />
-                        Your first trip is free!
+                        Check your available trips on the dashboard.
                       </div>
 
                       <div className="mt-8">
                         <Button
                           onClick={handleComplete}
-                          className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 h-11 text-sm font-bold"
+                          className="w-full bg-gradient-to-r from-violet-700 to-pink-800 hover:from-violet-700 hover:to-pink-700 h-11 text-sm font-bold"
                         >
                           Start Planning
                           <ArrowRight className="ml-2 h-4 w-4" />
@@ -399,6 +393,6 @@ export default function OnboardingModal({ onComplete }: OnboardingModalProps) {
           }
         `}</style>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

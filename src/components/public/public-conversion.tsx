@@ -1,3 +1,4 @@
+import { PlanningLink } from "@/components/public/planning-link";
 import Link from "next/link";
 import { ArrowRight, Camera, CheckCircle2, CreditCard, Lock, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -48,12 +49,12 @@ export function PublicConversionStrip({
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">
-          <Link href={primaryHref}>
+          <PlanningLink href={primaryHref}>
             <Button className="h-11 w-full bg-blue-600 px-5 font-bold hover:bg-blue-700 sm:w-auto">
               <Camera className="mr-2 h-4 w-4" />
               {primaryLabel}
             </Button>
-          </Link>
+          </PlanningLink>
           <Link href={secondaryHref}>
             <Button variant="outline" className={`h-11 w-full px-5 font-bold sm:w-auto ${dark ? "border-white/20 bg-white/10 text-white hover:bg-white/15" : "bg-white"}`}>
               {secondaryLabel}
@@ -91,8 +92,8 @@ export function JourneySteps() {
     <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3">
       {[
         ["1", "Upload or choose", "Start from a photo, a country, or your travel preferences."],
-        ["2", "SnapTrip checks reality", "See confidence, realistic cost, ease, season risk, and tradeoffs."],
-        ["3", "Improve or save", "Save or share the plan. Pro unlocks rewrites, collaboration, and deeper planning tools."],
+        ["2", "SnapTrip checks reality", "Review cost estimates, seasonal suggestions and tradeoffs."],
+        ["3", "Improve or save", "Save or share the plan. Pro includes rewrites and partner access."],
       ].map(([step, title, text]) => (
         <div key={step} className="flex gap-3 rounded-xl bg-slate-50 p-4">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-extrabold text-white">

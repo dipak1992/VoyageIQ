@@ -6,6 +6,7 @@ export type Flexibility = "rigid" | "moderate" | "flexible";
 export type Season = "spring" | "summer" | "fall" | "winter";
 
 export interface TripInputData {
+  details?: import("@/lib/decision/contract").Details;
   budget: number;
   currency: string;
   days: number;
@@ -65,8 +66,6 @@ export interface TripConfidence {
 }
 
 export interface DestinationDecisionSignals {
-  budgetStatus: "under_budget" | "slightly_over" | "too_expensive";
-  budgetStatusLabel: string;
   bestMonth: string;
   weatherRisk: RiskLevel;
   visaComplexity: RiskLevel;
@@ -202,6 +201,7 @@ export interface Restaurant {
 // ─── Destination Result ─────────────────────────────────────
 
 export interface DestinationResult {
+  costIndex?: number;
   destinationSlug: string;
   name: string;
   country: string;
@@ -223,6 +223,7 @@ export interface DestinationResult {
   decisionSignals: DestinationDecisionSignals;
   smartRewriteActions: SmartRewriteAction[];
   nepalReadiness?: NepalReadiness;
+  nepalWarnings?: string[];
 
   explanation: string;
   whyThisDestination: string;
@@ -231,6 +232,16 @@ export interface DestinationResult {
 // ─── Full Trip Response ─────────────────────────────────────
 
 export interface TripResponse {
+  insight?:import("@/lib/st4b/assess").Insight;
+  sample?: boolean;
+  rights?: {
+    seriesId: string; headId: string; parentId: string | null; sequence: number;
+    canModify: boolean; creditRequired: boolean; included: boolean; allDays: boolean; canExport: boolean;
+  };
+  decision?: import("@/lib/decision/engine").Decision;
+  estimateState?: "new" | "saved" | "legacy" | "stale";
+  role?: "owner" | "editor" | "viewer";
+  shared?: boolean;
   id: string;
   version: number;
   status: "GENERATING" | "GENERATED" | "FAILED";

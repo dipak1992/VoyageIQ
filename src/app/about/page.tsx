@@ -1,3 +1,4 @@
+import { publicUrl } from "@/lib/public-url";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -26,14 +27,16 @@ export const metadata: Metadata = {
   title: "About SnapTrip — Travel Decision Confidence From Any Photo",
   description:
     "SnapTrip was built by Dipak & Suprabha after they spent 47 hours planning a trip they cancelled. Now SnapTrip turns inspiration into a realistic trip check with cost, ease, season, and next steps.",
+  alternates: { canonical: publicUrl(`/about`) },
   openGraph: {
+    url: publicUrl(`/about`),
     title: "About SnapTrip — Travel Decision Confidence",
     description:
       "Your camera roll is full of places you'll never visit. We built the fix. Meet the founders behind SnapTrip.",
     type: "website",
     images: [
       {
-        url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=630&fit=crop",
+        url: "/art/temple.svg",
         width: 1200,
         height: 630,
       },
@@ -64,7 +67,7 @@ const DIFFERENTIATORS = [
     icon: Globe,
     title: "Structured, not chat-only",
     description:
-      "ChatGPT gives ideas. SnapTrip gives scores, compare cards, saved trip memory, checklists, and shareable next steps.",
+      "ChatGPT gives ideas. SnapTrip offers estimates, compare cards, saved trip memory, checklists, and shareable next steps.",
     color: "text-emerald-600",
     bg: "bg-emerald-50",
   },
@@ -86,8 +89,8 @@ export default function AboutPage() {
       <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-violet-950 to-slate-950 py-28 px-4">
         <div className="absolute inset-0 opacity-15">
           <Image
-            src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1400&h=600&fit=crop"
-            alt="Santorini travel inspiration"
+            src="/art/harbor.svg"
+            alt=""
             fill
             className="object-cover"
             sizes="100vw"
@@ -161,8 +164,8 @@ export default function AboutPage() {
           <div className="relative">
             <div className="relative h-[440px] w-full overflow-hidden rounded-3xl bg-slate-100 shadow-2xl ring-1 ring-slate-200/50">
               <Image
-                src="/founders-optimized.jpg"
-                alt="Dipak Regmi and Suprabha Poudel — founders of SnapTrip"
+                src="/art/bay.svg"
+                alt=""
                 fill
                 className="object-cover object-top"
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -247,44 +250,9 @@ export default function AboutPage() {
           </div>
           <div className="space-y-5 text-slate-700 leading-relaxed text-base">
             <p>
-              The average person spends <strong>13 hours</strong> planning a
-              one-week trip. Thirteen hours of comparing flights, reading hotel
-              reviews, piecing together day-by-day routes across six browser
-              tabs and three apps.
+              Comparing flights, reading hotel reviews and planning daily routes can take time.
+              SnapTrip brings itinerary ideas and estimated costs together so you can decide what to check next.
             </p>
-            <p>
-              If you&apos;re a working parent with limited PTO, a professional
-              squeezing trips between deadlines, or someone who just wants to
-              make a fast decision and <em>go</em> — the current system isn&apos;t
-              built for you. It&apos;s built for people with unlimited free time.
-            </p>
-            <p>
-              The result? Most people don&apos;t plan fewer trips because they
-              don&apos;t want to travel. They plan fewer trips because{" "}
-              <strong>planning is the bottleneck</strong>.
-            </p>
-            <div className="rounded-2xl bg-white border border-slate-200 p-6 mt-8">
-              <div className="grid grid-cols-3 gap-6 text-center">
-                <div>
-                  <p className="text-3xl font-bold text-red-500">13h</p>
-                  <p className="text-sm text-slate-600 mt-1">
-                    avg. planning time per trip
-                  </p>
-                </div>
-                <div>
-                  <p className="text-3xl font-bold text-red-500">73%</p>
-                  <p className="text-sm text-slate-600 mt-1">
-                    abandon trips due to planning fatigue
-                  </p>
-                </div>
-                <div>
-                  <p className="text-3xl font-bold text-red-500">6+</p>
-                  <p className="text-sm text-slate-600 mt-1">
-                    browser tabs per trip plan
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -294,7 +262,7 @@ export default function AboutPage() {
         {/* Subtle travel-themed background */}
         <div className="absolute inset-0">
           <Image
-            src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1400&h=600&fit=crop"
+            src="/art/summit.svg"
             alt=""
             fill
             className="object-cover"
@@ -432,7 +400,7 @@ export default function AboutPage() {
           <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
               {[
-                { label: "Confidence score", icon: CalendarDays },
+                { label: "Cost estimate", icon: CalendarDays },
                 { label: "Budget realism", icon: Plane },
                 { label: "Compare & rewrites", icon: SlidersHorizontal },
                 { label: "Visa & permit info", icon: Globe },
@@ -493,8 +461,8 @@ export default function AboutPage() {
       <section className="relative overflow-hidden py-24 px-4">
         <div className="absolute inset-0 opacity-10">
           <Image
-            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1400&h=500&fit=crop"
-            alt="Himalayas Nepal"
+            src="/art/temple.svg"
+            alt=""
             fill
             className="object-cover"
             sizes="100vw"
@@ -507,7 +475,7 @@ export default function AboutPage() {
                 <Mountain className="h-3 w-3" /> Our Nepal Mission
               </span>
               <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-5 leading-tight tracking-tight">
-                The world only knows 1% of Nepal.{" "}
+                There is more to Nepal than Everest.{" "}
                 <span className="text-emerald-600">We&apos;re fixing that.</span>
               </h2>
               <p className="text-slate-700 leading-relaxed mb-4">
@@ -566,7 +534,7 @@ export default function AboutPage() {
             <span className="bg-gradient-to-r from-emerald-300 to-teal-300 bg-clip-text text-transparent">
               &ldquo;I&apos;m going there&rdquo;
             </span>{" "}
-            exactly 60 seconds.
+            a little smaller.
           </h2>
           <p className="text-white/75 max-w-xl mx-auto leading-relaxed text-lg">
             Every feature we build, every line of code we write, serves one
@@ -580,8 +548,8 @@ export default function AboutPage() {
       <section className="relative overflow-hidden py-24 px-4 text-center">
         <div className="absolute inset-0">
           <Image
-            src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=1920&q=80&fit=crop"
-            alt="Santorini travel"
+            src="/art/harbor.svg"
+            alt=""
             fill
             className="object-cover"
             sizes="100vw"

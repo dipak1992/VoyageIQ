@@ -1,24 +1,26 @@
+import { toolPages } from "@/lib/tools/paths";
+import { PUBLIC_ORIGIN } from "@/lib/public-url";
 import { getAllPosts } from "@/lib/blog/posts";
 import { getAllDestinationCodes } from "@/lib/destinations/content";
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com";
+  const baseUrl = PUBLIC_ORIGIN;
 
   const staticPages: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: "weekly", priority: 1 },
-    { url: `${baseUrl}/explore`, lastModified: new Date(), changeFrequency: "daily", priority: 0.9 },
-    { url: `${baseUrl}/destinations`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/blog`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
-    { url: `${baseUrl}/nepal`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.95 },
-    { url: `${baseUrl}/pricing`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
-    { url: `${baseUrl}/privacy`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
-    { url: `${baseUrl}/terms`, lastModified: new Date(), changeFrequency: "yearly", priority: 0.3 },
+    { url: baseUrl + "/", changeFrequency: "weekly", priority: 1 },
+    { url: `${baseUrl}/explore`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/destinations`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/blog`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${baseUrl}/nepal`, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${baseUrl}/pricing`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${baseUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${baseUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const destinationPages: MetadataRoute.Sitemap = getAllDestinationCodes().map((code) => ({
     url: `${baseUrl}/destinations/${code.toLowerCase()}`,
-    lastModified: new Date(),
+
     changeFrequency: "monthly",
     priority: 0.85,
   }));
@@ -30,5 +32,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...destinationPages, ...blogPosts];
+  return [...staticPages, ...toolPages.map(path => ({ url: baseUrl + path })), ...destinationPages, ...blogPosts];
 }

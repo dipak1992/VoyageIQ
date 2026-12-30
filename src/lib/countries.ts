@@ -9,18 +9,18 @@ export interface Country {
 
 export const countries: Country[] = [
   // Popular destinations
-  { code: "JP", name: "Japan", continent: "Asia", emoji: "\uD83C\uDDEF\uD83C\uDDF5", popular: true, imageUrl: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&q=80&auto=format&fit=crop" },
-  { code: "FR", name: "France", continent: "Europe", emoji: "\uD83C\uDDEB\uD83C\uDDF7", popular: true, imageUrl: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80&auto=format&fit=crop" },
-  { code: "IT", name: "Italy", continent: "Europe", emoji: "\uD83C\uDDEE\uD83C\uDDF9", popular: true, imageUrl: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=600&q=80&auto=format&fit=crop" },
-  { code: "TH", name: "Thailand", continent: "Asia", emoji: "\uD83C\uDDF9\uD83C\uDDED", popular: true, imageUrl: "https://images.unsplash.com/photo-1528181304800-259b08848526?w=600&q=80&auto=format&fit=crop" },
-  { code: "ES", name: "Spain", continent: "Europe", emoji: "\uD83C\uDDEA\uD83C\uDDF8", popular: true, imageUrl: "https://images.unsplash.com/photo-1543783207-ec64e4d95325?w=600&q=80&auto=format&fit=crop" },
-  { code: "GR", name: "Greece", continent: "Europe", emoji: "\uD83C\uDDEC\uD83C\uDDF7", popular: true, imageUrl: "https://images.unsplash.com/photo-1533105079780-92b9be482077?w=600&q=80&auto=format&fit=crop" },
-  { code: "MX", name: "Mexico", continent: "North America", emoji: "\uD83C\uDDF2\uD83C\uDDFD", popular: true, imageUrl: "https://images.unsplash.com/photo-1518638150340-f706e86654de?w=600&q=80&auto=format&fit=crop" },
-  { code: "PT", name: "Portugal", continent: "Europe", emoji: "\uD83C\uDDF5\uD83C\uDDF9", popular: true, imageUrl: "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?w=600&q=80&auto=format&fit=crop" },
-  { code: "TR", name: "Turkey", continent: "Asia", emoji: "\uD83C\uDDF9\uD83C\uDDF7", popular: true, imageUrl: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=600&q=80&auto=format&fit=crop" },
-  { code: "ID", name: "Indonesia", continent: "Asia", emoji: "\uD83C\uDDEE\uD83C\uDDE9", popular: true, imageUrl: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&q=80&auto=format&fit=crop" },
-  { code: "US", name: "United States", continent: "North America", emoji: "\uD83C\uDDFA\uD83C\uDDF8", popular: true, imageUrl: "https://images.unsplash.com/photo-1501466044931-62695aada8e9?w=600&q=80&auto=format&fit=crop" },
-  { code: "AU", name: "Australia", continent: "Oceania", emoji: "\uD83C\uDDE6\uD83C\uDDFA", popular: true, imageUrl: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?w=600&q=80&auto=format&fit=crop" },
+  { code: "JP", name: "Japan", continent: "Asia", emoji: "\uD83C\uDDEF\uD83C\uDDF5", popular: true, imageUrl: "/art/temple.svg" },
+  { code: "FR", name: "France", continent: "Europe", emoji: "\uD83C\uDDEB\uD83C\uDDF7", popular: true, imageUrl: "/art/river.svg" },
+  { code: "IT", name: "Italy", continent: "Europe", emoji: "\uD83C\uDDEE\uD83C\uDDF9", popular: true, imageUrl: "/art/harbor.svg" },
+  { code: "TH", name: "Thailand", continent: "Asia", emoji: "\uD83C\uDDF9\uD83C\uDDED", popular: true, imageUrl: "/art/temple.svg" },
+  { code: "ES", name: "Spain", continent: "Europe", emoji: "\uD83C\uDDEA\uD83C\uDDF8", popular: true, imageUrl: "/art/bay.svg" },
+  { code: "GR", name: "Greece", continent: "Europe", emoji: "\uD83C\uDDEC\uD83C\uDDF7", popular: true, imageUrl: "/art/islands.svg" },
+  { code: "MX", name: "Mexico", continent: "North America", emoji: "\uD83C\uDDF2\uD83C\uDDFD", popular: true, imageUrl: "/art/desert.svg" },
+  { code: "PT", name: "Portugal", continent: "Europe", emoji: "\uD83C\uDDF5\uD83C\uDDF9", popular: true, imageUrl: "/art/river.svg" },
+  { code: "TR", name: "Turkey", continent: "Asia", emoji: "\uD83C\uDDF9\uD83C\uDDF7", popular: true, imageUrl: "/art/harbor.svg" },
+  { code: "ID", name: "Indonesia", continent: "Asia", emoji: "\uD83C\uDDEE\uD83C\uDDE9", popular: true, imageUrl: "/art/islands.svg" },
+  { code: "US", name: "United States", continent: "North America", emoji: "\uD83C\uDDFA\uD83C\uDDF8", popular: true, imageUrl: "/art/islands.svg" },
+  { code: "AU", name: "Australia", continent: "Oceania", emoji: "\uD83C\uDDE6\uD83C\uDDFA", popular: true, imageUrl: "/art/desert.svg" },
 
   // Europe
   { code: "GB", name: "United Kingdom", continent: "Europe", emoji: "\uD83C\uDDEC\uD83C\uDDE7" },

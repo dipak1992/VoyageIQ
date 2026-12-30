@@ -1,5 +1,6 @@
 "use client";
 
+import {useAvailability,PlanningOptions} from "@/components/availability";
 import { useState, useRef, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
@@ -80,6 +81,9 @@ function formatMessage(text: string) {
 }
 
 export default function ChatPage() {
+  return useAvailability().photo ? <AvailablePage/> : <PlanningOptions feature="Travel chat"/>;
+}
+function AvailablePage() {
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -165,7 +169,7 @@ export default function ChatPage() {
             {
               role: "assistant",
               content:
-                "You've used all your free Maya messages this month! Upgrade to Pro for unlimited conversations with me. I'd love to keep helping you plan your adventures! \uD83D\uDE0A",
+                "You've used all your free Maya messages this month! Review plans for more conversations with me. I'd love to keep helping you plan your adventures! \uD83D\uDE0A",
             },
           ]);
           return;
@@ -319,7 +323,7 @@ export default function ChatPage() {
                 <button
                   key={prompt.label}
                   onClick={() => sendMessage(prompt.label)}
-                  className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-sm text-slate-700 transition-all hover:border-primary/30 hover:bg-primary/5"
+                  className="flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2.5 text-left text-sm text-slate-700 transition-all hover:border-primary/30 hover:bg-primary/5"
                 >
                   <prompt.icon className="h-4 w-4 text-primary/70 shrink-0" />
                   <span>{prompt.label}</span>
@@ -356,17 +360,17 @@ export default function ChatPage() {
                   <MessageCircle className="h-6 w-6 text-violet-600" />
                 </div>
                 <div className="flex-1 text-center sm:text-left">
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-ink">
                     You&apos;ve used all 5 free messages this month
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Upgrade to Pro for unlimited contextual Maya help, trip rewrites, compare mode, and exports.
+                    Check your message allowance and account options.
                   </p>
                 </div>
-                <Link href="/pricing?checkout=pro_monthly&feature=maya_chat">
-                  <Button className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 shrink-0">
+                <Link href="/pricing">
+                  <Button className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-sea hover:to-pink-700 shrink-0">
                     <Sparkles className="mr-2 h-4 w-4" />
-                    Upgrade to Pro
+                    Review plans
                   </Button>
                 </Link>
               </CardContent>
@@ -404,8 +408,8 @@ export default function ChatPage() {
           {!isPro && status && status.remaining !== null && status.remaining > 0 && status.remaining <= 3 && (
             <p className="mx-auto max-w-3xl mt-1.5 text-center text-xs text-muted-foreground">
               {status.remaining} free {status.remaining === 1 ? "message" : "messages"} remaining this month ·{" "}
-              <Link href="/pricing?checkout=pro_monthly&feature=maya_chat" className="text-violet-600 hover:underline">
-                Upgrade for unlimited
+              <Link href="/pricing" className="text-violet-600 hover:underline">
+                Review plans
               </Link>
             </p>
           )}

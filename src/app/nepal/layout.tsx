@@ -1,21 +1,22 @@
+import { publicUrl } from "@/lib/public-url";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Nepal Travel Guide — Treks, Permits & Hidden Gems",
   description:
-    "Plan your Nepal adventure with AI. Discover hidden trekking routes, get permit costs, and build a custom itinerary for Everest Base Camp, Annapurna, and beyond.",
+    "Explore Nepal trek guides, listed seasons, altitude and permit considerations for Everest Base Camp, Annapurna and other routes.",
   openGraph: {
     title: "Nepal Travel Guide — Treks, Permits & Hidden Gems",
     description:
-      "Plan your Nepal adventure with AI. Discover hidden trekking routes, get permit costs, and build a custom itinerary for Everest Base Camp, Annapurna, and beyond.",
-    url: "https://snaptripai.com/nepal",
+      "Explore Nepal trek guides, listed seasons, altitude and permit considerations for Everest Base Camp, Annapurna and other routes.",
+    url: publicUrl(`/nepal`),
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nepal Travel Guide — AI Trip Planner",
+    title: "Nepal Travel Guide — Treks and permits",
     description:
-      "Plan your Nepal adventure with AI. Trek guides, permit costs, hidden gems and custom itineraries.",
+      "Explore Nepal route guides and review altitude, difficulty and permit considerations.",
   },
   icons: {
     icon: [
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     apple: "/favicon-nepal.svg",
   },
   alternates: {
-    canonical: "https://snaptripai.com/nepal",
+    canonical: publicUrl(`/nepal`),
   },
   keywords: [
     "Nepal trekking",

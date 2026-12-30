@@ -6,7 +6,6 @@ import {
   ChevronDown,
   MapPin,
   Clock,
-  DollarSign,
   Star,
   Utensils,
   Bed,
@@ -193,10 +192,6 @@ export function ReelsView({ trip, preview, onClose, onShare, onSave, saved }: Re
                 <Clock className="h-4 w-4" />
                 {dest.daysAllocated} days
               </span>
-              <span className="flex items-center gap-1.5">
-                <DollarSign className="h-4 w-4" />
-                ${dest.estimatedTotal.realistic.toLocaleString()}
-              </span>
             </div>
             <p className="mt-6 text-white/60 text-xs">Swipe up to explore each day</p>
             <ChevronDown className="mx-auto mt-2 h-5 w-5 text-white/40 animate-bounce" />
@@ -237,9 +232,6 @@ export function ReelsView({ trip, preview, onClose, onShare, onSave, saved }: Re
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-white text-sm truncate">{item.title}</span>
-                          {item.estimatedCost > 0 && (
-                            <span className="text-xs font-bold text-emerald-400 shrink-0">${item.estimatedCost}</span>
-                          )}
                         </div>
                         <p className="text-xs text-white/50 mt-0.5">{item.timeSlot}</p>
                         {item.description && (
@@ -251,13 +243,6 @@ export function ReelsView({ trip, preview, onClose, onShare, onSave, saved }: Re
                 ))}
               </div>
 
-              {/* Day cost */}
-              <div className="mt-4 rounded-xl bg-white/10 backdrop-blur px-4 py-3 flex items-center justify-between">
-                <span className="text-sm text-white/70">Day {day.dayNumber} estimated cost</span>
-                <span className="font-bold text-white">
-                  ${day.items.reduce((s, it) => s + (it.estimatedCost || 0), 0)}
-                </span>
-              </div>
             </div>
           </div>
         ))}

@@ -1,3 +1,7 @@
+import { environment } from "@/lib/environment";
+import { snapshot } from "@/lib/decision/snapshot";
+import { totalLabel } from "@/lib/decision/display";
+import { tripScope } from "@/lib/trip-access";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -31,7 +35,7 @@ export async function GET(req: NextRequest) {
     }),
     checkTripAccess(payload.id),
     prisma.savedTrip.findMany({
-      where: { userId: payload.id },
+      where: { userId: payload.id, trip: tripScope(payload.id) },
       take: 3,
       orderBy: { createdAt: "desc" },
       select: {
@@ -41,7 +45,8 @@ export async function GET(req: NextRequest) {
         trip: {
           select: {
             id: true,
-            shareId: true,
+            userId: true,
+            shareId: true, decisionSnapshot: true, decisionStale: true,
             input: {
               select: {
                 budget: true,
@@ -57,7 +62,6 @@ export async function GET(req: NextRequest) {
                 destinationSlug: true,
                 rank: true,
                 daysAllocated: true,
-                estimatedTotalReal: true,
                 destination: {
                   select: {
                     name: true,
@@ -78,7 +82,7 @@ export async function GET(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
   let referralCode = user.referralCode;
-  if (!referralCode) {
+  if (!referralCode && user.tripCredits >= 0) {
     referralCode = `snap_${payload.id.slice(0, 8)}_${Date.now().toString(36)}`;
     await prisma.user.update({
       where: { id: payload.id },
@@ -87,10 +91,12 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com";
+  const baseUrl = environment().origin;
   const recentTrips = recentSavedTrips
     .map((saved) => {
       const trip = saved.trip;
+      if(trip.id.startsWith("check-st4b-"))return null;
+      const decision = trip.userId === payload.id && !trip.decisionStale ? snapshot(trip.decisionSnapshot)?.decision : undefined;
       const td =
         trip.destinations.find((dest) => dest.destinationSlug === saved.destinationSlug) ??
         trip.destinations[0];
@@ -100,16 +106,17 @@ export async function GET(req: NextRequest) {
         id: trip.id,
         savedId: saved.id,
         destinationSlug: td.destinationSlug,
-        shareId: trip.shareId,
+        shareId: trip.userId === payload.id ? trip.shareId : null,
+          isOwner: trip.userId === payload.id,
         savedAt: saved.createdAt.toISOString(),
         name: td.destination.name,
         country: td.destination.country,
         continent: td.destination.continent,
         imageUrl: td.destination.imageUrl,
         daysAllocated: td.daysAllocated,
-        estimatedTotal: td.estimatedTotalReal,
+        estimate: totalLabel(decision), overBudget: decision?.state === "OVER_BUDGET",
         rank: td.rank,
-        input: trip.input,
+        input: trip.userId === payload.id ? trip.input : null,
       };
     })
     .filter(Boolean);
@@ -141,7 +148,7 @@ export async function GET(req: NextRequest) {
     },
     referral: {
       referralCode,
-      referralUrl: `${baseUrl}/auth/signup?ref=${referralCode}`,
+      referralUrl: referralCode ? `${baseUrl}/auth/signup?ref=${referralCode}` : "",
       tripCredits: user.tripCredits,
       referralCount,
     },

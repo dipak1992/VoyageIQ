@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "../experience/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -261,3 +262,7 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+.st { --primary: var(--st-sea); --ring: var(--st-sea); --foreground: var(--st-ink); --background:var(--st-paper); }
+.st main { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion:reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation:none; } }

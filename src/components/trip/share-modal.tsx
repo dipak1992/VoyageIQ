@@ -1,4 +1,6 @@
 "use client";
+import { ModalDialog } from "@/components/ui/modal-dialog";
+import { note } from "@/lib/measurement/browser";
 
 import { useEffect, useState, useCallback } from "react";
 import {
@@ -6,7 +8,6 @@ import {
   Copy,
   Check,
   Download,
-  ExternalLink,
   Mail,
   Share2,
   Link2,
@@ -23,7 +24,6 @@ interface ShareModalProps {
   destinationName: string;
   country: string;
   days: number;
-  budget: number;
   trip: TripResponse;
 }
 
@@ -34,9 +34,9 @@ export function ShareModal({
   destinationName,
   country,
   days,
-  budget,
   trip,
 }: ShareModalProps) {
+  const [message, setMessage] = useState("");
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -51,22 +51,24 @@ export function ShareModal({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tripId }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setShareUrl(data.shareUrl);
-      }
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      if (data.created) note("share_created", {}, tripId);
+      setShareUrl(data.shareUrl);
+      setMessage("");
     } catch {
-      // silently fail
+      setMessage("Could not create a link. Please retry.");
     } finally {
       setLoading(false);
     }
   }, [tripId, shareUrl]);
 
   useEffect(() => {
-    if (isOpen) {
-      fetchShareUrl();
+    if (!isOpen) {
+      setShareUrl(null);
+      setMessage("");
     }
-  }, [isOpen, fetchShareUrl]);
+  }, [isOpen]);
 
   useEffect(() => {
     if (copied) {
@@ -81,7 +83,7 @@ export function ShareModal({
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
     } catch {
-      // fallback
+      setMessage("Could not copy. Select the link and copy manually.");
     }
   };
 
@@ -119,10 +121,10 @@ export function ShareModal({
     );
   };
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     setPdfDownloading(true);
     try {
-      downloadTripPDF(trip);
+      await downloadTripPDF(trip);
     } finally {
       setTimeout(() => setPdfDownloading(false), 1000);
     }
@@ -131,23 +133,19 @@ export function ShareModal({
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative mx-4 w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900">
+    <ModalDialog label="Share Trip Plan" onDismiss={onClose}>
+      <div className="relative w-full rounded-2xl bg-white p-5 shadow-2xl [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:h-auto [&_button]:min-h-9 dark:bg-zinc-900">
         {/* Close button */}
         <button
+          aria-label="Close share dialog"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-full p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+          className="absolute right-4 top-4 rounded-full p-1 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <div className="mb-5 flex items-center gap-2">
-          <Share2 className="h-5 w-5 text-emerald-600" />
+        <div className="mb-5 pr-7 flex items-center gap-2">
+          <Share2 className="h-5 w-5 text-emerald-800" />
           <h2 className="text-lg font-semibold">Share Trip Plan</h2>
         </div>
 
@@ -156,36 +154,47 @@ export function ShareModal({
           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             {destinationName}
           </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">{country}</p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-400">{country}</p>
           <div className="mt-2 flex items-center gap-3 text-xs text-zinc-600 dark:text-zinc-300">
             <span>{days} days</span>
-            <span className="text-zinc-300 dark:text-zinc-600">|</span>
-            <span>~${budget.toLocaleString()} budget</span>
           </div>
-          <p className="mt-2 text-[10px] font-medium tracking-wide text-emerald-600 dark:text-emerald-400">
+          <p className="mt-2 text-[10px] font-medium tracking-wide text-emerald-800 dark:text-emerald-400">
             Generated with SnapTrip AI
           </p>
         </div>
 
         {/* Shareable Link */}
         <div className="mb-4">
-          <label className="mb-1.5 block text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            Shareable Link
-          </label>
-          <div className="flex items-center gap-2">
+          <p className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            Anyone with this link can see all stops, day themes, titles and times. The cost breakdown stays private.
+          </p>
+          {message && <p role="status" className="text-sm">{message}</p>}
+          {!shareUrl && <Button disabled={loading} onClick={fetchShareUrl}>Create read-only link</Button>}
+          {shareUrl && <Button variant="outline" disabled={loading} onClick={async () => {
+            setLoading(true);
+            const res = await fetch("/api/trip/publish", {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ tripId, isPublic: false }),
+            }).catch(() => null);
+            if (res?.ok) setShareUrl(null);
+            setMessage(res?.ok ? "Link revoked and listing removed." : "Could not revoke. Try again.");
+            setLoading(false);
+          }}>Revoke link and unpublish</Button>}
+          <div className="mt-2 flex items-center gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-800">
               <Link2 className="h-4 w-4 shrink-0 text-zinc-400" />
               {loading ? (
                 <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
               ) : (
                 <span className="truncate text-sm text-zinc-600 dark:text-zinc-300">
-                  {shareUrl || "Generating link..."}
+                  {shareUrl || "No link selected"}
                 </span>
               )}
             </div>
             <Button
               variant="outline"
               size="sm"
+              aria-label="Copy share link"
               onClick={handleCopy}
               disabled={!shareUrl}
               className="shrink-0"
@@ -198,7 +207,7 @@ export function ShareModal({
             </Button>
           </div>
           {copied && (
-            <p className="mt-1 text-xs text-emerald-600">
+            <p className="mt-1 text-xs text-emerald-800">
               Link copied to clipboard!
             </p>
           )}
@@ -206,10 +215,10 @@ export function ShareModal({
 
         {/* Social Share Buttons */}
         <div className="mb-4">
-          <label className="mb-1.5 block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          <p className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
             Share via
-          </label>
-          <div className="grid grid-cols-4 gap-2">
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <button
               onClick={handleWhatsApp}
               disabled={!shareUrl}
@@ -269,6 +278,6 @@ export function ShareModal({
           Download as PDF
         </Button>
       </div>
-    </div>
+    </ModalDialog>
   );
 }

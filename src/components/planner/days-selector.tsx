@@ -18,6 +18,7 @@ export function DaysSelector({ value, onChange }: DaysSelectorProps) {
         </span>
       </div>
       <Slider
+        aria-label="Trip duration in days"
         value={[value]}
         onValueChange={(val) => onChange(Array.isArray(val) ? val[0] : val)}
         min={1}

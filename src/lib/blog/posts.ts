@@ -26,7 +26,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "6 min read",
     publishedAt: "2026-03-15",
-    imageUrl: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1200&h=630&fit=crop",
+    imageUrl: "/art/temple.svg",
     author: "SnapTrip",
     quickAnswer: "The best time to visit Japan is late March–April for cherry blossoms, or October–November for autumn foliage. Both seasons offer mild temperatures (10–20°C), stunning scenery, and manageable weather — though expect higher prices and crowds. Avoid June–August (rainy season and humidity) unless you prefer festivals and beaches.",
     content: [
@@ -52,7 +52,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Japan Trip with AI",
-        body: "No matter which season you choose, SnapTrip can generate a personalized day-by-day itinerary for Japan. Just set your dates, budget, and interests — our AI considers seasonal events, weather, and local recommendations to build the perfect trip. Try it free at snaptripai.com.",
+        body: "Use SnapTrip to sketch a day-by-day Japan itinerary for your preferred season. Check festival dates, weather and crowd forecasts before reserving accommodation.",
       },
     ],
   },
@@ -64,7 +64,7 @@ export const blogPosts: BlogPost[] = [
     category: "Budget Travel",
     readTime: "7 min read",
     publishedAt: "2026-03-22",
-    imageUrl: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1200&h=630&fit=crop",
+    imageUrl: "/art/river.svg",
     author: "SnapTrip",
     quickAnswer: "You can travel Europe on $50–$80/day by focusing on Eastern Europe (Poland, Hungary, Czech Republic, Albania) and budget-friendly Western destinations like Portugal. Key savings: stay in hostels ($15–$25/night), use budget airlines like Ryanair for intra-Europe flights, eat at local markets, and take overnight trains to save on accommodation.",
     content: [
@@ -102,7 +102,7 @@ export const blogPosts: BlogPost[] = [
     category: "Travel Tips",
     readTime: "8 min read",
     publishedAt: "2026-04-01",
-    imageUrl: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "First-time solo travelers should start with Japan, Portugal, New Zealand, or Thailand — all safe, English-friendly, and well-connected. Budget $30–$60/day in Southeast Asia or $70–$120/day in Europe. Stay in hostels to meet people, join free walking tours, and share your itinerary with someone at home. Solo travel is safer than it sounds — the world is friendlier than the news suggests.",
     content: [
@@ -128,7 +128,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your First Solo Trip with AI",
-        body: "Overwhelmed by planning? SnapTrip's AI builds complete solo travel itineraries in seconds. Tell us your budget, interests, and travel style — we'll generate a day-by-day plan with activities, restaurants, and accommodation suggestions tailored for solo travelers. Our AI even factors in safety ratings and solo-friendly neighborhoods. Start planning at snaptripai.com.",
+        body: "For a solo itinerary, start with a budget and the activities you most want to try. Use SnapTrip to organize the days, then check arrival times and transport after dark.",
       },
     ],
   },
@@ -140,7 +140,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "6 min read",
     publishedAt: "2026-04-05",
-    imageUrl: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1200&h=630&fit=crop",
+    imageUrl: "/art/islands.svg",
     author: "SnapTrip",
     quickAnswer: "Thailand is better for island hopping, street food, and solo travel ($30–$50/day); Bali is better for yoga retreats, surf culture, and luxury on a budget ($40–$60/day). For first-time Southeast Asia visitors, Thailand offers more variety and easier navigation. Bali suits repeat visitors or those seeking a slower, more spiritual trip. Both are worth visiting if you have 3+ weeks.",
     content: [
@@ -166,7 +166,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Let AI Plan Your Southeast Asia Trip",
-        body: "Can't decide? Try both. SnapTrip can generate detailed itineraries for Thailand, Bali, or a combined Southeast Asia trip. Set your preferences and let our AI recommend the perfect destinations within your budget and timeframe. Create your free itinerary at snaptripai.com.",
+        body: "Compare a Thailand plan and a Bali plan in SnapTrip. Check the cost of flights and transfers separately, especially if you combine the two.",
       },
     ],
   },
@@ -174,29 +174,29 @@ export const blogPosts: BlogPost[] = [
     slug: "ai-travel-planning-future",
     title: "How AI is Changing Travel Planning Forever",
     description:
-      "From personalized itineraries to real-time price predictions, AI is revolutionizing how we plan trips. Here's what's possible today.",
+      "Learn how itinerary suggestions, photo previews and estimated costs work and which details to check before booking.",
     category: "Travel Tech",
     readTime: "5 min read",
     publishedAt: "2026-04-08",
-    imageUrl: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
-    quickAnswer: "AI travel planners in 2026 can generate complete day-by-day itineraries with budgets, hotels, and activities in under 60 seconds — replacing 10–20 hours of manual research. They personalize trips based on budget, travel style, pace, and interests. SnapTrip's Snap Trip feature goes further: upload any travel photo and AI identifies the destination and builds a full trip plan around it.",
+    quickAnswer: "AI can suggest a route from your preferences or a photo. Check the proposed places, prices and travel times against current sources.",
     content: [
       {
-        heading: "The End of Hours-Long Trip Planning",
-        body: "Planning a trip used to mean dozens of browser tabs, cross-referencing blogs, scanning TripAdvisor reviews, and building spreadsheets. A single week-long trip could take 10-20 hours to plan properly. AI travel planners have compressed that into minutes. By analyzing millions of data points — traveler reviews, seasonal patterns, budget optimization, and cultural events — AI can generate personalized itineraries that would take a human travel agent hours to assemble.",
+        heading: "Starting with a rough itinerary",
+        body: "Start with the fixed parts of your trip. Block out arrival day, departure day and anything already reserved. A generated plan can help you decide which neighborhoods to pair on the remaining days.",
       },
       {
         heading: "What AI Travel Planners Can Do Today",
-        body: "Modern AI travel tools can: generate day-by-day itineraries with specific activities and time slots, estimate realistic budgets broken down by category, recommend accommodations and restaurants matched to your preferences, adjust plans based on travel style (solo, couple, family, friends), account for seasonal events and weather patterns, and optimize routes to minimize transit time. Tools like SnapTrip combine AI with real travel data to create itineraries that rival what a professional travel advisor would produce.",
+        body: "SnapTrip combines suggested places with an itinerary and estimated costs. Check the order on a map and confirm details with each provider. Suggestions may be incomplete or incorrect.",
       },
       {
         heading: "Personalization at Scale",
-        body: "The real power of AI travel planning is personalization. Tell an AI your budget, interests, pace preference, dietary needs, and accessibility requirements — and it generates a trip that would be impossible to find in a generic guidebook. A foodie couple on a moderate budget gets completely different recommendations than a solo backpacker interested in history. This level of customization used to require an expensive travel advisor. Now it's available to everyone, often for free.",
+        body: "A family might want a midday break near the hotel. A solo traveler might want to stay close to an evening train. Tell the planner your priorities and review whether the suggested pace works.",
       },
       {
         heading: "Photo-Based Travel Discovery",
-        body: "One of the most innovative AI applications in travel is visual recognition. See a beautiful photo on social media? AI can identify the location, find similar destinations, and generate a complete trip around it. SnapTrip's Snap Trip feature lets you upload any travel photo — the AI identifies the destination and builds a personalized itinerary to visit it. It's the closest thing to pointing at a photo and saying 'take me there.'",
+        body: "A sign, a station name or a recognizable skyline can help identify a place. Try a cropped photo you have permission to share. Review the suggested destination before planning around it.",
       },
       {
         heading: "The Human Element Still Matters",
@@ -204,7 +204,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Try AI Travel Planning Free",
-        body: "Curious how AI can plan your next trip? SnapTrip generates personalized itineraries with budgets, hotels, restaurants, and day-by-day activities — all in under 30 seconds. No credit card required for your first 3 trips. Start at snaptripai.com and see the future of travel planning for yourself.",
+        body: "Try a destination preview without an account. Sign in to generate a plan and check your remaining allowance before requesting another version.",
       },
     ],
   },
@@ -215,7 +215,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-10-16",
-    imageUrl: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1200&h=630&fit=crop",
+    imageUrl: "/art/islands.svg",
     author: "SnapTrip",
     quickAnswer: "Bali, Indonesia costs $40–$60/day on a budget — accommodation $12–$18/night, local food $8–$15/day, activities $3–$8/day. Visit April–October (dry season) for best weather. Highlights include Tegallalang Rice Terraces, Tanah Lot temple, Ubud Monkey Forest, and Mount Batur sunrise trek. Stay in Ubud or Sanur to stretch your budget furthest.",
     content: [
@@ -241,7 +241,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Bali Trip Smarter with AI Tools",
-        body: "Creating a personalized itinerary that balances budget constraints with your interests can be overwhelming, especially when juggling accommodation, transport, and daily activities. Consider using SnapTrip, an AI-powered trip planner that customizes your Bali itinerary based on your budget, interests, and travel style. SnapTrip can optimize your daily routes to minimize transport costs, suggest the best local warungs within your budget, and recommend hidden gems beyond typical tourist circuits. By inputting your $60 daily budget and preferences, you'll get a structured plan that maximizes experiences while respecting financial limits, saving you hours of research and ensuring you don't miss authentic Bali.",
+        body: "Creating a personalized itinerary that balances budget constraints with your interests can be overwhelming, especially when juggling accommodation, transport, and daily activities. Consider using SnapTrip, an AI-powered trip planner that customizes your Bali itinerary based on your budget, interests, and travel style. By inputting your $60 daily budget and preferences, you'll get a structured plan that maximizes experiences while respecting financial limits, saving you hours of research and ensuring you don't miss authentic Bali. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -252,7 +252,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-10-23",
-    imageUrl: "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Thailand costs $30–$50/day on a budget — accommodation $12–$15/night, street food $1–$3/meal, local transport $5–$8/day. Best time to visit is November–February (cool and dry). Must-visit: Bangkok's Grand Palace, Chiang Mai temples, Phi Phi Islands, and Koh Tao for diving. Avoid April–June (extreme heat) and June–October (rainy season) unless you prefer lower crowds.",
     content: [
@@ -278,7 +278,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Thai Adventure with AI Assistance",
-        body: "While this guide provides a solid framework, personalizing a 10-day Thailand itinerary requires considering your specific interests, energy levels, and travel pace. Using an AI trip planner like SnapTrip can intelligently optimize your route based on your preferences, helping you maximize experiences within your $50/day budget while accounting for travel times between destinations. SnapTrip analyzes factors like seasonal weather patterns, local events, and real-time accommodation prices to suggest the best neighborhoods and timing for each city. Whether you're prioritizing temples, beaches, or adventure activities, AI planning tools ensure you spend less time researching logistics and more time enjoying Thailand's incredible culture and natural beauty.",
+        body: "While this guide provides a solid framework, personalizing a 10-day Thailand itinerary requires considering your specific interests, energy levels, and travel pace. Whether you're prioritizing temples, beaches, or adventure activities, AI planning tools ensure you spend less time researching logistics and more time enjoying Thailand's incredible culture and natural beauty. Use SnapTrip to draft an itinerary from your preferences. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -289,7 +289,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-01",
-    imageUrl: "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Costa Rica costs $70–$90/day on a budget. Visit December–April (dry season) for best wildlife and weather, or May–November (green season) for lower prices and lush landscapes. Top experiences: Manuel Antonio National Park, Arenal Volcano hot springs, Monteverde Cloud Forest canopy walks, and Osa Peninsula wildlife. Budget breakdown: accommodation $25–$30/night, food $20–$25/day, buses $5–$8 per trip.",
     content: [
@@ -315,7 +315,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Costa Rica Trip with AI-Powered Tools",
-        body: "Creating a detailed 8-day itinerary that maximizes your $80/day budget while hitting all the must-see spots can be overwhelming—this is where AI trip planning tools like SnapTrip come in handy. SnapTrip helps you build a personalized day-by-day itinerary based on your budget, interests, and transportation constraints, automatically calculating costs and suggesting the best order to visit attractions based on geography. You can adjust recommendations in real-time, get alerts about budget overages, and discover hidden local gems that experienced travelers recommend. Whether you're deciding between Manuel Antonio or the Osa Peninsula, or figuring out the optimal route through La Fortuna and Monteverde, SnapTrip provides data-driven suggestions that respect your budget while crafting an unforgettable experience.",
+        body: "Creating a detailed 8-day itinerary that maximizes your $80/day budget while hitting all the must-see spots can be overwhelming—this is where AI trip planning tools like SnapTrip come in handy. Whether you're deciding between Manuel Antonio or the Osa Peninsula, or figuring out the optimal route through La Fortuna and Monteverde, SnapTrip provides data-driven suggestions that respect your budget while crafting an unforgettable experience. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -326,7 +326,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-04",
-    imageUrl: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1200&h=630&fit=crop",
+    imageUrl: "/art/temple.svg",
     author: "SnapTrip",
     quickAnswer: "Egypt costs $50–$70/day on a budget. Best time to visit: November–February (60–75°F, comfortable for sightseeing). Must-see: Pyramids of Giza ($18 entry), Egyptian Museum in Cairo, Valley of the Kings in Luxor, and Philae Temple in Aswan. Budget tip: local koshari meals cost $0.50, overnight trains to Luxor save accommodation costs, and hiring a local guide through your hostel ($15–$20/day) beats packaged tours.",
     content: [
@@ -352,7 +352,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Egypt Trip with AI Trip Planning",
-        body: "Creating an optimized 8-day itinerary balancing Giza, Cairo, Luxor, and Aswan while staying within a $60 daily budget requires strategic planning—this is where AI trip planners like SnapTrip excel. SnapTrip analyzes your preferences, budget constraints, and travel dates to generate personalized day-by-day itineraries with recommended neighborhoods, cost-optimized transportation, local restaurant suggestions, and peak hours for attractions. The platform helps you discover hidden gems beyond the famous pyramids, suggests the best felucca operators in Aswan, and alerts you to cultural events happening during your visit. By leveraging SnapTrip's intelligent planning, you'll maximize your $480 budget while experiencing Egypt authentically rather than following generic guidebook routes.",
+        body: "SnapTrip analyzes your preferences, budget constraints, and travel dates to generate personalized day-by-day itineraries with recommended neighborhoods, cost-optimized transportation, local restaurant suggestions, and peak hours for attractions. The platform helps you discover hidden gems beyond the famous pyramids, suggests the best felucca operators in Aswan, and alerts you to cultural events happening during your visit. By leveraging SnapTrip's intelligent planning, you'll maximize your $480 budget while experiencing Egypt authentically rather than following generic guidebook routes. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -363,7 +363,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-15",
-    imageUrl: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "India costs $40–$60/day on a budget. Best time to visit: October–March (15–25°C, comfortable across most regions). Essential stops: Delhi (Old Delhi bazaars), Agra (Taj Mahal at sunrise, $3 entry), Jaipur (Pink City palaces), Varanasi (Ganges ghats), and Kerala (backwater houseboats). Budget tip: thali meals cost $1.20–$1.80, overnight trains save on accommodation, and book rail tickets 2 weeks ahead via IRCTC app.",
     content: [
@@ -400,7 +400,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-05",
-    imageUrl: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200&h=630&fit=crop",
+    imageUrl: "/art/river.svg",
     author: "SnapTrip",
     quickAnswer: "Colombia costs $50–$70/day on a budget. Best time: December–March or July–August (dry seasons). Top experiences: Cartagena's walled city, Lost City trek from Santa Marta ($250–$350 total), Medellín's transformed neighborhoods, Tayrona National Park, and coffee region towns like Salento. Medellín's metro costs $0.85, inter-city buses $8–$25, and local meals $3–$8 — one of South America's best value destinations.",
     content: [
@@ -426,7 +426,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Colombia Trip with AI Assistance",
-        body: "Creating a detailed 10-day itinerary balancing costs, distances, and experiences can feel overwhelming, but AI trip planners like SnapTrip simplify the process by generating personalized day-by-day schedules based on your budget and interests. Simply input your $60/day limit, preferred activities (trekking, culture, beaches), and starting city, and SnapTrip will suggest optimal routes, estimate costs for each segment, and recommend accommodations within your budget. The platform learns your preferences and adjusts recommendations, helping you discover hidden gems beyond typical guidebooks while ensuring you maximize experiences without overspending. Use AI planning tools to confidently book flights, hostels, and tours in advance, freeing you to focus on the adventure itself rather than logistics.",
+        body: "Creating a detailed 10-day itinerary balancing costs, distances, and experiences can feel overwhelming, but AI trip planners like SnapTrip simplify the process by generating personalized day-by-day schedules based on your budget and interests. The platform learns your preferences and adjusts recommendations, helping you discover hidden gems beyond typical guidebooks while ensuring you maximize experiences without overspending. Use AI planning tools to confidently book flights, hostels, and tours in advance, freeing you to focus on the adventure itself rather than logistics. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -437,7 +437,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-05",
-    imageUrl: "https://images.unsplash.com/photo-1519677100203-a0e668c92439?w=1200&h=630&fit=crop",
+    imageUrl: "/art/islands.svg",
     author: "SnapTrip",
     quickAnswer: "The Czech Republic costs $70–$90/day. Best time: April–May or September–October (mild weather, fewer crowds). Prague is the highlight — Old Town Square, Prague Castle, and Charles Bridge are all stunning. Budget tip: beer costs $1–$2/pint, a Czech goulash meal $4–$5, and a 3-day transport pass $13. Day-trip to Český Krumlov ($8–$10 by bus) for a medieval river-bend town.",
     content: [
@@ -463,7 +463,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Czech Republic Trip with AI Trip Planning",
-        body: "While researching flights, accommodations, and itineraries manually takes hours, SnapTrip simplifies the process by generating customized 5-day Czech Republic itineraries in minutes based on your budget ($80/day), interests (history, beer, hiking, food), and travel dates. The platform handles accommodation recommendations in Vinohrady or Old Town, suggests optimal transportation routes, calculates daily costs, and highlights lesser-known gems beyond Prague—saving you research time and money through smart recommendations. Whether you're a first-time visitor or returning traveler, using an AI trip planner like SnapTrip ensures you maximize experiences within your budget while discovering places guidebooks often miss.",
+        body: "While researching flights, accommodations, and itineraries manually takes hours, SnapTrip simplifies the process by generating customized 5-day Czech Republic itineraries in minutes based on your budget ($80/day), interests (history, beer, hiking, food), and travel dates. The platform handles accommodation recommendations in Vinohrady or Old Town, suggests optimal transportation routes, calculates daily costs, and highlights lesser-known gems beyond Prague—saving you research time and money through smart recommendations. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -474,7 +474,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-16",
-    imageUrl: "https://images.unsplash.com/photo-1519677100203-a0e668c92439?w=1200&h=630&fit=crop",
+    imageUrl: "/art/islands.svg",
     author: "SnapTrip",
     quickAnswer: "Austria costs $100–$130/day. Best time: April–May or September–October (mild, fewer crowds). Vienna's Schönbrunn Palace ($15), Salzburg (2.5h by train), Innsbruck's Nordkette cable car ($22), and Hallstatt salt mines are must-sees. Budget tip: eat at local Würstelstand sausage stands ($3–$5), buy the Vienna City Card ($17/day) for unlimited transit and museum discounts.",
     content: [
@@ -500,7 +500,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Austrian Adventure with SnapTrip",
-        body: "Creating a cohesive 5-day Austria itinerary while staying on budget requires thoughtful planning—coordinating train schedules, accommodation, attractions, and meals can feel overwhelming. This is where SnapTrip, an intelligent AI trip planner, becomes invaluable. Simply input your budget ($120/day), interests (history, nature, culture), and preferred cities, and SnapTrip generates a personalized day-by-day itinerary with recommended accommodations, dining spots, transportation routes, and attractions—all optimized for your budget. The platform learns your preferences and adjusts suggestions in real-time, eliminating research paralysis and ensuring you maximize your Austria experience without overspending or missing hidden gems.",
+        body: "Creating a cohesive 5-day Austria itinerary while staying on budget requires thoughtful planning—coordinating train schedules, accommodation, attractions, and meals can feel overwhelming. This is where SnapTrip, an intelligent AI trip planner, becomes invaluable. Simply input your budget ($120/day), interests (history, nature, culture), and preferred cities, and SnapTrip generates a personalized day-by-day itinerary with recommended accommodations, dining spots, transportation routes, and attractions—all optimized for your budget. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -511,7 +511,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-19",
-    imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=630&fit=crop",
+    imageUrl: "/art/temple.svg",
     author: "SnapTrip",
     quickAnswer: "Switzerland is expensive — budget $200–$280/day. Best time: June–September (Alps hiking) or December–March (skiing). Save with Swiss Travel Pass ($244 for 3 days), sleep in hostels ($30–$50/night), picnic with supermarket food (Migros/Lidl), and choose free viewpoints over paid cable cars. Highlights: Jungfraujoch, Matterhorn views from Zermatt, Lucerne's Chapel Bridge, and Interlaken adventure sports.",
     content: [
@@ -548,7 +548,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-23",
-    imageUrl: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Norway costs $200–$250/day — one of Europe's most expensive countries. Best time: June–August (midnight sun, hiking); December–February (Northern Lights). Key experiences: fjord cruises (Nærøyfjord and Geirangerfjord), Bergen's Bryggen wharf, the Flåm Railway, and Lofoten Islands. Save by cooking your own meals (groceries $30–$40/day), camping, and using the free fjord ferries included in rail passes.",
     content: [
@@ -574,7 +574,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Norwegian Trip with AI Assistance",
-        body: "Creating a detailed 7-day Norwegian itinerary that balances must-see attractions with budget constraints requires careful coordination of transportation, accommodation, and activity timing. SnapTrip, an intelligent trip planning platform, can generate customized day-by-day itineraries based on your $200/day budget, travel dates, and interests—whether you prioritize Northern Lights, hiking, or cultural experiences. Simply input your preferences, and SnapTrip optimizes your route to minimize transportation costs, suggests affordable local restaurants and free activities, and provides real-time weather updates and seasonal recommendations. Let AI handle the logistics so you can focus on experiencing Norway's natural beauty and unique culture without overspending or missing hidden gems.",
+        body: "Creating a detailed 7-day Norwegian itinerary that balances must-see attractions with budget constraints requires careful coordination of transportation, accommodation, and activity timing. SnapTrip, an intelligent trip planning platform, can generate customized day-by-day itineraries based on your $200/day budget, travel dates, and interests—whether you prioritize Northern Lights, hiking, or cultural experiences. Let AI handle the logistics so you can focus on experiencing Norway's natural beauty and unique culture without overspending or missing hidden gems. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -585,7 +585,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-26",
-    imageUrl: "https://images.unsplash.com/photo-1519197924294-4ba991a11128?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Ireland costs $100–$140/day. Best time: May–September (warmest, 15–20°C) though rain is year-round. Must-sees: Cliffs of Moher, Ring of Kerry, Galway city, Dublin's Trinity College (Book of Kells $18), and the Giant's Causeway in Northern Ireland. Budget tip: rent a car from Dublin ($35–$50/day) to access rural areas — public transport outside cities is limited. Local pubs offer affordable meals ($10–$15).",
     content: [
@@ -611,7 +611,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Ireland Trip Smartly with AI Tools",
-        body: "Building a 5-day Ireland itinerary that maximizes experiences while staying under $120/day requires strategic planning—this is where AI trip planners like SnapTrip excel. Instead of spending hours comparing hostels, checking bus schedules, and researching neighborhoods, SnapTrip generates personalized day-by-day itineraries based on your budget, interests, and travel dates, automatically calculating costs and suggesting the best routes between destinations. Whether you prioritize hiking, whiskey tasting, or coastal drives, SnapTrip's AI instantly recommends cheaper dining spots, free attractions, and optimal transport combinations that would take travelers days to discover independently. Using an intelligent planner ensures you experience Ireland authentically while keeping costs low and stress nonexistent.",
+        body: "Building a 5-day Ireland itinerary that maximizes experiences while staying under $120/day requires strategic planning—this is where AI trip planners like SnapTrip excel. Using an intelligent planner ensures you experience Ireland authentically while keeping costs low and stress nonexistent. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -622,7 +622,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-03-02",
-    imageUrl: "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Scotland costs $100–$140/day. Best time: May–September (long days, 15–20°C) or March for fewer crowds. Top experiences: Edinburgh Castle ($20), Isle of Skye's Fairy Pools and Quiraing ridge, Loch Ness, Highland Games (July–September), and the North Coast 500 road trip. Budget tip: freedom camping is legal in Scotland — camp anywhere responsibly and save on accommodation costs.",
     content: [
@@ -648,7 +648,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "How to Plan Your Scotland Trip with SnapTrip",
-        body: "Organizing a budget Scotland itinerary across multiple regions can feel overwhelming, but AI trip planners streamline the process significantly. SnapTrip specializes in creating personalized travel itineraries that balance your budget, interests, and timeline—simply input your $120/day constraint and preferred activities, and it generates day-by-day plans with real accommodation and restaurant recommendations. The platform calculates transport options, suggests free attractions, and identifies budget-friendly neighborhoods, saving hours of research. Whether you're crafting a Scotland-focused week or combining it with a larger UK trip, SnapTrip's AI ensures you maximize experiences while staying within budget.",
+        body: "Organizing a budget Scotland itinerary across multiple regions can feel overwhelming, but AI trip planners streamline the process significantly. SnapTrip specializes in creating personalized travel itineraries that balance your budget, interests, and timeline—simply input your $120/day constraint and preferred activities, and it generates day-by-day plans with real accommodation and restaurant recommendations. The platform calculates transport options, suggests free attractions, and identifies budget-friendly neighborhoods, saving hours of research. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -659,7 +659,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-03-09",
-    imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=630&fit=crop",
+    imageUrl: "/art/temple.svg",
     author: "SnapTrip",
     quickAnswer: "Australia costs $150–$220/day — budget for big distances. Best time: varies by region; April–October for the North and Outback, September–April for the Southeast. Must-do: Great Barrier Reef snorkeling ($100–$150), Sydney Opera House, Uluru sunrise, Great Ocean Road drive, and Daintree Rainforest. Working Holiday Visa lets travelers work while exploring and is available to most nationalities under 35.",
     content: [
@@ -696,7 +696,7 @@ export const blogPosts: BlogPost[] = [
     category: "Travel Tips",
     readTime: "8 min read",
     publishedAt: "2026-03-23",
-    imageUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Top honeymoon destinations for 2026 are Bali ($100–$150/day for couples in villas), Santorini ($200–$300/day), Maldives ($400–$800/day all-inclusive), Kyoto in cherry blossom season, and the Amalfi Coast. For best value, consider Bali (private pool villas for $80–$120/night) or Portugal's Algarve. Book 6–12 months ahead for peak-season accommodation, especially in Greece and Maldives.",
     content: [
@@ -722,7 +722,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect 2026 Honeymoon with Smart Technology",
-        body: "While spreadsheets help, AI-powered trip planning streamlines the entire process. Tools like SnapTrip use artificial intelligence to optimize your itinerary based on interests, budget constraints, and travel dates—suggesting the perfect mix of activities, restaurants, and hidden gems that align with your $200 daily budget. SnapTrip analyzes real-time pricing, weather patterns, and crowd calendars to recommend the ideal travel dates for your chosen destination. Rather than spending hours researching, let AI handle logistics so you focus on what matters: planning a honeymoon that's romantic, stress-free, and financially smart. Start with destination selection on SnapTrip, input your budget, and receive a fully customized 7-day itinerary ready to execute.",
+        body: "While spreadsheets help, AI-powered trip planning streamlines the entire process. Tools like SnapTrip use artificial intelligence to optimize your itinerary based on interests, budget constraints, and travel dates—suggesting the perfect mix of activities, restaurants, and hidden gems that align with your $200 daily budget. Rather than spending hours researching, let AI handle logistics so you focus on what matters: planning a honeymoon that's romantic, stress-free, and financially smart. Start with destination selection on SnapTrip, input your budget, and receive a fully customized 7-day itinerary ready to execute. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -733,7 +733,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-04",
-    imageUrl: "https://images.unsplash.com/photo-1516306580123-e6e52b1b7b5f?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Paris costs $150–$200/day on a budget. Best time: April–June (spring, mild, fewer crowds than July/August) or September–October (cooler, fashion week). The Eiffel Tower ($25 summit), Louvre ($18), and Musée d'Orsay ($16) are essential; many other museums are free on the first Sunday of the month. Budget tip: picnic on the Seine with baguette, cheese, and wine from a supermarché — far cheaper than bistros.",
     content: [
@@ -759,7 +759,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Paris Trip with AI Assistance",
-        body: "While this guide provides essential Paris information, creating a personalized 5-day itinerary accounting for your specific interests, energy levels, and daily budget can be complex—this is where SnapTrip, an AI-powered trip planner, becomes invaluable. SnapTrip analyzes your preferences for museums, nightlife, shopping, or nature walks and generates day-by-day itineraries that include realistic timing, accurate costs, and hidden gems beyond typical guidebooks. By inputting your $200/day budget and travel dates, SnapTrip optimizes your route to minimize metro rides, groups nearby attractions logically, and suggests actual restaurant prices verified in real-time. Use SnapTrip to refine this guide into a custom plan ensuring you experience Paris authentically while staying within budget and avoiding common tourist traps—your AI travel companion makes the difference between a good trip and an unforgettable one.",
+        body: "While this guide provides essential Paris information, creating a personalized 5-day itinerary accounting for your specific interests, energy levels, and daily budget can be complex—this is where SnapTrip, an AI-powered trip planner, becomes invaluable. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -770,7 +770,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-08",
-    imageUrl: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Italy costs $110–$160/day. Best time: April–May or September–October (mild weather, fewer crowds than peak summer). Essential stops: Rome (Colosseum $18, Vatican Museums $20), Florence (Uffizi Gallery $25), Venice (St Mark's Basilica free, gondola $80), Amalfi Coast, and Cinque Terre. Budget tip: train between cities with Trenitalia, eat at local trattorias ($10–$15/meal), and book museum tickets online to skip queues.",
     content: [
@@ -796,7 +796,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Italian Adventure with AI",
-        body: "Creating a personalized 10-day Italy itinerary balancing must-see attractions, local experiences, and budget constraints requires strategic planning—this is where SnapTrip's AI trip planner excels. SnapTrip analyzes your preferences, daily budget, travel dates, and must-see locations to generate optimized day-by-day itineraries with real accommodation and restaurant recommendations, transportation routes, and cost estimates. Using SnapTrip ensures your $150/day budget stretches further, eliminates overwhelming research, and guarantees you discover hidden gems alongside iconic sites, transforming Italy from a dream into a perfectly planned reality.",
+        body: "Creating a personalized 10-day Italy itinerary balancing must-see attractions, local experiences, and budget constraints requires strategic planning—this is where SnapTrip's AI trip planner excels. SnapTrip analyzes your preferences, daily budget, travel dates, and must-see locations to generate optimized day-by-day itineraries with real accommodation and restaurant recommendations, transportation routes, and cost estimates. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -807,7 +807,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-11",
-    imageUrl: "https://images.unsplash.com/photo-1533105079780-92b9be482077?w=1200&h=630&fit=crop",
+    imageUrl: "/art/islands.svg",
     author: "SnapTrip",
     quickAnswer: "Greece costs $80–$130/day. Best time: April–May or September–October (warm but not scorching, lower prices). Santorini and Mykonos are priciest; Crete, Naxos, and Paros offer better value. Athens highlights: Acropolis ($20), Agora (free with Acropolis ticket), and Monastiraki flea market. Budget tip: Greek islands have free beaches — avoid paying resort sun-lounger fees by walking 5 minutes from the main beach.",
     content: [
@@ -844,7 +844,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-15",
-    imageUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Portugal is Western Europe's best budget destination at $70–$100/day. Best time: April–June or September–October (25–27°C, manageable crowds). Lisbon: tram rides ($3), Pastéis de Belém custard tarts ($1.20), free Jerónimo Monastery. Porto: free riverside Ribeira district, port wine tastings ($5–$10). Algarve beaches are world-class and free. Intercity buses are very cheap ($8–$15 Lisbon–Porto).",
     content: [
@@ -870,7 +870,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Portugal Trip with AI Technology",
-        body: "While this guide provides essential Portugal travel information, create a truly personalized 7-day itinerary using SnapTrip, an intelligent AI trip planner that customizes recommendations based on your specific budget, interests, and travel style. SnapTrip considers real-time prices, weather forecasts, and local events to optimize your day-by-day schedule, helping you discover hidden gems beyond typical tourist routes while staying within your $90/day budget. Simply input your travel dates, preferences, and budget constraints, and let SnapTrip generate a detailed, day-by-day plan with dining suggestions, transport connections, and activity recommendations tailored exclusively for Portugal.",
+        body: "While this guide provides essential Portugal travel information, create a truly personalized 7-day itinerary using SnapTrip, an intelligent AI trip planner that customizes recommendations based on your specific budget, interests, and travel style. Simply input your travel dates, preferences, and budget constraints, and let SnapTrip generate a detailed, day-by-day plan with dining suggestions, transport connections, and activity recommendations tailored exclusively for Portugal. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -881,7 +881,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-18",
-    imageUrl: "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1200&h=630&fit=crop",
+    imageUrl: "/art/temple.svg",
     author: "SnapTrip",
     quickAnswer: "Spain costs $80–$120/day. Best time: April–May or September–October (25–28°C, no extreme heat). Madrid: Prado Museum ($15, free 6–8pm), Retiro Park (free), tapas from $2. Barcelona: La Sagrada Família ($26 with guided tour), Gothic Quarter (free), Barceloneta beach (free). Seville: Alcázar palace ($15), Flamenco show ($25–$35). Budget tip: lunch menú del día ($10–$15 for 3 courses with wine) is the best value meal in Spain.",
     content: [
@@ -907,7 +907,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Spanish Adventure with AI Travel Planning",
-        body: "To maximize your $100/day budget and create an optimized itinerary for your 10-day Spain trip, consider using SnapTrip, an AI-powered trip planner that customizes routes based on your budget, interests, and travel style. SnapTrip analyzes accommodation options, transportation routes, attraction timing, and restaurant recommendations to build a realistic day-by-day plan that keeps you on budget while hitting all the must-see spots. The platform eliminates hours of research by automatically calculating travel times, suggesting the cheapest train options, and flagging free attractions and budget-friendly food spots in each city. With SnapTrip's personalized recommendations, you'll travel smarter, save money, and experience Spain authentically without the stress of constant planning decisions.",
+        body: "To maximize your $100/day budget and create an optimized itinerary for your 10-day Spain trip, consider using SnapTrip, an AI-powered trip planner that customizes routes based on your budget, interests, and travel style. SnapTrip analyzes accommodation options, transportation routes, attraction timing, and restaurant recommendations to build a realistic day-by-day plan that keeps you on budget while hitting all the must-see spots. With SnapTrip's personalized recommendations, you'll travel smarter, save money, and experience Spain authentically without the stress of constant planning decisions. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -918,7 +918,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-22",
-    imageUrl: "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Vietnam costs $30–$50/day — one of Asia's best-value destinations. Best time: February–April (dry season across the country). North: Hanoi's Old Quarter ($0) and Ha Long Bay cruise ($80–$150/2 days). Centre: Hoi An's lantern-lit Ancient Town ($5 entry). South: Ho Chi Minh City war museums ($2) and Mekong Delta day trip ($15–$20). Budget tip: overnight sleeper buses between cities cost $8–$15 and save on accommodation.",
     content: [
@@ -944,7 +944,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Vietnam Trip with AI Technology",
-        body: "Creating a detailed 10-day Vietnam itinerary that balances experiences with your $40/day budget can be challenging, which is where AI trip planning tools like SnapTrip become invaluable. SnapTrip analyzes your preferences, budget constraints, and travel dates to generate personalized daily itineraries complete with accommodation options, restaurant recommendations, attraction timings, and realistic cost estimates for each segment. Instead of spending hours researching and cross-referencing information, SnapTrip delivers a comprehensive, day-by-day plan optimized for budget travelers that maximizes experiences while minimizing costs. Use SnapTrip to adjust your route based on weather patterns, festivals, and crowd seasons, ensuring your Vietnam adventure is both affordable and unforgettable.",
+        body: "Creating a detailed 10-day Vietnam itinerary that balances experiences with your $40/day budget can be challenging, which is where AI trip planning tools like SnapTrip become invaluable. Instead of spending hours researching and cross-referencing information, SnapTrip delivers a comprehensive, day-by-day plan optimized for budget travelers that maximizes experiences while minimizing costs. Use SnapTrip to adjust your route based on weather patterns, festivals, and crowd seasons, ensuring your Vietnam adventure is both affordable and unforgettable. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -955,7 +955,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-25",
-    imageUrl: "https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Morocco costs $50–$80/day. Best time: March–May or September–November (20–28°C, avoid July–August heat in the Sahara). Highlights: Fes medina (UNESCO World Heritage), Marrakech's Djemaa el Fna square, Atlas Mountains trekking, Sahara Desert camel trek ($50–$80/night), and the blue city of Chefchaouen. Budget tip: haggle in souks (start at 30% of asking price), eat at street stalls ($1–$3/meal), and stay in riads ($25–$50/night).",
     content: [
@@ -981,7 +981,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Morocco Trip with AI-Powered Tools",
-        body: "Creating a detailed 7-day Morocco itinerary that maximizes your $60 daily budget is made easy with SnapTrip, an intelligent AI trip planner that customizes routes, suggests budget-friendly accommodations, and calculates realistic daily spending across food, transport, and activities. SnapTrip analyzes your preferences, travel dates, and budget constraints to generate day-by-day recommendations, helping you avoid expensive tourist traps while discovering hidden gems locals love. With SnapTrip's real-time updates on local prices, seasonal events, and transportation schedules, you can confidently plan your Moroccan adventure knowing every dirham is wisely spent, leaving more room for spontaneous experiences and authentic connections with this magical destination.",
+        body: "Creating a detailed 7-day Morocco itinerary that maximizes your $60 daily budget is made easy with SnapTrip, an intelligent AI trip planner that customizes routes, suggests budget-friendly accommodations, and calculates realistic daily spending across food, transport, and activities. SnapTrip analyzes your preferences, travel dates, and budget constraints to generate day-by-day recommendations, helping you avoid expensive tourist traps while discovering hidden gems locals love. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -992,7 +992,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2025-12-29",
-    imageUrl: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Peru costs $50–$80/day. Best time: May–September (dry season, ideal for Machu Picchu and Inca Trail). Highlights: Machu Picchu ($50 entry, book 3+ months ahead), Rainbow Mountain ($15), Cusco city (free Plaza de Armas), Lake Titicaca, and Amazon jungle in Puerto Maldonado. Budget tip: take the train to Aguas Calientes ($50–$90 one-way) rather than the Inca Trail if you're short on time — same views from Machu Picchu.",
     content: [
@@ -1029,7 +1029,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-01",
-    imageUrl: "https://images.unsplash.com/photo-1545558014-8692077e9b5c?w=1200&h=630&fit=crop",
+    imageUrl: "/art/temple.svg",
     author: "SnapTrip",
     quickAnswer: "New Zealand costs $120–$180/day. Best time: December–February (summer, best for hiking and beaches) or March–May (autumn foliage, fewer crowds). Top experiences: Milford Sound cruise, Tongariro Alpine Crossing ($70 shuttle), Hobbiton ($90), Bay of Islands dolphins, and Queenstown adventure sports. Budget tip: rent a campervan ($80–$120/day, 2 people sharing) — freedom camping saves accommodation and lets you explore off the beaten track.",
     content: [
@@ -1055,7 +1055,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Trip with AI Trip Planning",
-        body: "Creating a 14-day New Zealand itinerary requires balancing distances, seasonal activities, and budget optimization—this is where AI trip planning tools like SnapTrip excel. SnapTrip uses intelligent algorithms to build personalized itineraries based on your daily budget of $150, preferred activities, travel dates, and accommodation preferences, automatically adjusting recommendations when prices fluctuate. The platform calculates realistic driving times between destinations, suggests free and paid attractions in optimal order, and provides daily cost breakdowns ensuring you stay within budget while maximizing experiences. Using SnapTrip saves hours of research and prevents costly mistakes like booking expensive activities when cheaper alternatives exist, making it invaluable for budget travelers planning complex multi-week journeys across New Zealand's two islands.",
+        body: "Creating a 14-day New Zealand itinerary requires balancing distances, seasonal activities, and budget optimization—this is where AI trip planning tools like SnapTrip excel. Using SnapTrip saves hours of research and prevents costly mistakes like booking expensive activities when cheaper alternatives exist, making it invaluable for budget travelers planning complex multi-week journeys across New Zealand's two islands. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1066,7 +1066,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-05",
-    imageUrl: "https://images.unsplash.com/photo-1529963183134-61a90db47eaf?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Iceland costs $200–$260/day — plan on $1,400–$2,000 per week minimum. Best time for Northern Lights: November–February; midnight sun hiking: June–August. Free highlights: Geysir hot spring area, Gullfoss waterfall, Skógafoss, black sand beaches, and Reykjavik city walks. Budget tip: buy groceries at Bónus supermarket, fill your water bottle from any tap (world's cleanest), and wild camp legally in the highland interior.",
     content: [
@@ -1092,7 +1092,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Iceland Trip with AI Trip Planner SnapTrip",
-        body: "Creating a personalized 7-day Iceland itinerary that balances must-see attractions with budget constraints can feel overwhelming, which is where SnapTrip's AI trip planner excels. SnapTrip analyzes your preferences, daily budget of $200, travel dates, and must-see destinations to generate a customized day-by-day itinerary with accommodation suggestions, restaurant recommendations, and optimized routes that minimize driving time and costs. Using SnapTrip eliminates hours of research across multiple websites, ensures you don't miss hidden gems within your budget, and adjusts recommendations if you want to splurge on specific experiences like glacier hiking while saving elsewhere. Start planning your Iceland adventure on SnapTrip today to receive AI-powered suggestions that maximize your $200 daily budget while creating unforgettable memories in this magical Nordic destination.",
+        body: "Creating a personalized 7-day Iceland itinerary that balances must-see attractions with budget constraints can feel overwhelming, which is where SnapTrip's AI trip planner excels. SnapTrip analyzes your preferences, daily budget of $200, travel dates, and must-see destinations to generate a customized day-by-day itinerary with accommodation suggestions, restaurant recommendations, and optimized routes that minimize driving time and costs. Start planning your Iceland adventure on SnapTrip today to receive AI-powered suggestions that maximize your $200 daily budget while creating unforgettable memories in this magical Nordic destination. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1103,7 +1103,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-08",
-    imageUrl: "https://images.unsplash.com/photo-1518638150340-f706e86654de?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Mexico costs $50–$80/day. Best time: November–April (dry season, 25–30°C on coasts). Highlights: Mexico City (free Zócalo plaza, UNAM murals, Xochimilco trajineras $10), Oaxaca food scene ($2–$5/meal), Tulum beach ruins ($5 entry), Chichén Itzá ($30), and Copper Canyon train ($100–$200). Budget tip: eat tacos from street stalls ($0.50–$1 each), use ADO buses between cities ($15–$30), and stay in Airbnbs for kitchen access.",
     content: [
@@ -1129,7 +1129,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Mexico Trip with SnapTrip",
-        body: "Creating a detailed 10-day itinerary across Mexico's diverse regions can feel overwhelming, but SnapTrip AI trip planner simplifies the process by generating personalized routes based on your budget, interests, and travel dates. Simply input your $70/day budget, preferred attractions, and travel style, and SnapTrip recommends the best destinations sequence, realistic timing between locations, and optimized accommodation and dining options. The platform saves time researching bus schedules, calculates daily costs automatically, and adjusts recommendations in real-time—letting you focus on experiencing Mexico authentically rather than logistics. Start planning your budget-friendly Mexico adventure today with SnapTrip and unlock a trip tailored perfectly to your needs.",
+        body: "Creating a detailed 10-day itinerary across Mexico's diverse regions can feel overwhelming, but SnapTrip AI trip planner simplifies the process by generating personalized routes based on your budget, interests, and travel dates. Start planning your budget-friendly Mexico adventure today with SnapTrip and unlock a trip tailored perfectly to your needs. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1140,7 +1140,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-12",
-    imageUrl: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Croatia costs $80–$120/day. Best time: May–June or September–October (warm, avoid peak July–August crowds). Highlights: Dubrovnik's walled old city ($35 city walls walk), Plitvice Lakes ($30 entry), Split's Diocletian's Palace (free to walk), Hvar Island, and the Dalmatian Coast island-hopping by ferry ($15–$25 per leg). Budget tip: avoid Dubrovnik in peak summer — the city imposes daily visitor caps and prices double.",
     content: [
@@ -1166,7 +1166,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Croatia Trip with AI Technology",
-        body: "Creating a customized 7-day itinerary that balances top attractions, budget constraints, and personal preferences can be overwhelming, but SnapTrip makes it effortless by using AI to generate personalized day-by-day plans based on your interests, budget, and travel dates. Simply input your $100 daily budget, preferred activities (beach, history, nightlife), and start/end cities, and SnapTrip generates optimized routes, accommodation suggestions, restaurant recommendations, and real-time cost estimates within seconds. The platform handles complex logistical details like ferry schedules, bus routes, and best times to visit attractions, saving hours of research while ensuring you maximize your budget and experience Croatia authentically. Use SnapTrip to adjust your itinerary on-the-fly, discover hidden gems beyond guidebooks, and receive instant updates on prices and availability—transforming your Croatia vacation from stressful planning into exciting anticipation.",
+        body: "Creating a customized 7-day itinerary that balances top attractions, budget constraints, and personal preferences can be overwhelming, but SnapTrip makes it effortless by using AI to generate personalized day-by-day plans based on your interests, budget, and travel dates. The platform handles complex logistical details like ferry schedules, bus routes, and best times to visit attractions, saving hours of research while ensuring you maximize your budget and experience Croatia authentically. Use SnapTrip to adjust your itinerary on-the-fly, discover hidden gems beyond guidebooks, and receive instant updates on prices and availability—transforming your Croatia vacation from stressful planning into exciting anticipation. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1177,7 +1177,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-15",
-    imageUrl: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Turkey costs $40–$70/day — exceptional value. Best time: April–May or September–October (warm, manageable crowds). Highlights: Istanbul's Hagia Sophia (free), Blue Mosque (free), Grand Bazaar (free to wander), Cappadocia hot air balloon ($150–$200), Pamukkale thermal pools ($15), and Ephesus ancient ruins ($25). Budget tip: Turkish street food (simit $0.30, dürüm wrap $1.50) is world-class. Overnight buses between cities cost $8–$20.",
     content: [
@@ -1203,7 +1203,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your 8-Day Turkey Itinerary with AI Trip Planning",
-        body: "A smart 8-day itinerary splits time between Istanbul (3 days), Cappadocia (2 days), and the Mediterranean coast (3 days), maximizing experiences while minimizing travel fatigue and costs. Day 1-3: Explore Istanbul's Sultanahmet district, cross the Bosphorus, and haggle in the bazaar; Days 4-5: Fly to Cappadocia for hot air balloons and underground cities; Days 6-8: Head to Fethiye or Antalya for beaches, Greek ruins, and relaxation. Tools like SnapTrip's AI trip planner can customize your daily itinerary based on budget, interests, and travel pace, automatically calculating costs and suggesting free walking tours, local transport options, and hidden gems. Let AI optimize your spending on activities and meals while ensuring you hit major highlights and discover authentic Turkish experiences that fit your $80 daily budget perfectly.",
+        body: "A smart 8-day itinerary splits time between Istanbul (3 days), Cappadocia (2 days), and the Mediterranean coast (3 days), maximizing experiences while minimizing travel fatigue and costs. Day 1-3: Explore Istanbul's Sultanahmet district, cross the Bosphorus, and haggle in the bazaar; Days 4-5: Fly to Cappadocia for hot air balloons and underground cities; Days 6-8: Head to Fethiye or Antalya for beaches, Greek ruins, and relaxation. Use SnapTrip to draft an itinerary from your preferences. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1214,7 +1214,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-19",
-    imageUrl: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&h=630&fit=crop",
+    imageUrl: "/art/temple.svg",
     author: "SnapTrip",
     quickAnswer: "Sri Lanka costs $40–$60/day. Best time: December–March (west coast dry season) or May–September (east coast dry season). Highlights: Sigiriya Lion Rock ($30 entry), Kandy's Temple of the Tooth ($10), Yala National Park safari ($30–$50), surf beaches at Arugam Bay and Mirissa, and train ride through tea country ($2–$5). Budget tip: tuk-tuks cost $1–$3 for short rides; negotiate before getting in. Local rice and curry $1.50–$2.50.",
     content: [
@@ -1240,7 +1240,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your 10-Day Sri Lanka Adventure with SnapTrip",
-        body: "Use SnapTrip, an AI-powered trip planner, to optimize your Sri Lanka itinerary within your $60/day budget and create a personalized day-by-day schedule matching your interests. SnapTrip analyzes real accommodation prices, transport costs, and attraction fees to ensure your planning is accurate and stress-free. The platform helps you sequence destinations efficiently—like Colombo to Kandy to Ella to Mirissa—minimizing transport costs and maximizing experience time. Let AI handle logistics while you focus on what matters: creating unforgettable memories in this beautiful island nation.",
+        body: "SnapTrip analyzes real accommodation prices, transport costs, and attraction fees to ensure your planning is accurate and stress-free. The platform helps you sequence destinations efficiently—like Colombo to Kandy to Ella to Mirissa—minimizing transport costs and maximizing experience time. Let AI handle logistics while you focus on what matters: creating unforgettable memories in this beautiful island nation. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1251,7 +1251,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-26",
-    imageUrl: "https://images.unsplash.com/photo-1539367628448-4bc5c9d171c8?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Cambodia costs $30–$50/day. Best time: November–April (dry season). Angkor Wat is the world's largest religious monument — budget at least 2–3 days ($37/1-day pass or $62/3-day pass). Phnom Penh's Killing Fields ($6) and Royal Palace ($10) are essential. Budget tip: $1–$2 beers, $2–$4 street food, and $10–$15/night guesthouse rooms make Cambodia one of Southeast Asia's cheapest destinations. Hire a tuk-tuk for the day ($10–$15) to cover the Angkor temples.",
     content: [
@@ -1277,7 +1277,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Cambodia Trip with AI Travel Planning",
-        body: "Use SnapTrip, an AI-powered trip planner, to create personalized 7-day Cambodia itineraries based on your $40/day budget, interests, and travel dates. SnapTrip optimizes your route between Siem Reap, Phnom Penh, and coastal areas, recommending specific guesthouses, restaurants, and activities that match your budget constraints and travel style. The platform calculates daily costs in real-time, tracks your spending against budget, and adjusts recommendations if you want to splurge on certain experiences. Let SnapTrip handle logistics so you can focus on experiencing Cambodia's temples, culture, and warm hospitality without constant planning stress.",
+        body: "Use SnapTrip, an AI-powered trip planner, to create personalized 7-day Cambodia itineraries based on your $40/day budget, interests, and travel dates. SnapTrip optimizes your route between Siem Reap, Phnom Penh, and coastal areas, recommending specific guesthouses, restaurants, and activities that match your budget constraints and travel style. Let SnapTrip handle logistics so you can focus on experiencing Cambodia's temples, culture, and warm hospitality without constant planning stress. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1288,7 +1288,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-01-29",
-    imageUrl: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "South Africa costs $70–$120/day. Best time: May–September (dry season, best for wildlife in Kruger). Highlights: Kruger National Park self-drive safari ($25/day entry), Cape Town's Table Mountain cable car ($30), Boulders penguin colony ($10), Garden Route road trip, and Cape Winelands wine tasting ($10–$20). Budget tip: self-drive through Kruger saves thousands vs. lodges — camp inside the park for $20–$40/night.",
     content: [
@@ -1314,7 +1314,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect South Africa Trip with SnapTrip",
-        body: "With so many incredible destinations to choose from, planning an optimized 10-day South Africa itinerary can feel overwhelming—but SnapTrip's AI trip planner simplifies the process by creating personalized routes based on your budget, interests, and travel dates. SnapTrip helps you discover the best hostels, hidden local restaurants, and off-the-beaten-path attractions while keeping your $100/day budget on track through smart recommendations and real-time pricing updates. The app's AI algorithm accounts for travel times, seasonal activities, and cost-saving strategies so you spend less time planning and more time exploring Cape Town's vibrant neighborhoods, spotting lions in Kruger, and hiking through the Garden Route. Whether you're a solo backpacker or traveling with friends, SnapTrip ensures your South Africa adventure is perfectly balanced, affordable, and unforgettable—book your AI-planned itinerary today and start your African journey.",
+        body: "With so many incredible destinations to choose from, planning an optimized 10-day South Africa itinerary can feel overwhelming—but SnapTrip's AI trip planner simplifies the process by creating personalized routes based on your budget, interests, and travel dates. The app's AI algorithm accounts for travel times, seasonal activities, and cost-saving strategies so you spend less time planning and more time exploring Cape Town's vibrant neighborhoods, spotting lions in Kruger, and hiking through the Garden Route. Whether you're a solo backpacker or traveling with friends, SnapTrip ensures your South Africa adventure is perfectly balanced, affordable, and unforgettable—book your AI-planned itinerary today and start your African journey. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1325,7 +1325,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-02-02",
-    imageUrl: "https://images.unsplash.com/photo-1539667893780-8b1f7da9b1b2?w=1200&h=630&fit=crop",
+    imageUrl: "/art/river.svg",
     author: "SnapTrip",
     quickAnswer: "Kenya costs $80–$150/day. Best time: July–October (Great Migration peak, dry season); January–February (calving season, fewer tourists). Highlights: Masai Mara game drives ($50–$80/day conservancy fee), Amboseli with Kilimanjaro views, Nairobi's elephant orphanage ($60), and Lamu island's Swahili culture. Budget tip: join group safari tours from Nairobi ($200–$300/2 nights including transport, accommodation, and game drives) vs. private safaris ($500+/day).",
     content: [
@@ -1351,7 +1351,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Kenyan Adventure with SnapTrip AI",
-        body: "Creating a customized 10-day Kenya itinerary within your $150 daily budget is simplified using SnapTrip, an AI-powered trip planning platform that matches your interests, budget constraints, and travel dates with ideal experiences and accommodations. SnapTrip analyzes real-time pricing for flights, hotels, and activities, automatically calculating daily costs and suggesting adjustments to keep your trip within budget while maximizing experiences like safari, beaches, and cultural immersion. The platform generates detailed day-by-day itineraries with booking links, restaurant recommendations, and transport options, eliminating planning stress and ensuring your Kenya adventure combines affordability with unforgettable memories. Start your journey on SnapTrip today to transform a $150/day budget into an extraordinary Kenyan experience.",
+        body: "Start your journey on SnapTrip today to transform a $150/day budget into an extraordinary Kenyan experience. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1362,7 +1362,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-05",
-    imageUrl: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Argentina costs $50–$80/day (US dollar cash gets 20–30% better exchange rates at 'blue dollar' exchange). Best time: October–April (spring/summer; Patagonia: November–March). Highlights: Buenos Aires tango shows ($30–$50), Iguazú Falls ($25 entry, one of world's great waterfalls), Patagonia trekking (Torres del Paine $38/day), Mendoza wine country ($15–$30 tastings), and Bariloche skiing. Beef is world-class and cheap — asado dinner $8–$15 at local parrillas.",
     content: [
@@ -1399,7 +1399,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-09",
-    imageUrl: "https://images.unsplash.com/photo-1516306580123-e6e52b1b7b5f?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Brazil costs $50–$80/day. Best time: April–October (dry season for Pantanal and Amazon); December–March for Rio Carnival (book 12+ months ahead). Highlights: Rio's Christ the Redeemer ($25), Copacabana and Ipanema beaches (free), Iguazú Falls from Brazil side ($30), Amazon River cruise from Manaus, and Salvador's Pelourinho colonial district. Safety tip: use Uber over street taxis, keep valuables hidden, and stick to well-lit tourist areas after dark.",
     content: [
@@ -1425,7 +1425,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Brazil Trip with SnapTrip AI",
-        body: "Organizing a 10-day Brazil itinerary across multiple regions requires strategic planning to maximize experiences within your $80/day budget, which is where SnapTrip's AI trip planner becomes invaluable. SnapTrip analyzes your preferences, budget constraints, and travel dates to generate personalized day-by-day itineraries that balance paid attractions, free experiences, and practical logistics like transportation and accommodation. The platform helps you discover hidden gems in each region, identifies the cheapest travel dates, and suggests optimal routes to minimize transport costs while maximizing time in must-see locations. Use SnapTrip to streamline planning, avoid costly mistakes, and confidently navigate Brazil's diverse regions, ensuring your 10-day journey delivers maximum adventure and cultural immersion within your budget parameters.",
+        body: "SnapTrip analyzes your preferences, budget constraints, and travel dates to generate personalized day-by-day itineraries that balance paid attractions, free experiences, and practical logistics like transportation and accommodation. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1436,7 +1436,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-12",
-    imageUrl: "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "The Philippines costs $40–$60/day. Best time: November–May (dry season). Top destinations: Palawan's El Nido island-hopping tours ($20–$30/tour), Boracay White Beach (free), Chocolate Hills in Bohol ($10), Siargao surf breaks, and Intramuros in Manila (free). Budget tip: inter-island flights with Cebu Pacific and AirAsia cost $15–$40; local tricycles and jeepneys $0.30–$1. Filipino hospitality is legendary — locals go out of their way to help visitors.",
     content: [
@@ -1462,7 +1462,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Philippines Trip with SnapTrip",
-        body: "Creating a detailed 10-day itinerary that balances top attractions with your $50-daily budget requires careful planning—this is where SnapTrip's AI trip planner becomes invaluable. SnapTrip helps you optimize travel routes, compare accommodation prices in real-time, identify the best budget-friendly eateries, and create day-by-day schedules that maximize experiences while respecting your budget constraints. The platform considers seasonal weather patterns, ferry schedules, and local events to ensure your Philippines adventure is both affordable and memorable. Simply input your dates, budget, interests, and travel style, and let SnapTrip generate a customized itinerary with restaurant recommendations, cost breakdowns, and insider tips—transforming your Philippines trip from a daunting planning task into an organized, exciting adventure.",
+        body: "Creating a detailed 10-day itinerary that balances top attractions with your $50-daily budget requires careful planning—this is where SnapTrip's AI trip planner becomes invaluable. The platform considers seasonal weather patterns, ferry schedules, and local events to ensure your Philippines adventure is both affordable and memorable. Simply input your dates, budget, interests, and travel style, and let SnapTrip generate a customized itinerary with restaurant recommendations, cost breakdowns, and insider tips—transforming your Philippines trip from a daunting planning task into an organized, exciting adventure. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1473,7 +1473,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-16",
-    imageUrl: "https://images.unsplash.com/photo-1470004914212-05527e49370b?w=1200&h=630&fit=crop",
+    imageUrl: "/art/old-town.svg",
     author: "SnapTrip",
     quickAnswer: "Taiwan costs $50–$80/day — one of Asia's most underrated destinations. Best time: September–November or March–May (mild, less rainy). Highlights: Taipei 101 summit ($20), Jiufen old tea houses (free to explore), Taroko Gorge ($0 entry), night markets (meals $1–$3), and Sun Moon Lake cycling. Budget tip: the EasyCard ($15 deposit) works on all MRT, buses, and convenience store payments. Scooter rental ($10–$15/day) is the best way to explore outside Taipei.",
     content: [
@@ -1499,7 +1499,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Taiwan Trip with SnapTrip AI Trip Planner",
-        body: "Creating a cohesive 7-day itinerary while maximizing your $70 daily budget requires strategic planning—this is where SnapTrip's AI trip planner becomes invaluable for budget travelers. SnapTrip analyzes your preferences, daily budget constraints, and travel dates to generate personalized Taiwan itineraries that balance must-see attractions with hidden gems and realistic transportation connections. The AI planner automatically calculates costs for accommodations, transport, food, and activities, helping you make informed decisions about where to splurge on experiences versus where to save with street food and free attractions. Use SnapTrip to build day-by-day plans that cluster nearby attractions, suggest optimal transportation routes, and recommend budget-friendly restaurants rated by real travelers—transforming Taiwan's complexity into a manageable, affordable, and unforgettable adventure.",
+        body: "Creating a cohesive 7-day itinerary while maximizing your $70 daily budget requires strategic planning—this is where SnapTrip's AI trip planner becomes invaluable for budget travelers. SnapTrip analyzes your preferences, daily budget constraints, and travel dates to generate personalized Taiwan itineraries that balance must-see attractions with hidden gems and realistic transportation connections. Use SnapTrip to build day-by-day plans that cluster nearby attractions, suggest optimal transportation routes, and recommend budget-friendly restaurants rated by real travelers—transforming Taiwan's complexity into a manageable, affordable, and unforgettable adventure. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1510,7 +1510,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-19",
-    imageUrl: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "South Korea costs $60–$100/day. Best time: April (cherry blossoms) or October (autumn foliage) — both stunning. Highlights: Seoul's Gyeongbokgung Palace ($3), Bukchon Hanok Village (free), Jeju Island ($50/day), DMZ tours from Seoul ($40–$60), and Busan's Gamcheon Culture Village (free). Budget tip: Korean street food is incredible and cheap (tteokbokki $2, kimbap $2); T-money card covers all metro and buses in Seoul for $1–$2/ride.",
     content: [
@@ -1536,7 +1536,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your 7-Day Itinerary with AI Trip Planning",
-        body: "Use SnapTrip, an AI-powered trip planner, to optimize your South Korea itinerary by automatically balancing must-see attractions with budget constraints and your personal interests. SnapTrip can suggest the best neighborhoods to stay in, route your daily activities to minimize transportation costs, and recommend authentic local restaurants within your $100/day budget. By leveraging AI planning, you'll spend less time researching and more time experiencing Korea's incredible culture, food, and landscapes while staying within your travel budget.",
+        body: "Use SnapTrip to draft an itinerary from your preferences. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1547,7 +1547,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-23",
-    imageUrl: "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Singapore costs $100–$160/day. Year-round destination (28–32°C, rain possible any month). Must-see: Gardens by the Bay ($28 conservatories), Marina Bay Sands SkyPark ($26 observation deck), Sentosa Island, Little India, and Chinatown. Budget tip: hawker centres offer world-class food for $3–$5/dish (try Maxwell Food Centre and Old Airport Road). Singapore is actually budget-friendly for food and transport — it's accommodation that's expensive ($80–$150/night).",
     content: [
@@ -1573,7 +1573,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Singapore Trip with AI",
-        body: "To maximize your 5-day Singapore adventure while staying within budget, use SnapTrip, an AI-powered trip planner that creates personalized itineraries based on your interests, daily budget, and travel dates. SnapTrip intelligently suggests attractions, hawker stalls, neighborhoods, and transport routes that align with your $150/day limit, eliminating research time and ensuring you hit all must-see spots efficiently. The platform provides real-time cost estimates, crowd predictions, and hidden gem recommendations that typical guidebooks miss. Let SnapTrip handle the planning logistics so you can focus on experiencing Singapore's incredible energy, diversity, and value—transforming your budget trip into an unforgettable adventure.",
+        body: "SnapTrip intelligently suggests attractions, hawker stalls, neighborhoods, and transport routes that align with your $150/day limit, eliminating research time and ensuring you hit all must-see spots efficiently. Let SnapTrip handle the planning logistics so you can focus on experiencing Singapore's incredible energy, diversity, and value—transforming your budget trip into an unforgettable adventure. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1584,7 +1584,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-02-26",
-    imageUrl: "https://images.unsplash.com/photo-1518638150340-f706e86654de?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Malaysia costs $40–$70/day — excellent value. Best time: March–October for west coast (Kuala Lumpur, Langkawi); November–February for east coast (Perhentian Islands). Highlights: Kuala Lumpur's Petronas Towers ($25 sky bridge), Penang's street food scene ($1–$3/dish, best in Asia), Cameron Highlands tea plantations, Borneo orangutan sanctuaries ($20–$30), and Langkawi duty-free island ($50–$80/day). KL's MRT and Grab app make getting around cheap and easy.",
     content: [
@@ -1610,7 +1610,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Malaysia Trip with SnapTrip",
-        body: "Creating an 8-day itinerary while managing a $60 daily budget requires smart planning and local knowledge that can be challenging without proper tools. SnapTrip, an AI-powered trip planner, can instantly generate personalized Malaysia itineraries based on your budget, interests, and travel style, optimizing accommodation choices, attraction recommendations, and transportation routes. The platform learns your preferences for cultural experiences, nature adventures, or urban exploration and automatically adjusts costs and timings to fit your $60/day constraint. By using SnapTrip, you'll save hours of research, avoid tourist traps, and maximize your Malaysia experience with expert-vetted recommendations for budget hostels, street food locations, and hidden gems that other travelers miss.",
+        body: "Creating an 8-day itinerary while managing a $60 daily budget requires smart planning and local knowledge that can be challenging without proper tools. Use SnapTrip to draft an itinerary from your preferences. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1621,7 +1621,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-03-09",
-    imageUrl: "https://images.unsplash.com/photo-1519197924294-4ba991a11128?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Poland costs $50–$80/day — one of Europe's best value destinations. Best time: May–September (warm, long days). Highlights: Kraków's Wawel Castle ($10) and Kazimierz Jewish Quarter (free), Auschwitz Memorial ($0 entry, $15 for guided tour — highly recommended), Warsaw's Old Town (rebuilt after WWII, UNESCO), and Gdańsk's amber markets. Budget tip: traditional pierogi $4–$6, zurek soup $3–$4 — Polish food is hearty, delicious, and affordable.",
     content: [
@@ -1647,7 +1647,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Polish Journey with AI Assistance",
-        body: "Creating a detailed 7-day itinerary across Poland's diverse regions can feel overwhelming, but SnapTrip's AI trip planner makes it simple and personalized. Simply input your budget, interests, and preferred cities, and SnapTrip generates day-by-day routes, restaurant recommendations, transport options, and cost estimates tailored to your $70/day limit. The platform helps you maximize experiences while staying within budget, avoiding tourist traps, and discovering hidden local gems that guidebooks miss. Whether you're planning your first visit or returning for deeper exploration, SnapTrip takes the guesswork out of travel planning so you can focus on creating unforgettable memories.",
+        body: "Creating a detailed 7-day itinerary across Poland's diverse regions can feel overwhelming, but SnapTrip's AI trip planner makes it simple and personalized. Simply input your budget, interests, and preferred cities, and SnapTrip generates day-by-day routes, restaurant recommendations, transport options, and cost estimates tailored to your $70/day limit. Whether you're planning your first visit or returning for deeper exploration, SnapTrip takes the guesswork out of travel planning so you can focus on creating unforgettable memories. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1658,7 +1658,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-03-12",
-    imageUrl: "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Canada costs $130–$180/day. Best time: June–September (summer, accessible national parks); December–March (skiing). Highlights: Banff and Jasper National Parks ($11/day entry), Niagara Falls (free from Canadian side), Vancouver food scene, Quebec City's old walled town (free to walk), and Northern Lights in Yukon (August–April). Budget tip: groceries are expensive ($80–$100/week) — cook in Airbnbs. National park camping $20–$35/night saves vs. hotels ($150–$250/night).",
     content: [
@@ -1684,7 +1684,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Canadian Adventure with AI Technology",
-        body: "Create your perfect 10-day Canadian itinerary using SnapTrip, an intelligent AI trip planner that personalizes recommendations based on your budget, interests, and travel dates. SnapTrip analyzes seasonal costs, suggests optimal routes between attractions, calculates realistic daily expenses, and identifies hidden gems that match your $150/day budget constraint. The platform integrates real-time accommodation prices, transportation schedules, and attraction reviews to streamline your planning process and maximize your travel experience. By leveraging SnapTrip's data-driven insights, you'll confidently navigate Canada's vastness while staying within budget and discovering authentic experiences beyond typical tourist guidebooks.",
+        body: "Create your perfect 10-day Canadian itinerary using SnapTrip, an intelligent AI trip planner that personalizes recommendations based on your budget, interests, and travel dates. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1695,7 +1695,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-03-16",
-    imageUrl: "https://images.unsplash.com/photo-1545558014-8692077e9b5c?w=1200&h=630&fit=crop",
+    imageUrl: "/art/temple.svg",
     author: "SnapTrip",
     quickAnswer: "Myanmar costs $40–$60/day. Best time: November–February (dry, cool season). Highlights: Bagan's 2,000+ Buddhist temples ($20 zone pass), Inle Lake floating villages ($10 boat tour), Mandalay's monasteries, and Ngapali Beach. Important: check current travel advisories before visiting — the political situation has been unstable since 2021. Budget tip: horse carts around Bagan cost $10–$15 for a half day; e-bikes $6–$8 to explore independently.",
     content: [
@@ -1732,7 +1732,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-03-19",
-    imageUrl: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1200&h=630&fit=crop",
+    imageUrl: "/art/river.svg",
     author: "SnapTrip",
     quickAnswer: "Laos costs $30–$50/day — one of Southeast Asia's cheapest countries. Best time: November–April (dry season). Highlights: Luang Prabang's monk alms giving ceremony (free, respectful observation), Kuang Si waterfalls ($5), Plain of Jars ($3), Si Phan Don (Four Thousand Islands, $10–$15/night huts), and Nam Ha National Park trekking ($30–$50 guided). Slow boats on the Mekong from Thailand to Luang Prabang ($40–$50, 2 days) are a classic Southeast Asia experience.",
     content: [
@@ -1769,7 +1769,7 @@ export const blogPosts: BlogPost[] = [
     category: "Budget Travel",
     readTime: "8 min read",
     publishedAt: "2026-03-23",
-    imageUrl: "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=1200&h=630&fit=crop",
+    imageUrl: "/art/desert.svg",
     author: "SnapTrip",
     quickAnswer: "Southeast Asia on a budget costs $25–$50/day across most countries. Thailand, Vietnam, Cambodia, Laos, and Myanmar offer the best value. Must-do overland route: Bangkok → Chiang Mai → Luang Prabang → Vang Vieng → Hanoi → Hoi An → Ho Chi Minh City. Budget tips: overnight buses and trains save accommodation costs ($8–$20), street food meals cost $1–$3, and hostels run $5–$12/night. Best time for most of the region: November–April (dry season).",
     content: [
@@ -1806,7 +1806,7 @@ export const blogPosts: BlogPost[] = [
     category: "Family Travel",
     readTime: "8 min read",
     publishedAt: "2026-03-26",
-    imageUrl: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=1200&h=630&fit=crop",
+    imageUrl: "/art/temple.svg",
     author: "SnapTrip",
     quickAnswer: "Best family travel destinations in 2026 are Japan (incredibly safe, kid-friendly, amazing food), Bali (resort pools, rice terraces, Hindu culture), Costa Rica (wildlife, adventure, eco-lodges), Portugal (safe, affordable, beaches), and Orlando Florida (theme parks). Budget for family trips: 4x individual costs minus shared hotel room ($300–$500/night for family). Book 6+ months ahead for summer travel; shoulder season (May or September) saves 30–40% on flights and hotels.",
     content: [
@@ -1832,7 +1832,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Smarter with AI: Use SnapTrip for Seamless Family Trip Planning",
-        body: "Planning a family trip with multiple preferences, budget constraints, and activity needs becomes effortless with SnapTrip, an intelligent AI trip planner that customizes itineraries based on your family's exact requirements and spending limits. Simply input your destination, trip duration, daily budget, children's ages, and activity preferences—SnapTrip instantly generates day-by-day itineraries with specific restaurant recommendations, attraction timings, estimated costs, and transportation logistics all within your $150/day target. The platform eliminates hours of research by aggregating real-time pricing for accommodations, activities, and dining, while automatically adjusting suggestions if you exceed budget categories or want to swap activities. SnapTrip's collaborative features let families discuss and modify plans together before departure, ensuring every member—from toddlers to teens—has input on the adventure you'll share in 2026.",
+        body: "Planning a family trip with multiple preferences, budget constraints, and activity needs becomes effortless with SnapTrip, an intelligent AI trip planner that customizes itineraries based on your family's exact requirements and spending limits. SnapTrip's collaborative features let families discuss and modify plans together before departure, ensuring every member—from toddlers to teens—has input on the adventure you'll share in 2026. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1843,7 +1843,7 @@ export const blogPosts: BlogPost[] = [
     category: "Budget Travel",
     readTime: "8 min read",
     publishedAt: "2026-03-30",
-    imageUrl: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1200&h=630&fit=crop",
+    imageUrl: "/art/river.svg",
     author: "SnapTrip",
     quickAnswer: "Backpacking Europe on a budget costs $60–$80/day in Western Europe and $40–$60/day in Eastern Europe. Classic route: Lisbon → Madrid → Barcelona → Paris → Amsterdam → Prague → Vienna → Budapest → Athens or Split. Use Eurail Pass or budget airlines for inter-country travel. Stay in hostels ($15–$30/night) to meet other travelers. Best months: April–June or September–October — warm weather without peak summer crowds and prices.",
     content: [
@@ -1869,7 +1869,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect Trip with AI Technology",
-        body: "Use SnapTrip, an intelligent AI trip planner, to optimize your 30-day European itinerary by automatically balancing budget, interests, and logistics across multiple destinations. SnapTrip analyzes real-time prices for flights, accommodation, and attractions while considering your $60 daily budget, suggesting the most cost-effective routes and timing to minimize transportation costs between countries. The platform generates detailed day-by-day itineraries with restaurant recommendations, free attractions, local transportation passes, and expected costs—eliminating research fatigue and ensuring you maximize experiences within your budget constraints. Rather than spending hours comparing options across dozens of websites, SnapTrip consolidates planning into minutes, allowing you to focus on adventure while traveling confidently knowing your budget-optimized itinerary is customized to your preferences and financial goals.",
+        body: "Rather than spending hours comparing options across dozens of websites, SnapTrip consolidates planning into minutes, allowing you to focus on adventure while traveling confidently knowing your budget-optimized itinerary is customized to your preferences and financial goals. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1880,7 +1880,7 @@ export const blogPosts: BlogPost[] = [
     category: "Travel Tips",
     readTime: "8 min read",
     publishedAt: "2026-04-06",
-    imageUrl: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Best digital nomad destinations in 2026 are Bali/Canggu (1-month villa $600–$1,200, fast internet, huge community), Medellín Colombia ($1,200–$1,800/month cost of living, eternal spring climate), Chiang Mai Thailand ($800–$1,200/month, excellent food, digital nomad hub), Lisbon Portugal ($2,000–$2,800/month, EU access, English widely spoken), and Tbilisi Georgia ($900–$1,400/month, visa-free for most, low taxes). All have co-working spaces from $5–$15/day.",
     content: [
@@ -1906,7 +1906,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Nomad Adventure with SnapTrip AI",
-        body: "Building a 30-day digital nomad itinerary becomes effortless with SnapTrip, an intelligent AI trip planner that customizes routes based on your $80 daily budget, visa requirements, and work schedule. SnapTrip calculates real-time costs for accommodations, transportation, and activities while identifying co-working spaces and digital nomad hotspots in each city. The platform suggests optimal travel days to avoid peak pricing, recommends neighborhood-specific accommodations that match your preferences, and creates balanced itineraries mixing work time with exploration. Simply input your destinations, budget, and travel dates, and SnapTrip generates day-by-day plans with restaurant suggestions, public transit directions, and activity reservations all tailored to digital nomad priorities.",
+        body: "Building a 30-day digital nomad itinerary becomes effortless with SnapTrip, an intelligent AI trip planner that customizes routes based on your $80 daily budget, visa requirements, and work schedule. The platform suggests optimal travel days to avoid peak pricing, recommends neighborhood-specific accommodations that match your preferences, and creates balanced itineraries mixing work time with exploration. Simply input your destinations, budget, and travel dates, and SnapTrip generates day-by-day plans with restaurant suggestions, public transit directions, and activity reservations all tailored to digital nomad priorities. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1917,7 +1917,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-03-27",
-    imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&h=630&fit=crop",
+    imageUrl: "/art/old-town.svg",
     author: "SnapTrip",
     quickAnswer: "Nepal costs $40–$70/day (more on trek with permits and teahouses). Best time: October–November (clear skies post-monsoon) or March–May (rhododendrons, stable weather). Essential experiences: Everest Base Camp or Annapurna Circuit trek (12–16 days, $1,200–$2,200), Kathmandu's Pashupatinath and Boudhanath temples, Pokhara's Phewa Lake and paragliding, and Chitwan National Park rhino safari. Visa on arrival $30 (15 days) or $50 (30 days).",
     content: [
@@ -1943,7 +1943,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Nepal Adventure with SnapTrip",
-        body: "Use SnapTrip, an AI-powered trip planner, to create a customized 14-day Nepal itinerary matching your $50 daily budget, preferred activities, and travel pace without the stress of manual research. SnapTrip generates day-by-day plans with exact costs, accommodation recommendations, local transport routes, and dining suggestions based on your interests, whether you're trekking, sightseeing, or seeking cultural experiences. The platform adjusts your itinerary in real-time for budget alerts, weather changes, and spontaneous discoveries, ensuring you maximize Nepal while staying financially organized. Start planning your Nepal journey on SnapTrip today to unlock personalized recommendations and detailed logistics that transform your budget adventure into an unforgettable journey.",
+        body: "Use SnapTrip, an AI-powered trip planner, to create a customized 14-day Nepal itinerary matching your $50 daily budget, preferred activities, and travel pace without the stress of manual research. SnapTrip generates day-by-day plans with exact costs, accommodation recommendations, local transport routes, and dining suggestions based on your interests, whether you're trekking, sightseeing, or seeking cultural experiences. Start planning your Nepal journey on SnapTrip today to unlock personalized recommendations and detailed logistics that transform your budget adventure into an unforgettable journey. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1954,7 +1954,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-03-31",
-    imageUrl: "https://images.unsplash.com/photo-1539667893780-8b1f7da9b1b2?w=1200&h=630&fit=crop",
+    imageUrl: "/art/river.svg",
     author: "SnapTrip",
     quickAnswer: "Jordan costs $70–$100/day. Best time: March–May or September–November (20–28°C). Highlights: Petra ($75 1-day entry — worth every cent), Wadi Rum desert overnight camp ($50–$80), Dead Sea float ($20–$30 resort entry), Jerash Roman ruins ($10), and Aqaba Red Sea diving. Jordan Pass ($80) covers visa + Petra + 40 attractions and saves most visitors money. Arabic hospitality is exceptional — locals often invite travelers for tea.",
     content: [
@@ -1980,7 +1980,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Perfect 7-Day Jordan Trip with AI Assistance",
-        body: "Creating an optimized itinerary that balances must-see attractions with budget constraints can be overwhelming, which is where AI trip planning tools shine—SnapTrip, an intelligent travel planner, can customize your 7-day Jordan journey based on your $80/day budget, preferred activities, and travel dates within minutes. SnapTrip analyzes real-time costs, transportation schedules, and seasonal conditions to suggest the perfect routing: typically Amman (2 days) → Dead Sea (1 day) → Petra (2 days) → Wadi Rum (1 day) → back to Amman (1 day), with accommodation and dining recommendations at every stop. Using SnapTrip eliminates research time, prevents budget overruns through accurate cost predictions, and often uncovers hidden gems and local experiences that standard guidebooks miss. Start planning your Jordan adventure today with SnapTrip to ensure every dollar is spent wisely while maximizing unforgettable experiences in this remarkable destination.",
+        body: "Creating an optimized itinerary that balances must-see attractions with budget constraints can be overwhelming, which is where AI trip planning tools shine—SnapTrip, an intelligent travel planner, can customize your 7-day Jordan journey based on your $80/day budget, preferred activities, and travel dates within minutes. Using SnapTrip eliminates research time, prevents budget overruns through accurate cost predictions, and often uncovers hidden gems and local experiences that standard guidebooks miss. Start planning your Jordan adventure today with SnapTrip to ensure every dollar is spent wisely while maximizing unforgettable experiences in this remarkable destination. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -1991,7 +1991,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-04-03",
-    imageUrl: "https://images.unsplash.com/photo-1541849546-216549ae216d?w=1200&h=630&fit=crop",
+    imageUrl: "/art/bay.svg",
     author: "SnapTrip",
     quickAnswer: "Hungary costs $60–$80/day. Best time: April–June or September–October. Budapest is one of Europe's most beautiful capitals — the Danube splits Buda (castle, hills) and Pest (ruin bars, Parliament). Highlights: Széchenyi thermal baths ($20–$25), Parliament building exterior (free), ruin bars in the Jewish Quarter ($2–$4/drink), and day trip to Eger wine region ($15–$20 tastings). Budget tip: Budapest's tram #2 along the Danube is free with a transport pass — one of Europe's best views for $2.",
     content: [
@@ -2017,7 +2017,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Trip with SnapTrip AI",
-        body: "Use SnapTrip, an intelligent AI trip planner, to optimize your 5-day Hungary itinerary within your $70 daily budget by generating personalized recommendations based on your preferences and travel dates. SnapTrip's smart algorithms factor in real transport costs, attraction prices, and neighborhood recommendations, ensuring you maximize experiences while staying within budget constraints effortlessly. The platform suggests meal spots, free activities, and timing for thermal baths and day trips, eliminating hours of research and preventing costly tourist mistakes. With SnapTrip's detailed daily breakdowns and cost tracking, you'll confidently navigate Hungary knowing your budget allocation across accommodation, food, transport, and attractions aligns perfectly with your $350 five-day limit.",
+        body: "The platform suggests meal spots, free activities, and timing for thermal baths and day trips, eliminating hours of research and preventing costly tourist mistakes. With SnapTrip's detailed daily breakdowns and cost tracking, you'll confidently navigate Hungary knowing your budget allocation across accommodation, food, transport, and attractions aligns perfectly with your $350 five-day limit. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -2028,7 +2028,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-04-07",
-    imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&h=630&fit=crop",
+    imageUrl: "/art/old-town.svg",
     author: "SnapTrip",
     quickAnswer: "Top adventure travel destinations in 2026 are Nepal (Everest Base Camp trek $1,200–$2,200), New Zealand (Milford Sound, Tongariro, skydiving in Queenstown), Costa Rica (white-water rafting, zip-lining, volcano hiking), Patagonia Chile/Argentina (Torres del Paine trek $300–$500 for the W circuit), and Iceland (glacier hiking, volcano tours). Budget adventure travel tip: join group tours for multi-day treks to split costs — a private guide for EBC costs $1,500+ but group departures run $800–$1,200.",
     content: [
@@ -2054,7 +2054,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Adventure with AI Trip Planning",
-        body: "Building a 10-day adventure itinerary balancing activities, budget constraints, and realistic travel logistics requires strategic planning—this is where AI trip planners like SnapTrip revolutionize budget travel. SnapTrip analyzes your daily budget, preferred activities, and destination logistics to generate personalized itineraries with specific accommodation recommendations, realistic timing between locations, and cost breakdowns. Rather than spending hours researching and cross-referencing prices, SnapTrip instantly creates adaptable daily plans showing exactly how to spend your $100 while maximizing adventure experiences. The platform learns your preferences and adjusts recommendations, transforming complicated multi-destination planning into simple, actionable travel schedules you can execute confidently.",
+        body: "Building a 10-day adventure itinerary balancing activities, budget constraints, and realistic travel logistics requires strategic planning—this is where AI trip planners like SnapTrip revolutionize budget travel. The platform learns your preferences and adjusts recommendations, transforming complicated multi-destination planning into simple, actionable travel schedules you can execute confidently. Check current prices and schedules before booking.",
       }
     ],
   },
@@ -2065,7 +2065,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-03-18",
-    imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&h=630&fit=crop",
+    imageUrl: "/art/old-town.svg",
     author: "SnapTrip",
     quickAnswer: "The Everest Base Camp trek takes 12–16 days, covers 130km round-trip from Lukla, and reaches 5,364m at base camp (5,545m at Kala Patthar). Total cost: $1,500–$2,500 self-guided including Lukla flights ($400), permits ($50), teahouse accommodation ($5–$15/night), and meals ($15–$25/day). Best seasons: October–November (post-monsoon, clear skies) and March–May (pre-monsoon). Altitude sickness is a real risk — build in 3 acclimatization days at Namche Bazaar and Dingboche.",
     content: [
@@ -2102,7 +2102,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-03-21",
-    imageUrl: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "The Annapurna Circuit trek takes 14–21 days, covers 160–230km, and crosses Thorong La Pass at 5,416m — Nepal's highest trekking pass. Total cost: $900–$1,800 self-guided including ACAP permit ($30), TIMS card ($20), accommodation ($5–$15/night), and meals. Best seasons: October–November and March–May. It's Nepal's most diverse trek — subtropical jungle, alpine meadows, high-altitude desert, and traditional Gurung and Thakali villages, all in one circuit.",
     content: [
@@ -2139,7 +2139,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-03-25",
-    imageUrl: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&h=630&fit=crop",
+    imageUrl: "/art/river.svg",
     author: "SnapTrip",
     quickAnswer: "Kathmandu holds 7 UNESCO World Heritage Sites within 20km — Pashupatinath temple complex ($15 entry for non-Hindus), Boudhanath stupa (free), Swayambhunath Monkey Temple ($2), Patan Durbar Square ($5), and Bhaktapur city ($15). Budget $50–$80/day in Kathmandu. Base yourself in Thamel for guesthouses ($15–$40/night) and trekking gear shops (rental from $3–$5/day). Altitude is only 1,400m — no acclimatization needed before trekking.",
     content: [
@@ -2176,7 +2176,7 @@ export const blogPosts: BlogPost[] = [
     category: "Destination Guides",
     readTime: "8 min read",
     publishedAt: "2026-03-28",
-    imageUrl: "https://images.unsplash.com/photo-1539020140153-e479b8c22e70?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Pokhara is Nepal's adventure capital, sitting at 820m beside Phewa Lake with direct views of the Annapurna range. Must-do: sunrise at Sarangkot ($5 taxi, free viewpoint), Phewa Lake rowboat ($5–$8/hour), International Mountain Museum ($10), paragliding ($80–$100 tandem), and zip-lining ($50). It's the gateway for Annapurna Circuit, ABC, Poon Hill, and Mardi Himal treks. Budget $40–$60/day. Lakeside area has excellent guesthouses from $15–$30/night.",
     content: [
@@ -2213,7 +2213,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-04-01",
-    imageUrl: "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Nepal trekking permits in 2026: TIMS card ($20 individual, $10 group), Annapurna Conservation Area Permit/ACAP ($30), Sagarmatha National Park (Everest, $30), Langtang NP ($30). Restricted area permits: Upper Mustang ($500/10 days), Manaslu Circuit ($100/week), Tsum Valley ($100/week), Upper Dolpo ($500/10 days), Kanchenjunga ($10/week). All restricted area permits require a licensed guide and must be arranged in Kathmandu. Standard permits can be purchased at the Nepal Tourism Board in Thamel.",
     content: [
@@ -2250,7 +2250,7 @@ export const blogPosts: BlogPost[] = [
     category: "Travel Tips",
     readTime: "8 min read",
     publishedAt: "2026-04-04",
-    imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&h=630&fit=crop",
+    imageUrl: "/art/old-town.svg",
     author: "SnapTrip",
     quickAnswer: "The best time to visit Nepal is October–November (post-monsoon: crystal-clear skies, stable weather, busy trails) or March–May (spring: rhododendron forests in bloom, good visibility before monsoon). Avoid June–August (monsoon: leeches, landslides, poor mountain views) unless trekking rain-shadow areas like Upper Mustang. December–February is cold at altitude but perfect for Kathmandu sightseeing and lower-altitude cultural tours at 20–30% lower prices.",
     content: [
@@ -2287,7 +2287,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-04-08",
-    imageUrl: "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Altitude sickness (AMS) begins above 2,500m and becomes serious above 3,500m. Prevention: never gain more than 300–500m in sleeping altitude per day above 3,000m, build in acclimatization rest days (Namche Bazaar on EBC, Manang on Annapurna Circuit), stay hydrated, avoid alcohol, and consider Diamox (acetazolamide 125–250mg, prescription required). If symptoms worsen — headache, nausea, confusion, breathlessness at rest — descend immediately. Never ascend with AMS symptoms.",
     content: [
@@ -2324,7 +2324,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-03-25",
-    imageUrl: "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Tsum Valley trek takes 14–18 days and reaches 3,700m in a restricted sacred valley on the Tibetan border. Cost: $1,200–$2,000 including restricted area permit ($100/week, guide mandatory). Highlights: Milarepa's meditation caves, Mu Gompa monastery, Tibetan Buddhist culture unchanged for centuries, and almost zero Western tourists. Best seasons: March–May and October–November. Often combined with the Manaslu Circuit for a 3–4 week expedition.",
     content: [
@@ -2361,7 +2361,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-03-28",
-    imageUrl: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Rara Lake trek takes 10–14 days to reach Nepal's largest lake (10.8km², 3,710m altitude) in the remote far-west. Cost: $1,000–$1,800 including Rara NP permit ($30). Fly Kathmandu–Nepalgunj–Talcha ($250–$350 one-way). Highlights: pristine turquoise lake, red panda habitat, almost no other trekkers, and Nepal's untouched wild west. Best seasons: April–May and October–November. Requires good fitness but not technical climbing skills.",
     content: [
@@ -2398,7 +2398,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "12 min read",
     publishedAt: "2026-04-01",
-    imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&h=630&fit=crop",
+    imageUrl: "/art/old-town.svg",
     author: "SnapTrip",
     quickAnswer: "Kanchenjunga Base Camp trek takes 18–24 days to reach base camp of the world's 3rd highest peak (8,586m). Cost: $1,800–$3,000 including restricted area permit ($10/week, guide mandatory). Two base camps: North (5,143m) and South (5,000m). Highlights: pristine Limbu culture villages, Yalung Glacier, zero other trekkers, and some of the most remote wilderness in Nepal. Best seasons: March–May and October–November. For experienced trekkers only.",
     content: [
@@ -2435,7 +2435,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-04-04",
-    imageUrl: "https://images.unsplash.com/photo-1526392060635-9d6019884377?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Manaslu Circuit trek takes 14–18 days and crosses Larkya La Pass at 5,106m around the world's 8th highest peak (8,163m). Cost: $1,400–$2,500 including restricted area permit ($100/week, guide mandatory). Less crowded than Annapurna Circuit with similar diversity. Highlights: Birendra glacial lake, Samagaun Tibetan village, authentic teahouse culture, and views of Manaslu. Best seasons: October–November and March–April. Often rated Nepal's best-kept trekking secret.",
     content: [
@@ -2472,7 +2472,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-04-08",
-    imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&h=630&fit=crop",
+    imageUrl: "/art/old-town.svg",
     author: "SnapTrip",
     quickAnswer: "Upper Dolpo trek takes 21–28 days and is Nepal's most remote, reaching 5,190m in a restricted Tibetan plateau region. Cost: $3,000–$5,000 including restricted area permit ($500/10 days, guide mandatory). Made famous by Peter Matthiessen's 'The Snow Leopard'. Highlights: Shey Phoksundo Lake (Nepal's deepest, electric blue), Crystal Mountain (Shey Gompa), Bon Buddhist monasteries, and true wilderness untouched by modernity. Only 500–1,000 trekkers per year. Expedition-level commitment required.",
     content: [
@@ -2509,7 +2509,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-04-09",
-    imageUrl: "https://images.unsplash.com/photo-1587974928442-77dc3e0dba72?w=1200&h=630&fit=crop",
+    imageUrl: "/art/river.svg",
     author: "SnapTrip",
     quickAnswer: "Annapurna Base Camp trek takes 7–12 days and reaches a natural amphitheatre at 4,130m surrounded by 7,000m+ peaks. Cost: $600–$1,200 including ACAP permit ($30). Highlights: Machapuchare (Fishtail) peak at sunrise, rhododendron forests in spring, Jhinu Danda hot springs, and Gurung villages. More accessible than EBC — suitable for average fitness levels. Best seasons: March–May and October–November. Finish with a soak in the natural hot springs at Jhinu.",
     content: [
@@ -2531,7 +2531,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Planning Your ABC Trek with SnapTrip",
-        body: "SnapTrip's Himalayan Trek Planner generates a personalized ABC itinerary based on your exact travel dates, budget, and fitness level \u2014 including real permit costs, teahouse recommendations, and altitude safety warnings. Use our Book a Guide feature to connect directly with certified local guides in Pokhara. Start planning your Annapurna Base Camp trek for free at SnapTrip.",
+        body: "Use the Nepal planner to explore a Annapurna Base Camp route. Check current permits, route conditions, altitude requirements and fees with qualified local sources. A guide inquiry does not confirm a booking.",
       },
     ],
   },
@@ -2542,7 +2542,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-04-09",
-    imageUrl: "https://images.unsplash.com/photo-1571401835393-8c5f35328320?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Mardi Himal trek takes 5–7 days and reaches 4,500m on a dramatic ridgeline with close-up views of Machapuchare and Annapurna South. Cost: $400–$800 including ACAP permit ($30). Nepal's best short trek — uncrowded, scenic, and perfect for trekkers with limited time. Best seasons: March–May and October–November. Start and end in Pokhara.",
     content: [
@@ -2564,7 +2564,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Mardi Himal Trek",
-        body: "SnapTrip's Himalayan Trek Planner matches Mardi Himal to trekkers with 5-7 days, moderate fitness, and a love for mountain views. Get a personalized itinerary with real costs, altitude data, and seasonal tips. Connect with a local guide through our Book a Guide feature. Start planning at SnapTrip.",
+        body: "Use the Nepal planner to explore a Mardi Himal route. Check current permits, route conditions, altitude requirements and fees with qualified local sources. A guide inquiry does not confirm a booking.",
       },
     ],
   },
@@ -2575,7 +2575,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "10 min read",
     publishedAt: "2026-04-10",
-    imageUrl: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=1200&h=630&fit=crop",
+    imageUrl: "/art/river.svg",
     author: "SnapTrip",
     quickAnswer: "Gokyo Lakes trek takes 12–15 days and summits Gokyo Ri (5,357m) for views of 4 of the world's 5 highest peaks. Cost: $1,200–$2,000 including Sagarmatha NP permit ($30). Turquoise glacial lakes at 4,700m and far fewer trekkers than EBC. Best seasons: October–November and March–May.",
     content: [
@@ -2597,7 +2597,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Gokyo Lakes Adventure",
-        body: "SnapTrip recommends Gokyo Lakes for trekkers seeking the Khumbu experience without EBC's crowds. Our Himalayan Trek Planner builds personalized itineraries with real altitude data and budget breakdowns. Use Book a Guide to connect with certified Sherpa guides. Plan your Gokyo Lakes trek at SnapTrip.",
+        body: "Use the Nepal planner to explore a Gokyo Lakes route. Check current permits, route conditions, altitude requirements and fees with qualified local sources. A guide inquiry does not confirm a booking.",
       },
     ],
   },
@@ -2608,7 +2608,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "12 min read",
     publishedAt: "2026-04-10",
-    imageUrl: "https://images.unsplash.com/photo-1486911278844-a81c5267e227?w=1200&h=630&fit=crop",
+    imageUrl: "/art/harbor.svg",
     author: "SnapTrip",
     quickAnswer: "Three Passes Trek takes 18–22 days crossing Kongma La (5,535m), Cho La (5,420m), and Renjo La (5,345m) combining EBC and Gokyo Lakes. Cost: $1,800–$3,000. For experienced trekkers only with excellent fitness and 4 rest days. Best seasons: October–November and April–May only.",
     content: [
@@ -2630,7 +2630,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Three Passes Expedition",
-        body: "SnapTrip's Himalayan Trek Planner generates detailed itineraries with daily altitude profiles and pass-crossing logistics. Book an experienced Sherpa guide through our Book a Guide feature \u2014 local expertise on the passes is invaluable. This is the trek of a lifetime. Start at SnapTrip.",
+        body: "Use the Nepal planner to explore a Three Passes route. Check current permits, route conditions, altitude requirements and fees with qualified local sources. A guide inquiry does not confirm a booking.",
       },
     ],
   },
@@ -2641,7 +2641,7 @@ export const blogPosts: BlogPost[] = [
     category: "Adventure Travel",
     readTime: "8 min read",
     publishedAt: "2026-04-10",
-    imageUrl: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
     quickAnswer: "Poon Hill trek takes 4–6 days to reach 3,210m — panoramic sunrise views of Annapurna, Dhaulagiri, and Machapuchare. Cost: $300–$600 including ACAP permit ($30). Perfect first Himalayan trek — no altitude risk, suitable for families. Best seasons: October–November and March–May.",
     content: [
@@ -2663,7 +2663,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Plan Your Poon Hill Trek",
-        body: "SnapTrip recommends Poon Hill for first-time Himalayan trekkers, couples, families, and anyone with 4-6 days who wants guaranteed mountain views without altitude risk. Our Himalayan Trek Planner generates a day-by-day itinerary with real costs and seasonal tips. Use Book a Guide to connect with Pokhara-based guides. Plan free at SnapTrip.",
+        body: "Use the Nepal planner to explore a Poon Hill route. Check current permits, route conditions, altitude requirements and fees with qualified local sources. A guide inquiry does not confirm a booking.",
       },
     ],
   },
@@ -2672,47 +2672,47 @@ export const blogPosts: BlogPost[] = [
 
   {
     slug: "snap-to-trip-ai-travel-planning",
-    title: "Snap to Trip: How AI Turns Any Travel Photo Into a Full Itinerary",
+    title: "Snap to Trip: From a Travel Photo to a Suggested Itinerary",
     description:
-      "Upload a photo from Instagram, TikTok, or your camera roll — SnapTrip's Snap Trip AI instantly identifies the destination and generates a complete day-by-day trip plan. Here's exactly how it works.",
+      "Learn how to check a suggested destination, choose whether to use photo GPS and turn a preview into a trip plan.",
     category: "Travel Tech",
     readTime: "7 min read",
     publishedAt: "2026-04-12",
-    imageUrl: "https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=1200&h=630&fit=crop",
+    imageUrl: "/art/summit.svg",
     author: "SnapTrip",
-    quickAnswer: "SnapTrip's Snap Trip feature lets you upload any travel photo — Instagram screenshot, vacation photo, Pinterest pin, or TikTok screenshot — and AI instantly identifies the destination then generates a complete day-by-day itinerary with hotels, restaurants, activities, and a budget breakdown. It works with GPS-tagged photos for exact locations, or uses visual AI to detect landmarks, architecture, and landscape patterns. Your first trip is completely free.",
+    quickAnswer: "SnapTrip can suggest a location from a travel photo. Confirm the area, departure city, party size and budget before generating a plan.",
     content: [
       {
-        heading: "You Saw a Photo. 30 Seconds Later, You Have a Trip Plan.",
-        body: "It starts the same way for most travelers: you're scrolling Instagram or TikTok and a travel photo stops you mid-scroll. A sun-drenched village clinging to a cliff. A mountain trail vanishing into clouds. A market blazing with color. You think: I want to go there. What happens next is usually a spiral of browser tabs, blog posts, and Reddit threads that goes nowhere. Snap Trip changes that. Upload the photo — any photo — and our AI identifies where it was taken and builds a complete, personalized trip plan around it. The whole process takes under 60 seconds.",
+        heading: "Start with a photo you can share",
+        body: "A photo can give you a starting point for a route. Crop out faces, tickets, private captions and account names before selecting it. A resized image goes to OpenAI and, when enabled, Google Cloud Vision.",
       },
       {
         heading: "How Does Snap Trip AI Actually Detect the Destination?",
-        body: "Snap Trip uses a multi-layer detection process. First, it scans the image for any visible text — geotags, Instagram location pins, hashtags, captions, business signs, street names. Text is always more reliable than visual guessing. If no text is present, the AI analyzes visual content: architecture style, landscape type, vegetation, clothing, vehicles, sky conditions, and terrain. For photos with GPS data (most modern smartphone photos embed EXIF GPS coordinates), Snap Trip extracts the exact latitude/longitude and reverse-geocodes it to a precise neighborhood and city — giving near-perfect accuracy. The AI also extracts photo mood (golden-hour warmth, misty morning, tropical bright), detected season, time of day, and activity focus — all of which influence the generated itinerary.",
+        body: "Visible signs and landmarks can help identify an area. Optional photo GPS is off by default. If you enable it, the app can send coordinates to OpenStreetMap’s Nominatim to find a nearby place name.",
       },
       {
         heading: "What Kind of Images Work Best?",
-        body: "Instagram and TikTok screenshots work exceptionally well because they usually contain location tags, geotags, or visible text that the AI can read directly. Vacation photos from your camera roll with GPS data are the most accurate — the AI knows exactly where you were when you took it. Pinterest pins, Google Maps screenshots, and travel blog images all work. Even AI-generated travel images work — Snap Trip identifies the closest real-world destination the image resembles and plans a trip there. Low-confidence detections (where the AI is less certain) show alternative location suggestions so you can pick the right one.",
+        body: "Try a distinctive building with a street sign in the same frame. A close-up of a beach or a restaurant table may match many locations. Compare any proposed city with the original source.",
       },
       {
         heading: "What Does the Generated Trip Include?",
-        body: "Snap Trip doesn't just name the destination — it builds a complete itinerary. You get: a day-by-day timeline with morning, afternoon, and evening activities; specific restaurant and café recommendations; hotel suggestions across budget, mid-range, and premium tiers; estimated costs for every activity; local tips and cultural notes; the best photo spots; transport between locations; and a full budget breakdown (minimum, realistic, and premium) for your entire trip. The AI calibrates costs using real cost-of-living data — a 7-day Nepal trip looks very different from a 7-day Switzerland trip, and the itinerary reflects that.",
+        body: "A plan includes a suggested sequence of activities and estimated costs. Lodging and dining ideas may be missing. Check names, opening hours and prices yourself before adding anything to your calendar.",
       },
       {
-        heading: "Snap Trip vs. Traditional Trip Planning: A Real Comparison",
-        body: "Traditional trip planning for a one-week trip takes 8–20 hours: researching destinations, reading blog posts, cross-referencing TripAdvisor reviews, building spreadsheets, comparing accommodation options, and assembling an itinerary from scratch. Snap Trip compresses this to under 60 seconds for the initial plan. The AI handles the research, aggregation, and optimization — you get a high-quality starting point instantly. The human element remains essential for final decisions, spontaneous changes, and adding personal touches — but you're starting from a strong foundation rather than a blank page.",
+        heading: "What still needs a separate search?",
+        body: "Compare flight and hotel quotes for the same dates and number of people. Include baggage, local taxes and transfers, then compare the combined cost with the amount you can spend.",
       },
       {
-        heading: "Confidence Scoring: How the AI Shows Its Work",
-        body: "Snap Trip displays a confidence score (0–100) for every detection. A score of 95–100 means GPS was confirmed or a famous landmark was clearly visible (Eiffel Tower, Taj Mahal, Colosseum). 85–94 means strong visual and text evidence — architecture style, language on signs, and vegetation all consistent. 70–84 is good visual evidence with some uncertainty. Below 70, the AI shows alternative location suggestions so you can verify or switch. This transparency means you always know how certain the detection is — and you can correct it with one click if needed.",
+        heading: "How to check a location guess",
+        body: "An architectural style can occur in several countries. A sign could point to another town. Check two independent clues, such as a street name and a landmark, against a map.",
       },
       {
         heading: "Pro Tips for Best Snap Trip Results",
-        body: "For highest accuracy: use screenshots from Instagram or Google Maps that include location tags — the AI reads them directly. For vacation photos, enable GPS tagging in your phone camera settings before your trip. High-resolution images (above 1000px) give the visual AI more detail to work with. For screenshots, crop to remove UI clutter and center the destination content. If you get a wrong detection, use the 'AI also considered' alternative locations shown below the hero — click any to switch the entire itinerary to that destination instantly.",
+        body: "If the proposed city looks wrong, check alternate suggestions or start again with a different photo. You can also open the planner and enter the destination directly.",
       },
       {
-        heading: "Try Snap Trip Free — Your First Trip Is On Us",
-        body: "Snap Trip is free for your first trip — no credit card required, no account needed to analyze your photo. Create a free account to unlock the full day-by-day itinerary, save trips to your account, and share them. Pro users can additionally customize their generated trip: adjust days, budget, travel pace, and season, then regenerate a tailored version of the same destination. Upload your first travel photo now at SnapTrip and see your dream destination turned into a real trip plan in under a minute.",
+        heading: "From preview to plan",
+        body: "You can try a preview as a guest. Sign in to generate an itinerary. Check the suggested budget and travel style first. A successful generation can use an allowance or credit.",
       },
     ],
   },
@@ -2721,41 +2721,41 @@ export const blogPosts: BlogPost[] = [
     slug: "ai-travel-planning-2026",
     title: "AI Travel Planning in 2026: How Artificial Intelligence Is Transforming Every Trip",
     description:
-      "From photo-to-itinerary detection to real-time cost calibration and hyper-personalization — here's exactly how AI is reshaping travel planning in 2026, what it can do today, and what it still can't replace.",
+      "A practical look at photo previews, planning estimates and where human judgment still matters.",
     category: "Travel Tech",
     readTime: "9 min read",
     publishedAt: "2026-04-12",
-    imageUrl: "https://images.unsplash.com/photo-1677442135703-1787eea5ce01?w=1200&h=630&fit=crop",
+    imageUrl: "/art/islands.svg",
     author: "SnapTrip",
-    quickAnswer: "In 2026, AI travel planners can generate complete day-by-day itineraries with hotels, restaurants, activities, and budget breakdowns in under 60 seconds — replacing 10–20 hours of manual research. The most advanced tools like SnapTrip combine visual photo recognition (detect any destination from a photo), GPS extraction, cost-of-living calibration, and deep personalization. Over 60% of travelers now use AI at some stage of trip planning. AI excels at logistics and discovery; human judgment remains essential for final decisions and spontaneity.",
+    quickAnswer: "AI tools can help organize a trip into days. Review destinations and estimated costs before making commitments.",
     content: [
       {
         heading: "The State of AI Travel Planning: April 2026",
-        body: "Two years ago, AI travel planning meant a chatbot that could suggest destinations. In 2026, it means uploading a photo from your phone and receiving a complete, budget-calibrated, day-by-day itinerary for wherever that photo was taken — in under 60 seconds. It means an AI that knows Nepal costs $45/day and Japan costs $160/day, and builds fundamentally different itineraries for each. It means personalization so deep that a solo backpacker and a couple on their honeymoon going to the same city get completely different hotel, restaurant, and activity recommendations. The transformation has been rapid, comprehensive, and permanent. Travel planning will never fully return to the spreadsheet-and-browser-tab method.",
+        body: "Consider a short city break. A draft might pair a museum with a nearby park on the first day, leaving the second day for a longer excursion. Check travel times and closures before settling on that order.",
       },
       {
-        heading: "5 Ways AI Is Transforming Travel in 2026",
-        body: "1. Photo-to-Itinerary (Visual AI): Upload any travel photo and AI identifies the destination using GPS data, landmark recognition, architecture patterns, and text scanning — then generates a full trip plan. SnapTrip's Snap Trip does this in under 60 seconds. 2. Cost-of-Living Calibration: AI knows that a 'budget' trip to Switzerland ($280/day) looks nothing like a 'budget' trip to Nepal ($45/day). Itineraries automatically calibrate accommodation, food, and activity recommendations to real local prices. 3. Hyper-Personalization: Solo traveler vs. couple vs. family with kids vs. group of friends — each gets completely different recommendations from the same destination. AI factors in pace preference, dietary needs, accessibility requirements, and interests. 4. Seasonal Intelligence: AI recommends the right activities for when you're actually going, not generic year-round suggestions. Cherry blossom season vs. summer festival season vs. ski season in Japan each get different day plans. 5. Discovery at Scale: AI surfaces places that don't appear in top-10 blog posts — local neighborhoods, off-season alternatives, budget-friendly versions of popular experiences.",
+        heading: "Five uses for a travel planning assistant",
+        body: "Try identifying a landmark, sketching a route, grouping activities by day, listing cost categories and comparing two different paces. Treat each result as a starting point.",
       },
       {
-        heading: "AI vs. Human Travel Agents in 2026: An Honest Comparison",
-        body: "AI wins on: speed (60 seconds vs. 2–3 days), cost (free vs. $150–$500 agent fee), availability (24/7), breadth (200+ destinations vs. a human's expertise in 20–30), and iteration speed (regenerate in seconds). Human agents win on: complex multi-destination trips with unusual logistics, handling disruptions and emergencies in real-time, building relationships with specific suppliers (getting hotel upgrades, exclusive tours), emotional intelligence for high-stakes trips (honeymoons, once-in-a-lifetime journeys), and accountability. The best approach in 2026: use AI for research, initial planning, and standard trips; bring in a human specialist for complex, high-value, or emotionally significant travel where their network and judgment add real value.",
+        heading: "When to involve a travel agent",
+        body: "A draft can help you prepare questions for an agent. For complex connections or accessible rooms, ask who can confirm the arrangements and help if a supplier changes them.",
       },
       {
         heading: "How AI Detects Destinations From Photos",
-        body: "Modern travel AI combines several detection methods. EXIF GPS extraction reads the latitude/longitude embedded in most smartphone photos and reverse-geocodes it to a precise neighborhood. Visual landmark recognition identifies famous structures — the Eiffel Tower, Machu Picchu, Angkor Wat — with near-certainty. Architecture pattern analysis identifies regional building styles: Moroccan riads, Japanese machiya townhouses, Greek Cycladic whitewashed walls. Text scanning reads Instagram geotags, hashtags, business signs, and street names. Vegetation and terrain analysis distinguishes tropical beaches from Alpine meadows from desert dunes. The best systems (like SnapTrip's Snap Trip) layer all of these simultaneously, assign a confidence score, and show alternative locations when certainty is low.",
+        body: "A landmark might suggest a city, while a street sign helps narrow the neighborhood. SnapTrip also offers an optional GPS lookup. Leave it off to use the image alone.",
       },
       {
-        heading: "Real-Time Budget Intelligence: Why It Matters",
-        body: "One of AI travel planning's most underrated capabilities is cost calibration. Generic travel blogs say 'budget $100/day for Europe' — but $100/day in Copenhagen is extreme budget while $100/day in Warsaw is comfortable mid-range. Advanced AI travel planners use cost-of-living data calibrated per country and city. Nepal: $45/day budget baseline. Vietnam: $55/day. Japan: $160/day. Switzerland: $280/day. This means the accommodation suggestions, restaurant recommendations, and activity picks are automatically scaled to what's realistic at each destination. The $50/day traveler going to Nepal gets teahouse accommodation and dal bhat meals. The same traveler going to Switzerland gets a different plan entirely — not just cheaper hotels, but fundamentally different activity choices.",
+        heading: "What an estimate can miss",
+        body: "A room estimate might cover one room even when you need two. An airfare might exclude checked luggage. Verify each amount for your group and dates before comparing the sum with your budget.",
       },
       {
-        heading: "The Rise of 'Snap Travel': Photo-First Trip Planning",
-        body: "The most significant shift in travel behavior in 2025–2026 has been the emergence of photo-first trip discovery. TikTok and Instagram have made visual inspiration the primary driver of destination choice — people see a place they want to visit before they even know what it's called. 'Snap Travel' platforms (SnapTrip being the most advanced) close the gap between inspiration and action. You see a photo → you upload it → you have a trip plan. No Googling the location, no researching what to do there, no building an itinerary from scratch. The photo is the entire starting point, and the AI handles everything else. Early data suggests this flow converts 3–4x better than traditional search-based trip planning.",
+        heading: "Starting a route from a photo",
+        body: "Work backwards from the place that caught your eye. Is it close to a transport hub? Would a day trip work or would you need a night nearby? These questions can change the whole route.",
       },
       {
         heading: "Personalization Depth: What AI Actually Knows About You",
-        body: "Modern AI travel planners consider: traveler type (solo, couple, family, group), number of travelers, travel pace (relaxed vs. moderate vs. packed), budget tier, dietary needs (vegetarian, vegan, halal, gluten-free), accessibility requirements, specific interests (history, food, nightlife, adventure, wellness, photography), departure city (affects flight costs and routes), and preferred season. For Nepal treks, SnapTrip additionally considers trekking fitness level, duration available, and whether the traveler needs a guide or permit assistance. This depth of personalization produces recommendations that feel like they came from a friend who knows you well — not a generic guidebook.",
+        body: "A tool can use the pace and interests you enter. Read the draft with your group and check the practical details, including access, meal options and time between stops.",
       },
       {
         heading: "What AI Travel Planning Still Can't Do",
@@ -2763,7 +2763,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "How to Use AI Travel Tools for Your Next Trip",
-        body: "Practical workflow for 2026: Start with SnapTrip's Snap Trip — upload a photo that inspired you or just describe your destination. Get your base itinerary in 60 seconds. Review and customize: adjust days, budget, and pace to match your reality. Use the itinerary as a framework, not a rigid schedule — day plans are starting points. Cross-reference restaurant picks with Google Maps reviews for current ratings. For complex elements (unusual activities, remote trekking, luxury hotel upgrades), bring in a local specialist or use the AI's recommendations as a briefing for a human conversation. Save your itinerary to your account so it's accessible offline. The travelers getting the best results in 2026 use AI for the 80% of trip planning that's logistical, and apply human judgment to the 20% that's personal.",
+        body: "Start with a destination idea and your total budget. Review a suggested itinerary, compare quotes from providers and keep your booking confirmations separately.",
       },
     ],
   }

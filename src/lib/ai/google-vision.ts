@@ -1,3 +1,6 @@
+import { environment } from "../environment";
+import { reserveRequest } from "./controls";
+import { measured } from "@/lib/measurement/operations";
 /**
  * Google Cloud Vision API — Landmark + Web Detection
  *
@@ -10,7 +13,7 @@
  *   2. WEB_DETECTION — reverse image search. Finds matching images across
  *      the internet and extracts entity names + page titles.
  *
- * Cost: ~$1.50 per 1,000 images (LANDMARK + WEB together).
+ * Feature billing depends on enabled detections and account usage.
  */
 
 const VISION_API_URL = "https://vision.googleapis.com/v1/images:annotate";
@@ -63,7 +66,7 @@ export interface GoogleVisionResult {
 export async function analyseWithGoogleVision(
   base64Image: string
 ): Promise<GoogleVisionResult> {
-  const apiKey = process.env.GOOGLE_CLOUD_VISION_KEY;
+  const apiKey = environment().vision;
 
   if (!apiKey) {
     return {
@@ -78,6 +81,7 @@ export async function analyseWithGoogleVision(
   }
 
   try {
+    reserveRequest("vision");
     const body = {
       requests: [
         {
@@ -91,6 +95,7 @@ export async function analyseWithGoogleVision(
       ],
     };
 
+    const {response, data} = await measured(null,async()=>{
     const response = await fetch(`${VISION_API_URL}?key=${apiKey}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -98,9 +103,11 @@ export async function analyseWithGoogleVision(
       signal: AbortSignal.timeout(10_000), // 10s timeout
     });
 
+    const data=response.ok ? await response.json() : undefined;
+    return {response,data,status:response.ok && data?.responses?.[0] && !data.responses[0].error ? "completed" : "failed"};
+    },"google_vision");
     if (!response.ok) {
-      const errText = await response.text().catch(() => "unknown error");
-      console.error("[GoogleVision] API error:", response.status, errText.slice(0, 300));
+      console.error("[GoogleVision] API error");
       return {
         landmarks: [],
         webEntities: [],
@@ -112,7 +119,6 @@ export async function analyseWithGoogleVision(
       };
     }
 
-    const data = await response.json();
     const annotations = data.responses?.[0];
 
     if (!annotations) {
@@ -184,9 +190,9 @@ export async function analyseWithGoogleVision(
       hasResults,
       error: null,
     };
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    console.error("[GoogleVision] Request failed:", message);
+  } catch {
+    const message = "Vision request failed";
+    console.error("[GoogleVision] Request failed");
     return {
       landmarks: [],
       webEntities: [],

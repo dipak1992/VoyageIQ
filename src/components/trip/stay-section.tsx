@@ -3,19 +3,20 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Accommodation } from "@/types/trip";
-import { Star, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 interface StaySectionProps {
   accommodations: Accommodation[];
 }
 
 export function StaySection({ accommodations }: StaySectionProps) {
-  if (accommodations.length === 0) return null;
+  if (accommodations.length === 0) return <p className="p-4">No verified stay details available. Check local listings directly.</p>;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-lg">Where to Stay</CardTitle>
+        <p className="text-sm">Unverified planning suggestions. Check prices and availability directly.</p>
       </CardHeader>
       <CardContent className="space-y-4">
         {accommodations.map((acc, i) => (
@@ -26,16 +27,9 @@ export function StaySection({ accommodations }: StaySectionProps) {
                 <Badge variant="outline" className="mt-1 text-xs">{acc.type}</Badge>
               </div>
               <div className="text-right">
-                <p className="text-lg font-bold">${acc.pricePerNight}</p>
-                <p className="text-xs text-muted-foreground">/night</p>
+                <p>Check nightly rate</p>
               </div>
             </div>
-            {acc.rating && (
-              <div className="flex items-center gap-1">
-                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                <span className="text-sm font-medium">{acc.rating}</span>
-              </div>
-            )}
             {acc.neighborhood && (
               <div className="flex items-center gap-1 text-sm text-muted-foreground">
                 <MapPin className="h-3 w-3" />

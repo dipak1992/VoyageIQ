@@ -1,7 +1,11 @@
+import Link from "next/link";
+import { publicUrl } from "@/lib/public-url";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — SnapTrip",
+  alternates: { canonical: publicUrl(`/privacy`) },
+  openGraph: { url: publicUrl(`/privacy`) },
+  title: "Privacy Policy",
   description: "Learn how SnapTrip collects, uses, and protects your personal information.",
 };
 
@@ -12,7 +16,7 @@ export default function PrivacyPolicyPage() {
         Privacy Policy
       </h1>
       <p className="mt-2 text-sm text-slate-500">
-        Effective Date: April 8, 2026 &middot; Last Updated: April 8, 2026
+        Effective Date: April 8, 2026
       </p>
 
       <div className="mt-10 space-y-10 text-slate-700 leading-relaxed text-[15px]">
@@ -23,9 +27,9 @@ export default function PrivacyPolicyPage() {
           </h2>
           <p>
             SnapTrip (&quot;we,&quot; &quot;us,&quot; or &quot;our&quot;) operates the website{" "}
-            <a href="https://snaptripai.com" className="text-blue-600 hover:underline">
+            <Link href="/" className="text-blue-600 hover:underline">
               snaptripai.com
-            </a>{" "}
+            </Link>{" "}
             and related services (collectively, the &quot;Service&quot;). This Privacy
             Policy explains how we collect, use, disclose, and safeguard your
             information when you use our Service.
@@ -74,8 +78,7 @@ export default function PrivacyPolicyPage() {
           </h3>
           <ul className="list-disc pl-6 space-y-1">
             <li>
-              <strong>Usage Data:</strong> Pages visited, features used, trip
-              generation events, and interaction patterns.
+              We count trip generations and messages to apply plan limits. Optional usage analytics and session recording are disabled.
             </li>
             <li>
               <strong>Device Data:</strong> Browser type, operating system, IP
@@ -108,7 +111,6 @@ export default function PrivacyPolicyPage() {
             <li>Process and analyze uploaded images for destination identification.</li>
             <li>Send transactional emails (verification, password reset, trip reminders).</li>
             <li>Process payments and manage subscriptions via Stripe.</li>
-            <li>Improve our AI models, Service quality, and user experience.</li>
             <li>Prevent fraud, abuse, and enforce rate limits.</li>
             <li>Respond to support inquiries.</li>
           </ul>
@@ -133,13 +135,19 @@ export default function PrivacyPolicyPage() {
               for processing.
             </li>
             <li>
-              Uploaded images are sent to the AI for visual analysis and are not
-              stored permanently on our servers after processing.
+              We resize and re-encode photos before sending them to OpenAI and, when enabled, Google Cloud Vision.
+              Visible details, including faces and text, may be processed. Crop private information first.
+              Choosing photo GPS sends coordinates to OpenStreetMap’s Nominatim to look up an area.
+              GPS use is off by default. Landmark or map coordinates can also be used for area lookups.
             </li>
             <li>
-              We may cache AI-generated results (trip plans) for up to 24 hours to
-              improve performance. Cached data is anonymized and does not include
-              personal identifiers.
+              Public link analysis may retrieve page details from the source and send text to OpenAI.
+              Only use public links. A destination may be included in a generated plan.
+            </li>
+            <li>
+              Travel partners can see trip details, budget and notes. Editors can change itinerary items and add notes.
+              Anyone with a share link can see destination names, days, itinerary titles and times. Private cost breakdowns and booking amounts stay with the trip owner.
+              Publishing lists the plan, season and travel style on Explore. Revoking the link stops new access but cannot recall copies.
             </li>
             <li>
               OpenAI&apos;s data handling is governed by their own privacy policy at{" "}
@@ -161,7 +169,7 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-lg font-bold text-slate-900 mb-2">
             5. Data Sharing & Third Parties
           </h2>
-          <p>We share data only with the following service providers:</p>
+          <p>Service providers include the image and map services described above and the following providers.</p>
           <ul className="list-disc pl-6 space-y-1 mt-2">
             <li>
               <strong>OpenAI:</strong> AI trip generation and chat processing.
@@ -193,23 +201,16 @@ export default function PrivacyPolicyPage() {
           </h2>
           <ul className="list-disc pl-6 space-y-1">
             <li>
-              <strong>Account data:</strong> Retained as long as your account is
-              active. Deleted within 30 days of account deletion request.
+              Deleting your account removes your profile, owned trips, their links, notes and saved bookmarks from the app database.
+              Removing a bookmark alone does not delete a trip. Active benefits and billing links may require review before deletion.
             </li>
             <li>
-              <strong>Trip plans:</strong> Stored indefinitely for your access.
-              Deleted when you delete a trip or your account.
+              Billing records with Stripe, separate trek inquiries, previously delivered emails and copies held by recipients
+              are outside automatic account deletion. Contact us about these records.
             </li>
             <li>
-              <strong>Uploaded images:</strong> Processed in-memory and not stored
-              after AI analysis is complete.
-            </li>
-            <li>
-              <strong>AI cache:</strong> Automatically expires after 24 hours.
-            </li>
-            <li>
-              <strong>Analytics events:</strong> Retained for up to 12 months for
-              product improvement.
+              Free tool drafts stay in this tab for up to 30 minutes of inactivity on return. Start over to clear a calculation on a shared device. Only continue to planning if you want to carry trip details through sign-in. The app does not save photo files to trip records. Photo previews and bucket-list drafts are temporary in this tab.
+              Service providers may retain data under their own policies.
             </li>
           </ul>
         </section>
@@ -223,9 +224,7 @@ export default function PrivacyPolicyPage() {
           <ul className="list-disc pl-6 space-y-1 mt-2">
             <li>Passwords hashed with bcrypt (never stored in plain text).</li>
             <li>JWT-based authentication with httpOnly secure cookies.</li>
-            <li>HTTPS encryption for all data in transit.</li>
             <li>Rate limiting to prevent brute-force and abuse.</li>
-            <li>Database hosted on Neon with encryption at rest.</li>
           </ul>
           <p className="mt-2">
             While we strive to protect your data, no method of electronic
@@ -271,14 +270,12 @@ export default function PrivacyPolicyPage() {
           </p>
           <ul className="list-disc pl-6 space-y-1 mt-2">
             <li>
-              <strong>Session cookie (token):</strong> Stores your encrypted
-              authentication token. httpOnly, secure, expires on logout or after
-              7 days.
+              <strong>Session cookie (token):</strong> Stores your signed
+              authentication token for up to seven days. Signing out clears this browser’s cookie.
             </li>
           </ul>
           <p className="mt-2">
-            We do not use analytics cookies, advertising cookies, or any
-            third-party tracking cookies.
+            We keep dismissal preferences in browser storage. Static assets may be cached. Viewing private trips requires an internet connection.
           </p>
         </section>
 
@@ -344,12 +341,12 @@ export default function PrivacyPolicyPage() {
             </p>
             <p>
               Website:{" "}
-              <a
-                href="https://snaptripai.com"
+              <Link
+                href="/"
                 className="text-blue-600 hover:underline"
               >
                 snaptripai.com
-              </a>
+              </Link>
             </p>
           </div>
         </section>

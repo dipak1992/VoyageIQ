@@ -1,8 +1,8 @@
+import { environment } from "@/lib/environment";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyCredentials, createToken } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { z } from "zod";
-import { getPostHogClient } from "@/lib/posthog-server";
 import { prisma } from "@/lib/prisma";
 
 const loginSchema = z.object({
@@ -11,9 +11,11 @@ const loginSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  // Rate limit: 10 attempts per 15 min per IP
+  // The protected fixture lab runs multiple independent sessions per IP.
+  const env = environment();
+  const lab = env.staging && env.ai === "synthetic";
   const ip = req.headers.get("x-forwarded-for") || "unknown";
-  const rl = rateLimit(`login:${ip}`, 10, 15 * 60 * 1000);
+  const rl = rateLimit(`login:${ip}`, lab ? 60 : 10, 15 * 60 * 1000);
   if (!rl.success) {
     return NextResponse.json({ error: "Too many login attempts. Please try again later." }, { status: 429 });
   }
@@ -30,6 +32,9 @@ export async function POST(req: NextRequest) {
     }
 
     const { email, password } = parsed.data;
+    if (lab && !rateLimit(`lab-login:${ip}:${email.toLowerCase()}`, 10, 15 * 60 * 1000).success) {
+      return NextResponse.json({ error: "Too many login attempts. Please try again later." }, { status: 429 });
+    }
     const user = await verifyCredentials(email, password);
     const token = await createToken(user);
     const dbUser = await prisma.user.findUnique({
@@ -37,9 +42,6 @@ export async function POST(req: NextRequest) {
       select: { emailVerified: true },
     });
 
-    const posthog = getPostHogClient();
-    posthog.identify({ distinctId: user.id, properties: { email: user.email, name: user.name } });
-    posthog.capture({ distinctId: user.id, event: "user_logged_in", properties: { method: "email" } });
 
     const response = NextResponse.json({ user: { ...user, emailVerified: dbUser?.emailVerified ?? false }, emailVerified: dbUser?.emailVerified ?? false });
     response.cookies.set("token", token, {
@@ -51,8 +53,8 @@ export async function POST(req: NextRequest) {
     });
 
     return response;
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Login failed";
+  } catch {
+    const message = "Invalid email or password";
     return NextResponse.json({ error: message }, { status: 401 });
   }
 }

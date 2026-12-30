@@ -1,5 +1,7 @@
 "use client";
 
+import { drafts } from "@/lib/browser-privacy";
+
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,7 +34,7 @@ export default function BucketListPage() {
   const router = useRouter();
   const [items, setItems] = useState<BucketItem[]>(() => {
     if (typeof window === "undefined") return [];
-    const stored = window.localStorage.getItem("snaptrip_bucket_list");
+    const stored = drafts.get("snaptrip_bucket_list");
     if (!stored) return [];
     try {
       const parsed = JSON.parse(stored);
@@ -59,7 +61,7 @@ export default function BucketListPage() {
 
   useEffect(() => {
     if (!user) return;
-    window.localStorage.setItem("snaptrip_bucket_list", JSON.stringify(items));
+    drafts.set("snaptrip_bucket_list", JSON.stringify(items));
   }, [items, user]);
 
   const personalizedIdeas = useMemo(() => {
@@ -108,7 +110,7 @@ export default function BucketListPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
+    <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50">
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-10">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">
@@ -116,6 +118,7 @@ export default function BucketListPage() {
             Bucket list planner
           </div>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Turn dream trips into a planning queue</h1>
+          <p className="text-sm">This list stays in this tab until refresh or sign-out.</p>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-slate-600">
             Keep destination ideas, seasonal timing, travel memory, and next planning actions in one lightweight board.
           </p>
@@ -207,7 +210,7 @@ export default function BucketListPage() {
               Based on your style
             </h2>
             <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
-              {prefs?.travelerType ? `${prefs.travelerType} mode` : "Traveler mode"} · {prefs?.preferredPace || "balanced"} pace · ${Number(prefs?.defaultBudget ?? 3000).toLocaleString()} budget memory.
+              {prefs?.travelerType ? `${prefs.travelerType} mode` : "Traveler mode"} · {prefs?.preferredPace || "balanced"} pace · {prefs?.defaultBudget ? `Preferred budget $${prefs.defaultBudget.toLocaleString()}` : "Budget not set"}
             </p>
             <Link href="/account#travel-preferences">
               <Button variant="outline" className="mt-4 w-full bg-white">
@@ -251,6 +254,6 @@ export default function BucketListPage() {
           </div>
         </aside>
       </section>
-    </main>
+    </div>
   );
 }

@@ -1,16 +1,7 @@
-import { Resend } from "resend";
-
-let _resend: Resend | null = null;
-
-function getResend(): Resend {
-  if (!_resend) {
-    _resend = new Resend(process.env.RESEND_API_KEY || "");
-  }
-  return _resend;
-}
-
-const FROM_EMAIL = process.env.FROM_EMAIL || "SnapTrip <onboarding@resend.dev>";
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com";
+import { environment } from "@/lib/environment";
+import { deliver } from "./mail-transport";
+const FROM_EMAIL = environment().sender || "SnapTrip <onboarding@resend.dev>";
+const BASE_URL = environment().origin;
 
 // ─── Shared email chrome ────────────────────────────────────────────────────
 function emailWrapper(body: string): string {
@@ -23,7 +14,7 @@ function emailWrapper(body: string): string {
   ${body}
   <hr style="border:none;border-top:1px solid #e2e8f0;margin:32px 0;"/>
   <p style="color:#cbd5e1;font-size:12px;text-align:center;margin:0;">
-    SnapTrip — Plan smarter, travel better. · <a href="${BASE_URL}" style="color:#7c3aed;text-decoration:none;">snaptripai.com</a>
+    SnapTrip — Plan smarter, travel better. · <a href="${BASE_URL}" style="color:#7c3aed;text-decoration:none;">SnapTrip</a>
   </p>
 </div>`;
 }
@@ -49,7 +40,7 @@ export async function sendWelcomeSequence(
   const referralUrl = `${BASE_URL}/auth/signup?ref=${referralCode}`;
 
   // Day 0 — immediate
-  getResend().emails.send({
+  deliver({
     from: FROM_EMAIL,
     to,
     subject: `Welcome to SnapTrip, ${firstName}! 🗺️`,
@@ -57,11 +48,11 @@ export async function sendWelcomeSequence(
       <h2 style="color:#0f172a;font-size:20px;margin:0 0 12px;">You're in, ${firstName}!</h2>
       <p style="color:#475569;line-height:1.7;margin:0 0 16px;">
         SnapTrip uses AI to plan your perfect trip — just snap a photo of anywhere you want to go
-        and we build a realistic trip check with budget truth, confidence signals, hotels, and day-by-day activities.
+        and we build a realistic trip check with cost estimates and suggested daily activities.
       </p>
       <p style="color:#475569;line-height:1.7;margin:0 0 24px;">
         <strong>Start with Snap Mode:</strong> upload a travel photo, Instagram save, or TikTok screenshot.
-        Our AI detects the destination and plans your trip in seconds.
+        Our AI detects the destination and plans your trip.
       </p>
       ${ctaButton("Try Snap Mode Now →", `${BASE_URL}/snap-trip`)}
       <p style="color:#64748b;font-size:13px;line-height:1.6;margin:20px 0 0;">
@@ -69,11 +60,11 @@ export async function sendWelcomeSequence(
         <a href="${referralUrl}" style="color:#7c3aed;">${referralUrl}</a>
       </p>
     `),
-  }).catch(console.error);
+  }).catch(() => console.error("Background request failed"));
 
   // Day 1 — 24h later: nudge to try Snap Mode
   const day1 = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-  getResend().emails.send({
+  deliver({
     from: FROM_EMAIL,
     to,
     subject: `${firstName}, here's the fastest way to plan a trip`,
@@ -92,11 +83,11 @@ export async function sendWelcomeSequence(
       ${ctaButton("Snap a Photo Now →", `${BASE_URL}/snap-trip`)}
       <p style="color:#94a3b8;font-size:13px;margin:16px 0 0;">No signup required to try — but since you're already in, you can save and share your trip too.</p>
     `),
-  } as Parameters<ReturnType<typeof getResend>["emails"]["send"]>[0]).catch(console.error);
+  } as Parameters<typeof deliver>[0]).catch(() => console.error("Background request failed"));
 
   // Day 3 — 72h later: "your trip is waiting"
   const day3 = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
-  getResend().emails.send({
+  deliver({
     from: FROM_EMAIL,
     to,
     subject: `${firstName}, your trip is waiting 🌏`,
@@ -108,7 +99,7 @@ export async function sendWelcomeSequence(
       </p>
       <p style="color:#475569;line-height:1.7;margin:0 0 24px;">
         Snap a photo of anywhere you want to go — a dream destination, a travel video you saved,
-        or a place a friend mentioned — and SnapTrip builds your complete itinerary in seconds.
+        or a place a friend mentioned — and SnapTrip builds your complete itinerary.
       </p>
       ${ctaButton("Plan My Trip Now →", `${BASE_URL}/snap-trip`)}
       <div style="background:#f8fafc;border-radius:10px;padding:16px;margin:20px 0 0;">
@@ -118,7 +109,7 @@ export async function sendWelcomeSequence(
         </p>
       </div>
     `),
-  } as Parameters<ReturnType<typeof getResend>["emails"]["send"]>[0]).catch(console.error);
+  } as Parameters<typeof deliver>[0]).catch(() => console.error("Background request failed"));
 }
 
 // ─── Checkout confirmation (user) ──────────────────────────────────────────
@@ -133,7 +124,7 @@ export async function sendCheckoutConfirmationEmail(
   const isPro = plan !== "per_trip";
   const planLabel = plan === "pro_yearly" ? "Pro (Yearly)" : plan === "pro_monthly" ? "Pro (Monthly)" : "Per Trip Credit";
 
-  getResend().emails.send({
+  deliver({
     from: FROM_EMAIL,
     to,
     subject: isPro ? `Welcome to SnapTrip Pro! 🎉` : `Your trip credit is ready ✈️`,
@@ -148,15 +139,15 @@ export async function sendCheckoutConfirmationEmail(
       ${isPro ? `
       <p style="color:#475569;line-height:1.7;margin:0 0 16px;">Your Pro account is now active. Here's what you've unlocked:</p>
       <ul style="color:#475569;line-height:2;margin:0 0 24px;padding-left:20px;">
-        <li>Unlimited AI trip plans</li>
+        <li>AI trip planning with higher limits</li>
         <li>Full itineraries — all days visible, no blur</li>
-        <li>Unlimited Snap Mode photo trips</li>
-        <li>Unlimited Maya AI chat</li>
-        <li>Unlimited saves & shareable links</li>
+        <li>Snap Mode photo previews</li>
+        <li>Maya chat with usage limits</li>
+        <li>Saved trips & shareable links</li>
       </ul>
       ` : `
       <p style="color:#475569;line-height:1.7;margin:0 0 24px;">
-        You have 1 trip credit ready to use. Generate any realistic trip check — confidence signals, day-by-day itinerary, budget, hotels, and activities. Credits never expire.
+        Check your trip credit balance in your account. Generate any realistic trip check — suggested activities and cost estimates.
       </p>
       `}
       ${ctaButton(isPro ? "Start Planning →" : "Use My Credit →", `${BASE_URL}/dashboard`)}
@@ -164,7 +155,7 @@ export async function sendCheckoutConfirmationEmail(
         Questions? Reply to this email or contact us at hello@snaptripai.com
       </p>
     `),
-  }).catch(console.error);
+  }).catch(() => console.error("Background request failed"));
 }
 
 // ─── Password changed (user) ────────────────────────────────────────────────
@@ -175,7 +166,7 @@ export async function sendPasswordChangedEmail(
 ): Promise<void> {
   const firstName = name.split(" ")[0] || "there";
 
-  getResend().emails.send({
+  deliver({
     from: FROM_EMAIL,
     to,
     subject: "Your SnapTrip password was changed",
@@ -193,7 +184,7 @@ export async function sendPasswordChangedEmail(
         If you changed your password yourself, ignore this email.
       </p>
     `),
-  }).catch(console.error);
+  }).catch(() => console.error("Background request failed"));
 }
 
 // ─── Trip ready email ───────────────────────────────────────────────────────
@@ -205,7 +196,6 @@ export async function sendTripReadyEmail(
   destination: string,
   country: string,
   days: number,
-  budget: number,
   isNepal: boolean
 ): Promise<void> {
   const firstName = name.split(" ")[0] || "there";
@@ -226,7 +216,7 @@ export async function sendTripReadyEmail(
       all personalized to your travel style.
     </p>`;
 
-  getResend().emails.send({
+  deliver({
     from: FROM_EMAIL,
     to,
     subject: isNepal
@@ -237,7 +227,7 @@ export async function sendTripReadyEmail(
         ${isNepal ? `Your Nepal trek plan is ready, ${firstName}!` : `Your ${destination} plan is ready, ${firstName}!`}
       </h2>
       <p style="color:#475569;line-height:1.7;margin:0 0 4px;">
-        <strong>${destination}</strong> · ${days} days · ~$${budget.toLocaleString()} budget
+        <strong>${destination}</strong> · ${days} days
       </p>
       ${isNepal ? nepalBlock : genericBlock}
       ${ctaButton(`View My ${isNepal ? "Trek" : "Trip"} Plan →`, url)}
@@ -245,7 +235,7 @@ export async function sendTripReadyEmail(
         Your plan is saved to your dashboard. Share it with travel buddies or edit the itinerary anytime.
       </p>
     `),
-  }).catch(console.error);
+  }).catch(() => console.error("Background request failed"));
 }
 
 // ─── First trip follow-up (retention) ──────────────────────────────────────
@@ -257,7 +247,6 @@ export async function sendFirstTripFollowupEmail(
   destination: string,
   country: string,
   days: number,
-  budget: number
 ): Promise<void> {
   const firstName = name.split(" ")[0] || "there";
   const url = tripUrl(tripId);
@@ -267,10 +256,10 @@ export async function sendFirstTripFollowupEmail(
   // Schedule for 2 days later — brings user back when they'd otherwise forget
   const scheduledAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
 
-  getResend().emails.send({
+  deliver({
     from: FROM_EMAIL,
     to,
-    subject: `Your ${destination} itinerary is ready — ${days} days, $${budget.toLocaleString()} budget`,
+    subject: `Your ${destination} itinerary is ready — ${days} days`,
     scheduledAt,
     html: emailWrapper(`
       <h2 style="color:#0f172a;font-size:20px;margin:0 0 12px;">
@@ -278,7 +267,7 @@ export async function sendFirstTripFollowupEmail(
       </h2>
       <div style="background:linear-gradient(135deg,#f5f3ff,#fdf2f8);border:1px solid #e9d5ff;border-radius:12px;padding:20px;margin:0 0 20px;">
         <p style="color:#6d28d9;font-size:15px;font-weight:600;margin:0 0 8px;">
-          ${destination} · ${days} days · ~$${budget.toLocaleString()}
+          ${destination} · ${days} days
         </p>
         <p style="color:#475569;font-size:13px;line-height:1.6;margin:0;">
           Full day-by-day itinerary with hotels, restaurants, and local tips — all saved to your dashboard.
@@ -299,7 +288,7 @@ export async function sendFirstTripFollowupEmail(
         This was your first AI trip plan — we'd love to hear how it went! Reply to this email anytime.
       </p>
     `),
-  } as Parameters<ReturnType<typeof getResend>["emails"]["send"]>[0]).catch(console.error);
+  } as Parameters<typeof deliver>[0]).catch(() => console.error("Background request failed"));
 }
 
 // ─── Admin notifications (hello@snaptripai.com) ─────────────────────────────
@@ -311,7 +300,7 @@ export async function notifyAdminNewSignup(
   userName: string,
   referred: boolean
 ): Promise<void> {
-  getResend().emails.send({
+  deliver({
     from: FROM_EMAIL,
     to: ADMIN_EMAIL,
     subject: `🆕 New signup: ${userName}`,
@@ -324,7 +313,7 @@ export async function notifyAdminNewSignup(
         <p style="margin:4px 0;"><span style="color:#94a3b8;">Time:</span> ${new Date().toUTCString()}</p>
       </div>
     `,
-  }).catch(console.error);
+  }).catch(() => console.error("Background request failed"));
 }
 
 export async function notifyAdminCheckout(
@@ -333,7 +322,7 @@ export async function notifyAdminCheckout(
   plan: string,
   amountPaid: number
 ): Promise<void> {
-  getResend().emails.send({
+  deliver({
     from: FROM_EMAIL,
     to: ADMIN_EMAIL,
     subject: `💰 New payment: ${plan} — $${amountPaid.toFixed(2)}`,
@@ -347,18 +336,18 @@ export async function notifyAdminCheckout(
         <p style="margin:4px 0;"><span style="color:#94a3b8;">Time:</span> ${new Date().toUTCString()}</p>
       </div>
     `,
-  }).catch(console.error);
+  }).catch(() => console.error("Background request failed"));
 }
 
 export async function sendPasswordResetEmail(
   to: string,
   resetToken: string
 ): Promise<boolean> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl = environment().origin;
   const resetUrl = `${baseUrl}/auth/reset-password?token=${resetToken}`;
 
   try {
-    const { error } = await getResend().emails.send({
+    const { error } = await deliver({
       from: FROM_EMAIL,
       to,
       subject: "Reset your SnapTrip password",
@@ -394,12 +383,12 @@ export async function sendPasswordResetEmail(
     });
 
     if (error) {
-      console.error("Email send error:", error);
+      console.error("Email send error");
       return false;
     }
     return true;
-  } catch (err) {
-    console.error("Email send exception:", err);
+  } catch {
+    console.error("Email send exception");
     return false;
   }
 }
@@ -408,11 +397,11 @@ export async function sendVerificationEmail(
   to: string,
   verifyToken: string
 ): Promise<boolean> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl = environment().origin;
   const verifyUrl = `${baseUrl}/api/auth/verify-email?token=${verifyToken}`;
 
   try {
-    const { error } = await getResend().emails.send({
+    const { error } = await deliver({
       from: FROM_EMAIL,
       to,
       subject: "Verify your SnapTrip email",
@@ -440,12 +429,12 @@ export async function sendVerificationEmail(
       `,
     });
     if (error) {
-      console.error("Verification email error:", error);
+      console.error("Verification email error");
       return false;
     }
     return true;
-  } catch (err) {
-    console.error("Verification email exception:", err);
+  } catch {
+    console.error("Verification email exception");
     return false;
   }
 }

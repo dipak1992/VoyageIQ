@@ -20,35 +20,6 @@ const TRIP_FIT_WEIGHTS = {
   seasonMatch: 0.1,
 };
 
-// ─── Budget Fit Score ───────────────────────────────────────
-// How well the destination cost aligns with the user's budget
-
-export function calcBudgetFitScore(
-  userBudget: number,
-  days: number,
-  travelers: number,
-  costIndex: number
-): number {
-  const dailyBudgetPerPerson = userBudget / days / travelers;
-
-  // Approximate daily cost by cost index
-  const costMap: Record<number, number> = {
-    1: 30, // very cheap (SE Asia, parts of Africa)
-    2: 60, // cheap (Eastern Europe, Central America)
-    3: 100, // moderate (Southern Europe, parts of Asia)
-    4: 175, // expensive (Western Europe, Japan)
-    5: 275, // very expensive (Scandinavia, Switzerland)
-  };
-
-  const estimatedDaily = costMap[costIndex] ?? 100;
-  const ratio = dailyBudgetPerPerson / estimatedDaily;
-
-  // Sweet spot: ratio between 0.8 and 2.0
-  if (ratio >= 0.8 && ratio <= 2.0) return Math.min(1, 0.7 + ratio * 0.15);
-  if (ratio < 0.8) return Math.max(0.1, ratio);
-  return Math.max(0.3, 1 - (ratio - 2.0) * 0.1); // overspending is still okay
-}
-
 // ─── Travel Ease Score ──────────────────────────────────────
 // How easy it is to get to and travel within the destination
 
@@ -177,13 +148,7 @@ export function calcTripFitScore(
   input: TripInputData,
   destination: DestinationData
 ): DestinationScores {
-  const budgetFitScore = calcBudgetFitScore(
-    input.budget,
-    input.days,
-    input.travelers,
-    destination.costIndex
-  );
-
+  const budgetFitScore = 0; // Unused legacy database field
   const travelEaseScore = calcTravelEaseScore(
     destination.safetyIndex,
     destination.infrastructureIdx,

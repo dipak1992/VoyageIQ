@@ -1,13 +1,16 @@
+import { publicUrl } from "@/lib/public-url";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Snap Trip — Drop a Photo, Check If the Trip Works",
+  title: "Trip planning options",
   description:
-    "Upload any travel photo from Instagram, TikTok, or Pinterest. SnapTrip checks cost, ease, season, and fit before building a realistic plan.",
+    "Find planning options and compare your trip costs with your budget.",
+  alternates: { canonical: publicUrl(`/snap-trip`) },
   openGraph: {
+    url: publicUrl(`/snap-trip`),
     title: "Snap Trip | SnapTrip AI",
     description:
-      "Drop a travel photo, get a realistic trip check with budget, ease, season, and fit signals.",
+      "Check travel costs and discover destinations.",
   },
 };
 

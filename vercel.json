@@ -3,5 +3,10 @@
     "src/app/api/trip/generate/route.ts": {
       "maxDuration": 60
     }
+  },
+  "git": {
+    "deploymentEnabled": {
+      "release/snaptrip-458421d": false
+    }
   }
 }

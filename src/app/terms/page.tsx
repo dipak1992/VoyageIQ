@@ -1,7 +1,11 @@
+import Link from "next/link";
+import { publicUrl } from "@/lib/public-url";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — SnapTrip",
+  alternates: { canonical: publicUrl(`/terms`) },
+  openGraph: { url: publicUrl(`/terms`) },
+  title: "Terms of Service",
   description: "Terms and conditions for using the SnapTrip AI travel planning service.",
 };
 
@@ -23,9 +27,9 @@ export default function TermsOfServicePage() {
           </h2>
           <p>
             By accessing or using SnapTrip (&quot;Service&quot;), operated at{" "}
-            <a href="https://snaptripai.com" className="text-blue-600 hover:underline">
+            <Link href="/" className="text-blue-600 hover:underline">
               snaptripai.com
-            </a>
+            </Link>
             , you agree to be bound by these Terms of Service (&quot;Terms&quot;). If you
             do not agree, do not use the Service.
           </p>
@@ -94,20 +98,20 @@ export default function TermsOfServicePage() {
           </ul>
 
           <h3 className="font-semibold text-slate-800 mt-4 mb-1">
-            4.2 Pro Plan ($9.99/month or $79.99/year)
+            4.2 Pro Plan (see Stripe checkout for current price)
           </h3>
           <ul className="list-disc pl-6 space-y-1">
-            <li>Unlimited AI trip generation.</li>
-            <li>Unlimited Snap Trips.</li>
-            <li>Priority AI processing.</li>
+            <li>AI trip generation without the free monthly cap. Request limits apply.</li>
+            <li>Photo analysis subject to request limits.</li>
+            <li>Trip regeneration and customization.</li>
             <li>All free plan features.</li>
           </ul>
 
           <h3 className="font-semibold text-slate-800 mt-4 mb-1">
-            4.3 Per-Trip Plan ($4.99/trip, with occasional first-trip promotions)
+            4.3 Per-Trip Credits (see checkout for current price)
           </h3>
           <ul className="list-disc pl-6 space-y-1">
-            <li>Pay-as-you-go for individual trip generation.</li>
+            <li>A credit can be applied to generation or a revision. Further revisions of that same credited trip are included.</li>
             <li>No monthly commitment.</li>
           </ul>
         </section>
@@ -418,12 +422,12 @@ export default function TermsOfServicePage() {
             </p>
             <p>
               Website:{" "}
-              <a
-                href="https://snaptripai.com"
+              <Link
+                href="/"
                 className="text-blue-600 hover:underline"
               >
                 snaptripai.com
-              </a>
+              </Link>
             </p>
           </div>
         </section>

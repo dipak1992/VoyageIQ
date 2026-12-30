@@ -1,7 +1,11 @@
+import { publicUrl } from "@/lib/public-url";
+import { PUBLIC_ORIGIN } from "@/lib/public-url";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { NEPAL_TREKS, type Trek } from "@/lib/nepal/treks";
+import { RouteNotice } from "@/components/trip/nepal-notice";
+import { routeWarnings } from "@/lib/nepal/safety";
 import { getPermitsForTrek } from "@/lib/nepal/permits";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +28,8 @@ import type { Metadata } from "next";
 
 // ─── Static generation ────────────────────────────────
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return NEPAL_TREKS.map((t) => ({ slug: t.id }));
 }
@@ -32,33 +38,33 @@ export function generateStaticParams() {
 
 /** Map trek id → Unsplash hero image */
 const TREK_IMAGES: Record<string, string> = {
-  ebc: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1400&h=700&fit=crop",
+  ebc: "/art/summit.svg",
   "annapurna-circuit":
-    "https://images.unsplash.com/photo-1519197924294-4ba991a11128?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
   langtang:
-    "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
   "upper-mustang":
-    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
   "pokhara-chitwan":
-    "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=1400&h=700&fit=crop",
+    "/art/river.svg",
   manaslu:
-    "https://images.unsplash.com/photo-1519677100203-a0e668c92439?w=1400&h=700&fit=crop",
-  abc: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
+  abc: "/art/river.svg",
   "mardi-himal":
-    "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
   gokyo:
-    "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
   "three-passes":
-    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
   kanchenjunga:
-    "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
   "tsum-valley":
-    "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1400&h=700&fit=crop",
-  rara: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
+  rara: "/art/summit.svg",
   "poon-hill":
-    "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
   "upper-dolpo":
-    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1400&h=700&fit=crop",
+    "/art/summit.svg",
 };
 
 /** Map trek id → related blog post slug */
@@ -125,7 +131,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    alternates: { canonical: publicUrl(`/trek/${slug}`) },
     openGraph: {
+      url: publicUrl(`/trek/${slug}`),
       title: `${title} | SnapTrip`,
       description,
       type: "article",
@@ -147,7 +155,7 @@ export default async function TrekPage({ params }: Props) {
   const trek = NEPAL_TREKS.find((t) => t.id === slug);
   if (!trek) notFound();
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com";
+  const baseUrl = PUBLIC_ORIGIN;
   const imageUrl = TREK_IMAGES[slug] ?? TREK_IMAGES.ebc;
   const blogSlug = TREK_BLOG_SLUG[slug];
   const diff = DIFFICULTY_META[trek.difficulty];
@@ -159,7 +167,7 @@ export default async function TrekPage({ params }: Props) {
     "@type": "TouristAttraction",
     name: `${trek.name} Trek`,
     description: trek.description,
-    image: imageUrl,
+    image: publicUrl(imageUrl),
     url: `${baseUrl}/trek/${slug}`,
     touristType: "Adventure / Trekking",
     geo: {
@@ -258,6 +266,7 @@ export default async function TrekPage({ params }: Props) {
           </Button>
         </Link>
 
+        <RouteNotice warnings={routeWarnings(trek)} />
         {/* Quick Answer / Summary box */}
         <div className="quick-answer-box mb-8 rounded-xl border-l-4 border-emerald-500 bg-emerald-50 px-5 py-4">
           <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5">
@@ -528,19 +537,18 @@ export default async function TrekPage({ params }: Props) {
             <div className="rounded-xl bg-gradient-to-br from-emerald-600 to-slate-800 p-5 text-center">
               <Sparkles className="h-6 w-6 text-emerald-300 mx-auto mb-2" />
               <p className="font-bold text-white text-sm mb-1">
-                Plan your {trek.name} trek
+                Other Nepal routes
               </p>
               <p className="text-emerald-200 text-xs mb-4">
-                SnapTrip matches your days, budget & fitness level to build a
-                personalised Nepal itinerary in seconds.
+                Compare the altitude, season and difficulty across the directory.
               </p>
-              <Link href="/plan/Nepal">
+              <Link href="/trek">
                 <Button
                   size="sm"
-                  className="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-semibold"
+                  className="w-full bg-emerald-800 hover:bg-emerald-900 text-white font-semibold"
                 >
                   <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-                  Plan Free
+                  Compare routes
                 </Button>
               </Link>
             </div>
@@ -555,7 +563,7 @@ export default async function TrekPage({ params }: Props) {
             <span className="text-xl">🤔</span>
             <div>
               <p className="text-sm font-semibold text-amber-900">Not sure if this is the right trek?</p>
-              <p className="text-xs text-amber-700 mt-0.5">Compare {trek.name} with similar treks based on your fitness level, budget, and available days.</p>
+              <p className="text-xs text-amber-700 mt-0.5">Review alternative guides. Check fitness, seasons and permits separately.</p>
               <Link href="/trek" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-amber-800 hover:text-amber-900">
                 View all 15 treks to compare →
               </Link>

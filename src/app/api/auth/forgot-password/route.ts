@@ -1,3 +1,4 @@
+import { environment } from "@/lib/environment";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendPasswordResetEmail } from "@/lib/email";
@@ -14,13 +15,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (environment().ai === "synthetic") {
+      return NextResponse.json({ error: "Email delivery is disabled in this demo." }, { status: 503 });
+    }
+
     // Always return success to prevent email enumeration attacks
     const successResponse = NextResponse.json({
       message: "If an account exists with that email, a reset link has been sent.",
     });
 
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user) {
+    if (!user || user.tripCredits < 0) {
       return successResponse;
     }
 
@@ -38,8 +43,8 @@ export async function POST(req: NextRequest) {
     await sendPasswordResetEmail(email, resetToken);
 
     return successResponse;
-  } catch (err) {
-    console.error("Forgot password error:", err);
+  } catch {
+    console.error("Forgot password error");
     return NextResponse.json(
       { error: "Something went wrong. Please try again." },
       { status: 500 }

@@ -1,7 +1,10 @@
+import { deleteOwnedTrips } from "@/lib/delete-owned-trips";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { getStripe } from "@/lib/stripe";
+import { boundSession, expireUnpaid } from "@/lib/commerce/abandon";
 import { hasActivePremiumAccess } from "@/lib/entitlements";
 
 function normalizeBudget(value: unknown) {
@@ -118,6 +121,11 @@ export async function PATCH(req: NextRequest) {
 
   const body = await req.json();
 
+  if (body.name !== undefined || (body.currentPassword && body.newPassword)) {
+    const account = await prisma.user.findUnique({ where: { id: payload.id }, select: { tripCredits: true } });
+    if (account && account.tripCredits < 0)
+      return NextResponse.json({ error: "Contact support for account review." }, { status: 409 });
+  }
   // Update name
   if (body.name !== undefined) {
     const name = String(body.name).trim();
@@ -190,8 +198,57 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Please confirm deletion by sending { confirm: \"DELETE\" }" }, { status: 400 });
   }
 
-  // Delete user and all related data (cascades via Prisma)
-  await prisma.user.delete({ where: { id: payload.id } });
+  const userId = payload.id;
+  const paused = () => NextResponse.json({
+    error: "Deletion paused. Contact support to review billing or unused benefits before closing this account.",
+  }, { status: 409 });
+  const billing = {
+    orders: true, stripeSubscriptionId: true, stripeCustomerId: true, tripCredits: true,
+    isPremium: true, plan: true, planExpiresAt: true, _count: { select: { purchases: true } },
+  } as const;
+  const before = await prisma.user.findUnique({ where: { id: userId }, select: billing });
+  const blocked = (user: typeof before) => !user || user._count.purchases > 0 ||
+    !!user.stripeSubscriptionId || user.tripCredits !== 0 || hasActivePremiumAccess(user) ||
+    user.orders.some(order => !["OPEN", "EXPIRED"].includes(order.status) ||
+      order.customerId !== user.stripeCustomerId || !order.sessionId || !!order.subscriptionId);
+  if (!before || blocked(before)) return paused();
+
+  // Confirm terminal unpaid status at the provider before removing any order link.
+  // Neither a client cancel nor a failed asynchronous payment is proof of abandonment.
+  try {
+    for (const order of before.orders) {
+      const stripe = getStripe();
+      await expireUnpaid(stripe, order, await boundSession(stripe, order));
+    }
+  } catch {
+    return paused();
+  }
+
+  // Serialize with payment fulfillment and check all associations again after I/O.
+  const deleted = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+    const user = await tx.user.findUnique({ where: { id: userId }, select: billing });
+    if (!user || blocked(user) || user.orders.length !== before.orders.length ||
+        user.orders.some(order => !before.orders.some(previous =>
+          previous.id === order.id && previous.sessionId === order.sessionId &&
+          previous.customerId === order.customerId))) return false;
+    if (user.orders.length) {
+      const sessions = user.orders.map(order => order.sessionId!);
+      if (await tx.commerceEvent.findFirst({
+        where: { objectId: { in: sessions }, status: { not: "EXPIRED" } },
+      })) return false;
+      // A later notification without an order is retained for review, never relinked by email.
+      await tx.checkoutOrder.deleteMany({ where: { userId, sessionId: { in: sessions } } });
+    }
+    // Trip.user is SetNull. Remove owned trips first, including shared and unsaved versions.
+    await deleteOwnedTrips(tx, userId);
+    await tx.analyticsEvent.deleteMany({ where: { userId } });
+    await tx.user.updateMany({ where: { referredBy: userId }, data: { referredBy: null } });
+    await tx.user.delete({ where: { id: userId } });
+    return true;
+  }, { isolationLevel: "Serializable" });
+
+  if (!deleted) return paused();
 
   // Clear auth cookie
   const res = NextResponse.json({ success: true });

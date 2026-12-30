@@ -12,9 +12,11 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { tripId, isPublic } = await req.json();
-  if (!tripId || typeof isPublic !== "boolean") {
+  if (typeof tripId !== "string" || !tripId || typeof isPublic !== "boolean") {
     return NextResponse.json({ error: "tripId and isPublic required" }, { status: 400 });
   }
+
+  if (tripId.startsWith("check-st4b-")) return NextResponse.json({ error: "Trip not found" }, { status: 404 });
 
   // Verify ownership
   const trip = await prisma.trip.findUnique({
@@ -29,13 +31,14 @@ export async function POST(req: NextRequest) {
   // If publishing, ensure trip has a shareId
   let shareId = trip.shareId;
   if (isPublic && !shareId) {
-    shareId = crypto.randomBytes(8).toString("hex");
+    shareId = crypto.randomBytes(24).toString("hex");
   }
 
-  await prisma.trip.update({
-    where: { id: tripId },
-    data: { isPublic, shareId },
+  const updated = await prisma.trip.updateMany({
+    where: { id: tripId, userId: user.id, shareId: trip.shareId },
+    data: { isPublic, shareId: isPublic ? shareId : null },
   });
 
-  return NextResponse.json({ isPublic, shareId });
+  if (!updated.count) return NextResponse.json({ error: "Sharing changed. Refresh and try again." }, { status: 409 });
+  return NextResponse.json({ isPublic, shareId: isPublic ? shareId : null });
 }

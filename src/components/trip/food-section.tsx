@@ -17,12 +17,13 @@ const priceLevelLabel: Record<number, string> = {
 };
 
 export function FoodSection({ restaurants }: FoodSectionProps) {
-  if (restaurants.length === 0) return null;
+  if (restaurants.length === 0) return <p className="p-4">No verified restaurant details available. Check local listings directly.</p>;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-lg">Where to Eat</CardTitle>
+        <p className="text-sm">Unverified planning suggestions. Check prices and availability directly.</p>
       </CardHeader>
       <CardContent className="space-y-3">
         {restaurants.map((r, i) => (

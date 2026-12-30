@@ -1,92 +1,53 @@
+import { publicUrl } from "@/lib/public-url";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Sparkles } from "lucide-react";
+import { Explore } from "@/experience/explore/explore";
+import { photoFor } from "@/experience/assets/photos";
 import { getAllDestinationCodes, getDestinationContent } from "@/lib/destinations/content";
 import { getCountryByCode } from "@/lib/countries";
-import { DestinationExplorer } from "@/components/public/destination-explorer";
-import { JourneySteps, PublicConversionStrip } from "@/components/public/public-conversion";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Realistic Travel Destinations",
   description:
-    "Explore top destinations through realistic trip checks. Compare budget fit, best time, travel ease, and confidence before planning.",
+    "Browse destination guides, sample routes and travel seasons. Check your trip budget with your own prices.",
+  alternates: { canonical: publicUrl(`/destinations`) },
   openGraph: {
+    url: publicUrl(`/destinations`),
     title: "Travel Destinations | SnapTrip",
     description: "Browse destination ideas and turn them into realistic trip checks.",
   },
 };
 
 export default function DestinationsPage() {
-  const codes = getAllDestinationCodes();
-  const destinations = codes
-    .map((code) => {
-      const content = getDestinationContent(code);
-      const country = getCountryByCode(code);
-      return content && country ? { content, country } : null;
-    })
-    .filter(Boolean) as { content: NonNullable<ReturnType<typeof getDestinationContent>>; country: NonNullable<ReturnType<typeof getCountryByCode>> }[];
-  const items = destinations.map(({ content, country }) => ({
-    code: country.code,
-    name: country.name,
-    emoji: country.emoji,
-    continent: country.continent,
-    imageUrl: content.imageUrl,
-    tagline: content.tagline,
-    description: content.description,
-    budgetRange: content.budgetRange,
-    bestTime: content.bestTime,
-    days: content.sampleItinerary.length,
-  }));
+  const places = getAllDestinationCodes().flatMap(code => {
+    const country = getCountryByCode(code);
+    const guide = getDestinationContent(code);
+    if (!country || !guide) return [];
+    return [{
+      code, name: country.name, region: country.continent, guide: true,
+      bestTime: guide.bestTime, photo: photoFor(country.name),
+      searchTerms: [guide.tagline, guide.description, guide.bestTime, ...guide.highlights.map(h => h.title)].join(" "),
+    }];
+  });
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
-      {/* Hero */}
-      <div className="bg-gradient-to-br from-blue-600 via-violet-600 to-pink-600 text-white">
-        <div className="mx-auto max-w-6xl px-4 py-14 text-center">
-          <h1 className="text-3xl md:text-4xl font-bold">
-            Find Destinations You Can Actually Take
-          </h1>
-          <p className="mt-3 text-white/80 max-w-lg mx-auto">
-            Browse destination ideas, then check realistic cost, timing, travel ease,
-            and fit before you spend hours planning.
-          </p>
+    <div className="st-wrap py-9">
+      <h1 className="st-display">Destination guides</h1>
+      <p className="st-lead mt-3 mb-7 max-w-2xl">
+        Explore sample routes and places to visit. Choose a guide to check your budget using your own prices.
+      </p>
+      <Explore places={places} />
+      <section aria-labelledby="next-trip" className="mt-14 rounded-surface bg-sunk p-6 md:p-9">
+        <h2 id="next-trip" className="st-title">Still deciding where to go?</h2>
+        <div className="mt-3 flex flex-wrap gap-x-7 font-semibold text-sea underline underline-offset-4">
+          {[
+            ["/inspire", "Find trip ideas"], ["/snap-trip", "Start from a photo"],
+            ["/explore", "Explore all countries"], ["/dashboard", "My dashboard"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} prefetch={false} className="inline-flex min-h-12 items-center">{label}</Link>
+          ))}
         </div>
-      </div>
-
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="mb-8">
-          <PublicConversionStrip
-            title="Find a destination that fits your budget and month"
-            description="Browse sample ideas, then generate a personalized confidence check with your traveler type, pace, budget, season, and departure city."
-            primaryHref="/inspire"
-            primaryLabel="Find my best match"
-            secondaryHref="/snap-trip"
-            secondaryLabel="Start from a photo"
-            variant="blue"
-          />
-        </div>
-        <DestinationExplorer destinations={items} />
-        <div className="mt-10">
-          <JourneySteps />
-        </div>
-
-        {/* CTA */}
-        <div className="mt-14 text-center">
-          <h2 className="text-2xl font-bold text-slate-900">
-            Don&apos;t see your destination?
-          </h2>
-          <p className="mt-2 text-slate-500">
-            Start with your budget, dates, departure city, and travel style. SnapTrip will find a realistic match.
-          </p>
-          <Link href="/dashboard" className="inline-block mt-5">
-            <Button size="lg">
-              <Sparkles className="mr-2 h-4 w-4" />
-              Plan My Trip Free
-            </Button>
-          </Link>
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

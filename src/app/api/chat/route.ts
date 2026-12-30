@@ -1,9 +1,11 @@
+import { environment } from "@/lib/environment";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { aiTextRequest, AI_MODEL_FAST } from "@/lib/ai/client";
 import { rateLimit } from "@/lib/rate-limit";
 import { hasActivePremiumAccess } from "@/lib/entitlements";
+import { hasNepalEvidence, nepalClarification } from "@/lib/nepal/identity";
 
 export const maxDuration = 60;
 
@@ -58,12 +60,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    if (environment().ai === "synthetic") {
+      return NextResponse.json({ error: "Chat is disabled in this demo." }, { status: 503 });
+    }
+
     const dbUser = await prisma.user.findUnique({
       where: { id: user.id },
       select: {
         isPremium: true,
         plan: true,
         planExpiresAt: true,
+        tripCredits: true,
         mayaMessagesUsed: true,
         mayaMessagesResetAt: true,
       },
@@ -73,6 +80,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
+    if (dbUser.tripCredits < 0) return NextResponse.json({ error: "Contact support for a credit balance review." }, {status:409});
     const now = new Date();
     const isPro = hasActivePremiumAccess(dbUser, now);
 
@@ -95,7 +103,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: "limit_reached",
-          message: `You've used all ${FREE_MAYA_LIMIT} free Maya messages this month. Upgrade to Pro for unlimited access!`,
+          message: `You've used all ${FREE_MAYA_LIMIT} free Maya messages this month. Upgrade to Pro for higher limits!`,
           used: mayaUsed,
           limit: FREE_MAYA_LIMIT,
         },
@@ -119,22 +127,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Messages required" }, { status: 400 });
     }
 
-    const userPrompt = messages
+    const history = messages
       .map((m: { role?: string; content?: unknown }) => {
         const content = Array.isArray(m.content)
           ? m.content
               .map((part) => typeof part === "string" ? part : (part as { text?: string }).text || "")
               .join("\n")
           : String(m.content ?? "");
-        return `${m.role === "assistant" ? "Maya" : "Traveler"}: ${content}`;
-      })
-      .join("\n\n");
+        return { content, speaker: m.role === "assistant" ? "Maya" : "Traveler" };
+      });
 
+    const restricted = () => NextResponse.json({ reply: nepalClarification,
+      maya: { used: mayaUsed, limit: isPro ? null : FREE_MAYA_LIMIT, isPro } });
+    // Start fresh after a restriction so a new destination can still be discussed.
+    const boundary = history.findLastIndex(m => hasNepalEvidence(m.content));
+    if (boundary >= 0 && boundary === history.length - 1) return restricted();
+    const userPrompt = history.slice(boundary + 1).map(m => `${m.speaker}: ${m.content}`).join("\n\n");
     const textContent = await aiTextRequest(MAYA_SYSTEM, userPrompt, {
       model: AI_MODEL_FAST,
       maxTokens: 1024,
     });
 
+    if (hasNepalEvidence(textContent)) return restricted();
     // Increment Maya usage
     await prisma.user.update({
       where: { id: user.id },
@@ -151,8 +165,8 @@ export async function POST(req: NextRequest) {
         isPro,
       },
     });
-  } catch (err) {
-    console.error("Chat error:", err);
+  } catch {
+    console.error("Chat error");
     return NextResponse.json(
       { error: "Maya is having a moment. Please try again." },
       { status: 500 }

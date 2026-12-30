@@ -1,9 +1,17 @@
 "use client";
 
-import { jsPDF } from "jspdf";
-import type { TripResponse, DestinationResult } from "@/types/trip";
+import { totalLabel } from "./decision/display";
 
-export function downloadTripPDF(trip: TripResponse) {
+import { estimateNotice } from "@/lib/estimate";
+import type { TripResponse } from "@/types/trip";
+
+export async function downloadTripPDF(trip: TripResponse) {
+  const library = await import("jspdf").catch(()=>null);
+  if(!library) {
+    window.alert("Reconnect to download your PDF.");
+    return;
+  }
+  const { jsPDF }=library;
   const doc = new jsPDF();
   const pageWidth = doc.internal.pageSize.getWidth();
   const margin = 20;
@@ -23,11 +31,17 @@ export function downloadTripPDF(trip: TripResponse) {
   doc.text("SnapTrip Trip Plan", margin, y);
   y += 10;
 
+  if (document.querySelector("[data-synthetic-travel]")) {
+    doc.setFontSize(11);
+    doc.text("SYNTHETIC TRAVEL DATA - Demo only", margin, y);
+    y += 7;
+  }
+
   // Trip summary
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(100);
-  const summary = `${trip.input.days} days | $${trip.input.budget.toLocaleString()} budget | ${trip.input.travelerType} | ${trip.input.season} | From: ${trip.input.departureCity}`;
+  const summary = `${trip.input.days} days | ${trip.input.currency} ${trip.input.budget.toLocaleString()} budget | ${trip.input.travelerType} | ${trip.input.season} | From: ${trip.input.departureCity}`;
   doc.text(summary, margin, y);
   y += 4;
   if (trip.input.destinationCountry) {
@@ -43,12 +57,16 @@ export function downloadTripPDF(trip: TripResponse) {
   y += 8;
 
   // Total estimated cost
-  const totalCost = trip.destinations.reduce((sum, d) => sum + d.estimatedTotal.realistic, 0);
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0);
-  doc.text(`Estimated Total: $${totalCost.toLocaleString()}`, margin, y);
+  doc.text(totalLabel(trip.decision), margin, y);
   y += 10;
+
+  doc.setFontSize(9);
+  const notice = doc.splitTextToSize(estimateNotice(trip) + " No reservations made.", contentWidth);
+  doc.text(notice, margin, y);
+  y += 4 * notice.length + 4;
 
   // Each destination
   trip.destinations.forEach((dest) => {
@@ -64,13 +82,13 @@ export function downloadTripPDF(trip: TripResponse) {
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(100);
-    doc.text(`${dest.daysAllocated} days | Est. $${dest.estimatedTotal.realistic.toLocaleString()} | Fit: ${Math.round(dest.scores.tripFitScore * 100)}%`, margin, y);
+    doc.text(`${dest.daysAllocated} days`, margin, y);
     y += 5;
 
     // Why this destination
     doc.setFontSize(9);
     doc.setTextColor(60);
-    const whyLines = doc.splitTextToSize(dest.whyThisDestination, contentWidth);
+    const whyLines = doc.splitTextToSize(dest.nepalWarnings?.join(" ") || dest.whyThisDestination, contentWidth);
     checkPageBreak(whyLines.length * 4 + 10);
     doc.text(whyLines, margin, y);
     y += whyLines.length * 4 + 4;
@@ -97,7 +115,7 @@ export function downloadTripPDF(trip: TripResponse) {
         doc.setFontSize(8);
         doc.setFont("helvetica", "normal");
         doc.setTextColor(60);
-        const itemText = `${item.timeSlot}  ${item.title} — $${item.estimatedCost}`;
+        const itemText = `${item.timeSlot}  ${item.title}`;
         doc.text(itemText, margin + 4, y);
         y += 3.5;
 
@@ -111,24 +129,6 @@ export function downloadTripPDF(trip: TripResponse) {
       });
       y += 3;
     });
-
-    // Budget breakdown
-    checkPageBreak(20);
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(0);
-    doc.text("Budget Breakdown", margin, y);
-    y += 5;
-
-    dest.budgetBreakdown.forEach((item) => {
-      checkPageBreak(6);
-      doc.setFontSize(8);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(60);
-      doc.text(`${item.label}: $${item.amount.realistic}${item.perDay ? "/day" : ""}`, margin + 4, y);
-      y += 3.5;
-    });
-    y += 4;
 
     // Accommodations
     if (dest.accommodations.length > 0) {
@@ -144,7 +144,7 @@ export function downloadTripPDF(trip: TripResponse) {
         doc.setFontSize(8);
         doc.setFont("helvetica", "normal");
         doc.setTextColor(60);
-        doc.text(`${acc.name} (${acc.type}) — $${acc.pricePerNight}/night${acc.neighborhood ? ` — ${acc.neighborhood}` : ""}`, margin + 4, y);
+        doc.text(`${acc.name} (${acc.type}) · check price${acc.neighborhood ? ` — ${acc.neighborhood}` : ""}`, margin + 4, y);
         y += 3.5;
       });
       y += 4;

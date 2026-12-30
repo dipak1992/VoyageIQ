@@ -80,10 +80,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       id: inquiry.id,
-      message: `Your inquiry for ${trek.name} has been submitted. A local guide will contact you within 24 hours.`,
+      message: `Your inquiry for ${trek.name} has been submitted. No booking has been made.`,
     });
-  } catch (error) {
-    console.error("Trek inquiry error:", error);
+  } catch {
+    console.error("Trek inquiry error");
     return NextResponse.json(
       { error: "Failed to submit inquiry. Please try again." },
       { status: 500 }

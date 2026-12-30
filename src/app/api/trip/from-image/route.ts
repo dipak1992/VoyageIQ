@@ -1,3 +1,7 @@
+import { environment } from "@/lib/environment";
+import { previewSchema } from "@/lib/snap/analysis";
+import { hasNepalEvidence, nepalClarification, nepalLocation } from "@/lib/nepal/identity";
+import { optionalLocation, photoForAnalysis } from "@/lib/snap/photo";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -7,28 +11,7 @@ import { analyseWithGoogleVision, buildGoogleVisionContext } from "@/lib/ai/goog
 
 export const maxDuration = 60;
 
-// Cost-of-living calibration per region (USD/day budget baseline)
-const BUDGET_CALIBRATION: Record<string, number> = {
-  // Budget destinations
-  nepal: 45, vietnam: 55, cambodia: 50, indonesia: 60, india: 50,
-  myanmar: 50, laos: 45, bangladesh: 40, pakistan: 45, ethiopia: 40,
-  // Mid-range
-  thailand: 80, malaysia: 70, morocco: 75, jordan: 90, turkey: 85,
-  mexico: 90, colombia: 80, peru: 75, portugal: 110, spain: 120,
-  greece: 110, czech: 100, poland: 85, hungary: 90, croatia: 110,
-  "south africa": 85,
-  // Premium
-  japan: 160, south_korea: 140, singapore: 200, australia: 220,
-  "new zealand": 200, france: 200, germany: 170, italy: 160,
-  uk: 200, switzerland: 280, norway: 250, sweden: 220, denmark: 230,
-  iceland: 260, uae: 200, usa: 200, canada: 180,
-};
 
-function getBaseBudget(country: string, days: number): number {
-  const key = country.toLowerCase().replace(/\s+/g, "_");
-  const daily = BUDGET_CALIBRATION[key] ?? BUDGET_CALIBRATION[country.toLowerCase()] ?? 150;
-  return daily * days;
-}
 
 // ── GPS helpers ────────────────────────────────────────────
 
@@ -41,21 +24,8 @@ interface GpsLocation {
   lng: number;
 }
 
-async function extractGps(buffer: Buffer): Promise<{ lat: number; lng: number } | null> {
-  try {
-    const exifr = await import("exifr");
-    const gps = await exifr.gps(buffer);
-    if (gps?.latitude && gps?.longitude) {
-      return { lat: gps.latitude, lng: gps.longitude };
-    }
-    return null;
-  } catch (err) {
-    console.warn("[SnapTrip] GPS extraction failed (non-critical):", err instanceof Error ? err.message : err);
-    return null;
-  }
-}
-
 async function reverseGeocode(lat: number, lng: number): Promise<GpsLocation | null> {
+  if (!environment().production) return null;
   try {
     const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&addressdetails=1&zoom=14`;
     const res = await fetch(url, {
@@ -90,7 +60,7 @@ async function reverseGeocode(lat: number, lng: number): Promise<GpsLocation | n
 }
 
 // ── Enhanced ImageAnalysis type ──────────────────────────────
-export interface ImageAnalysis {
+interface ImageAnalysis {
   imageType: "real_photo" | "screenshot" | "ai_generated" | "illustration" | "map";
   confidence: "high" | "medium" | "low";
   confidenceScore: number; // 0-100 numeric confidence
@@ -168,34 +138,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No image provided" }, { status: 400 });
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    const base64 = buffer.toString("base64");
-
-    const validTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"] as const;
-    type ValidMediaType = typeof validTypes[number];
-
-    function detectMediaType(buf: Buffer, mimeHint: string): ValidMediaType {
-      if (buf[0] === 0x89 && buf[1] === 0x50) return "image/png";
-      if (buf[0] === 0xFF && buf[1] === 0xD8) return "image/jpeg";
-      if (buf[0] === 0x47 && buf[1] === 0x49) return "image/gif";
-      if (buf[0] === 0x52 && buf[1] === 0x49 && buf[8] === 0x57 && buf[9] === 0x45) return "image/webp";
-      if (validTypes.includes(mimeHint as ValidMediaType)) return mimeHint as ValidMediaType;
-      return "image/jpeg";
-    }
-
-    const mediaType = detectMediaType(buffer, file.type);
-
-    if (!base64 || base64.length < 100) {
-      return NextResponse.json({ error: "Invalid image file. Please try a different photo." }, { status: 400 });
-    }
-
-    // Phase 1: GPS + Google Vision run first, then OpenAI receives all evidence.
-    const gpsPromise = (async () => {
-      const coords = await extractGps(buffer);
-      const location = coords ? await reverseGeocode(coords.lat, coords.lng) : null;
-      return { coords, location };
-    })();
+    const mediaType = "image/jpeg";
+    const image = await photoForAnalysis(file).catch(() => null);
+    if (!image) return NextResponse.json({ error: "Try a JPEG, PNG or WebP under 10 MB." }, { status: 400 });
+    const base64 = image.toString("base64");
+    const coords = optionalLocation(formData);
+    const gpsPromise = coords ? reverseGeocode(coords.lat, coords.lng) : Promise.resolve(null);
     const googleVisionPromise = analyseWithGoogleVision(base64);
 
     // Enhanced detection tracking
@@ -206,9 +154,7 @@ export async function POST(req: NextRequest) {
       finalScore: 0,
     };
 
-    const [gpsResult, googleVisionResult] = await Promise.all([gpsPromise, googleVisionPromise]);
-    const gpsCoords = gpsResult.coords;
-    const gpsLocation = gpsResult.location;
+    const [gpsLocation, googleVisionResult] = await Promise.all([gpsPromise, googleVisionPromise]);
     const googleVisionContext = buildGoogleVisionContext(googleVisionResult);
 
     const systemPrompt = `You are an expert travel destination analyst with deep knowledge of global geography, landmarks, architecture, cuisine, photography, and travel culture.
@@ -344,14 +290,22 @@ altLocations MUST have their own confidenceScore numbers.`;
         ],
         { model: AI_MODEL_FAST, maxTokens: 1800 }
       );
-    } catch (err) {
-      console.error("OpenAI image analysis failed:", err instanceof Error ? err.message : err);
+    } catch {
+      console.error("OpenAI image analysis failed");
       return NextResponse.json(
         {
           error: "We could not analyze this image right now. Please try again, or upload a clearer travel photo with a landmark, sign, or location tag.",
         },
         { status: 503 }
       );
+    }
+
+    if (!analysis?.rejected && (!analysis?.location?.country?.trim() ||
+        !Number.isInteger(analysis.suggestedDays) || analysis.suggestedDays < 1 || analysis.suggestedDays > 60 ||
+        !Array.isArray(analysis.activities) || !analysis.activities.every(a => typeof a === "string") ||
+        !Array.isArray(analysis.suggestedInterests) || !analysis.suggestedInterests.every(a => typeof a === "string") ||
+        typeof analysis.description !== "string" || !analysis.description.trim())) {
+      return NextResponse.json({ error: "Incomplete analysis. Please retry with a clearer source." }, { status: 422 });
     }
 
     // ── Ensure confidenceScore is a number ─────────────────────
@@ -361,12 +315,6 @@ altLocations MUST have their own confidenceScore numbers.`;
         analysis.confidence === "medium" ? 60 : 35;
     }
 
-    // ── Fill defaults for new fields if AI omitted them ─────────
-    analysis.detectedMood = analysis.detectedMood || "vibrant-daytime";
-    analysis.detectedSeason = analysis.detectedSeason || analysis.suggestedSeason || "summer";
-    analysis.detectedTimeOfDay = analysis.detectedTimeOfDay || "midday";
-    analysis.activityFocus = analysis.activityFocus || "city-exploration";
-
     // ── Handle rejected images ──────────────────────────────────
     if (analysis.rejected) {
       const reason = analysis.rejectionReason || "no_destination";
@@ -375,7 +323,6 @@ altLocations MUST have their own confidenceScore numbers.`;
         {
           error: message,
           rejectionReason: reason,
-          detectedContent: analysis.detectedContent,
         },
         { status: 422 }
       );
@@ -390,6 +337,16 @@ altLocations MUST have their own confidenceScore numbers.`;
         },
         { status: 422 }
       );
+    }
+
+    // Keep evidence from before GPS / landmark replacement. A different
+    // provider's country label cannot authorize a route recommendation.
+    if (nepalLocation(analysis.location) || nepalLocation(gpsLocation) ||
+        hasNepalEvidence(analysis.description, ...analysis.activities, googleVisionResult.bestGuessLabel,
+          ...googleVisionResult.landmarks.map(l => l.description)) ||
+        analysis.detectedText?.some?.(text => hasNepalEvidence(text)) ||
+        googleVisionResult.detectedText?.some(text => hasNepalEvidence(text))) {
+      return NextResponse.json({ error: nepalClarification }, { status: 422 });
     }
 
     // GPS override — trust GPS over visual guess
@@ -491,10 +448,7 @@ altLocations MUST have their own confidenceScore numbers.`;
       enhancedDetection.finalScore = analysis.confidenceScore;
     }
 
-    // Use cost-of-living calibrated budget
-    const calibratedDailyBudget = BUDGET_CALIBRATION[analysis.location.country.toLowerCase()] ?? analysis.suggestedBudgetPerDay ?? 150;
     const days = analysis.suggestedDays || 5;
-    const totalBudget = getBaseBudget(analysis.location.country, days);
 
     const specificDestination = [
       analysis.location.landmark,
@@ -502,30 +456,22 @@ altLocations MUST have their own confidenceScore numbers.`;
       analysis.location.city,
     ].filter(Boolean).join(", ");
 
+    const preview = previewSchema.parse(analysis);
+    if (nepalLocation(preview.location)) return NextResponse.json({ error: nepalClarification }, { status: 422 });
+    preview.altLocations = preview.altLocations?.filter(place => !nepalLocation(place));
     // Track snap usage
     if (userId) {
       prisma.user.update({ where: { id: userId }, data: { snapTripsUsed: { increment: 1 } } }).catch(() => {});
     }
 
     return NextResponse.json({
-      analysis,
+      analysis: preview,
       gpsConfirmed: !!gpsLocation,
-      gpsCoords: gpsLocation ? { lat: gpsCoords!.lat, lng: gpsCoords!.lng } : null,
-      enhancedDetection,
-      googleVision: {
-        landmarkDetected: googleLandmark?.description ?? null,
-        landmarkConfidence: googleLandmark ? Math.round(googleLandmark.score * 100) : null,
-        bestGuessLabel: googleVisionResult.bestGuessLabel,
-        webEntities: googleVisionResult.webEntities.slice(0, 5).map((e) => e.description),
-        detectedText: googleVisionResult.detectedText.slice(0, 5),
-        hasResults: googleVisionResult.hasResults,
-      },
+      enhancedDetection: { upgraded: enhancedDetection.upgraded },
       prefill: {
         destinationCountry: analysis.location.country,
         specificDestination,
         days,
-        budget: totalBudget,
-        dailyBudget: calibratedDailyBudget,
         travelerType:
           analysis.bestFor === "couple" ? "couple" :
           analysis.bestFor === "family" ? "family" :
@@ -535,10 +481,8 @@ altLocations MUST have their own confidenceScore numbers.`;
         season: (["spring", "summer", "fall", "winter"].includes(analysis.detectedSeason || analysis.suggestedSeason || "") ? (analysis.detectedSeason || analysis.suggestedSeason) : "summer"),
       },
     });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    const stack = err instanceof Error ? err.stack : undefined;
-    console.error("Image analysis error:", { message, stack, name: err instanceof Error ? err.name : "unknown" });
+  } catch {
+    console.error("Image analysis error");
     return NextResponse.json({ error: "Something went wrong while analyzing your image. Please try again." }, { status: 500 });
   }
 }

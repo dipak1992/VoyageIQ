@@ -1,19 +1,15 @@
+import {AvailabilityProvider} from "@/components/availability";
+import {enabled} from "@/lib/flights/config";
+import { environment } from "@/lib/environment";
+import { PUBLIC_ORIGIN } from "@/lib/public-url";
 import type { Metadata } from "next";
-import { Inter, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/components/layout/providers";
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const archivo = localFont({ src: "./fonts/archivo.woff2", variable: "--font-st", weight: "100 900", display: "swap" });
+const inter = localFont({ src: "./fonts/inter.woff2", variable: "--font-sans", weight: "100 900", preload:false });
+const geistMono = localFont({ src: "./fonts/geist-mono.woff2", variable: "--font-geist-mono", weight: "100 900", preload:false });
 
 export const metadata: Metadata = {
   title: {
@@ -21,19 +17,19 @@ export const metadata: Metadata = {
     template: "%s | SnapTrip",
   },
   description:
-    "Turn travel inspiration into realistic, budget-aware trip plans with confidence scores, cost checks, and Nepal trekking intelligence.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com"),
+    "Turn travel inspiration into realistic, budget-aware trip plans with planning estimates, cost checks, and Nepal trekking intelligence.",
+  metadataBase: new URL(PUBLIC_ORIGIN),
   openGraph: {
-    title: "SnapTrip — Snap a Photo. Check If the Trip Works.",
-    description: "Upload any travel photo. SnapTrip checks cost, ease, season, and fit, then builds a realistic plan you can save.",
+    title: "SnapTrip — Check your trip budget",
+    description: "See your group’s estimated total, what you’ve paid and what’s missing before you book.",
     siteName: "SnapTrip",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "SnapTrip — Snap a Photo. Check If the Trip Works.",
-    description: "Upload any travel photo. SnapTrip checks cost, ease, season, and fit before you plan.",
+    title: "SnapTrip — Check your trip budget",
+    description: "See your group’s estimated total, what you’ve paid and what’s missing before you book.",
   },
   appleWebApp: {
     capable: true,
@@ -47,13 +43,21 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const env = environment();
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Providers>{children}</Providers>
+        {(env.staging || env.ai === "synthetic") && (
+          <div data-synthetic-travel className="bg-amber-100 px-3 py-1 text-center text-xs font-bold text-amber-950">
+            SYNTHETIC TRAVEL DATA · Demo only. Prices and recommendations are illustrative.
+          </div>
+        )}
+        <AvailabilityProvider flights={enabled()} photo={env.ai!=="off"}>
+          <Providers journey={!env.production} synthetic={env.ai === "synthetic"}>{children}</Providers>
+        </AvailabilityProvider>
       </body>
     </html>
   );

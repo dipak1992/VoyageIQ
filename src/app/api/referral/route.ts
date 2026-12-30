@@ -1,3 +1,4 @@
+import { environment } from "@/lib/environment";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +17,7 @@ export async function GET(req: NextRequest) {
 
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
+  if (user.tripCredits < 0) return NextResponse.json({error:"Contact support for a credit balance review."}, {status:409});
   // Auto-generate referral code if user doesn't have one
   if (!user.referralCode) {
     const code = `snap_${payload.id.slice(0, 8)}_${Date.now().toString(36)}`;
@@ -26,7 +28,7 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://snaptripai.com";
+  const baseUrl = environment().origin;
   const referralUrl = `${baseUrl}/auth/signup?ref=${user.referralCode}`;
 
   // Count how many users were referred

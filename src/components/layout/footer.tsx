@@ -1,4 +1,5 @@
 "use client";
+import { useSyntheticTravel } from "@/components/synthetic-travel";
 
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
@@ -6,10 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
   Sparkles,
   Camera,
-  Shield,
-  Globe,
-  Zap,
-  Star,
 } from "lucide-react";
 
 // ─── Social Icons (inline SVGs for smaller bundle) ────────────────
@@ -47,6 +44,7 @@ function IconYouTube({ className }: { className?: string }) {
 
 // ─── Footer Component ─────────────────────────────────────────────
 export function Footer() {
+  const synthetic = useSyntheticTravel();
   return (
     <footer className="border-t border-slate-100 bg-gradient-to-b from-slate-50/80 to-white">
       {/* ── CTA Block ── */}
@@ -59,7 +57,7 @@ export function Footer() {
               Ready to plan your next adventure?
             </h3>
             <p className="text-white/80 text-sm sm:text-base mb-6 max-w-lg mx-auto">
-              Join thousands of travelers using AI to create perfect itineraries in seconds.
+              Explore a destination and draft a day-by-day itinerary.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link href="/auth/signup">
@@ -93,7 +91,7 @@ export function Footer() {
           <div className="lg:col-span-1">
             <Logo size="sm" />
             <p className="mt-3 text-[13px] text-slate-500 leading-relaxed max-w-[240px]">
-              AI-powered travel planning that actually works. Personalized itineraries, budgets, and local tips in seconds.
+              Draft an itinerary with suggested activities and cost estimates.
             </p>
             {/* Social icons */}
             <div className="mt-5 flex items-center gap-3">
@@ -177,8 +175,8 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5">
               <li>
-                <Link href="/plan/Nepal" className="text-[13px] text-slate-600 hover:text-slate-900 transition-colors">
-                  Nepal Planner
+                <Link href="/nepal" className="text-[13px] text-slate-600 hover:text-slate-900 transition-colors">
+                  Nepal Guides
                 </Link>
               </li>
               <li>
@@ -238,63 +236,10 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Column 5: Newsletter */}
           <div>
-            <h4 className="mb-4 text-[12px] font-bold uppercase tracking-[0.08em] text-slate-500">
-              Stay Inspired
-            </h4>
-            <p className="text-[13px] text-slate-500 mb-3 leading-relaxed">
-              Weekly AI travel tips and destination inspiration.
-            </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                // Newsletter signup — can integrate with email service later
-              }}
-              className="flex gap-2"
-            >
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="flex-1 min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-300 transition-all"
-              />
-              <button
-                type="submit"
-                className="shrink-0 rounded-lg bg-slate-900 px-3 py-2 text-[12px] font-semibold text-white hover:bg-slate-800 transition-colors"
-              >
-                Join
-              </button>
-            </form>
-            <p className="mt-2 text-[11px] text-slate-400">
-              Join 2,400+ travelers. No spam, ever.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* ── Trust Bar ── */}
-      <div className="border-t border-slate-100">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6">
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-[12px] sm:text-[13px] text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <Shield className="h-3.5 w-3.5 text-emerald-500" />
-              Secure & Private
-            </span>
-            <span className="hidden sm:inline text-slate-200">·</span>
-            <span className="flex items-center gap-1.5">
-              <Globe className="h-3.5 w-3.5 text-blue-500" />
-              Realistic Trip Checks
-            </span>
-            <span className="hidden sm:inline text-slate-200">·</span>
-            <span className="flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-amber-500" />
-              12,800+ Trips Planned
-            </span>
-            <span className="hidden sm:inline text-slate-200">·</span>
-            <span className="flex items-center gap-1.5">
-              <Star className="h-3.5 w-3.5 text-yellow-500" />
-              4.8/5 Rating
-            </span>
+            <h3 className="mb-3 font-semibold">Plan with care</h3>
+            <p className="text-sm text-slate-600">Costs and activities are suggestions. Check details directly before booking.</p>
+            <Link href="/destinations" className="mt-3 inline-block text-sm font-semibold text-blue-700">Destination guides →</Link>
           </div>
         </div>
       </div>
@@ -307,7 +252,7 @@ export function Footer() {
               &copy; {new Date().getFullYear()} SnapTrip AI. All rights reserved.
             </p>
             <p className="text-[12px] text-slate-400">
-              Powered by OpenAI · Payments secured by Stripe
+              {synthetic ? "Demo only · Live AI and payments disabled" : "Powered by OpenAI · Payments secured by Stripe"}
             </p>
           </div>
         </div>

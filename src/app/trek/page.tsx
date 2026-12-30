@@ -1,3 +1,4 @@
+import { publicUrl } from "@/lib/public-url";
 import Link from "next/link";
 import Image from "next/image";
 import { NEPAL_TREKS, type Trek } from "@/lib/nepal/treks";
@@ -7,17 +8,19 @@ import { Mountain, Clock, DollarSign, Sparkles, Flame } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Nepal Trekking Routes — Complete Guide to 15 Himalayan Treks | SnapTrip",
+  title: "Nepal Trekking Routes — Complete Guide to 15 Himalayan Treks",
   description:
-    "Compare all 15 major Nepal trekking routes — Everest Base Camp, Annapurna Circuit, Manaslu, Dolpo and more. Filter by difficulty, duration and cost. Plan your perfect Himalayan trek free.",
+    "Compare all 15 major Nepal trekking routes — Everest Base Camp, Annapurna Circuit, Manaslu, Dolpo and more. Review listed difficulty, duration and cost.",
+  alternates: { canonical: publicUrl(`/trek`) },
   openGraph: {
+    url: publicUrl(`/trek`),
     title: "Nepal Trekking Routes — 15 Himalayan Treks Compared | SnapTrip",
     description:
       "Compare all 15 major Nepal trekking routes by difficulty, duration, cost and altitude. Plan your trek free.",
     type: "website",
     images: [
       {
-        url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=630&fit=crop",
+        url: "/art/summit.svg",
         width: 1200,
         height: 630,
       },
@@ -26,33 +29,33 @@ export const metadata: Metadata = {
 };
 
 const TREK_IMAGES: Record<string, string> = {
-  ebc: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=400&fit=crop",
+  ebc: "/art/summit.svg",
   "annapurna-circuit":
-    "https://images.unsplash.com/photo-1519197924294-4ba991a11128?w=600&h=400&fit=crop",
+    "/art/summit.svg",
   langtang:
-    "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&h=400&fit=crop",
+    "/art/summit.svg",
   "upper-mustang":
-    "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=600&h=400&fit=crop",
+    "/art/summit.svg",
   "pokhara-chitwan":
-    "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=600&h=400&fit=crop",
+    "/art/river.svg",
   manaslu:
-    "https://images.unsplash.com/photo-1519677100203-a0e668c92439?w=600&h=400&fit=crop",
-  abc: "https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=600&h=400&fit=crop",
+    "/art/summit.svg",
+  abc: "/art/river.svg",
   "mardi-himal":
-    "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=600&h=400&fit=crop",
+    "/art/summit.svg",
   gokyo:
-    "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&h=400&fit=crop",
+    "/art/summit.svg",
   "three-passes":
-    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=600&h=400&fit=crop",
+    "/art/summit.svg",
   kanchenjunga:
-    "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600&h=400&fit=crop",
+    "/art/summit.svg",
   "tsum-valley":
-    "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&h=400&fit=crop",
-  rara: "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?w=600&h=400&fit=crop",
+    "/art/summit.svg",
+  rara: "/art/summit.svg",
   "poon-hill":
-    "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=600&h=400&fit=crop",
+    "/art/summit.svg",
   "upper-dolpo":
-    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400&fit=crop",
+    "/art/summit.svg",
 };
 
 const DIFFICULTY_META: Record<
@@ -89,7 +92,7 @@ export default function TrekIndexPage() {
       <div className="relative bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 py-20 px-4 text-center overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <Image
-            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1400&h=600&fit=crop"
+            src="/art/summit.svg"
             alt="Nepal Himalayas"
             fill
             className="object-cover"
@@ -106,24 +109,22 @@ export default function TrekIndexPage() {
           <p className="text-lg text-slate-300 mb-8 max-w-2xl mx-auto">
             Complete guides to every major Nepal trek — from beginner-friendly
             Poon Hill to the extreme Upper Dolpo. Compare duration, altitude,
-            cost and difficulty to find your perfect route.
+            cost and difficulty before checking personal suitability.
           </p>
-          <Link href="/plan/Nepal">
+          <Link href="/nepal#quiz">
             <Button
               size="lg"
-              className="bg-emerald-500 hover:bg-emerald-400 text-white font-semibold"
+              className="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold"
             >
               <Sparkles className="mr-2 h-4 w-4" />
-              Plan My Nepal Trek Free
+              Compare Nepal routes
             </Button>
           </Link>
             <div className="mt-4 flex items-center justify-center gap-3">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs text-white font-medium">
                 🏔️ 15 routes · Free to explore
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/30 backdrop-blur px-3 py-1 text-xs text-white font-medium">
-                🔥 2,340+ treks planned this year
-              </span>
+
             </div>
         </div>
       </div>
@@ -178,31 +179,31 @@ export default function TrekIndexPage() {
 
                         <div className="grid grid-cols-3 gap-3 text-center border-t pt-4">
                           <div>
-                            <div className="flex items-center justify-center gap-0.5 text-slate-400 text-xs mb-0.5">
+                            <div className="flex items-center justify-center gap-0.5 text-slate-600 text-xs mb-0.5">
                               <Clock className="h-3 w-3" />
                             </div>
                             <p className="font-semibold text-slate-800 text-sm">
                               {trek.durationDays.min}–{trek.durationDays.max}d
                             </p>
-                            <p className="text-slate-400 text-xs">days</p>
+                            <p className="text-slate-600 text-xs">days</p>
                           </div>
                           <div>
-                            <div className="flex items-center justify-center text-slate-400 text-xs mb-0.5">
+                            <div className="flex items-center justify-center text-slate-600 text-xs mb-0.5">
                               <Mountain className="h-3 w-3" />
                             </div>
                             <p className="font-semibold text-slate-800 text-sm">
                               {trek.maxAltitudeM.toLocaleString()}
                             </p>
-                            <p className="text-slate-400 text-xs">meters</p>
+                            <p className="text-slate-600 text-xs">meters</p>
                           </div>
                           <div>
-                            <div className="flex items-center justify-center text-slate-400 text-xs mb-0.5">
+                            <div className="flex items-center justify-center text-slate-600 text-xs mb-0.5">
                               <DollarSign className="h-3 w-3" />
                             </div>
                             <p className="font-semibold text-slate-800 text-sm">
                               ${trek.costUSD.min}+
                             </p>
-                            <p className="text-slate-400 text-xs">USD</p>
+                            <p className="text-slate-600 text-xs">USD</p>
                           </div>
                         </div>
                       </div>
@@ -217,23 +218,22 @@ export default function TrekIndexPage() {
 
       {/* Bottom CTA */}
       <div className="bg-gradient-to-r from-slate-900 to-emerald-900 py-16 px-4 text-center">
-        <span className="inline-block bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
-          AI-Powered Nepal Planning
+        <span className="inline-block bg-emerald-800 text-white text-xs font-bold px-3 py-1 rounded-full mb-4">
+          Nepal route directory
         </span>
         <h2 className="text-3xl font-bold text-white mb-3">
           Not sure which trek to choose?
         </h2>
         <p className="text-slate-300 mb-8 max-w-md mx-auto">
-          Tell SnapTrip your days, budget and fitness — we&apos;ll match you to
-          the perfect Nepal trek with a complete day-by-day itinerary.
+          Review routes by duration and season. Personal fitness and altitude tolerance are unverified.
         </p>
-        <Link href="/plan/Nepal">
+        <Link href="/nepal#quiz">
           <Button
             size="lg"
-            className="bg-emerald-500 hover:bg-emerald-400 text-white font-semibold"
+            className="bg-emerald-800 hover:bg-emerald-900 text-white font-semibold"
           >
             <Sparkles className="mr-2 h-4 w-4" />
-            Find My Perfect Trek
+            Compare routes
           </Button>
         </Link>
       </div>

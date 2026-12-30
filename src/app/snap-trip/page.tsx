@@ -1,9 +1,18 @@
 "use client";
+import {useAvailability,PlanningOptions} from "@/components/availability";
+import { useSyntheticTravel } from "@/components/synthetic-travel";
+import { note, saveRequest, start, attempt } from "@/lib/measurement/browser";
+
+import { useCosts, CostFields } from "@/components/planner/cost-fields";
+import { BudgetBreakdown } from "@/components/trip/budget-breakdown";
+
+import { ShareModal } from "@/components/trip/share-modal";
+import { PhotoNotice } from "@/components/photo-notice";
+import { drafts } from "@/lib/browser-privacy";
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useUserPlan } from "@/hooks/use-user-plan";
-import posthog from "posthog-js";
+
 import { useTrip } from "@/hooks/use-trip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,24 +21,22 @@ import { UpgradeGate } from "@/components/upgrade-gate";
 import {
   Camera, Upload, Loader2, MapPin, Sparkles, ImageIcon,
   X, Lock, ArrowLeft, Compass, Bookmark, BookmarkCheck,
-  CheckCircle2, AlertCircle, HelpCircle, Eye, Link2,
+  CheckCircle2, AlertCircle, Link2,
   ArrowRight, Calendar, DollarSign, Hotel, Zap, Mountain,
   Settings2, RefreshCw, Globe, Utensils, Clock, Star,
   Sun, CloudRain, Sunrise, Moon, Share2,
 } from "lucide-react";
 import Link from "next/link";
 import type { TripInputData } from "@/types/trip";
-import { ShareExperiencePrompt } from "@/components/trip/share-experience-prompt";
 import { ReelsView } from "@/components/trip/reels-view";
-import type { ImageAnalysis } from "@/app/api/trip/from-image/route";
-import { resizeImage, extractClientGps } from "@/lib/snap/image-utils";
+import type { ImageAnalysis } from "@/lib/snap/analysis";
+import { photoForm } from "@/lib/snap/image-utils";
 
 interface Prefill {
   destinationCountry: string;
   specificDestination: string;
   days: number;
   budget: number;
-  dailyBudget: number;
   travelerType: string;
   interests: string[];
   travelPace: string;
@@ -73,17 +80,16 @@ function normalizeSeason(raw: string): TripInputData["season"] {
   return "summer"; // dry-season, monsoon, and unknown all map to summer
 }
 
-function buildTripInput(prefill: Prefill, analysis: ImageAnalysis, departureCity: string): TripInputData {
+function buildTripInput(prefill: Prefill, analysis: ImageAnalysis, departureCity: string, travelers: number, form: ReturnType<typeof useCosts>): TripInputData {
   return {
-    budget: Math.max(100, Math.min(100000, Math.round(prefill.budget || 500))),
-    currency: "USD",
-    days: Math.max(1, Math.min(60, Math.round(prefill.days || 5))),
+    budget: prefill.budget, currency: form.currency, days: prefill.days,
+    details: form.details, kids: form.kids, departureDate: form.date || undefined,
     travelerType: normalizeTravelerType(prefill.travelerType),
-    travelers: 1,
+    travelers,
     interests: prefill.interests?.length ? prefill.interests.slice(0, 10) : ["culture", "food"],
     travelPace: normalizePace(prefill.travelPace),
     season: normalizeSeason(prefill.season),
-    departureCity: departureCity.trim() || "New York",
+    departureCity: departureCity.trim(),
     destinationCountry: prefill.destinationCountry || analysis.location.country || "",
     specificDestination: prefill.specificDestination || analysis.location.city || "",
     flexibility: "moderate",
@@ -120,22 +126,8 @@ const DETECTING_STEPS = [
 ];
 
 // ── Badges ────────────────────────────────────────────────────
-function ConfidenceBadge({ level }: { level: "high" | "medium" | "low" }) {
-  if (level === "high") return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-      <CheckCircle2 className="h-3 w-3" /> High confidence
-    </span>
-  );
-  if (level === "medium") return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-      <AlertCircle className="h-3 w-3" /> Medium confidence
-    </span>
-  );
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-      <HelpCircle className="h-3 w-3" /> Low confidence
-    </span>
-  );
+function LocationNotice() {
+  return <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-800">Suggested location · verify</span>;
 }
 
 function EnhancedDetectionBadge() {
@@ -148,8 +140,8 @@ function EnhancedDetectionBadge() {
 
 function ImageTypeBadge({ type }: { type: ImageAnalysis["imageType"] }) {
   const map: Record<string, { label: string; emoji: string; color: string }> = {
-    real_photo:   { label: "Real Photo",   emoji: "📸", color: "bg-blue-100 text-blue-700" },
-    screenshot:   { label: "Screenshot",   emoji: "🤳", color: "bg-violet-100 text-violet-700" },
+    real_photo:   { label: "Real Photo",   emoji: "📸", color: "bg-blue-100 text-sea" },
+    screenshot:   { label: "Screenshot",   emoji: "🤳", color: "bg-violet-100 text-sea-deep" },
     ai_generated: { label: "AI Generated", emoji: "🎨", color: "bg-pink-100 text-pink-700" },
     illustration: { label: "Illustration", emoji: "🖼️", color: "bg-orange-100 text-orange-700" },
     map:          { label: "Map",          emoji: "🗺️", color: "bg-slate-100 text-slate-700" },
@@ -166,17 +158,16 @@ function ImageTypeBadge({ type }: { type: ImageAnalysis["imageType"] }) {
 function readHandoff() {
   if (typeof window === "undefined") return null;
   try {
-    const raw = sessionStorage.getItem("snapTripHandoff");
+    const raw = drafts.get("snapTripHandoff");
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (data.timestamp && Date.now() - data.timestamp > 10 * 60 * 1000) {
-      sessionStorage.removeItem("snapTripHandoff");
+      drafts.delete("snapTripHandoff");
       return null;
     }
     return data as {
       analysis: ImageAnalysis;
       prefill: Prefill;
-      previewDataUrl?: string;
       gpsConfirmed?: boolean;
       departureCity?: string;
     };
@@ -198,8 +189,13 @@ function TimeIcon({ time }: { time: string }) {
 }
 
 export default function SnapTripPage() {
+  return useAvailability().photo ? <AvailablePage/> : <PlanningOptions feature="Plan from a photo"/>;
+}
+function AvailablePage() {
+  const synthetic = useSyntheticTravel();
   const { user, loading: authLoading } = useAuth();
-  const { isPremium } = useUserPlan();
+
+  const gpsChoice = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const handoffProcessed = useRef(false);
 
@@ -214,13 +210,11 @@ export default function SnapTripPage() {
   const [analyzing, setAnalyzing] = useState(false);
 
   // GPS
-  const [clientGps, setClientGps] = useState<{ lat: number; lng: number } | null>(null);
-  const [gpsDetecting, setGpsDetecting] = useState(false);
   const [gpsConfirmed, setGpsConfirmed] = useState(false);
 
   // Enhanced detection (Google Vision fallback)
   const [enhancedDetection, setEnhancedDetection] = useState<{
-    used: boolean; upgraded: boolean; previousScore: number; finalScore: number;
+    upgraded: boolean;
   } | null>(null);
 
   // Analysis result
@@ -228,13 +222,22 @@ export default function SnapTripPage() {
   const [prefill, setPrefill] = useState<Prefill | null>(null);
   const [ogPreview, setOgPreview] = useState<{ title?: string; imageUrl?: string; siteName?: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const form = useCosts();
+  const [partySize, setPartySize] = useState("");
   const [departureCity, setDepartureCity] = useState("");
 
   // Trip state
-  const { trip, loading: generating, error: tripError, upgradeRequired, stage, generateTrip, reset } = useTrip();
+  const { trip, acceptTrip, loading: generating, error: tripError, upgradeRequired, stage, generateTrip, reset } = useTrip();
   const [tripReady, setTripReady] = useState(false);
   const [viewingTrip, setViewingTrip] = useState(false);
   const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!trip?.id) return;
+    let current = true;
+    fetch("/api/trip/save?tripId=" + encodeURIComponent(trip.id))
+      .then(r => r.json()).then(data => { if (current) setSaved(!!data.saved); }).catch(() => {});
+    return () => { current = false; };
+  }, [trip?.id]);
   const [saving, setSaving] = useState(false);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [showReels, setShowReels] = useState(false);
@@ -265,16 +268,8 @@ export default function SnapTripPage() {
     }
   }, [trip, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Post-signup: auto-show or re-generate
-  useEffect(() => {
-    if (!user) return;
-    if (trip) { setViewingTrip(true); return; }
-    if (analysis && prefill && !generating) {
-      generateTrip(buildTripInput(prefill, analysis, departureCity));
-    }
-  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // ── File select — auto-triggers analysis for instant feel ────
+  useEffect(()=>()=>{if(preview?.startsWith("blob:")) URL.revokeObjectURL(preview);},[preview]);
+  // Selection stays on device until the traveler requests analysis.
   const handleFileSelect = useCallback(async (f: File) => {
     if (!f.type.startsWith("image/")) { setError("Please upload an image file (JPG, PNG, WebP)"); return; }
     if (f.size > 10 * 1024 * 1024) { setError("Image must be under 10MB"); return; }
@@ -282,47 +277,13 @@ export default function SnapTripPage() {
     setPreview(URL.createObjectURL(f));
     setFile(f);
     setAnalysis(null); setPrefill(null); setError(null);
-    setClientGps(null); setGpsConfirmed(false);
+    setGpsConfirmed(false);
+    setPartySize(""); setDepartureCity("");
     reset(); setSaved(false);
     setTripReady(false); setViewingTrip(false);
     if (fileRef.current) fileRef.current.value = "";
 
-    // Start GPS extraction (non-blocking) and auto-analyze in parallel
-    setGpsDetecting(true);
-    extractClientGps(f).then((gps) => {
-      setClientGps(gps);
-      setGpsDetecting(false);
-    });
-
-    // Auto-start image analysis immediately (no extra click needed)
-    setAnalyzing(true);
-    posthog.capture("snap_trip_upload", { file_size_mb: +(f.size / 1024 / 1024).toFixed(2) });
-    try {
-      const resized = await resizeImage(f);
-      const formData = new FormData();
-      formData.append("image", resized);
-      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData, signal: AbortSignal.timeout(65_000) });
-      if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.error || "Failed to analyze image");
-      }
-      const data = await res.json();
-      setAnalysis(data.analysis);
-      setPrefill(data.prefill);
-      setGpsConfirmed(!!data.gpsConfirmed);
-      setEnhancedDetection(data.enhancedDetection ?? null);
-      // Only auto-generate trip if user is logged in (saves AI cost for anonymous)
-      if (data.prefill && user) {
-        generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
-      }
-    } catch (err) {
-      setError(err instanceof DOMException && err.name === "TimeoutError"
-        ? "Image analysis timed out. Please try again with a smaller or clearer image."
-        : err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setAnalyzing(false);
-    }
-  }, [reset, departureCity, generateTrip, user]);
+  }, [reset]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -334,14 +295,13 @@ export default function SnapTripPage() {
   const handleAnalyzePhoto = async () => {
     if (!file) return;
     setAnalyzing(true); setError(null);
-    posthog.capture("snap_trip_upload", { file_size_mb: +(file.size / 1024 / 1024).toFixed(2) });
 
+    const photoAttempt = attempt();
     try {
-      const resized = await resizeImage(file);
-      const formData = new FormData();
-      formData.append("image", resized);
-
-      const res = await fetch("/api/trip/from-image", { method: "POST", body: formData, signal: AbortSignal.timeout(65_000) });
+      start("photo");
+      const { formData } = await photoForm(file, gpsChoice.current);
+      note("photo_upload_started", {method:"photo"}, undefined, photoAttempt);
+      const res = await fetch("/api/trip/from-image", { method: "POST", redirect: "error", body: formData, signal: AbortSignal.timeout(65_000) });
       if (!res.ok) {
         const errData = await res.json();
         throw new Error(errData.error || "Failed to analyze image");
@@ -350,14 +310,12 @@ export default function SnapTripPage() {
       const data = await res.json();
       setAnalysis(data.analysis);
       setPrefill(data.prefill);
+      if (data.analysis && data.prefill) note("photo_analysis_completed", {method:"photo"}, undefined, photoAttempt);
       setGpsConfirmed(!!data.gpsConfirmed);
       setEnhancedDetection(data.enhancedDetection ?? null);
 
-      // Only auto-generate trip if user is logged in
-      if (data.prefill && user) {
-        generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
-      }
     } catch (err) {
+      note("photo_analysis_failed", {method:"photo",failure:err instanceof DOMException && err.name === "TimeoutError" ? "timeout" : "unavailable"}, undefined, photoAttempt);
       setError(err instanceof DOMException && err.name === "TimeoutError"
         ? "Image analysis timed out. Please try again with a smaller or clearer image."
         : err instanceof Error ? err.message : "Something went wrong");
@@ -370,9 +328,9 @@ export default function SnapTripPage() {
   const handleAnalyzeUrl = async () => {
     if (!urlInput.trim()) return;
     setUrlAnalyzing(true); setError(null);
-    posthog.capture("snap_trip_url", { url: urlInput.trim() });
 
     try {
+      start("link");
       const res = await fetch("/api/trip/from-url", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -386,10 +344,6 @@ export default function SnapTripPage() {
       setGpsConfirmed(!!data.gpsConfirmed);
       if (data.ogData) setOgPreview(data.ogData);
 
-      // Only auto-generate trip if user is logged in
-      if (data.prefill && user) {
-        generateTrip(buildTripInput(data.prefill, data.analysis, departureCity));
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -397,6 +351,7 @@ export default function SnapTripPage() {
     }
   };
 
+  const [shareOpen, setShareOpen] = useState(false);
   const [customizing, setCustomizing] = useState(false);
 
   const handleSettingsChange = (newPrefill: Prefill) => {
@@ -404,46 +359,44 @@ export default function SnapTripPage() {
     setTripReady(false);
     setViewingTrip(false);
     reset();
-    generateTrip(buildTripInput(newPrefill, analysis!, departureCity));
+
   };
 
   // ── Paid customization via /api/trip/customize ──────────────
   const handleCustomize = async (newPrefill: Prefill) => {
-    if (!analysis) return;
+    if (!analysis || !trip || customizing) return;
     setCustomizing(true);
-    setPrefill(newPrefill);
-    setTripReady(false);
-    reset();
-
+    setError(null);
     try {
-      const originalInput = buildTripInput(prefill!, analysis, departureCity);
+
       const adjustments: Partial<TripInputData> = {
         days: newPrefill.days,
         budget: newPrefill.budget,
-        travelPace: newPrefill.travelPace as TripInputData["travelPace"],
-        season: newPrefill.season as TripInputData["season"],
-        travelerType: newPrefill.travelerType as TripInputData["travelerType"],
+        travelPace: normalizePace(newPrefill.travelPace),
+        season: normalizeSeason(newPrefill.season),
+        travelerType: normalizeTravelerType(newPrefill.travelerType),
       };
 
       const res = await fetch("/api/trip/customize", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ originalInput, adjustments }),
+        body: JSON.stringify({ tripId: trip?.id, sequence: trip.rights?.sequence, confirmCredit: !!trip.rights?.creditRequired, adjustments }),
       });
 
       if (!res.ok) {
         const errData = await res.json();
         if (errData.upgradeRequired) {
           // Fallback: show upgrade prompt (shouldn't happen since gated)
-          setError("Upgrade to Pro to customize your trip.");
+          setError("Check your trip credits or membership to customize this trip.");
         } else {
           throw new Error(errData.error || "Failed to customize");
         }
         return;
       }
 
-      // Refresh the trip with the adjusted inputs after the premium check passes.
-      generateTrip(buildTripInput(newPrefill, analysis, departureCity));
+      acceptTrip(await res.json());
+      setPrefill(newPrefill);
+      setSaved(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Customization failed");
     } finally {
@@ -453,7 +406,7 @@ export default function SnapTripPage() {
 
   const handleSwitchLocation = (alt: { city: string; country: string }) => {
     if (!analysis || !prefill) return;
-    const updated = { ...analysis, location: { ...analysis.location, city: alt.city, country: alt.country }, confidence: "high" as const, altLocations: [] };
+    const updated = { ...analysis, location: { ...analysis.location, city: alt.city, country: alt.country }, altLocations: [] };
     setAnalysis(updated);
     const newPrefill = { ...prefill, destinationCountry: alt.country, specificDestination: alt.city };
     handleSettingsChange(newPrefill);
@@ -463,57 +416,48 @@ export default function SnapTripPage() {
     if (!trip?.id || saving) return;
     setSaving(true);
     try {
-      const res = await fetch("/api/trip/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tripId: trip.id }) });
+      const res = await saveRequest(trip.id, { tripId: trip.id });
       if (res.ok) setSaved((await res.json()).saved);
     } catch { /* silent */ } finally { setSaving(false); }
   };
 
   const clearAll = () => {
+    form.setDetails({});
+    form.setDate("");
+    form.setKids(0);
     setFile(null); setPreview(null); setUrlInput("");
     setAnalysis(null); setPrefill(null); setOgPreview(null); setError(null);
-    setClientGps(null); setGpsDetecting(false); setGpsConfirmed(false);
+    setGpsConfirmed(false);
+    setPartySize(""); setDepartureCity("");
     reset(); setSaved(false);
     setTripReady(false); setViewingTrip(false);
   };
 
-  // Read handoff from sessionStorage on client mount (useEffect guarantees client-side)
+  // Read handoff from drafts on client mount (useEffect guarantees client-side)
   // This replaces the old useState initializer which failed during SSR hydration
   useEffect(() => {
-    if (handoffProcessed.current) return;
+    if (authLoading || handoffProcessed.current) return;
     handoffProcessed.current = true;
 
     const h = readHandoff();
     if (h) {
-      sessionStorage.removeItem("snapTripHandoff");
+      drafts.delete("snapTripHandoff");
       setAnalysis(h.analysis);
       setPrefill(h.prefill);
-      if (h.previewDataUrl) setPreview(h.previewDataUrl);
       if (h.gpsConfirmed) setGpsConfirmed(true);
       if (h.departureCity) setDepartureCity(h.departureCity);
-      if (h.prefill && h.analysis) {
-        generateTrip(buildTripInput(h.prefill, h.analysis, h.departureCity || ""));
-      }
       return;
     }
 
-    // Legacy: post-login resume from localStorage
-    if (user) {
-      const stored = localStorage.getItem("snapTripPrefill");
-      if (stored) {
-        try {
-          const data = JSON.parse(stored);
-          setAnalysis(data.analysis); setPrefill(data.prefill);
-          if (data.departureCity) setDepartureCity(data.departureCity);
-          localStorage.removeItem("snapTripPrefill");
-          if (data.prefill) generateTrip(buildTripInput(data.prefill, data.analysis, data.departureCity || ""));
-        } catch { localStorage.removeItem("snapTripPrefill"); }
-      }
-    }
-  }, [user, generateTrip]);
+  }, [authLoading]);
 
   if (authLoading) return (
     <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="p-8 text-center">
+        <h1 className="text-3xl font-bold">Explore a destination from a photo</h1>
+        <p>Preview a possible location and review your budget before generating a trip.</p>
+        <Loader2 className="mx-auto mt-4 h-8 w-8 animate-spin text-primary" aria-label="Loading planner" />
+      </div>
     </div>
   );
 
@@ -522,6 +466,10 @@ export default function SnapTripPage() {
   // ══════════════════════════════════════════════════════════════
   if (trip && viewingTrip) {
     const dest = trip.destinations[0]; // Single trip — always show the first destination
+    const changesPlan = prefill && (prefill.days !== trip.input.days ||
+      normalizePace(prefill.travelPace) !== trip.input.travelPace ||
+      normalizeSeason(prefill.season) !== trip.input.season ||
+      normalizeTravelerType(prefill.travelerType) !== trip.input.travelerType);
     if (dest) return (
       <>
       {showReels && (
@@ -529,15 +477,15 @@ export default function SnapTripPage() {
           trip={trip}
           preview={preview}
           onClose={() => setShowReels(false)}
-          onShare={() => { /* TODO: share modal */ }}
+          onShare={() => { setShowReels(false); setShareOpen(true); }}
           onSave={handleSaveTrip}
           saved={saved}
         />
       )}
       <div className="mx-auto max-w-4xl px-4 py-8">
         {/* ── Top bar ────────────────────────────────────────────── */}
-        <div className="mb-6 flex items-center justify-between">
-          <Button variant="ghost" onClick={() => { setViewingTrip(false); clearAll(); }} className="text-slate-600">
+        <div className="mb-6 flex flex-wrap gap-2 items-center justify-between">
+          <Button variant="ghost" onClick={() => { setViewingTrip(false); clearAll(); }} className="text-ink-2">
             <ArrowLeft className="mr-2 h-4 w-4" /> Snap another photo
           </Button>
           <div className="flex items-center gap-2">
@@ -545,7 +493,7 @@ export default function SnapTripPage() {
               variant="outline"
               size="sm"
               onClick={() => setShowReels(true)}
-              className="text-violet-600 border-violet-200 hover:bg-violet-50"
+              className="text-violet-600 border-violet-200 hover:bg-sunk"
             >
               <svg className="mr-1.5 h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" /><line x1="2" y1="10" x2="22" y2="10" /><line x1="10" y1="2" x2="10" y2="10" /><polygon points="16 14 12 17 12 11" fill="currentColor" /></svg>
               Reels View
@@ -576,14 +524,14 @@ export default function SnapTripPage() {
           )}
           <div className="absolute top-4 left-4 flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/90 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
-              <Sparkles className="h-3 w-3" /> AI-Generated Trip
+              <Sparkles className="h-3 w-3" /> Suggested itinerary
             </span>
             {analysis && <ImageTypeBadge type={analysis.imageType} />}
           </div>
           <div className="absolute top-4 right-4 flex flex-col items-end gap-1.5">
             {gpsConfirmed
-              ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS Verified</span>
-              : analysis && <ConfidenceBadge level={analysis.confidence} />}
+              ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS area</span>
+              : analysis && <LocationNotice />}
             {enhancedDetection?.upgraded && <EnhancedDetectionBadge />}
           </div>
           <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8">
@@ -592,14 +540,6 @@ export default function SnapTripPage() {
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold text-white mb-2">{dest.name}</h1>
             <p className="text-white/70 leading-relaxed max-w-xl text-sm sm:text-base">{dest.explanation}</p>
-            {/* Conversion nudge for non-Pro users when enhanced detection was used */}
-            {enhancedDetection?.upgraded && !isPremium && (
-              <Link href="/pricing?checkout=pro_monthly&feature=enhanced_detection" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur px-3 py-1.5 text-xs font-medium text-white/90 hover:bg-white/25 transition-colors">
-                <Sparkles className="h-3 w-3 text-amber-300" />
-                Stronger photo clues found. Pro unlocks higher-volume planning and rewrites
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            )}
             {/* Mood/season/time tags */}
             {analysis && (
               <div className="mt-4 flex flex-wrap gap-2">
@@ -628,34 +568,25 @@ export default function SnapTripPage() {
           </div>
         </div>
 
+        <BudgetBreakdown trip={trip} />
+        <Link className="underline" href={`/trips/${trip.id}`}>Review all stops</Link>
+        {error && <p role="alert">{error}</p>}
         {/* ── Trip overview bar ──────────────────────────────────── */}
-        <div className="mb-6 rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="mb-6 rounded-2xl border border-line bg-white shadow-sm overflow-hidden">
           <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-slate-100">
             {[
-              { icon: <Calendar className="h-4 w-4 text-violet-600" />, bg: "bg-violet-50", val: `${dest.daysAllocated} days`, sub: "Duration" },
-              { icon: <DollarSign className="h-4 w-4 text-emerald-600" />, bg: "bg-emerald-50", val: `$${dest.estimatedTotal.realistic.toLocaleString()}`, sub: "Realistic cost" },
+              { icon: <Calendar className="h-4 w-4 text-violet-600" />, bg: "bg-sunk", val: `${dest.daysAllocated} days`, sub: "Duration" },
               { icon: <Zap className="h-4 w-4 text-amber-600" />, bg: "bg-amber-50", val: `${dest.itinerary.reduce((s, d) => s + d.items.length, 0)}`, sub: "Activities" },
-              { icon: <Hotel className="h-4 w-4 text-blue-600" />, bg: "bg-blue-50", val: `${Math.max(0, dest.daysAllocated - 1)}`, sub: "Hotel nights" },
+              { icon: <Hotel className="h-4 w-4" />, bg: "bg-sunk", val: trip.decision?.nights ?? "Unknown", sub: "Trip nights" },
             ].map((s) => (
               <div key={s.sub} className="flex items-center gap-3 p-4">
                 <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${s.bg} flex-shrink-0`}>{s.icon}</div>
                 <div>
-                  <div className="text-lg font-bold text-slate-900">{s.val}</div>
-                  <div className="text-xs text-slate-500">{s.sub}</div>
+                  <div className="text-lg font-bold text-ink">{s.val}</div>
+                  <div className="text-xs text-ink-2">{s.sub}</div>
                 </div>
               </div>
             ))}
-          </div>
-          {/* Budget tiers */}
-          <div className="border-t border-slate-100 px-4 py-3 bg-slate-50/50">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-500">Budget range:</span>
-              <div className="flex items-center gap-4">
-                <span className="text-emerald-700 font-medium">Budget ${dest.estimatedTotal.min.toLocaleString()}</span>
-                <span className="text-blue-700 font-medium">Realistic ${dest.estimatedTotal.realistic.toLocaleString()}</span>
-                <span className="text-violet-700 font-medium">Comfort ${dest.estimatedTotal.premium.toLocaleString()}</span>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -665,96 +596,34 @@ export default function SnapTripPage() {
             {[
               { icon: <Globe className="h-4 w-4" />, label: analysis.location.country, sub: "Country" },
               { icon: <MapPin className="h-4 w-4" />, label: analysis.location.region || analysis.location.city, sub: "Region" },
-              { icon: <Compass className="h-4 w-4" />, label: analysis.vibe || "Cultural", sub: "Vibe" },
+              { icon: <Compass className="h-4 w-4" />, label: analysis.vibe || "Unspecified", sub: "Vibe" },
               { icon: <Star className="h-4 w-4" />, label: analysis.bestFor || "Everyone", sub: "Best for" },
             ].map((item) => (
               <div key={item.sub} className="rounded-xl border border-slate-100 bg-white p-3">
-                <div className="flex items-center gap-2 text-slate-600 mb-1">{item.icon}<span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{item.sub}</span></div>
-                <p className="text-sm font-semibold text-slate-900 capitalize">{item.label}</p>
+                <div className="flex items-center gap-2 text-ink-2 mb-1">{item.icon}<span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{item.sub}</span></div>
+                <p className="text-sm font-semibold text-ink capitalize">{item.label}</p>
               </div>
             ))}
           </div>
         )}
 
-          {/* ── Shareable Trip Card ──────────────────────────────── */}
-          <div className="mb-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-pink-50 p-5">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <Share2 className="h-4 w-4 text-violet-600" />
-                <span className="text-sm font-bold text-slate-900">Share this trip</span>
-              </div>
-              <span className="text-xs text-slate-500">Help friends discover SnapTrip</span>
-            </div>
-            <div className="rounded-xl bg-white border border-slate-200 p-4 shadow-sm">
-              <div className="flex items-center gap-3">
-                {preview && (
-                  <img src={preview} alt="" className="h-16 w-16 rounded-lg object-cover shrink-0" />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold text-slate-900">{dest.name}</p>
-                  <p className="text-xs text-slate-500">{dest.daysAllocated} days · ~${dest.estimatedTotal.realistic.toLocaleString()}</p>
-                  <p className="text-[10px] text-violet-600 font-medium mt-0.5">Reality-checked with SnapTrip</p>
-                </div>
-              </div>
-            </div>
-            <div className="mt-3 grid grid-cols-4 gap-2">
-              <button
-                onClick={() => {
-                  const text = `Check out this ${dest.daysAllocated}-day trip to ${dest.name}! 🌍`;
-                  const url = window.location.href;
-                  window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`, "_blank");
-                }}
-                className="flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2.5 hover:bg-emerald-50 hover:border-emerald-200 transition-colors"
-              >
-                <span className="text-green-600 text-lg">💬</span>
-                <span className="text-[10px] font-medium text-slate-600">WhatsApp</span>
-              </button>
-              <button
-                onClick={() => {
-                  const text = `I just planned a ${dest.daysAllocated}-day trip to ${dest.name} with AI! 🌍`;
-                  const url = window.location.href;
-                  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, "_blank");
-                }}
-                className="flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2.5 hover:bg-sky-50 hover:border-sky-200 transition-colors"
-              >
-                <span className="text-lg">𝕏</span>
-                <span className="text-[10px] font-medium text-slate-600">Post</span>
-              </button>
-              <button
-                onClick={() => {
-                  const url = window.location.href;
-                  window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, "_blank");
-                }}
-                className="flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2.5 hover:bg-blue-50 hover:border-blue-200 transition-colors"
-              >
-                <span className="text-blue-600 text-lg">f</span>
-                <span className="text-[10px] font-medium text-slate-600">Share</span>
-              </button>
-              <button
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(window.location.href);
-                  } catch {}
-                }}
-                className="flex flex-col items-center gap-1 rounded-lg border border-slate-200 bg-white p-2.5 hover:bg-violet-50 hover:border-violet-200 transition-colors"
-              >
-                <span className="text-lg">🔗</span>
-                <span className="text-[10px] font-medium text-slate-600">Copy</span>
-              </button>
-            </div>
-          </div>
+        <Button variant="outline" className="mb-6" onClick={() => setShareOpen(true)}>
+          <Share2 className="mr-2 h-4 w-4" /> Share itinerary
+        </Button>
+        <ShareModal key={trip.id} isOpen={shareOpen} onClose={() => setShareOpen(false)}
+          tripId={trip.id} destinationName={dest.name} country={dest.country}
+          days={trip.input.days} trip={trip} />
 
         {/* ── Alt locations footnote ─────────────────────────────── */}
         {analysis?.altLocations && analysis.altLocations.length > 0 && (
-          <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center gap-2">
-            <span className="text-xs text-slate-500">AI also considered:</span>
+          <div className="mb-6 rounded-xl border border-line bg-paper p-3 flex items-center gap-2">
+            <span className="text-xs text-ink-2">AI also considered:</span>
             <div className="flex flex-wrap gap-1.5">
               {analysis.altLocations.map((alt, i) => (
                 <button key={i} onClick={() => handleSwitchLocation(alt)}
-                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-violet-300 hover:bg-violet-50 transition-colors">
+                  className="inline-flex items-center gap-1 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink-2 hover:border-violet-300 hover:bg-sunk transition-colors">
                   <MapPin className="h-2.5 w-2.5 text-slate-400" />
                   {alt.city}, {alt.country}
-                  <span className="text-slate-400">({alt.confidenceScore}%)</span>
                 </button>
               ))}
             </div>
@@ -765,39 +634,38 @@ export default function SnapTripPage() {
         {prefill && analysis && (
           <div className="mb-6">
             <UpgradeGate
-              isPremium={isPremium}
+              isPremium={!!trip.rights?.canModify}
               feature="trip customization"
               title="Customize Your Trip"
-              description="Pro members can adjust days, budget, travel pace, season & more — then regenerate a personalized itinerary."
+              description="Edit costs and dates for free in My Trips. A new itinerary may require a trip credit or membership."
             >
               <div className="rounded-2xl border border-violet-200 bg-white overflow-hidden">
-                <div className="flex items-center gap-2 p-4 border-b border-violet-100 bg-violet-50/50">
+                <div className="flex items-center gap-2 p-4 border-b border-violet-100 bg-sunk/50">
                   <Settings2 className="h-4 w-4 text-violet-600" />
-                  <span className="font-semibold text-sm text-slate-900">Customize your trip</span>
-                  <span className="text-[13px] text-slate-500">· adjust & regenerate</span>
+                  <span className="font-semibold text-sm text-ink">Customize your trip</span>
+                  <span className="text-[13px] text-ink-2">· {trip.rights?.creditRequired ? "uses one credit" : "adjust & regenerate"}</span>
                 </div>
                 <div className="p-4 space-y-4">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     <div className="space-y-1">
                       <label className="text-[13px] text-muted-foreground font-medium">Days</label>
                       <select value={prefill.days}
-                        onChange={(e) => { const d = Number(e.target.value); handleCustomize({ ...prefill, days: d, budget: d * (prefill.dailyBudget || 150) }); }}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
+                        onChange={(e) => { const d = Number(e.target.value); setPrefill({ ...prefill, days: d }); }}
+                        className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
                         {[2,3,4,5,6,7,8,9,10,12,14].map(d => <option key={d} value={d}>{d} days</option>)}
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[13px] text-muted-foreground font-medium">Budget (USD)</label>
-                      <input type="number" value={prefill.budget}
-                        onBlur={(e) => handleCustomize({ ...prefill, budget: Number(e.target.value) })}
+                      <label className="text-[13px] text-muted-foreground font-medium">Budget ({form.currency})</label>
+                      <input type="number" value={prefill.budget || ""} aria-label="Draft budget"
                         onChange={(e) => setPrefill({ ...prefill, budget: Number(e.target.value) })}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500" />
+                        className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500" />
                     </div>
                     <div className="space-y-1">
                       <label className="text-[13px] text-muted-foreground font-medium">Traveler</label>
                       <select value={prefill.travelerType}
-                        onChange={(e) => handleCustomize({ ...prefill, travelerType: e.target.value })}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
+                        onChange={(e) => setPrefill({ ...prefill, travelerType: e.target.value })}
+                        className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
                         <option value="solo">Solo</option>
                         <option value="couple">Couple</option>
                         <option value="family">Family</option>
@@ -807,8 +675,8 @@ export default function SnapTripPage() {
                     <div className="space-y-1">
                       <label className="text-[13px] text-muted-foreground font-medium">Pace</label>
                       <select value={prefill.travelPace}
-                        onChange={(e) => handleCustomize({ ...prefill, travelPace: e.target.value })}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
+                        onChange={(e) => setPrefill({ ...prefill, travelPace: e.target.value })}
+                        className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
                         <option value="relaxed">Relaxed</option>
                         <option value="moderate">Moderate</option>
                         <option value="packed">Packed</option>
@@ -817,8 +685,8 @@ export default function SnapTripPage() {
                     <div className="space-y-1">
                       <label className="text-[13px] text-muted-foreground font-medium">Season</label>
                       <select value={prefill.season}
-                        onChange={(e) => handleCustomize({ ...prefill, season: e.target.value })}
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
+                        onChange={(e) => setPrefill({ ...prefill, season: e.target.value })}
+                        className="w-full rounded-lg border border-line px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500">
                         <option value="spring">Spring</option>
                         <option value="summer">Summer</option>
                         <option value="fall">Fall</option>
@@ -826,14 +694,15 @@ export default function SnapTripPage() {
                       </select>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[13px] text-muted-foreground font-medium">Departure City</label>
-                      <input type="text" value={departureCity}
-                        onBlur={() => { if (departureCity.trim()) handleCustomize({ ...prefill }); }}
-                        onChange={(e) => setDepartureCity(e.target.value)}
-                        placeholder="e.g. New York"
-                        className="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm focus:ring-2 focus:ring-violet-500 focus:border-violet-500" />
+                      <p className="text-sm">From {trip.input.departureCity} · start a new plan to change origin.</p>
                     </div>
                   </div>
+                  <p className="text-sm">Draft changes only. To change just the budget, use Edit costs above without spending credit.</p>
+                  <Button type="button" disabled={!trip.rights?.canModify || customizing || !changesPlan || !(prefill.budget > 0)}
+                    onClick={() => handleCustomize(prefill)}>
+                    Generate changes · {trip.rights?.creditRequired ? "1 credit" : "included"}
+                  </Button>
+                  {error && <p role="alert">{error}</p>}
                   {customizing && (
                     <div className="flex items-center gap-2 text-sm text-violet-600">
                       <Loader2 className="h-4 w-4 animate-spin" /> Regenerating your customized trip...
@@ -848,22 +717,19 @@ export default function SnapTripPage() {
         {/* ── Accommodations ─────────────────────────────────────── */}
         {dest.accommodations && dest.accommodations.length > 0 && (
           <div className="mb-6">
-            <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-              <Hotel className="h-4 w-4 text-blue-600" /> Where to Stay
+            <h3 className="text-sm font-bold text-ink mb-3 flex items-center gap-2">
+              <Hotel className="h-4 w-4 text-sea" /> Where to Stay
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               {dest.accommodations.map((acc, i) => (
-                <div key={i} className="rounded-xl border border-slate-200 bg-white p-4">
+                <div key={i} className="rounded-xl border border-line bg-white p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="font-semibold text-sm text-slate-900">{acc.name}</p>
-                      <p className="text-[13px] text-slate-500 capitalize">{acc.type}{acc.neighborhood ? ` · ${acc.neighborhood}` : ""}</p>
+                      <p className="font-semibold text-sm text-ink">{acc.name}</p>
+                      <p className="text-[13px] text-ink-2 capitalize">{acc.type}{acc.neighborhood ? ` · ${acc.neighborhood}` : ""}</p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-blue-50 px-2.5 py-0.5 text-[13px] font-bold text-blue-700">
-                      ${acc.pricePerNight}/night
-                    </span>
                   </div>
-                  <p className="text-sm text-slate-600 mt-2 leading-relaxed">{acc.whyRecommended}</p>
+                  <p className="text-sm text-ink-2 mt-2 leading-relaxed">{acc.whyRecommended}</p>
                 </div>
               ))}
             </div>
@@ -873,18 +739,18 @@ export default function SnapTripPage() {
         {/* ── Restaurants ────────────────────────────────────────── */}
         {dest.restaurants && dest.restaurants.length > 0 && (
           <div className="mb-6">
-            <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <h3 className="text-sm font-bold text-ink mb-3 flex items-center gap-2">
               <Utensils className="h-4 w-4 text-orange-600" /> Where to Eat
             </h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {dest.restaurants.map((rest, i) => (
-                <div key={i} className="rounded-xl border border-slate-200 bg-white p-4">
+                <div key={i} className="rounded-xl border border-line bg-white p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="font-semibold text-sm text-slate-900">{rest.name}</p>
+                    <p className="font-semibold text-sm text-ink">{rest.name}</p>
                     <span className="shrink-0 text-[13px] text-amber-600 font-bold">{"$".repeat(rest.priceLevel)}</span>
                   </div>
-                  <p className="text-[13px] text-slate-500 mt-0.5 capitalize">{rest.cuisine} · {rest.meal}</p>
-                  <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{rest.whyRecommended}</p>
+                  <p className="text-[13px] text-ink-2 mt-0.5 capitalize">{rest.cuisine} · {rest.meal}</p>
+                  <p className="text-sm text-ink-2 mt-1.5 leading-relaxed">{rest.whyRecommended}</p>
                 </div>
               ))}
             </div>
@@ -893,67 +759,48 @@ export default function SnapTripPage() {
 
         {/* ── Day-by-day itinerary (vertical timeline) ──────────── */}
         <div className="mb-6">
-          <h3 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <h3 className="text-sm font-bold text-ink mb-3 flex items-center gap-2">
             <Calendar className="h-4 w-4 text-violet-600" /> Day-by-Day Itinerary
           </h3>
           <div className="space-y-4">
-            {dest.itinerary.map((day, dayIdx) => (
-              <details key={day.dayNumber} open={dayIdx === 0} className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm group/day">
-                <summary className="flex items-center gap-3 px-5 py-3.5 bg-slate-50 border-b border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors list-none">
+            {trip.destinations.flatMap(stop => stop.itinerary.map(day=>({...day,stop:stop.name}))).map((day, dayIdx) => (
+              <details key={day.id || day.dayNumber} open={dayIdx === 0} className="rounded-2xl border border-line bg-white overflow-hidden shadow-sm group/day">
+                <summary className="flex items-center gap-3 px-5 py-3.5 bg-paper border-b border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors list-none">
                   <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-pink-600 text-white text-sm font-bold flex-shrink-0">
                     {day.dayNumber}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4 className="font-bold text-slate-900 text-sm">{day.theme}</h4>
-                      {day.summary && <p className="text-[13px] text-slate-500 mt-0.5 line-clamp-1">{day.summary}</p>}
+                    <h4 className="font-bold text-ink text-sm">{day.stop} · {day.theme} {day.date}</h4>
+                      {day.summary && <p className="text-[13px] text-ink-2 mt-0.5 line-clamp-1">{day.summary}</p>}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[13px] text-slate-500 hidden sm:block">{day.items.length} activities</span>
+                      <span className="text-[13px] text-ink-2 hidden sm:block">{day.items.length} activities</span>
                     <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-open/day:rotate-90" />
                   </div>
                 </summary>
                 <div className="divide-y divide-slate-50">
                   {day.items.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-3 px-5 py-3.5 hover:bg-slate-50/50 transition-colors">
+                    <div key={idx} className="flex items-start gap-3 px-5 py-3.5 hover:bg-paper/50 transition-colors">
                       {/* Timeline connector */}
                       <div className="flex flex-col items-center shrink-0 w-20">
-                        <span className="text-[13px] font-mono text-slate-500 text-center">{item.timeSlot}</span>
+                        <span className="text-[13px] font-mono text-ink-2 text-center">{item.timeSlot}</span>
                         {idx < day.items.length - 1 && <div className="w-px h-6 bg-slate-200 mt-1" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline justify-between gap-2">
-                          <span className="font-semibold text-sm text-slate-900">{item.title}</span>
-                          <span className="shrink-0 text-[13px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${item.estimatedCost}</span>
+                          <span className="font-semibold text-sm text-ink">{item.title}</span>
                         </div>
-                        {item.description && <p className="text-sm text-slate-600 mt-0.5 leading-relaxed line-clamp-2">{item.description}</p>}
-                        {item.tip && <p className="text-[13px] text-slate-500 mt-1 flex items-start gap-1"><span>💡</span> {item.tip}</p>}
+                        {item.description && <p className="text-sm text-ink-2 mt-0.5 leading-relaxed line-clamp-2">{item.description}</p>}
+                        {item.tip && <p className="text-[13px] text-ink-2 mt-1 flex items-start gap-1"><span>💡</span> {item.tip}</p>}
                         {item.duration > 0 && <span className="inline-block mt-1 text-[11px] text-slate-400">{item.duration} min</span>}
                       </div>
                     </div>
                   ))}
                 </div>
-                {/* Day cost summary */}
-                <div className="border-t border-slate-100 bg-slate-50/50 px-5 py-2 flex items-center justify-between">
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Day {day.dayNumber} total</span>
-                  <span className="text-xs font-bold text-emerald-700">
-                    ~${day.items.reduce((sum, item) => sum + item.estimatedCost, 0).toLocaleString()}
-                  </span>
-                </div>
               </details>
             ))}
           </div>
         </div>
-
-        {/* ── Nepal trek upsell ──────────────────────────────────── */}
-        {dest.destinationSlug?.startsWith("nepal-") && (
-          <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="flex-1">
-              <p className="font-semibold text-emerald-900 text-sm">🏔️ Unlock the full Himalayan Treks experience</p>
-              <p className="text-emerald-700 text-xs mt-1">Pro includes personalised itinerary, full budget breakdown, Kathmandu add-on, and 4 alternative treks.</p>
-            </div>
-            <Link href="/pricing?checkout=pro_monthly&feature=nepal_trek" className="shrink-0"><Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Upgrade to Pro</Button></Link>
-          </div>
-        )}
 
         {/* ── Save / Saved state ─────────────────────────────────── */}
         {saved ? (
@@ -962,7 +809,7 @@ export default function SnapTripPage() {
             <p className="mt-1 text-sm text-emerald-600">Find it in <Link href="/trips" className="underline font-medium">My Trips</Link></p>
           </div>
         ) : (
-          <div className="mb-6 sticky bottom-0 -mx-4 border-t bg-background/95 backdrop-blur px-4 py-4 rounded-b-2xl">
+          <div className="mb-6 sticky bottom-[calc(var(--st-tabbar)+env(safe-area-inset-bottom))] -mx-4 border-t bg-background/95 backdrop-blur px-4 py-4 rounded-b-2xl">
             <div className="mx-auto flex max-w-4xl items-center justify-between">
               <div>
                 <p className="font-semibold text-sm">Like this itinerary?</p>
@@ -975,22 +822,6 @@ export default function SnapTripPage() {
           </div>
         )}
 
-        <ShareExperiencePrompt tripId={trip.id} destinationName={analysis?.location.country ?? undefined} sessionKey="share_prompt_snap" />
-
-        {/* ── Upgrade CTA (free users) ───────────────────────────── */}
-        {!isPremium && (
-          <div className="mt-6 rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 to-pink-50 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-center sm:text-left">
-              <p className="font-semibold text-slate-900 text-sm">Want to customize this trip?</p>
-              <p className="text-xs text-slate-500 mt-0.5">Upgrade to Pro for smart rewrites, advanced compare, collaboration, unlimited Maya, and deeper planning tools.</p>
-            </div>
-            <Link href="/pricing?checkout=pro_monthly&feature=trip_customization" className="shrink-0">
-              <Button size="sm" className="bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 text-white text-xs font-semibold px-5">
-                Upgrade to Pro <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-              </Button>
-            </Link>
-          </div>
-        )}
       </div>
       </>
     );
@@ -1040,7 +871,7 @@ export default function SnapTripPage() {
                     <div className="shrink-0 mt-1 flex flex-col items-end gap-1">
                       {gpsConfirmed
                         ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS</span>
-                        : <ConfidenceBadge level={analysis.confidence} />}
+                        : <LocationNotice />}
                       {enhancedDetection?.upgraded && <EnhancedDetectionBadge />}
                     </div>
                   </div>
@@ -1061,7 +892,7 @@ export default function SnapTripPage() {
                   <div className="shrink-0 mt-1 flex flex-col items-end gap-1">
                     {gpsConfirmed
                       ? <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-white"><CheckCircle2 className="h-3 w-3" /> GPS</span>
-                      : <ConfidenceBadge level={analysis.confidence} />}
+                      : <LocationNotice />}
                     {enhancedDetection?.upgraded && <EnhancedDetectionBadge />}
                   </div>
                 </div>
@@ -1082,21 +913,20 @@ export default function SnapTripPage() {
 
               {/* Trip at a glance */}
               <div className="rounded-xl bg-gradient-to-br from-violet-50 to-pink-50 border border-violet-100 p-4">
-                <p className="text-xs font-semibold text-violet-700 mb-3 flex items-center gap-1.5">
+                <p className="text-xs font-semibold text-sea-deep mb-3 flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5" /> Your trip at a glance
                 </p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {[
                     { icon: <Calendar className="h-4 w-4 text-violet-600" />, bg: "bg-violet-100", val: `${prefill.days} days`, sub: "Duration" },
-                    { icon: <DollarSign className="h-4 w-4 text-emerald-600" />, bg: "bg-emerald-100", val: `$${prefill.budget.toLocaleString()}`, sub: "Est. budget" },
-                    { icon: <Zap className="h-4 w-4 text-amber-600" />, bg: "bg-amber-100", val: `${prefill.days * 3}+`, sub: "Activities" },
-                    { icon: <Hotel className="h-4 w-4 text-blue-600" />, bg: "bg-blue-100", val: `${prefill.days - 1}`, sub: "Hotel nights" },
+                    { icon: <Zap className="h-4 w-4 text-amber-600" />, bg: "bg-amber-100", val: analysis.activities.length, sub: "Activity ideas" },
+                    { icon: <Hotel className="h-4 w-4 text-sea" />, bg: "bg-blue-100", val: `${prefill.days - 1}`, sub: "Possible nights" },
                   ].map((s) => (
                     <div key={s.sub} className="flex items-center gap-2">
                       <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${s.bg}`}>{s.icon}</div>
                       <div>
-                        <div className="text-sm font-bold text-slate-900">{s.val}</div>
-                        <div className="text-[10px] text-slate-500">{s.sub}</div>
+                        <div className="text-sm font-bold text-ink">{s.val}</div>
+                        <div className="text-[10px] text-ink-2">{s.sub}</div>
                       </div>
                     </div>
                   ))}
@@ -1110,7 +940,7 @@ export default function SnapTripPage() {
                   <div className="flex flex-wrap gap-2">
                     {analysis.altLocations.map((alt, i) => (
                       <button key={i} onClick={() => handleSwitchLocation(alt)}
-                        className="flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-400 hover:bg-blue-50 transition-colors">
+                        className="flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-blue-400 hover:bg-sunk transition-colors">
                         <MapPin className="h-3 w-3 text-amber-500" />
                         {alt.city}, {alt.country}
                       </button>
@@ -1127,45 +957,43 @@ export default function SnapTripPage() {
               <div className="relative bg-gradient-to-r from-violet-600 to-pink-600 p-6 text-white">
                 <div className="flex items-center gap-2 mb-1">
                   <Sparkles className="h-4 w-4" />
-                  <span className="text-xs font-semibold uppercase tracking-wider opacity-90">Your destination detected</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider opacity-90">Suggested destination</span>
                 </div>
                 <h3 className="text-2xl font-bold">Ready to plan your {analysis.location.city} trip?</h3>
                 <p className="text-sm text-white/90 mt-1">
-                  {prefill.days} days · {prefill.travelerType} · ${prefill.budget.toLocaleString()} estimated budget
+                  {prefill.days} suggested days · {prefill.travelerType}
                 </p>
                 <div className="mt-3 flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur px-3 py-1 text-xs">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     AI-powered itinerary
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/30 backdrop-blur px-3 py-1 text-xs">
-                    🔥 12,847 trips planned this week
-                  </span>
+
                 </div>
               </div>
               <CardContent className="p-6 text-center space-y-4">
                 <div className="grid grid-cols-3 gap-4 mb-4">
                   {[
                     { icon: <Calendar className="h-5 w-5 text-violet-600" />, val: `${prefill.days} days`, sub: "Itinerary" },
-                    { icon: <Hotel className="h-5 w-5 text-blue-600" />, val: "Hotels", sub: "Curated picks" },
-                    { icon: <Utensils className="h-5 w-5 text-orange-600" />, val: "Food", sub: "Local spots" },
+                    { icon: <Hotel className="h-5 w-5 text-sea" />, val: "Hotels", sub: "Suggestions" },
+                    { icon: <Utensils className="h-5 w-5 text-orange-600" />, val: "Food", sub: "Meal ideas" },
                   ].map((item) => (
-                    <div key={item.sub} className="rounded-xl bg-slate-50 p-3 text-center">
+                    <div key={item.sub} className="rounded-xl bg-paper p-3 text-center">
                       <div className="flex justify-center mb-1">{item.icon}</div>
-                      <p className="text-sm font-bold text-slate-900">{item.val}</p>
-                      <p className="text-[10px] text-slate-500">{item.sub}</p>
+                      <p className="text-sm font-bold text-ink">{item.val}</p>
+                      <p className="text-[10px] text-ink-2">{item.sub}</p>
                     </div>
                   ))}
                 </div>
                 <div className="space-y-2">
                   <Button
                     size="lg"
-                    className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 shadow-lg"
+                    className="w-full bg-sea hover:bg-sea-deep shadow-lg"
                     onClick={() => {
                       try {
-                        sessionStorage.setItem("snapTripHandoff", JSON.stringify({
+                        drafts.set("guestSignup", JSON.stringify({
                           analysis, prefill,
-                          previewDataUrl: preview,
+
                           departureCity,
                           gpsConfirmed,
                           timestamp: Date.now(),
@@ -1183,11 +1011,46 @@ export default function SnapTripPage() {
             </Card>
           )}
 
+          {user && !generating && !trip && !upgradeRequired && (
+            <form onKeyDown={e=>{if(e.key==="Enter" && e.target instanceof HTMLInputElement) e.preventDefault();}} className="rounded-2xl border bg-white p-5 space-y-4" onSubmit={event => {
+              event.preventDefault();
+              setError(null);
+              generateTrip(buildTripInput(prefill, analysis, departureCity, Number(partySize), form));
+            }}>
+              <h2 className="font-semibold">Check the suggested destination and trip details</h2>
+              <p className="text-sm text-slate-700">Costs may be incomplete. Generating a plan can use one trip credit after your included allowance.</p>
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <label>Travelers
+                  <input className="mt-1 w-full rounded-md border p-2" required type="number" min={1} max={20}
+                    value={partySize} onChange={e => setPartySize(e.target.value)} />
+                </label>
+                <label>Travel style
+                  <select className="mt-1 w-full rounded-md border p-2" value={prefill.travelerType}
+                    onChange={e => setPrefill({ ...prefill, travelerType: e.target.value })}>
+                    {VALID_TRAVELER_TYPES.map(type => <option key={type}>{type}</option>)}
+                  </select>
+                </label>
+                <label>Leaving from
+                  <input className="mt-1 w-full rounded-md border p-2" required pattern=".*\S.*"
+                    value={departureCity} onChange={e => setDepartureCity(e.target.value)} />
+                </label>
+                <label>Total budget ({form.currency})
+                  <input className="mt-1 w-full rounded-md border p-2" required type="number" min={1} step="any"
+                    value={prefill.budget || ""} onChange={e => setPrefill({ ...prefill, budget: Number(e.target.value) })} />
+                </label>
+                <label>Days<input required type="number" min={1} max={60} className="block w-full rounded-md border p-2"
+                  value={prefill.days || ""} onChange={e => setPrefill({ ...prefill, days: Number(e.target.value) })} /></label>
+              </div>
+              <CostFields form={form} />
+              <Button type="submit">{tripError ? "Try again" : "Generate trip"}</Button>
+            </form>
+          )}
+
           {/* ── Generating progress ─────────────────────────────── */}
           {generating && !trip && (() => {
             const STAGES = [
               { key: "analyzing",  label: "Analyzing destination & vibe" },
-              { key: "finding",    label: "Finding hotels & top activities" },
+              { key: "finding",    label: "Preparing activity suggestions" },
               { key: "building",   label: "Building day-by-day itinerary" },
               { key: "enriching",  label: "Calculating budget breakdown" },
             ] as const;
@@ -1196,14 +1059,14 @@ export default function SnapTripPage() {
               <Card className="overflow-hidden border-violet-200">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-3 mb-4">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-pink-500">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sea">
                       <Loader2 className="h-5 w-5 text-white animate-spin" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-slate-900">Building your {analysis.location.city} trip</h3>
-                      <p className="text-xs text-slate-500">
+                      <h3 className="font-bold text-ink">Building your {analysis.location.city} trip</h3>
+                      <p className="text-xs text-ink-2">
                         {stage === "analyzing" && "Reading destination details…"}
-                        {stage === "finding"   && "Searching hotels & activities…"}
+                        {stage === "finding"   && "Preparing suggestions…"}
                         {stage === "building"  && "Writing your itinerary…"}
                         {stage === "enriching" && "Finalising budget & tips…"}
                         {!stage               && "Starting up…"}
@@ -1221,9 +1084,9 @@ export default function SnapTripPage() {
                           ) : active ? (
                             <Loader2 className="h-4 w-4 text-violet-500 animate-spin flex-shrink-0" />
                           ) : (
-                            <div className="h-4 w-4 rounded-full border-2 border-slate-200 flex-shrink-0" />
+                            <div className="h-4 w-4 rounded-full border-2 border-line flex-shrink-0" />
                           )}
-                          <span className={done ? "text-slate-600 line-through decoration-emerald-400" : active ? "text-slate-900 font-semibold" : "text-slate-400"}>
+                          <span className={done ? "text-ink-2 line-through decoration-emerald-400" : active ? "text-ink font-semibold" : "text-slate-400"}>
                             {s.label}
                           </span>
                           {done && <CheckCircle2 className="h-3 w-3 text-emerald-400 ml-auto flex-shrink-0" />}
@@ -1238,9 +1101,9 @@ export default function SnapTripPage() {
                     />
                   </div>
                   {/* Fun fact during wait */}
-                  <div className="mt-4 rounded-lg bg-slate-50 px-4 py-2.5 flex items-start gap-2">
+                  <div className="mt-4 rounded-lg bg-paper px-4 py-2.5 flex items-start gap-2">
                     <span className="text-base leading-none mt-0.5">🌍</span>
-                    <p className="text-xs text-slate-500 leading-relaxed transition-all duration-300">{TRAVEL_FACTS[factIndex]}</p>
+                    <p className="text-xs text-ink-2 leading-relaxed transition-all duration-300">{TRAVEL_FACTS[factIndex]}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -1256,21 +1119,12 @@ export default function SnapTripPage() {
                   <p className="text-sm font-semibold text-red-900">Couldn&apos;t build your trip</p>
                   <p className="text-xs text-red-700 mt-1">{error || tripError}</p>
                   {upgradeRequired ? (
-                    <Link href={`/pricing?checkout=pro_monthly&feature=${encodeURIComponent("snap_trip_generation")}`} className="mt-3 inline-block">
-                      <Button size="sm" className="bg-blue-600 hover:bg-blue-700">
-                        Upgrade to continue
+                    <Link href="/pricing" className="mt-3 inline-block">
+                      <Button size="sm" className="bg-sea hover:bg-sea-deep">
+                        Review planning options
                       </Button>
                     </Link>
-                  ) : prefill && analysis && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="mt-3 border-red-300 text-red-700 hover:bg-red-100"
-                      onClick={() => generateTrip(buildTripInput(prefill, analysis, departureCity))}
-                    >
-                      Try again
-                    </Button>
-                  )}
+                  ) : null}
                 </div>
               </CardContent>
             </Card>
@@ -1281,11 +1135,11 @@ export default function SnapTripPage() {
               <div className="relative bg-gradient-to-r from-violet-600 to-pink-600 p-5 text-white">
                 <div className="flex items-center gap-2 mb-1">
                   <Sparkles className="h-4 w-4" />
-                  <span className="text-xs font-semibold uppercase tracking-wider opacity-90">Your trip is ready</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider opacity-90">Review your destination</span>
                 </div>
                 <h3 className="text-2xl font-bold">Your {analysis.location.city} Trip</h3>
                 <p className="text-sm text-white/90 mt-1">
-                  {prefill.days} days · {prefill.travelerType} · ${prefill.budget.toLocaleString()} budget
+                  {prefill.days} days · {prefill.travelerType} · {form.currency} {prefill.budget} budget
                 </p>
                 <div className="mt-3 flex items-center gap-3">
                   {trip.destinations[0] && (
@@ -1294,21 +1148,19 @@ export default function SnapTripPage() {
                       {trip.destinations[0].itinerary.length} days planned
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/30 backdrop-blur px-3 py-1 text-xs">
-                    🔥 12,847 trips planned this week
-                  </span>
+
                 </div>
               </div>
 
               {/* Day 1 — FULLY VISIBLE (value-first) */}
               {trip.destinations[0]?.itinerary[0] && (
                 <div className="p-5">
-                  <div className="rounded-xl border border-slate-200 p-4">
+                  <div className="rounded-xl border border-line p-4">
                     <div className="flex items-center gap-2 mb-3">
                       <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-violet-600 text-xs font-bold text-white">1</div>
                       <div>
-                        <p className="font-semibold text-slate-900 text-sm">{trip.destinations[0].itinerary[0].theme}</p>
-                        <p className="text-xs text-slate-500">{trip.destinations[0].itinerary[0].summary}</p>
+                        <p className="font-semibold text-ink text-sm">{trip.destinations[0].itinerary[0].theme}</p>
+                        <p className="text-xs text-ink-2">{trip.destinations[0].itinerary[0].summary}</p>
                       </div>
                     </div>
                     <div className="space-y-2">
@@ -1317,19 +1169,10 @@ export default function SnapTripPage() {
                           <span className="text-xs font-mono text-slate-400 w-16 flex-shrink-0">{item.timeSlot}</span>
                           <div className="flex-1 min-w-0">
                             <div className="text-sm font-medium text-slate-800">{item.title}</div>
-                            <div className="text-xs text-slate-500 line-clamp-1">{item.description}</div>
+                            <div className="text-xs text-ink-2 line-clamp-1">{item.description}</div>
                           </div>
-                          {item.estimatedCost > 0 && (
-                            <span className="text-xs font-semibold text-emerald-700">${item.estimatedCost}</span>
-                          )}
                         </div>
                       ))}
-                    </div>
-                    <div className="mt-3 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2">
-                      <span className="text-xs text-slate-500">Day 1 cost</span>
-                      <span className="text-sm font-bold text-slate-900">
-                        ${trip.destinations[0].itinerary[0].items.reduce((s, it) => s + (it.estimatedCost || 0), 0)}
-                      </span>
                     </div>
                   </div>
                 </div>
@@ -1342,7 +1185,7 @@ export default function SnapTripPage() {
                     <div key={day.dayNumber} className="rounded-xl border border-slate-100 p-4 blur-[3px] opacity-60">
                       <div className="flex items-baseline gap-2 mb-2">
                         <span className="text-xs font-semibold text-violet-600">Day {day.dayNumber}</span>
-                        <span className="text-sm font-bold text-slate-900">{day.theme}</span>
+                        <span className="text-sm font-bold text-ink">{day.theme}</span>
                       </div>
                       <div className="space-y-1.5">
                         {day.items.slice(0, 2).map((item, i) => (
@@ -1362,19 +1205,19 @@ export default function SnapTripPage() {
                     <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
                       ⏳ This plan expires in 15 minutes
                     </div>
-                    <h4 className="font-bold text-slate-900 text-lg mt-2">Unlock your full {analysis.location.city} plan</h4>
-                    <p className="text-sm text-slate-600 mt-1">
-                      You just saw Day 1 — sign up free to unlock all {trip.destinations[0]?.itinerary.length || 7} days, realistic budget, confidence signals, and next steps.
+                    <h4 className="font-bold text-ink text-lg mt-2">Unlock your full {analysis.location.city} plan</h4>
+                    <p className="text-sm text-ink-2 mt-1">
+                      You just saw Day 1 — sign up free to unlock all {trip.destinations[0]?.itinerary.length || 7} days, cost estimates and next steps.
                     </p>
                     <div className="mt-4 space-y-2">
                       <Button
                         size="lg"
-                        className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700 shadow-lg"
+                        className="w-full bg-sea hover:bg-sea-deep shadow-lg"
                         onClick={() => {
                           try {
-                            sessionStorage.setItem("snapTripHandoff", JSON.stringify({
+                            drafts.set("guestSignup", JSON.stringify({
                               analysis, prefill,
-                              previewDataUrl: preview,
+
                               departureCity,
                               gpsConfirmed,
                               timestamp: Date.now(),
@@ -1387,16 +1230,16 @@ export default function SnapTripPage() {
                         Unlock Full Trip — Free
                       </Button>
                       <div className="relative my-2">
-                        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
+                        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-line" /></div>
                         <div className="relative flex justify-center"><span className="bg-white px-2 text-[10px] text-slate-400">or</span></div>
                       </div>
-                      <Link href="/pricing?checkout=first_trip&offer=first_trip" className="block">
+                      <Link href="/pricing" className="block">
                         <Button
                           size="sm"
                           variant="outline"
                           className="w-full border-amber-300 text-amber-700 hover:bg-amber-50 text-xs"
                         >
-                          Unlock all trips — <span className="line-through mx-1">$4.99</span> <strong>$2.99</strong> first trip
+                          Review trip credit options
                         </Button>
                       </Link>
                       <p className="text-[11px] text-slate-400">No credit card needed for free plan</p>
@@ -1408,18 +1251,18 @@ export default function SnapTripPage() {
               {/* Stats bar */}
               <div className="border-t border-slate-100 grid grid-cols-3 gap-0">
                 <div className="p-3 text-center border-r border-slate-100">
-                  <div className="text-lg font-bold text-slate-900">{trip.destinations[0]?.itinerary.length || 0}</div>
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wider">Days</div>
+                  <div className="text-lg font-bold text-ink">{trip.destinations[0]?.itinerary.length || 0}</div>
+                  <div className="text-[10px] text-ink-2 uppercase tracking-wider">Days</div>
                 </div>
                 <div className="p-3 text-center border-r border-slate-100">
-                  <div className="text-lg font-bold text-slate-900">${prefill.budget.toLocaleString()}</div>
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wider">Total</div>
+                  <div className="text-lg font-bold text-ink">{prefill.budget ? form.currency + " " + prefill.budget : "Not entered"}</div>
+                  <div className="text-[10px] text-ink-2 uppercase tracking-wider">Budget</div>
                 </div>
                 <div className="p-3 text-center">
-                  <div className="text-lg font-bold text-slate-900">
+                  <div className="text-lg font-bold text-ink">
                     {trip.destinations[0]?.itinerary.reduce((sum, d) => sum + d.items.length, 0) || 0}
                   </div>
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wider">Activities</div>
+                  <div className="text-[10px] text-ink-2 uppercase tracking-wider">Activities</div>
                 </div>
               </div>
             </div>
@@ -1430,13 +1273,13 @@ export default function SnapTripPage() {
             <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 to-emerald-900 p-5 text-white">
               <div className="absolute -top-6 -right-6 h-24 w-24 rounded-full bg-emerald-500/20 blur-2xl" />
               <Mountain className="h-7 w-7 text-emerald-400 mb-3" />
-              <h4 className="font-bold text-base mb-1">Planning a Himalayan trek?</h4>
+              <h4 className="font-bold text-base mb-1">Explore the Himalayas</h4>
               <p className="text-xs text-white/70 mb-4 leading-relaxed">
-                EBC, Annapurna, Langtang — real permit costs, altitude data, and teahouse routes built in.
+                Review listed elevations and permit requirements. Confirm current conditions with a local guide.
               </p>
-              <Link href="/plan/Nepal">
-                <Button size="sm" className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold">
-                  Plan My Trek <ArrowRight className="ml-1.5 h-3 w-3" />
+              <Link href="/nepal">
+                <Button size="sm" className="bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold">
+                  Read Nepal guides <ArrowRight className="ml-1.5 h-3 w-3" />
                 </Button>
               </Link>
             </div>
@@ -1445,7 +1288,7 @@ export default function SnapTripPage() {
               <Settings2 className="h-7 w-7 text-violet-400 mb-3" />
               <h4 className="font-bold text-base mb-1">Want a more personal plan?</h4>
               <p className="text-xs text-white/70 mb-4 leading-relaxed">
-                Tell us your travel style, pace, and budget — AI tailors every recommendation just for you.
+                Add your interests, budget and pace to guide the suggestions.
               </p>
               <Link href={user ? "/inspire" : "/auth/signup?redirect=/snap-trip"}>
                 <Button size="sm" className="bg-violet-500 hover:bg-violet-600 text-white text-xs font-semibold">
@@ -1456,10 +1299,10 @@ export default function SnapTripPage() {
           </div>
 
           {/* ── Try a different photo — collapsible at BOTTOM ───── */}
-          <details className="rounded-2xl border border-slate-200 bg-white overflow-hidden group">
-            <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-slate-50 transition-colors list-none">
+          <details className="rounded-2xl border border-line bg-white overflow-hidden group">
+            <summary className="flex items-center justify-between p-4 cursor-pointer hover:bg-paper transition-colors list-none">
               <div className="flex items-center gap-2">
-                <RefreshCw className="h-4 w-4 text-slate-500" />
+                <RefreshCw className="h-4 w-4 text-ink-2" />
                 <span className="font-semibold text-sm text-slate-700">Want to try a different photo or link?</span>
               </div>
               <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-open:rotate-90" />
@@ -1467,21 +1310,21 @@ export default function SnapTripPage() {
             <div className="border-t border-slate-100 p-5 space-y-4">
               {/* Compact upload zone */}
               <div
-                className="cursor-pointer rounded-xl border-2 border-dashed border-slate-200 hover:border-violet-400 bg-slate-50 hover:bg-violet-50 p-6 text-center transition-all"
+                className="cursor-pointer rounded-xl border-2 border-dashed border-line hover:border-violet-400 bg-paper hover:bg-sunk p-6 text-center transition-all"
                 onClick={() => { clearAll(); fileRef.current?.click(); }}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => { e.preventDefault(); clearAll(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith("image/")) handleFileSelect(f); }}
               >
                 <Upload className="h-6 w-6 text-slate-400 mx-auto mb-2" />
                 <p className="text-sm font-semibold text-slate-700">Drop a new photo or click to upload</p>
-                <p className="text-xs text-slate-500 mt-1">JPG, PNG, WebP · Max 10MB</p>
+                <p className="text-xs text-ink-2 mt-1">JPG, PNG, WebP · Max 10MB</p>
               </div>
               {/* Compact URL input */}
               <div className="flex gap-2">
                 <input
                   type="url"
-                  placeholder="Or paste a travel URL..."
-                  className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  placeholder="Or paste a public Maps or social link..."
+                  className="flex-1 rounded-lg border border-line px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       const val = (e.target as HTMLInputElement).value.trim();
@@ -1504,46 +1347,35 @@ export default function SnapTripPage() {
         /* STATE: Fresh — No analysis yet → Upload / URL           */
         /* ──────────────────────────────────────────────────────── */
         <div className="relative min-h-[calc(100vh-3.5rem)] overflow-hidden">
-          {/* Travel background image */}
-          <div className="absolute inset-0">
-            <img
-              src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=1600&q=80&fit=crop"
-              alt=""
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-white/[0.90] via-white/[0.90] to-white/[0.95]" />
-          </div>
-          {/* Decorative ambient blobs */}
-          <div className="absolute top-32 -left-32 w-80 h-80 rounded-full bg-violet-300/15 blur-3xl" />
-          <div className="absolute bottom-20 -right-32 w-96 h-96 rounded-full bg-amber-300/15 blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-pink-200/10 blur-3xl" />
-
           <div className="relative z-10 mx-auto max-w-3xl px-4 py-12">
           {/* Header */}
           <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 text-white shadow-lg shadow-violet-500/25">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-sea text-white shadow-lg shadow-violet-500/25">
               <Camera className="h-8 w-8" />
             </div>
-            <h1 className="text-3xl font-black text-slate-900 tracking-[-0.025em]">Snap Trip</h1>
-            <p className="mt-2 text-[17px] text-slate-600 leading-relaxed">
-              Upload a photo or paste any link — AI detects the destination instantly
+            <h1 className="text-3xl font-black text-ink tracking-[-0.025em]">Snap Trip</h1>
+            <p className="mt-2 text-[17px] text-ink-2 leading-relaxed">
+              Try a travel photo or public link for a destination suggestion.
             </p>
-            <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-emerald-100/80 backdrop-blur px-4 py-1.5 text-xs font-semibold text-emerald-700">
-              🔥 12,847 trips planned this week
-            </div>
+
           </div>
 
+          {inputMode === "photo" ? <PhotoNotice choice={gpsChoice} /> : synthetic ? (
+            <p className="mb-4 text-sm">Link analysis is disabled in this demo. Choose Upload Photo to try a sample image.</p>
+          ) : (
+            <p className="mb-4 text-sm">Use public links only. Page details may be sent to OpenAI and map coordinates to Nominatim. Remove personal information first.</p>
+          )}
           {/* Input mode tabs */}
           <div className="mb-6 flex rounded-xl border bg-muted/40 p-1">
             <button
               onClick={() => setInputMode("photo")}
-              className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${inputMode === "photo" ? "bg-white shadow text-slate-900" : "text-muted-foreground hover:text-slate-700"}`}
+              className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${inputMode === "photo" ? "bg-white shadow text-ink" : "text-muted-foreground hover:text-slate-700"}`}
             >
               <Camera className="h-4 w-4" /> Upload Photo
             </button>
             <button
               onClick={() => setInputMode("url")}
-              className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${inputMode === "url" ? "bg-white shadow text-slate-900" : "text-muted-foreground hover:text-slate-700"}`}
+              className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-all ${inputMode === "url" ? "bg-white shadow text-ink" : "text-muted-foreground hover:text-slate-700"}`}
             >
               <Link2 className="h-4 w-4" /> Paste Link
             </button>
@@ -1557,6 +1389,7 @@ export default function SnapTripPage() {
                   className="border-2 border-dashed hover:border-primary/50 transition-colors cursor-pointer"
                   onClick={() => fileRef.current?.click()}
                   onDragOver={(e) => e.preventDefault()}
+                  role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fileRef.current?.click();}}}
                   onDrop={handleDrop}
                 >
                   <CardContent className="flex flex-col items-center justify-center p-12">
@@ -1588,11 +1421,11 @@ export default function SnapTripPage() {
                   </div>
                   <CardContent className="p-6 space-y-4">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-pink-500 shadow-lg">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sea shadow-lg">
                         <Sparkles className="h-6 w-6 text-white animate-pulse" />
                       </div>
                       <div>
-                        <h3 className="font-bold text-slate-900 text-lg">Detecting your destination</h3>
+                        <h3 className="font-bold text-ink text-lg">Detecting your destination</h3>
                         <p className="text-sm text-violet-600 font-medium transition-all duration-500" key={detectStep}>
                           {DETECTING_STEPS[detectStep]}
                         </p>
@@ -1611,9 +1444,9 @@ export default function SnapTripPage() {
                             ) : active ? (
                               <Loader2 className="h-4 w-4 text-violet-500 animate-spin flex-shrink-0" />
                             ) : (
-                              <div className="h-4 w-4 rounded-full border-2 border-slate-200 flex-shrink-0" />
+                              <div className="h-4 w-4 rounded-full border-2 border-line flex-shrink-0" />
                             )}
-                            <span className={done ? "text-slate-500" : active ? "text-slate-900 font-medium" : "text-slate-300"}>
+                            <span className={done ? "text-ink-2" : active ? "text-ink font-medium" : "text-slate-300"}>
                               {step}
                             </span>
                           </div>
@@ -1628,11 +1461,11 @@ export default function SnapTripPage() {
                     </div>
 
                     {/* Fun fact */}
-                    <div className="rounded-lg bg-violet-50 px-4 py-2.5 flex items-start gap-2">
+                    <div className="rounded-lg bg-sunk px-4 py-2.5 flex items-start gap-2">
                       <span className="text-base leading-none mt-0.5">✈️</span>
                       <div>
                         <p className="text-[10px] font-semibold text-violet-600 uppercase tracking-wider mb-0.5">Did you know?</p>
-                        <p className="text-xs text-violet-700 leading-relaxed">{TRAVEL_FACTS[factIndex]}</p>
+                        <p className="text-xs text-sea-deep leading-relaxed">{TRAVEL_FACTS[factIndex]}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -1645,21 +1478,6 @@ export default function SnapTripPage() {
                       <Button variant="secondary" size="icon" className="absolute top-3 right-3 h-8 w-8 rounded-full" onClick={clearAll}>
                         <X className="h-4 w-4" />
                       </Button>
-                      {gpsDetecting && (
-                        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs text-white backdrop-blur">
-                          <Loader2 className="h-3 w-3 animate-spin" /> Checking GPS...
-                        </div>
-                      )}
-                      {!gpsDetecting && clientGps && (
-                        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-emerald-600/90 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-                          <CheckCircle2 className="h-3 w-3" /> GPS detected — location will be exact
-                        </div>
-                      )}
-                      {!gpsDetecting && !clientGps && preview && (
-                        <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs text-white/80 backdrop-blur">
-                          <Eye className="h-3 w-3" /> AI will detect from visual content
-                        </div>
-                      )}
                     </div>
                     <CardContent className="p-4">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -1684,8 +1502,8 @@ export default function SnapTripPage() {
                   )}
                   {!error && (
                     <Button onClick={handleAnalyzePhoto} disabled={analyzing} size="lg"
-                      className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
-                      <Sparkles className="mr-2 h-5 w-5" />Detect Location & Plan Trip
+                      className="w-full bg-sea hover:bg-sea-deep">
+                      <Sparkles className="mr-2 h-5 w-5" />Find this place
                     </Button>
                   )}
                 </div>
@@ -1701,17 +1519,17 @@ export default function SnapTripPage() {
               <Card>
                 <CardContent className="p-5 space-y-4">
                   <div className="space-y-1">
-                    <label className="text-sm font-semibold text-slate-700">Paste any travel link</label>
+                    <label className="text-sm font-semibold text-slate-700">Paste a public Maps, Instagram, TikTok, Pinterest or YouTube link</label>
                     <input
                       type="url"
                       value={urlInput}
                       onChange={(e) => setUrlInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && handleAnalyzeUrl()}
                       placeholder="https://maps.google.com/... or Instagram/TikTok/Pinterest URL"
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+                      className="w-full rounded-xl border border-line px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-500">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-ink-2">
                     {[
                       { icon: "🗺️", label: "Google Maps links" },
                       { icon: "📸", label: "Instagram posts" },
@@ -1735,7 +1553,7 @@ export default function SnapTripPage() {
                 </div>
               )}
               <Button onClick={handleAnalyzeUrl} disabled={urlAnalyzing || !urlInput.trim()} size="lg"
-                className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700">
+                className="w-full bg-sea hover:bg-sea-deep">
                 {urlAnalyzing ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />Analyzing link...</>
                   : <><Sparkles className="mr-2 h-5 w-5" />Detect Location from Link</>}
               </Button>
@@ -1746,12 +1564,12 @@ export default function SnapTripPage() {
           {/* ═══════════════════════════════════════════════════════ */}
           <div className="mt-14 mb-10">
             <div className="text-center mb-8">
-              <div className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-4 py-1.5 text-sm text-violet-700 font-semibold mb-3">
+              <div className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-4 py-1.5 text-sm text-sea-deep font-semibold mb-3">
                 <Sparkles className="h-3.5 w-3.5" />
                 How It Works
               </div>
-              <h2 className="text-2xl font-black text-slate-900 tracking-[-0.02em]">Photo to trip plan in 60 seconds</h2>
-              <p className="text-[15px] text-slate-500 mt-1 max-w-md mx-auto">No typing, no searching. Just upload and go.</p>
+              <h2 className="text-2xl font-black text-ink tracking-[-0.02em]">From photo to trip plan</h2>
+              <p className="text-[15px] text-ink-2 mt-1 max-w-md mx-auto">No typing, no searching. Just upload and go.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
               {[
@@ -1761,7 +1579,7 @@ export default function SnapTripPage() {
                   gradient: "from-pink-500 to-violet-500",
                   title: "Upload Any Image",
                   desc: "Drop a vacation photo, TikTok screenshot, Instagram post, or Pinterest pin. AI reads visual clues to detect the exact location.",
-                  accent: "text-pink-600",
+                  accent: "text-pink-800",
                   bg: "bg-pink-50",
                 },
                 {
@@ -1769,9 +1587,9 @@ export default function SnapTripPage() {
                   icon: Globe,
                   gradient: "from-violet-500 to-blue-500",
                   title: "AI Detects Location",
-                  desc: "Our multi-layer AI analyzes architecture, landmarks, signage, GPS data and more to pinpoint the destination with high confidence.",
+                  desc: "Our multi-layer AI analyzes architecture, landmarks, signage, and optional GPS to suggest a destination.",
                   accent: "text-violet-600",
-                  bg: "bg-violet-50",
+                  bg: "bg-sunk",
                 },
                 {
                   step: "03",
@@ -1779,7 +1597,7 @@ export default function SnapTripPage() {
                   gradient: "from-amber-500 to-orange-500",
                   title: "Get a Reality Check",
                   desc: "See realistic cost, travel ease, season risk, hidden-cost warnings, and the best next step before the itinerary.",
-                  accent: "text-amber-600",
+                  accent: "text-amber-800",
                   bg: "bg-amber-50",
                 },
               ].map(({ step, icon: Icon, gradient, title, desc, accent, bg }) => (
@@ -1791,12 +1609,12 @@ export default function SnapTripPage() {
                       </div>
                       <span className={`text-xs font-bold ${accent} ${bg} px-2 py-0.5 rounded-full`}>Step {step}</span>
                     </div>
-                    <h3 className="text-base font-bold text-slate-900 mb-2">{title}</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed">{desc}</p>
+                    <h3 className="text-base font-bold text-ink mb-2">{title}</h3>
+                    <p className="text-sm text-ink-2 leading-relaxed">{desc}</p>
                   </div>
                   {step !== "03" && (
                     <div className="hidden sm:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10">
-                      <div className="h-6 w-6 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-sm">
+                      <div className="h-6 w-6 rounded-full bg-white border border-line flex items-center justify-center shadow-sm">
                         <ArrowRight className="h-3 w-3 text-slate-400" />
                       </div>
                     </div>
@@ -1811,22 +1629,22 @@ export default function SnapTripPage() {
           {/* ═══════════════════════════════════════════════════════ */}
           <div className="mb-10">
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-black text-slate-900 tracking-[-0.02em]">Why travelers love Snap Trip</h2>
-              <p className="text-[15px] text-slate-500 mt-1">The fastest way to go from inspiration to a trip you can actually take</p>
+              <h2 className="text-2xl font-black text-ink tracking-[-0.02em]">What Snap Trip can suggest</h2>
+              <p className="text-[15px] text-ink-2 mt-1">Start with a place and check the details before booking.</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[
                 {
                   icon: Zap,
-                  color: "text-amber-600",
+                  color: "text-amber-800",
                   bg: "bg-amber-50",
-                  stat: "60s",
+                  stat: "AI",
                   label: "Fast reality check",
                   desc: "Confidence from a single photo",
                 },
                 {
                   icon: Camera,
-                  color: "text-pink-600",
+                  color: "text-pink-800",
                   bg: "bg-pink-50",
                   stat: "Any",
                   label: "Image source",
@@ -1834,8 +1652,8 @@ export default function SnapTripPage() {
                 },
                 {
                   icon: Globe,
-                  color: "text-blue-600",
-                  bg: "bg-blue-50",
+                  color: "text-sea",
+                  bg: "bg-sunk",
                   stat: "Fit",
                   label: "Reality check",
                   desc: "Cost, ease, season, and hidden-cost risk",
@@ -1843,19 +1661,19 @@ export default function SnapTripPage() {
                 {
                   icon: Star,
                   color: "text-violet-600",
-                  bg: "bg-violet-50",
+                  bg: "bg-sunk",
                   stat: "Smart",
                   label: "AI detection",
-                  desc: "GPS, landmarks, architecture analysis",
+                  desc: "Optional GPS, landmarks and architecture",
                 },
               ].map(({ icon: Icon, color, bg, stat, label, desc }) => (
                 <div key={label} className="rounded-2xl bg-white/80 backdrop-blur-sm border border-slate-100 p-5 text-center hover:shadow-md transition-all">
                   <div className={`mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl ${bg}`}>
                     <Icon className={`h-5 w-5 ${color}`} />
                   </div>
-                  <p className="text-2xl font-bold text-slate-900">{stat}</p>
+                  <p className="text-2xl font-bold text-ink">{stat}</p>
                   <p className="text-xs font-semibold text-slate-700 mt-0.5">{label}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{desc}</p>
+                  <p className="text-xs text-ink-2 mt-0.5">{desc}</p>
                 </div>
               ))}
             </div>
@@ -1868,14 +1686,14 @@ export default function SnapTripPage() {
             <div className="rounded-2xl bg-white/80 backdrop-blur-sm border border-slate-100 shadow-sm overflow-hidden">
               <div className="p-6 sm:p-8">
                 <div className="text-center mb-6">
-                  <h2 className="text-xl font-bold text-slate-900">What you get from every Snap Trip</h2>
-                  <p className="text-sm text-slate-500 mt-1">One photo starts a structured travel decision</p>
+                  <h2 className="text-xl font-bold text-ink">What you get from every Snap Trip</h2>
+                  <p className="text-sm text-ink-2 mt-1">One photo starts a structured travel decision</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {[
-                    { icon: <Calendar className="h-5 w-5 text-violet-600" />, bg: "bg-violet-50", title: "Travel Confidence Score", desc: "A clear answer to whether this trip is realistic for your budget, dates, and style" },
+                    { icon: <Calendar className="h-5 w-5 text-violet-600" />, bg: "bg-sunk", title: "Planning notes Score", desc: "A clear answer to whether this trip is realistic for your budget, dates, and style" },
                     { icon: <DollarSign className="h-5 w-5 text-emerald-600" />, bg: "bg-emerald-50", title: "Budget + hidden costs", desc: "Flights, stay, food, transport, fees, transfers, buffer, and cost warnings" },
-                    { icon: <Hotel className="h-5 w-5 text-blue-600" />, bg: "bg-blue-50", title: "Stay and logistics fit", desc: "Where to stay, how easy the route feels, and what could make it stressful" },
+                    { icon: <Hotel className="h-5 w-5 text-sea" />, bg: "bg-sunk", title: "Stay and logistics fit", desc: "Where to stay, how easy the route feels, and what could make it stressful" },
                     { icon: <Utensils className="h-5 w-5 text-orange-600" />, bg: "bg-orange-50", title: "Food and activity context", desc: "Useful picks after the trip passes the cost, timing, and pace check" },
                     { icon: <Compass className="h-5 w-5 text-pink-600" />, bg: "bg-pink-50", title: "Cheaper/easier rewrites", desc: "One-click improvements instead of random AI rerolls" },
                     { icon: <MapPin className="h-5 w-5 text-amber-600" />, bg: "bg-amber-50", title: "Readiness checklist", desc: "Visa, permits, packing, bookings, sharing, and what to do next" },
@@ -1885,8 +1703,8 @@ export default function SnapTripPage() {
                         {icon}
                       </div>
                       <div>
-                        <h4 className="text-sm font-bold text-slate-900">{title}</h4>
-                        <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{desc}</p>
+                        <h4 className="text-sm font-bold text-ink">{title}</h4>
+                        <p className="text-xs text-ink-2 mt-0.5 leading-relaxed">{desc}</p>
                       </div>
                     </div>
                   ))}
@@ -1902,11 +1720,11 @@ export default function SnapTripPage() {
             <div className="rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-pink-600 p-8 shadow-lg">
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">Ready to try it?</h2>
               <p className="text-sm text-white/80 max-w-md mx-auto mb-5">
-                Upload any travel photo and get a complete AI-generated trip plan in under 60 seconds. No sign-up required to start.
+                Try a destination preview and sign in to generate a plan.
               </p>
               <Button
                 size="lg"
-                className="bg-white text-violet-700 hover:bg-white/90 font-bold shadow-lg"
+                className="bg-white text-sea-deep hover:bg-white/90 font-bold shadow-lg"
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               >
                 <Camera className="mr-2 h-4 w-4" />
@@ -1928,14 +1746,14 @@ export default function SnapTripPage() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-violet-100 to-pink-100">
                 <Lock className="h-7 w-7 text-violet-600" />
               </div>
-              <h2 className="text-xl font-bold">Unlock your full trip</h2>
+              <h2 className="text-xl font-bold">Review your trip details</h2>
               <p className="text-sm text-muted-foreground">
-                Your <strong>{analysis?.location.city}, {analysis?.location.country}</strong> trip is ready.
-                Create a free account to see every day, activity, and cost — plus save and customize.
+                Your <strong>{analysis?.location.city}, {analysis?.location.country}</strong> suggestion is ready.
+                Sign in to review it. Generating a new itinerary uses an included plan or one trip credit.
               </p>
               <div className="space-y-2 pt-2">
                 <Link href="/auth/signup?redirect=/snap-trip" className="block">
-                  <Button className="w-full bg-gradient-to-r from-violet-600 to-pink-600 hover:from-violet-700 hover:to-pink-700" size="lg">
+                  <Button className="w-full bg-sea hover:bg-sea-deep" size="lg">
                     <Sparkles className="mr-2 h-4 w-4" /> Sign Up Free to Unlock
                   </Button>
                 </Link>
@@ -1943,8 +1761,8 @@ export default function SnapTripPage() {
                   <Button variant="outline" className="w-full" size="lg">Already have an account? Log In</Button>
                 </Link>
               </div>
-              <p className="text-[11px] text-slate-400">Free forever · No credit card required</p>
-              <button onClick={() => setShowAuthPrompt(false)} className="text-xs text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
+              <p className="text-[11px] text-slate-400">Free account · No credit card required</p>
+              <button onClick={() => { drafts.delete("guestSignup"); setShowAuthPrompt(false); }} className="text-xs text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
             </CardContent>
           </Card>
         </div>

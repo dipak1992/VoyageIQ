@@ -50,7 +50,8 @@ export async function unsubscribeFromPush(): Promise<boolean> {
   if (!("serviceWorker" in navigator)) return false;
 
   try {
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration?.pushManager) return false;
     const subscription = await registration.pushManager.getSubscription();
     if (!subscription) return true;
 
@@ -71,7 +72,8 @@ export async function unsubscribeFromPush(): Promise<boolean> {
 export async function isPushSubscribed(): Promise<boolean> {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) return false;
   try {
-    const registration = await navigator.serviceWorker.ready;
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration?.pushManager) return false;
     const subscription = await registration.pushManager.getSubscription();
     return !!subscription;
   } catch {

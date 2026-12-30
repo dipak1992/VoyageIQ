@@ -6,11 +6,7 @@ export function smartRewriteAdjustments(
 ): Partial<TripInputData> {
   switch (type) {
     case "make_cheaper":
-      return {
-        budget: Math.max(300, Math.round(input.budget * 0.82)),
-        travelPace: input.travelPace === "packed" ? "moderate" : input.travelPace,
-        flexibility: "flexible",
-      };
+      return {}; // Evaluated against a saved decision
     case "make_easier":
       return {
         travelPace: "relaxed",
@@ -55,7 +51,6 @@ export function smartRewriteAdjustments(
     case "weekend_escape":
       return {
         days: Math.min(input.days, 3),
-        budget: Math.min(input.budget, 900),
         travelPace: input.travelPace === "packed" ? "moderate" : input.travelPace,
         flexibility: "flexible",
         interests: Array.from(new Set([...input.interests, "weekend getaway", "easy logistics"])),

@@ -1,0 +1,22 @@
+.travel-tool { overflow-wrap: anywhere; }
+.travel-tool .entry { container: entries / inline-size; }
+@container entries (max-width: 17rem) {
+  .travel-tool .entry .grid { grid-template-columns: minmax(0, 1fr); }
+  .travel-tool .entry .grid > * { min-width: 0; }
+  .travel-tool .entry .st-reveal label { white-space: normal; }
+}
+.travel-tool .guide { margin: 3rem 0; max-width: 44rem; line-height: 1.65; }
+.travel-tool .guide h3 { margin-top: 1rem; font-weight: 600; }
+.travel-tool .guide h2, .travel-tool > h2 { font-size: 1.375rem; font-weight: 650; }
+.travel-tool :is(nav, .guide) a, .travel-tool > a { color: var(--st-sea); text-decoration: underline; text-underline-offset: 3px; }
+.travel-tool .related { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+.travel-tool .related a { border-top: 1px solid var(--st-line); padding-block: 1rem; color: var(--st-sea); }
+.travel-tool .related span { display: block; color: var(--st-ink-2); margin-top: 0.4rem; }
+.travel-tool :is(input,select,button,summary) { scroll-margin-block: 1.5rem; }
+html:has(.travel-tool [data-result-bar]) { scroll-padding-bottom: calc(var(--st-tabbar) + 6rem); }
+.travel-tool #results dl > div { flex-wrap: wrap; }
+.travel-tool #results dl dd { margin-inline-start: auto; }
+@media print {
+  .travel-tool :is(nav,button,.guide,.related,a,.intro,.trust,[inert]), .travel-tool > h2 { display: none !important; }
+  .travel-tool #result { position: static !important; }
+}

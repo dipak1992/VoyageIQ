@@ -72,10 +72,10 @@ function formatMonth(month: string): string {
   return month.charAt(0).toUpperCase() + month.slice(1);
 }
 
-function firstBestMonth(bestMonths: string[] | undefined, season: string): string {
+export function firstBestMonth(bestMonths: string[] | undefined, season: string): string {
   const seasonal = SEASON_MONTHS[season] ?? [];
-  const best = (bestMonths ?? []).map((m) => m.toLowerCase());
-  return formatMonth(best.find((m) => seasonal.includes(m)) ?? best[0] ?? seasonal[0] ?? "");
+  const best = (bestMonths ?? []).flatMap(m => SEASON_MONTHS[m.toLowerCase()] ?? [m.toLowerCase()]);
+  return formatMonth(best.find((m) => seasonal.includes(m)) ?? best[0] ?? "Unconfirmed");
 }
 
 function seasonScore(input: TripInputData, bestMonths?: string[], peakMonths?: string[]) {
@@ -125,18 +125,6 @@ function crowdRisk(input: TripInputData, peakMonths?: string[]): RiskLevel {
 function weatherRisk(input: TripInputData, bestMonths?: string[]): RiskLevel {
   const score = seasonScore(input, bestMonths, []);
   return riskFromScore(score);
-}
-
-function budgetStatus(input: TripInputData, realistic: number): DestinationDecisionSignals["budgetStatus"] {
-  if (realistic <= input.budget * 0.95) return "under_budget";
-  if (realistic <= input.budget * 1.15) return "slightly_over";
-  return "too_expensive";
-}
-
-function budgetStatusLabel(status: DestinationDecisionSignals["budgetStatus"]) {
-  if (status === "under_budget") return "Under budget";
-  if (status === "slightly_over") return "Slightly over";
-  return "Too expensive";
 }
 
 function travelEaseLabel(score: number) {
@@ -250,15 +238,7 @@ export function buildTripConfidence(params: {
     scores.groupCompatScore * 0.45;
 
   const factors = [
-    factor(
-      "budget",
-      "Budget realism",
-      scores.budgetFitScore,
-      estimatedRealistic <= input.budget
-        ? "Realistic cost sits inside your stated budget."
-        : `Realistic cost is about $${Math.max(0, estimatedRealistic - input.budget).toLocaleString()} above your stated budget.`
-    ),
-    factor("season", "Weather and season", season, `${formatMonth(firstBestMonth(destination.bestMonths, input.season))} is the strongest nearby timing signal.`),
+    factor("season", "Travel preference", season, `Selected season: ${input.season}. Check local conditions before booking.`),
     factor("visa", "Visa complexity", scoreFromRisk(visa), `${destination.country} looks ${visa} complexity for planning. Verify rules before booking.`),
     factor("safety", "Safety and comfort", safety, "Safety, infrastructure, and traveler-type fit are blended here."),
     factor("transit", "Transit difficulty", transit, "Measures likely ease of getting around after arrival."),
@@ -281,13 +261,7 @@ export function buildTripConfidence(params: {
     scoreFromRisk(hidden) * 0.05;
   const score = Math.round(Math.max(0.1, Math.min(1, weighted)) * 100);
   const label = labelForConfidence(score);
-  const summary =
-    score >= 80
-      ? `Strong trip. The cost, timing, and logistics look realistic for ${input.travelerType} travel. Save it, then compare only if you want a cheaper or easier version.`
-      : score >= 62
-        ? `Good idea, but not automatic. Check the budget gap, season risk, and arrival logistics before you book.`
-        : `Beautiful idea, but risky as-is. Use make cheaper, make easier, or compare alternatives before spending money.`;
-
+  const summary = "See the combined trip estimate.";
   return { score, label, summary, factors };
 }
 
@@ -299,7 +273,6 @@ export function buildDecisionSignals(params: {
   budgetItems: BudgetItem[];
 }): DestinationDecisionSignals {
   const { input, destination, scores, estimatedRealistic, budgetItems } = params;
-  const status = budgetStatus(input, estimatedRealistic);
   const hidden = hiddenCostRisk(estimatedRealistic, budgetItems);
   const visa = visaRisk(destination.country);
   const crowd = crowdRisk(input, destination.peakMonths);
@@ -315,8 +288,7 @@ export function buildDecisionSignals(params: {
   const knownFor = (destination.knownFor ?? []).slice(0, 3);
 
   const watchOutFor = [
-    status !== "under_budget" ? "Budget may need trimming or date flexibility." : "",
-    weather !== "low" ? "Weather or season may affect the itinerary." : "",
+    "Check destination conditions for your dates.",
     crowd !== "low" ? "Peak timing can raise prices and crowd pressure." : "",
     visa !== "low" ? "Entry rules should be verified before booking." : "",
     hidden !== "low" ? "Transfers, permits, tips, or buffers may surprise you." : "",
@@ -326,8 +298,7 @@ export function buildDecisionSignals(params: {
   ].filter(Boolean);
 
   const betterIf = [
-    status !== "under_budget" ? "Shift dates, lower hotel comfort, or compare cheaper destinations." : "",
-    weather !== "low" ? `Travel closer to ${firstBestMonth(destination.bestMonths, input.season)}.` : "",
+    "Check local seasonal guidance before settling on dates.",
     crowd !== "low" ? "Start earlier in the day and avoid peak neighborhoods." : "",
     scores.travelEaseScore < 0.65 ? "Reduce hotel changes and keep transfers simple." : "",
     airportScore < 0.56 ? "Pre-book an airport pickup or sleep near the arrival transit line." : "",
@@ -335,9 +306,7 @@ export function buildDecisionSignals(params: {
   ].filter(Boolean);
 
   return {
-    budgetStatus: status,
-    budgetStatusLabel: budgetStatusLabel(status),
-    bestMonth: firstBestMonth(destination.bestMonths, input.season),
+    bestMonth: "Unconfirmed",
     weatherRisk: weather,
     visaComplexity: visa,
     crowdLevel: crowd,
@@ -359,19 +328,18 @@ export function buildDecisionSignals(params: {
       input.travelerType === "family" ? "family-friendly pacing" : "",
       input.travelPace === "relaxed" ? "slower days" : "",
     ].filter(Boolean).slice(0, 4),
-    watchOutFor: watchOutFor.length ? watchOutFor : ["No major red flags from the current inputs."],
-    betterIf: betterIf.length ? betterIf : ["Keep this version and use compare mode only if you want alternatives."],
+    watchOutFor: watchOutFor.length ? watchOutFor : ["Check costs, entry rules and transfers before booking."],
+    betterIf: betterIf.length ? betterIf : ["Review a second option before deciding."],
   };
 }
 
-export function buildSmartRewriteActions(input: TripInputData, destination?: DestinationResult): SmartRewriteAction[] {
-  const budgetRisk = destination ? destination.estimatedTotal.realistic > input.budget : true;
+export function buildSmartRewriteActions(input: TripInputData, destination?: Pick<DestinationResult, "scores">): SmartRewriteAction[] {
   const easeRisk = destination ? destination.scores.travelEaseScore < 0.72 : true;
   return [
     {
       type: "make_cheaper",
       label: "Make cheaper",
-      description: budgetRisk ? "Lower cost while keeping the core trip idea." : "Find an even better value version.",
+      description: "Compare a lodging change before saving.",
       isPremium: true,
     },
     {
@@ -394,7 +362,7 @@ export function buildSmartRewriteActions(input: TripInputData, destination?: Des
 }
 
 export function enrichDestinationWithConfidence(params: {
-  destination: DestinationResult;
+  destination: Omit<DestinationResult, "confidence" | "decisionSignals" | "smartRewriteActions">;
   input: TripInputData;
   source?: ConfidenceDestinationInput;
 }): DestinationResult {

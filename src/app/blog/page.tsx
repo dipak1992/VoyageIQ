@@ -1,3 +1,4 @@
+import { publicUrl } from "@/lib/public-url";
 import { getAllPosts } from "@/lib/blog/posts";
 import { BlogIndexClient } from "@/components/public/blog-index-client";
 import { BookOpen } from "lucide-react";
@@ -7,7 +8,9 @@ export const metadata: Metadata = {
   title: "Travel Blog",
   description:
     "Travel guides, destination tips, budget hacks, and trip planning advice from SnapTrip. Plan smarter, travel better.",
+  alternates: { canonical: publicUrl(`/blog`) },
   openGraph: {
+    url: publicUrl(`/blog`),
     title: "Travel Blog | SnapTrip",
     description:
       "Travel guides, destination tips, budget hacks, and trip planning advice.",

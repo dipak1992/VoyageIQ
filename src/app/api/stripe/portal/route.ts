@@ -1,3 +1,4 @@
+import { environment } from "@/lib/environment";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -10,6 +11,9 @@ export async function POST(req: NextRequest) {
   const user = await verifyToken(token);
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  if (environment().staging || !environment().payment)
+    return NextResponse.json({ error: "Billing is unavailable." }, { status: 503 });
+
   const dbUser = await prisma.user.findUnique({
     where: { id: user.id },
     select: { stripeCustomerId: true },
@@ -20,7 +24,7 @@ export async function POST(req: NextRequest) {
   }
 
   const stripe = getStripe();
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const appUrl = environment().origin;
 
   const session = await stripe.billingPortal.sessions.create({
     customer: dbUser.stripeCustomerId,

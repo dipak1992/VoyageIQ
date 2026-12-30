@@ -1,7 +1,8 @@
+import { withAccount } from "@/lib/commerce/core";
+import { canAccess } from "@/lib/trip-access";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { track, EVENTS } from "@/lib/analytics";
 
 // POST /api/trip/save — save or unsave a single destination
 export async function POST(req: NextRequest) {
@@ -18,25 +19,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "tripId is required" }, { status: 400 });
   }
 
-  // Trip might still be saving in background — retry up to 3 times
-  let trip = await prisma.trip.findUnique({ where: { id: tripId } });
-  if (!trip) {
-    for (let i = 0; i < 3; i++) {
-      await new Promise((r) => setTimeout(r, 1000));
-      trip = await prisma.trip.findUnique({ where: { id: tripId } });
-      if (trip) break;
-    }
-  }
-
-  if (!trip) {
-    return NextResponse.json(
-      { error: "Trip is still being saved. Please try again in a moment." },
-      { status: 404 }
-    );
+  if (!await canAccess(user.id, tripId, "read", destinationSlug)) {
+    return NextResponse.json({ error: "Trip not found" }, { status: 404 });
   }
 
   const slug = destinationSlug || null;
 
+  if (body.keep === true && !slug) {
+    const saved = await withAccount(user.id, async tx => {
+      if (!await tx.trip.findFirst({ where: { id:tripId,userId:user.id },select:{id:true} })) return false;
+      const where = {userId:user.id,tripId,destinationSlug:null};
+      if (!await tx.savedTrip.findFirst({where})) await tx.savedTrip.create({data:where});
+      return true;
+    });
+    return NextResponse.json({saved}, {status:saved ? 200 : 404});
+  }
+  if (typeof body.removeId === "string" && body.removeId) {
+    await prisma.savedTrip.deleteMany({where:{id:body.removeId,userId:user.id,tripId,destinationSlug:slug}});
+    return NextResponse.json({saved:false});
+  }
   // Check if already saved
   const existing = await prisma.savedTrip.findFirst({
     where: { userId: user.id, tripId, destinationSlug: slug },
@@ -51,7 +52,6 @@ export async function POST(req: NextRequest) {
     data: { userId: user.id, tripId, destinationSlug: slug },
   });
 
-  track(EVENTS.TRIP_SAVED, user.id, { tripId, destinationSlug: slug });
   return NextResponse.json({ saved: true });
 }
 
@@ -65,10 +65,10 @@ export async function GET(req: NextRequest) {
 
   const tripId = req.nextUrl.searchParams.get("tripId");
   const destinationSlug = req.nextUrl.searchParams.get("destinationSlug");
-  if (!tripId) return NextResponse.json({ saved: false });
+  if (!await canAccess(user.id, tripId, "read", destinationSlug)) return NextResponse.json({ saved: false });
 
   const existing = await prisma.savedTrip.findFirst({
-    where: { userId: user.id, tripId, destinationSlug: destinationSlug || null },
+    where: { userId: user.id, tripId: tripId!, destinationSlug: destinationSlug || null },
   });
 
   return NextResponse.json({ saved: !!existing });

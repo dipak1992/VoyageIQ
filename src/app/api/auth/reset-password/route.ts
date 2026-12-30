@@ -36,6 +36,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (user.tripCredits < 0) return NextResponse.json({error:"Contact support for account review."}, {status:409});
     // Hash the new password and clear the reset token
     const passwordHash = await bcrypt.hash(password, 12);
 
@@ -49,13 +50,13 @@ export async function POST(req: NextRequest) {
     });
 
     // Notify user their password was changed
-    sendPasswordChangedEmail(user.email, user.name || "Traveler").catch(console.error);
+    sendPasswordChangedEmail(user.email, user.name || "Traveler").catch(() => console.error("Background request failed"));
 
     return NextResponse.json({
       message: "Password has been reset successfully. You can now log in.",
     });
-  } catch (err) {
-    console.error("Reset password error:", err);
+  } catch {
+    console.error("Reset password error");
     return NextResponse.json(
       { error: "Something went wrong. Please try again." },
       { status: 500 }
