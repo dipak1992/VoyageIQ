@@ -35,12 +35,17 @@ export function environment(vars: Variables = process.env) {
   const secret = get("JWT_SECRET"), gate = get("ACCESS_PASSWORD");
   if (!production && secret && secret === vars.JWT_SECRET) invalid("shared session");
   const payment = get("STRIPE_SECRET_KEY"), webhook = get("STRIPE_WEBHOOK_SECRET");
-  const prices = Object.fromEntries(products.map(key => [key, get("STRIPE_PRICE_" + key)])) as Record<typeof products[number],string>;
+  // A production-only catalog isolates verified live prices from legacy variables shared with previews.
+  const liveCatalog = production && products.some(key => !!get("STRIPE_LIVE_PRICE_" + key));
+  const pricePrefix = liveCatalog ? "STRIPE_LIVE_PRICE_" : "STRIPE_PRICE_";
+  const prices = Object.fromEntries(products.map(key => [key, get(pricePrefix + key)])) as Record<typeof products[number],string>;
   const productIds = Object.fromEntries(products.map(key => [key, get("STRIPE_PRODUCT_" + key)]));
-  const mapped = Object.values(prices);
+  // Optional offers without a live product and price remain unavailable to configured().
+  const enabled = products.filter(key => !liveCatalog || ["PRO_MONTHLY","PRO_YEARLY","PER_TRIP"].includes(key) || prices[key] || productIds[key]);
+  const mapped = enabled.map(key => prices[key]);
   if (payment || webhook || mapped.some(Boolean)) {
-    if (Object.values(productIds).some(id => !/^prod_[a-zA-Z0-9_]+$/.test(id)) || !payment.startsWith(production ? "sk_live_" : "sk_test_") || !webhook.startsWith("whsec_") ||
-        new Set(mapped).size !== products.length || mapped.some(id => !/^price_[a-zA-Z0-9_]+$/.test(id)) ||
+    if (enabled.some(key => !/^prod_[a-zA-Z0-9_]+$/.test(productIds[key])) || !payment.startsWith(production ? "sk_live_" : "sk_test_") || !webhook.startsWith("whsec_") ||
+        new Set(mapped).size !== enabled.length || mapped.some(id => !/^price_[a-zA-Z0-9_]+$/.test(id)) ||
         (!production && webhook === vars.STRIPE_WEBHOOK_SECRET) ||
         local && payment !== "sk_test_synthetic") invalid("payment mode or catalog");
   }
